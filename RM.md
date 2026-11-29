@@ -1,3 +1,37 @@
+## 2026-11-29：三个S3 residual gate最终step4264的MMAU/MMAR六项统一评测
+
+按用户批准计划新增隔离 code/RSmol/mizar_s3_residual_gate_eval/ 与 run_mizar_s3_residual_gate_eval_4090.sh，三模型各MMAU test-mini1000/MMAR1000共6项。
+targets.json固定用户三个完整step4264路径：L11–14 run formal_20261129_000311502360580、L17–20 run formal_20261129_004314236065729、L21–25 run formal_20261129_004333523961568；自动同run formal/runtime.json，不扫描latest。
+别名l11_14x3/l17_20x3/l21_25x3；支持单模型两项/单项/all六项、--check-args/--preflight-only，非标准副本须明确runtime/output且合同仍严格。
+
+原各训练类完整加载：L1..10→(L11..14)x3→L15..30为38次，L1..16→(L17..20)x3→L21..30为38次，L1..20→(L21..25)x3→L26..30为40次。
+第一遍普通F(H)无门控/bias；第二/三遍各自独立X=Hprev+repeat_bias，Hnext=X+sigmoid(Linear_r(RMSNorm(X)))*(F(X)-X)，无affine RMSNorm/原epsilon，gate及两个bias作用于全部token，无音频锚点重注入。
+各自后接L15/L21/L26训练且单次执行。每完整解码forward重建状态，核验38/38/40轨迹、三遍入口、两个gate各一次/准确位置、两次门控更新、final norm一次，无跨forward状态。
+官方18资产审计/原454strict继承后注册一次gate/bias，再strict覆盖459项checkpoint；覆盖后不重新enable_training/enable_adapters，保留全部已训练核心/后接层/两个gate/两个bias。
+names/shape/dtype/finite/tied与恢复后逐tensor等值核验；各路线冻结CED/projector/embedding/tied head/其它层/final norm按parameter_role与官方逐值及digest一致；随后全模型FP32/eval/frozen。
+CPU按原semantic_contract核对各route/合同SHA/源码SHA/S3八来源/选择seal，272796行两完整epoch、8×4×4、每轮2132/总4264、num_epochs2/最终游标(2,0)。只恢复模型，不创建/恢复optimizer/scheduler/训练RNG，不重新prepare数据，允许已完成checkpoint评测。
+
+保持此前统一评测：长音频取中间连续20秒/短音频右补零，公共SoundFile→mono→resample32k→center20，10+10拼whole CED，每题编码一次。
+沿公共eval_audio/audio_io/eval_text，原固定选项顺序/小写题面/空格EOS后缀/prompt256右截断右补PAD17/SEP-EOS0/prefix383/首logit382；不误用S3训练prompt无EOS/answer96。
+FP32/eval/batch1/seed1234/无autocast/TF32off/原因果PAD可见/attention_mask=None，无KV/逐token完整重算/argmax最多300/首EOS停/raw decode原样交原官方scorer，无新增字母指令/likelihood。
+音频/prompt/生成/原官方评分函数与此前S3 full evaluator AST保持，实际逐题prompt/mask/音频SHA固定；六项真实生成适配器输入指纹一致。
+统一pdgpu-4090/1GPU/8CPU/32G/1node，原镜像/mellow_c8204d8/Transformers4.54.1，无额外GPU smoke，不额外重跑baseline/ReasonAQA/MMSU。
+source_manifest固定Git c5c81ed945547bf564c510939feb2a6f58d672c2中各路线全Python/Shell/release/外层入口/S3 prepare依赖39/38/38文件，L11额外包含原L9转发脚本；repo布局内容快照/逐文件SHA/原code_digest/实际transitive imports含llama_compat核验。
+独立log/mizar_s3_residual_gate_eval_sources/<codeSHA>快照；三个checkpoint分别各run/eval/mizar_s3_residual_gate_eval_20261129_v1/{mmau,mmar}/model--step-4264输出。
+每模型一次CPU admission，失败跳该模型两项但其它模型继续，单vc失败继续余项且整体非零；独立log/mizar_s3_residual_gate_eval/及每项输出/model_audit/evaluation_report/submission报告。
+身份/输入指纹/逐题续评及坏完整行/冲突progress/错身份拒绝保持，未写完末行恢复，完整1000/无skip/官方scorer完整分母PASS才完成；续评/重评分仍保留模型加载核验。
+
+最终17/17本地CPU测试全部通过无skip：真实小30层Llama三路线eager/SDPA非零独立gate/bias公式、全token偏置、38/38/40轨迹/后接层与final norm单次/无carry。
+实际479与383/384相同token下前两答案logits/argmax及未来因果性、全部训练role严格重载/冻结漂移/坏库存/dtype/finite/tied拒绝通过；实际loader零初始化适配器覆盖非零训练值通过，官方资产/CUDA明确为CPU夹具。
+真实本地release tokenizer验证公共EOS/右截断/PAD；真实24s双声道16k→mono32k中心20、短右补零、六项同实际输入指纹和一次音频编码通过。
+六项完整1000runner原始预测/完整分母、各模型各任务13题中断补987/坏完整行/冲突进度/错身份拒绝为明确模型/音频/parquet夹具；真实Git object及外层依赖篡改拒绝、真实Bash六任务/空格参数/4090资源/CPU失败不提交/单vc失败继续通过，vc仅模拟。
+Torch2.9CPU/Transformers4.54.1/torchaudio2.9CPU；沙箱依赖/Bash signal pipe受限后明确获准沙箱外离线检查，未用native扩展适配仅测试进程，生产环境不改。
+Python3.10/Bash入口与README命令/whitespace/Git同步可见性/既有tracked源码SHA及原RM全部字节保持核验；报告audit_reports/mizar_s3_residual_gate_eval_validation.json，README/sync_files/reference_dependencies给本地同步、六条单项提交及all批量命令。
+本地Windows仅改核心代码经GitHub中转；未自动commit/push、远程提交GPU或读取生产三checkpoint/音频；CPU结果不代表生产459tensor/CUDA/4090显存吞吐或正式分数通过。
+
+以下原RM全部字节完整保留。
+
+<!-- mizar_s3_residual_gate_eval_original_rm -->
 ## 2026-11-29：隔离S3 L21～25总共三遍＋可训练L26，独立残差门控和次数偏置
 
 按用户修正并确认的计划，从 mizar_s3_l11_14x3_residual_gate 完整复制隔离 mizar_s3_l21_25x3_residual_gate，新增 run_mizar_s3_l21_25x3_residual_gate_5090.sh。

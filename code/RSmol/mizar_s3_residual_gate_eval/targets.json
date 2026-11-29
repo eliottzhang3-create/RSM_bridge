@@ -1,0 +1,5 @@
+{
+  "l11_14x3": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/mizar_s3_l11_14x3_residual_gate_2epochs_gbs128_5090/formal_20261129_000311502360580/formal/checkpoints/model--step-4264.ckpt",
+  "l17_20x3": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/mizar_s3_l17_20x3_residual_gate_2epochs_gbs128_5090/formal_20261129_004314236065729/formal/checkpoints/model--step-4264.ckpt",
+  "l21_25x3": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/mizar_s3_l21_25x3_residual_gate_2epochs_gbs128_5090/formal_20261129_004333523961568/formal/checkpoints/model--step-4264.ckpt"
+}

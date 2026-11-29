@@ -1,0 +1,53 @@
+{
+  "validation_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 17,
+      "passed": 17,
+      "skipped": [],
+      "failures": [],
+      "seconds": 55.76363129999663
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 17,
+    "passed": 17,
+    "skipped": [],
+    "failures": [],
+    "seconds": 55.76363129999663
+  },
+  "status": "PASS_LOCAL_CPU",
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.9.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu"
+  },
+  "remote_checkpoint_loading": "NOT_RUN",
+  "cuda": "NOT_RUN",
+  "job_submission": "MOCK_ONLY",
+  "fixtures": "Full-size runners use explicit model/audio/parquet fixtures; native Llama and SoundFile tests are real CPU.",
+  "shell_syntax": {
+    "status": "PASS",
+    "entrypoints": 2,
+    "readme_blocks": 4
+  },
+  "environment_notes": [
+    "Sandbox denied reading existing torchaudio; offline CPU tests used explicit approval outside sandbox. No network/GPU jobs.",
+    "Git Bash signal pipe denied by sandbox; syntax checks used explicit offline approval.",
+    "Unused torchaudio native extension disabled only during test-process import; production environment unchanged.",
+    "Actual local release tokenizer, actual small 30-layer route models and real SoundFile transformations tested. Full1000 workflow uses explicit model/audio/parquet fixtures; vc mocked."
+  ],
+  "packaging": {
+    "status": "PASS",
+    "existing_tracked_files_checked": 4469,
+    "existing_tracked_files_changed": [],
+    "original_rm_bytes_preserved": 675316,
+    "sync_files": 27,
+    "reference_dependencies": 115,
+    "python310": "PASS",
+    "whitespace": "PASS",
+    "git_visibility": "PASS"
+  }
+}
