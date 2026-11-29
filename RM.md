@@ -1,3 +1,22 @@
+## 2026-11-29：交付Samsone四类内部分析，原生answer字母／无题面EOT／BF16／8×3090
+
+用户确认完整MMAU/MMAR生成评测均已顺利完成，现明确授权实现内部分析：原生Samsone输入、answer: 后裸小写字母likelihood、不追加<|endoftext|>、BF16加载和前向、全部8卡3090。新增隔离code/RSmol/samsone_analysis/与八个run_samsone_*_8gpu_3090.sh；沿用成功的samsone_stage1构造/音频入口，既有Mizar、第一阶段和完整Samsone评测文件保持原样。
+
+完整checkpoint严格加载Whisper/projector/LM/学习SEP，CPU FP32逐值校验后全参数BF16驻留/前向，无AMP、TF32off/eval/seed1234。SoundFile+torchaudio16k、重采样后mono、首30秒或右补零480000、原Whisper/50audio tokens保持；无TorchCodec/FFmpeg或Mizar32k/fixed20。截取公开原生调用传入HF generate的实际prefix/mask，保留SEP@0、audio@1:51、SEP@51、动态text@52:；分析prefix前向关闭KV，逐rank比较cache prefill完全相同。原完整题面经原生规范化精确追加 answer: ，不复用旧Mizar token IDs/PAD17/prompt256。MCQ裸小写字母，ReasonAQA原yes/no类保留yes/no；完整34111词表FP32 log_softmax后FP64 exp，不在候选内重归一化。
+
+CKA复用原冻结100题ID/顺序/音频引用，各四数据集25题，全部30层raw post-block/最终norm之前；audio_mean严格排除SEP，valid_text_mean包括answer cue，answer_readout末位置。合并三个[30,100,576] FP32数组再CPU FP64计算standard/debiased及100次置换null，原metrics逐字节复制，不平均分卡CKA，允许负debiased值。
+单层各MMAU/MMAR1000题，baseline+分别跳过2..29，共58000评分；三层各1000，baseline+[6,7,8]..[25,26,27]共42000评分。保持物理层ID/RoPE、全部token h_out=h_in，独立条件不累积删除，逐条件同步；对照全30层执行后替换目标输出为输入，并验证baseline精确恢复。
+
+Tracing读取原ReasonAQA prepared固定5000池，用Samsone新筛clean正确/静音错误/Pclean>Psilence，按Random(1234)全局打乱顺序取前500，再原池排序；不足500保留INSUFFICIENT_QUALIFYING证据不补抽。MMAU/MMAR各筛完整1000，追踪全部合格题，零题NO_QUALIFYING。保留原MMAU 331/230/439三组及MMAR43/404/412/141，空选项null保留索引，原未映射GT计入1000分母但不入tracing。
+静音由480000零样本经过同一原生frontend/encoder/projector，只替换50audio位置，SEP/文本不变。保存合格题全部[30,T_i,576]原始BF16文本状态，各层从原静音独立完整前向后仅恢复该层文本输出。逐题RR不加epsilon/不clip，均值/中位/分位/2000按题bootstrap95%CI/分组/小gap敏感性/负值与>1计数。capture、layer0、layer30、重复capture等精确对照；每个已选题layer30全词表raw logits与clean逐值相同，派生exp仅容许8ULP。
+
+每任务独立pdgpu-3090/8GPU/64CPU/256G/1node，原镜像/mellow_c8204d8，先环境与输入预检，GPU节点严格加载模型。BF16 prefix/状态、逐rank sealed逐题journal和输出身份隔离；同命令补余下行，partial尾先备份，坏完整行/进度超出持久行/错分片/缓存/输出身份冲突拒绝。SHA仅用于本实验续跑配对，无旧训练源码准入门槛。CSV/JSONL/NPZ/row_map完整交付，matplotlib可用时PNG+SVG，缺失时明确UNAVAILABLE并保留数值。README给八项提交/预览/筛选后续跑/绘图/输出路径，sync_files列102项含实际依赖与native配置。
+
+最终本地49/49 CPU回归通过无skip：原29项继续通过，新增真实BF16小30层Llama eager/SDPA全28单层及20三层参考/恢复、原生prefix、raw CKA三视图/全100合并/六矩阵、静音与30层patch、真实完整词表/裸字母和yesno IDs、固定池/筛选/原分母/统计/缓存/坏行/partial/进度/真实Bash八入口。八个新CPU进程用真实Gloo执行生产worker循环，1000题筛选、3题30层patch、空rank及完整重跑均通过；模型/CUDA操作为明确夹具。
+中间失败包括Windows Bash路径转换、零输入特征夹具假设、缺matplotlib的测试预期/NPZ句柄、Windows torchrun无libuv及审计读旧中文需UTF8；均修正测试/记录边界，失败历史保留。Windows八进程测试直接配置rank env，不修改生产Linux torchrun；本地无matplotlib，真实图像尚未验收，数值和UNAVAILABLE路径已通过。17份Python3.10语法、9个Bash入口语法及102项同步清单存在/Git未忽略检查完成。
+
+本地Windows代码经GitHub中转；未自动commit/push、安装依赖、读取远程生产权重/数据或提交GPU。生产checkpoint/CUDA BF16/八卡3090真实实验尚待用户同步后提交确认，不将本地夹具PASS当作远程实验PASS。以下原RM全部字节保留。
+
 ## 2026-11-29：交付Samsone-134M完整MMAU test-mini/MMAR各1000题评测
 
 用户报告第一阶段INFERENCE_ONLY_PASS后，明确要求修改代码并交付完整两项评测。新增隔离code/RSmol/samsone_eval/与run_samsone_eval_4090.sh；复用已验证的samsone_stage1.runtime/environment/audio与随包Whisper配置，第一阶段及既有Mizar代码逐字节保持。

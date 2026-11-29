@@ -1,0 +1,72 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 45,
+      "skipped": 0,
+      "seconds": 93.7933411999984,
+      "failures": [
+        {
+          "test": "test_real_bash_all_eight_entrypoints_and_vc_quoted_arguments (test_samsone_analysis.InfrastructureTests.test_real_bash_all_eight_entrypoints_and_vc_quoted_arguments)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_analysis.py\", line 223, in test_real_bash_all_eight_entrypoints_and_vc_quoted_arguments\n    self.assertIn('/space dir/output',shlex.split(cmd[-1]));self.assertLess(len(cmd[cmd.index('-j')+1]),60)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '/space dir/output' not found in ['bash', 'samsone_analysis/run.sh', 'evaluate', '--method', 'ablation', '--task', 'mmar', '--checkpoint', 'C:\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\models\\\\Samsone\\\\samsone_134m_model_bf16.ckpt', '--text-model-dir', '\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\models\\\\SmolLM2', '--whisper-dir', 'C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\code\\\\RSmol\\\\samsone_stage1\\\\assets\\\\whisper-tiny', '--source-manifest', 'C:\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\data\\\\mizar_mmar1000_letters_eot_v1\\\\manifest.json', '--manifest', 'C:\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\data\\\\samsone_ablation_mmar_native_bf16_8gpu3090_v1\\\\manifest.json', '--output-dir', 'C:\\\\Program Files\\\\Git\\\\space dir\\\\output', '--stage', 'all', '--permutation-repeats', '100']\n"
+        },
+        {
+          "test": "test_silence_raw_state_layer0_layer30_and_all_patches (test_samsone_analysis.NativeTests.test_silence_raw_state_layer0_layer30_and_all_patches)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_analysis.py\", line 100, in test_silence_raw_state_layer0_layer30_and_all_patches\n    self.assertTrue(bool((silence['prefix'][:,1:51]!=0).any())) # learned projector bias survives silence\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 45,
+      "skipped": 0,
+      "seconds": 89.79405209999823,
+      "failures": []
+    },
+    {
+      "status": "FAILED",
+      "tests": 47,
+      "skipped": 0,
+      "seconds": 104.67914359999122,
+      "failures": [
+        {
+          "test": "test_cka_real_global_merge_outputs_six_matrices_and_plots (test_samsone_analysis.InfrastructureTests.test_cka_real_global_merge_outputs_six_matrices_and_plots)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_analysis.py\", line 299, in test_cka_real_global_merge_outputs_six_matrices_and_plots\n    plots=render(directory,'cka');self.assertEqual(plots['status'],'PASS');self.assertEqual(len(plots['files']),14)\n                                  ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'UNAVAILABLE' != 'PASS'\n- UNAVAILABLE\n+ PASS\n\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"C:\\Program Files\\Python313\\Lib\\shutil.py\", line 625, in _rmtree_unsafe\n    os.unlink(fullname)\n    ~~~~~~~~~^^^^^^^^^^\nPermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmpwy2j624d\\\\cka_matrices.npz'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_analysis.py\", line 284, in test_cka_real_global_merge_outputs_six_matrices_and_plots\n    with tempfile.TemporaryDirectory() as temp:\n         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"C:\\Program Files\\Python313\\Lib\\tempfile.py\", line 950, in __exit__\n    self.cleanup()\n    ~~~~~~~~~~~~^^\n  File \"C:\\Program Files\\Python313\\Lib\\tempfile.py\", line 954, in cleanup\n    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\tempfile.py\", line 934, in _rmtree\n    _shutil.rmtree(name, onexc=onexc)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\shutil.py\", line 790, in rmtree\n    return _rmtree_unsafe(path, onexc)\n  File \"C:\\Program Files\\Python313\\Lib\\shutil.py\", line 629, in _rmtree_unsafe\n    onexc(os.unlink, fullname, err)\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\tempfile.py\", line 909, in onexc\n    _os.unlink(path)\n    ~~~~~~~~~~^^^^^^\nPermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmpwy2j624d\\\\cka_matrices.npz'\n"
+        },
+        {
+          "test": "test_tracing_complete30_layers_outputs_unclipped_rr_and_rowmap (test_samsone_analysis.InfrastructureTests.test_tracing_complete30_layers_outputs_unclipped_rr_and_rowmap)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_analysis.py\", line 281, in test_tracing_complete30_layers_outputs_unclipped_rr_and_rowmap\n    plots=render(directory,'tracing');self.assertEqual(plots['status'],'PASS');self.assertEqual(len(plots['files']),6)\n                                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'UNAVAILABLE' != 'PASS'\n- UNAVAILABLE\n+ PASS\n\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 49,
+      "skipped": 0,
+      "seconds": 128.16838180000195,
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 49,
+    "skipped": 0,
+    "seconds": 128.16838180000195,
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "fixtures": "Real CPU BF16 30-block width16 Llama eager/SDPA with original AudioLM/projector/prefix/public API; tiny encoder/features/tokenizer in model tests. Real full official tokenizer in cohort tests. Full1000 counts/group records are synthetic. Eight fresh CPU processes execute production worker loops and real Gloo collectives with explicit model/CUDA fixtures. Windows launch uses rank env directly because elastic TCPStore lacks libuv; production Linux torchrun remains unchanged. Eight-GPU execution requires remote validation.",
+  "test_only_audio_extension_adapter": true,
+  "syntax_python310_files": 17,
+  "intermediate_followup": "An initial eight-process test invocation failed in Windows torchrun elastic rendezvous before worker startup: Torch built without libuv. Audit writer also needed explicit UTF-8 when reading prior Chinese failure text. Both test harness issues were corrected; production code unchanged by these corrections.",
+  "matplotlib": "not installed locally; numeric preservation and UNAVAILABLE reporting exercised, actual matplotlib figures require environment with matplotlib"
+}
