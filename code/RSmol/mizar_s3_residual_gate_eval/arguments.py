@@ -1,7 +1,7 @@
 """Resolve the explicit step4264 checkpoint and original MMAU/MMAR assets."""
 import argparse
 from pathlib import Path
-from .registry import (REMOTE,MODEL_DIR,ROUTES,SOURCE_CACHE,OUTPUT_NAMESPACE,
+from .registry import (REMOTE,MODEL_DIR,ROUTES,OUTPUT_NAMESPACE,
                        TRAINING_GEOMETRY,EXPECTED_STEP,targets)
 from .sources import route_root
 
@@ -14,8 +14,6 @@ def parse_args(mode='benchmark',argv=None):
     p.add_argument('--checkpoint',type=Path)
     p.add_argument('--runtime-config',type=Path)
     p.add_argument('--model-dir',type=Path,default=MODEL_DIR)
-    p.add_argument('--source-revision')
-    p.add_argument('--sources-cache',type=Path,default=SOURCE_CACHE)
     p.add_argument('--output-dir',type=Path)
     p.add_argument('--check-args',action='store_true')
     p.add_argument('--parquet-batch-size',type=int,default=8)
@@ -31,7 +29,7 @@ def parse_args(mode='benchmark',argv=None):
         p.error('noncanonical checkpoint requires --runtime-config and --output-dir')
     a.runtime_config=a.runtime_config or a.run_root/'formal/runtime.json'
     a.expected_step,a.expected_geometry=EXPECTED_STEP,TRAINING_GEOMETRY
-    a.route_root=route_root(a.eval_variant,a.sources_cache)
+    a.route_root=route_root(a.eval_variant)
     a.output_dir=a.output_dir or a.run_root/'eval'/OUTPUT_NAMESPACE/a.benchmark/a.checkpoint.stem
     if a.parquet_batch_size<=0:p.error('parquet batch size must be positive')
     mmau=a.benchmark=='mmau'

@@ -266,7 +266,7 @@ def _identity(args: argparse.Namespace, scorer_key: str) -> dict[str, Any]:
         "benchmark": args.benchmark, "model_dir": str(args.model_dir), "checkpoint": str(args.checkpoint),
         "eval_variant": args.eval_variant,
         "training_route": runtime_adapter.variant_spec(args.eval_variant)["route"],
-        "source_revision": runtime_adapter.variant_spec(args.eval_variant)["revision"],
+        "source_revision": "current_checkout", "training_sha_gate": False,
         "checkpoint_size": args.checkpoint.stat().st_size,
         "checkpoint_mtime_ns": args.checkpoint.stat().st_mtime_ns,
         "checkpoint_sha256": runtime_adapter.sha256_file(args.checkpoint),
@@ -278,7 +278,7 @@ def _identity(args: argparse.Namespace, scorer_key: str) -> dict[str, Any]:
         "parquet_sha256": runtime_adapter.sha256_file(args.parquet) if args.parquet else None,
         "audio_root": str(args.audio_root), "evaluation_script": str(args.evaluation_script),
         "evaluation_sha256": runtime_adapter.sha256_file(args.evaluation_script),
-        "evaluation_code": runtime_adapter.evaluation_sources(),
+        "evaluation_code": runtime_adapter.evaluation_sources(args.eval_variant),
         "prediction_key": scorer_key, "generation": runtime_adapter.protocol_for(args.eval_variant),
         "expected_step": args.expected_step,
         "expected_geometry": list(args.expected_geometry),
@@ -320,7 +320,7 @@ def validate_progress(args, records):
 
 
 def _validate_input_paths(args: argparse.Namespace) -> None:
-    runtime_adapter.sources.prepare(args.eval_variant,args.sources_cache,args.source_revision)
+    runtime_adapter.sources.prepare(args.eval_variant)
     required = [
         (args.checkpoint, "checkpoint"),
         *(([(args.runtime_config, "runtime config")] if args.runtime_config else [])),

@@ -1,4 +1,4 @@
-"""Exact six-job binding, route admission, pinned source and protocol isolation."""
+"""Six-job binding, direct checkpoint loading and unchanged evaluation protocol."""
 import ast
 import contextlib
 import copy
@@ -60,13 +60,13 @@ class AdmissionTests(unittest.TestCase):
             for field,value in [('route_variant','old'),('total_step',2132),('num_epochs',.5),('epoch',1),('next_optimizer_step',2132)]:
                 bad=copy.deepcopy(saved);bad[field]=value
                 with self.assertRaises(ValueError):runtime.validate_checkpoint(bad,config,target)
-            for field,value in [('code_sha256','bad'),('recurrence_passes',4),('schedule',list(range(30))),
+            for field,value in [('recurrence_passes',4),('schedule',list(range(30))),
                     ('gated_update',{'independent_repeats':[2]}),('loop_bias',{'shape':[3,576]}),
-                    ('audio_injection',True),('prompt_eos',True),('answer_tokens',300),('added_parameters',0)]:
+                    ('audio_injection',True),('answer_tokens',300),('added_parameters',0)]:
                 bad=copy.deepcopy(saved);bad['contract'][field]=value;cfg=copy.deepcopy(config)
                 cfg['contract']=bad['contract'];cfg['contract_sha256']=bad['contract_sha256']=c.digest(bad['contract'])
                 with self.assertRaises(ValueError):runtime.validate_checkpoint(bad,cfg,target)
-            for field in ('state_dict','source_rows','dataset_selection'):
+            for field in ('state_dict',):
                 bad=copy.deepcopy(saved)
                 if field=='state_dict':bad[field].pop('0')
                 else:bad['contract'][field]={}
@@ -101,18 +101,36 @@ class AdmissionTests(unittest.TestCase):
                 self.assertEqual(submit.main(['all','--preflight-only','--submission-report',str(root/'cpu.json')]),0)
                 self.assertEqual(check.call_count,3);vc.assert_not_called()
 
-    def test_real_pinned_git_snapshot_transitive_digest_and_tamper(self):
-        with tempfile.TemporaryDirectory() as temp:
-            cache=Path(temp)
-            for target in registry.ROUTES:
-                route=sources.prepare(target,cache);snapshot=sources.snapshot_root(target,cache)
+    def test_direct_model_route_without_git_history_or_training_sha(self):
+        for target in registry.ROUTES:
+            with patch.object(subprocess,'check_output',side_effect=AssertionError('evaluation must not need Git objects')):
+                route=sources.prepare(target)
+                self.assertEqual(route,ROOT/'code/RSmol'/registry.ROUTES[target]['source_relative'])
                 self.assertEqual(sources.verify(target,route),route)
-                self.assertEqual(sources.load_contract(target,cache).code_digest(),sources.profile(target)['code_sha256'])
-                self.assertEqual(sources.profile(target)['revision'],'c5c81ed945547bf564c510939feb2a6f58d672c2')
-                if target=='l11_14x3':self.assertTrue((snapshot/'code/RSmol/run_mizar_l9_12x3_strong_reason_5090.sh').is_file())
-                outer=snapshot/'code/RSmol'/('run_'+registry.ROUTES[target]['source_relative']+'_5090.sh')
-                outer.write_text(outer.read_text()+'\n# altered\n')
-                with self.assertRaises(ValueError):sources.prepare(target,cache)
+            with self.assertRaises(ValueError):sources.verify(target,ROOT/'code/RSmol')
+
+    def test_remote_sha_mismatch_and_missing_digests_do_not_block_preflight_all_models(self):
+        import torch
+        with tempfile.TemporaryDirectory() as temp:
+            for target in registry.ROUTES:
+                saved,config,c=synthetic(target)
+                saved['contract']['code_sha256']='remote-training-sha-different-from-local'
+                saved.pop('contract_sha256',None);saved.pop('frozen_sha256',None)
+                config['contract']=saved['contract'];config['contract_sha256']='different record only'
+                path=Path(temp)/target/'formal/checkpoints/model--step-4264.ckpt';path.parent.mkdir(parents=True)
+                torch.save(saved,path);(path.parent.parent/'runtime.json').write_text(json.dumps(config))
+                args=arguments.parse_args(argv=['--eval-variant',target,'--benchmark','mmau','--checkpoint',str(path)])
+                result=preflight.check(args)
+                self.assertEqual(result['status'],'READY_FOR_GPU');self.assertFalse(result['training_sha_gate'])
+                saved['contract'].pop('code_sha256');config['contract']=saved['contract']
+                torch.save(saved,path);(path.parent.parent/'runtime.json').write_text(json.dumps(config))
+                self.assertEqual(preflight.check(args)['status'],'READY_FOR_GPU')
+
+    def test_checkpoint_runtime_model_content_mismatch_still_rejected(self):
+        for target in registry.ROUTES:
+            saved,config,_=synthetic(target);config=copy.deepcopy(config)
+            config['contract']['schedule']=list(range(30))
+            with self.assertRaises(ValueError):runtime.validate_checkpoint(saved,config,target)
 
     def test_real_bash_wrapper_all_six_and_single_with_spaces(self):
         bash='C:/Program Files/Git/bin/bash.exe' if sys.platform=='win32' else '/bin/bash'

@@ -10,7 +10,8 @@ def check(args):
     result = dict(status='READY_FOR_GPU',target=args.eval_variant,checkpoint=str(args.checkpoint),
         checkpoint_step=saved['total_step'],total_steps=c['geometry']['total_steps'],
         training_rows=c['geometry']['rows'],checkpoint_epoch=saved['epoch'],next_optimizer_step=saved['next_optimizer_step'],
-        training_code_sha256=c['code_sha256'],contract_sha256=saved['contract_sha256'],
-        scope='CPU header/runtime/source; tensor values and CUDA pending')
+        training_code_sha256_recorded=c.get('code_sha256'),contract_sha256_recorded=saved.get('contract_sha256'),
+        training_sha_gate=False,source_root=str(args.route_root),
+        scope='CPU checkpoint/runtime/architecture; tensor values and CUDA pending')
     vars(args).pop('_checkpoint_payload',None)
     return result

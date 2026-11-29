@@ -7,7 +7,7 @@ import shlex
 import subprocess
 from datetime import datetime
 from pathlib import Path
-from .registry import ROOT,ROUTES,BENCHMARKS,SOURCE_CACHE
+from .registry import ROOT,ROUTES,BENCHMARKS
 from . import arguments,preflight
 from mizar_s1_ced_reasonaqa5000_eval import storage
 
@@ -16,9 +16,8 @@ def parse_args(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('target',nargs='?',default='all',choices=('all',*ROUTES))
     p.add_argument('benchmark',nargs='?',default='all',choices=('all',*BENCHMARKS))
-    for name in ('checkpoint','runtime-config','model-dir','output-root','sources-cache','submission-report'):
-        p.add_argument('--'+name,type=Path,default=SOURCE_CACHE if name=='sources-cache' else None)
-    p.add_argument('--source-revision')
+    for name in ('checkpoint','runtime-config','model-dir','output-root','submission-report'):
+        p.add_argument('--'+name,type=Path)
     p.add_argument('--check-args',action='store_true')
     p.add_argument('--preflight-only',action='store_true')
     a=p.parse_args(argv)
@@ -32,8 +31,8 @@ def planned(args):
     jobs=[]
     for target in ROUTES if args.target=='all' else (args.target,):
         for task in BENCHMARKS if args.benchmark=='all' else (args.benchmark,):
-            argv=['--eval-variant',target,'--benchmark',task,'--sources-cache',str(args.sources_cache)]
-            for name in ('checkpoint','runtime_config','model_dir','source_revision'):
+            argv=['--eval-variant',target,'--benchmark',task]
+            for name in ('checkpoint','runtime_config','model_dir'):
                 value=getattr(args,name)
                 if value is not None:argv+=['--'+name.replace('_','-'),str(value)]
             if args.output_root:argv+=['--output-dir',str(args.output_root/target/task/'model--step-4264')]

@@ -104,7 +104,7 @@ class NativeTests(unittest.TestCase):
             model,modules=native(target);c=modules['contract'];saved=state_fixture(model,modules)
             runtime.validate_model_state(model,saved,c);model.load_state_dict(saved['state_dict'],strict=True)
             self.assertTrue(all(torch.equal(t,model.state_dict()[n]) for n,t in saved['state_dict'].items()))
-            for kind in ('missing','extra','shape','dtype','nan','frozen','digest','tied'):
+            for kind in ('missing','extra','shape','dtype','nan','frozen','tied'):
                 bad=copy.deepcopy(saved);name='audio_encoder.map.weight'
                 if kind=='missing':bad['state_dict'].pop('caption_decoder.lm.model.repeat_gates.1.linear.bias')
                 elif kind=='extra':bad['state_dict']['audio_gate.weight']=torch.zeros(1)
@@ -112,7 +112,6 @@ class NativeTests(unittest.TestCase):
                 elif kind=='dtype':bad['state_dict'][name]=bad['state_dict'][name].double()
                 elif kind=='nan':bad['state_dict'][name].view(-1)[0]=float('nan')
                 elif kind=='frozen':bad['state_dict'][name].add_(1)
-                elif kind=='digest':bad['frozen_sha256']='bad'
                 else:bad['state_dict']['caption_decoder.lm.lm_head.weight'].add_(1)
                 with self.assertRaises(ValueError):runtime.validate_model_state(model,bad,c)
 
@@ -133,7 +132,7 @@ class NativeTests(unittest.TestCase):
             proxy.cuda=types.SimpleNamespace(is_available=lambda:True,manual_seed_all=lambda *a:None,set_device=lambda *a:None,get_device_name=lambda *a:'CPU CUDA fixture')
             validate=modules['model'].validate_trainability
             with patch.dict(sys.modules,{'torch':proxy}),patch.object(runtime,'read_checkpoint',return_value=saved), \
-                 patch.object(sources,'import_training',return_value=modules),patch.object(modules['assets'],'audit_bundle',return_value={'fixture':True}), \
+                 patch.object(sources,'import_training',return_value=modules),patch.object(runtime,'audit_asset_presence',return_value={'fixture':True}), \
                  patch.object(modules['model'],'load_official',return_value=model), \
                  patch.object(modules['model'],'validate_trainability',side_effect=lambda m:validate(m,production=False)), \
                  patch.object(c,'validate_tokenizer_contract',return_value={'fixture':True}), \

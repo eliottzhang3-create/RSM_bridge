@@ -7,15 +7,36 @@
       "skipped": [],
       "failures": [],
       "seconds": 55.76363129999663
+    },
+    {
+      "status": "FAILED",
+      "tests": 19,
+      "passed": 18,
+      "skipped": [],
+      "failures": [
+        {
+          "test": "test_final_two_epoch_contract_accepted_model_only_bad_and_cross_route_refused (test_mizar_s3_residual_gate_eval.AdmissionTests.test_final_two_epoch_contract_accepted_model_only_bad_and_cross_route_refused)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_mizar_s3_residual_gate_eval.py\", line 68, in test_final_two_epoch_contract_accepted_model_only_bad_and_cross_route_refused\n    with self.assertRaises(ValueError):runtime.validate_checkpoint(bad,cfg,target)\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n"
+        }
+      ],
+      "seconds": 28.39187479999964
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 19,
+      "passed": 19,
+      "skipped": [],
+      "failures": [],
+      "seconds": 25.80149789999996
     }
   ],
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 17,
-    "passed": 17,
+    "tests": 19,
+    "passed": 19,
     "skipped": [],
     "failures": [],
-    "seconds": 55.76363129999663
+    "seconds": 25.80149789999996
   },
   "status": "PASS_LOCAL_CPU",
   "versions": {
@@ -39,15 +60,48 @@
     "Unused torchaudio native extension disabled only during test-process import; production environment unchanged.",
     "Actual local release tokenizer, actual small 30-layer route models and real SoundFile transformations tested. Full1000 workflow uses explicit model/audio/parquet fixtures; vc mocked."
   ],
-  "packaging": {
-    "status": "PASS",
-    "existing_tracked_files_checked": 4469,
-    "existing_tracked_files_changed": [],
-    "original_rm_bytes_preserved": 675316,
-    "sync_files": 27,
-    "reference_dependencies": 115,
-    "python310": "PASS",
-    "whitespace": "PASS",
-    "git_visibility": "PASS"
+  "packaging_history": [
+    {
+      "status": "PASS",
+      "existing_tracked_files_checked": 4469,
+      "existing_tracked_files_changed": [],
+      "original_rm_bytes_preserved": 675316,
+      "sync_files": 27,
+      "reference_dependencies": 115,
+      "python310": "PASS",
+      "whitespace": "PASS",
+      "git_visibility": "PASS"
+    }
+  ],
+  "workflow": "direct_checkpoint_no_training_sha_gate",
+  "reported_remote_failure": {
+    "target": "l11_14x3",
+    "benchmark": "mmau",
+    "vc_attempted": false,
+    "error": "checkpoint training source differs from registered source",
+    "actual_remote_sha": "NOT_PROVIDED; user requested no SHA gate"
+  },
+  "source_sha_gate_fix": {
+    "status": "PASS_LOCAL_CPU",
+    "training_sha_gate": false,
+    "git_history_required": false,
+    "remote_checkpoint_loading": "NOT_RUN",
+    "numerical_protocol": "unchanged AST checked in CPU suite",
+    "scripts_and_readme_bash": "byte-for-byte unchanged; real Bash CLI tests pass",
+    "scope": [
+      "RM.md",
+      "audit_reports/mizar_s3_residual_gate_eval_validation.json",
+      "code/RSmol/mizar_s3_residual_gate_eval/README.md",
+      "code/RSmol/mizar_s3_residual_gate_eval/arguments.py",
+      "code/RSmol/mizar_s3_residual_gate_eval/benchmark.py",
+      "code/RSmol/mizar_s3_residual_gate_eval/preflight.py",
+      "code/RSmol/mizar_s3_residual_gate_eval/registry.py",
+      "code/RSmol/mizar_s3_residual_gate_eval/runtime.py",
+      "code/RSmol/mizar_s3_residual_gate_eval/sources.py",
+      "code/RSmol/mizar_s3_residual_gate_eval/submit.py",
+      "tests/test_mizar_s3_residual_gate_eval.py",
+      "tests/test_mizar_s3_residual_gate_eval_tensors.py"
+    ],
+    "original_rm_bytes_preserved": 680845
   }
 }

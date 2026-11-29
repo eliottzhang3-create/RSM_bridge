@@ -41,17 +41,16 @@ Hnext = X + sigmoid(Linear_r(RMSNorm(X))) * (F(X) - X)
 
 ## 合同、源码及权重恢复
 
-自动使用同run `formal/runtime.json`。CPU核验各自schema/formal/route、完整合同SHA、训练代码SHA、S3八来源与选择seal：272796行、两完整epochs、8×4×4、每轮2132／总4264、最终游标`(2,0)`。
-使用各自原 `semantic_contract` 重建预期语义，严格核验模型／gate／bias／训练层／分组LR等配方，拒绝其它路线或旧S3半轮合同。
+自动使用同run `formal/runtime.json`。CPU核验schema/formal/route、checkpoint与runtime的合同内容、模型层轨迹／gate／bias／训练层／输入布局、8×4×4、每轮2132／总4264、最终游标`(2,0)`，拒绝其它架构或旧S3半轮模型。
+**按用户要求，训练源码SHA、合同SHA、冻结摘要和官方资产文件SHA均不作为评测门槛。** 原记录值仅供报告追溯，不要求与本地值匹配，也不要求用户提供SHA。
 只恢复模型，允许已完成checkpoint评测，不创建／恢复optimizer、scheduler或训练RNG，也不重新prepare训练manifest。
 
-`source_manifest.json` 固定Git `c5c81ed945547bf564c510939feb2a6f58d672c2`，保留各路线完整 `code_digest` 依赖：训练Python／Shell／release manifest、外层入口和S3数据prepare；L11–14额外包含原L9转发入口。
-三个快照分别39／38／38文件，保留repo目录布局，逐文件SHA、原生code_digest、实际transitive import路径均核验。缓存为 `code/RSmol/log/mizar_s3_residual_gate_eval_sources/<codeSHA>/`。
-远程须保有该Git object；浅克隆缺历史时补齐。`--source-revision`可指定内容完全匹配版本，SHA检查保持。
+模型直接从仓库中对应的 `mizar_s3_l11_14x3_residual_gate`／`mizar_s3_l17_20x3_residual_gate`／`mizar_s3_l21_25x3_residual_gate` 加载；检查实际import路径，不再制作或读取训练源码快照，不调用Git历史。
+`source_manifest.json`保留上版历史记录，当前评测不读取它作为准入条件。旧source cache无需删除。评测代码／输入指纹继续用于续评身份，防止不同结果混写，不与checkpoint训练SHA比较。
 
-GPU核验官方18项release资产，以原loader继承454状态并注册一次适配参数，再strict覆盖459项checkpoint。
+GPU检查原Mizar构造资产存在且非空，以原loader继承454状态并注册一次适配参数，再strict覆盖459项checkpoint。
 覆盖后不再enable_training／enable_adapters，保留训练后的循环层、后接可训练层、两个独立gate与两个bias；检查names／shape／dtype／finite／tied及恢复后逐tensor等值。
-冻结CED、projector、embedding／tied head、其它层和final norm依各自parameter_role与官方逐值／digest一致；训练role不强制回官方值。
+冻结CED、projector、embedding／tied head、其它层和final norm依各自parameter_role与初始化逐tensor相等；不比较保存的摘要，训练role不强制回官方值。
 随后全模型eval／frozen，FP32数值保持。
 
 ## Git同步与六条提交命令
@@ -104,7 +103,7 @@ bash code/RSmol/run_mizar_s3_residual_gate_eval_4090.sh all --preflight-only
 ```
 
 一次调用每模型CPU admission仅一次，失败该模型两项均不vc，其他模型继续；单vc失败继续后项并整体非零。
-READY_FOR_GPU只表示CPU header/runtime/source通过；GPU检查完整资产／tensor／CUDA，SUBMITTED只代表调度提交成功。
+READY_FOR_GPU只表示CPU header/runtime/架构通过；GPU检查完整资产／tensor／CUDA，SUBMITTED只代表调度提交成功。
 保留原 `RSMOL_CONDA_BASE`／`MELLOW_CONDA_BASE` 覆盖。单模型可显式覆盖 `--checkpoint`／`--runtime-config`／`--output-root`，仍只接受step4264及本路线；all不允许单checkpoint/runtime覆盖，非标准目录需同时明确runtime和output。
 
 ## 输出与续评
@@ -128,5 +127,5 @@ READY_FOR_GPU只表示CPU header/runtime/source通过；GPU检查完整资产／
 真实小30层Llama eager／SDPA对三模型验证非零且彼此不同的gate／bias独立残差公式、38／38／40轨迹、后接层单次、final norm一次、无跨forward状态；实际479／383／384前两答案logits／argmax与未来因果性。
 严格加载保留全部训练role，错误state／冻结漂移拒绝；实际loader覆盖零初始化适配器的控制流用明确官方资产／CUDA CPU夹具。
 真实本地release tokenizer验证统一EOS／PAD／截断；真实24s双声道16k音频验证中心20秒、短右补零、六任务同实际输入指纹和每题一次编码。
-六项完整1000题runner、13题中断后补987、raw原样预测／完整分母／坏行拒绝用明确模型／音频／parquet夹具；Git object／外层依赖篡改拒绝、Bash／quoted args真实执行，vc仅模拟。
+六项完整1000题runner、13题中断后补987、raw原样预测／完整分母／坏行拒绝用明确模型／音频／parquet夹具；新增回归覆盖三个模型训练SHA与本地不同或完全缺失仍可CPU准入、无需Git历史、错误架构仍拒绝，Bash／quoted args真实执行，vc仅模拟。
 本地不读取远程三个生产checkpoint／音频，不把CPU测试当CUDA／4090显存速度或正式分数通过。

@@ -1,3 +1,28 @@
+## 2026-11-29：修复residual gate六项评测被训练源码SHA预检全部拦截
+
+用户回传L11–14 MMAU提交FAILED/vc_attempted=false，error为checkpoint training source differs from registered source，并表示六项均未启动。
+已确认失败点为评测器将本地固定training code SHA设成提交前门槛；日志未含远程实际SHA，未独立确认具体文件级差异。先前本地固定快照自洽测试未覆盖此生产差异。
+用户进一步明确要求不要检查SHA，正常按指定checkpoint评测。因此按用户指示直接移除该前置门槛，不再要求提供SHA或恢复Git历史，不采用自动匹配SHA方案。
+
+mizar_s3_residual_gate_eval直接import仓库中三个对应训练模型，不再Git show/源码快照/源文件摘要准入。source_manifest保留历史但执行不读取它；旧source cache不需要删除。
+取消training code SHA/contract SHA/frozen digest/官方资产文件SHA的比较；记录值可不同或缺失，报告training_sha_gate=false。不创建/恢复训练optimizer/scheduler/RNG。
+保留checkpoint与runtime实际内容配对、route/schema/step4264/两轮游标(2,0)、38/38/40层轨迹、gate2/bias2和459 state名称/shape/dtype/finite/tied严格加载。
+官方构造资产只检查存在/非空，原native loader严格454初始化后覆盖459训练状态；冻结部分直接逐tensor与初始化比较，保留两个gate、两个bias及全部训练层，覆盖后不重置适配器。
+模型代码实际import路径仍核对。--source-revision/--sources-cache从本入口移除，常规三模型/六单项/all命令不变。
+
+音频/题面/greedy/scorer数值函数全部保持：中间20秒/短右补零、mono32k/whole CED/每题一次编码、题面空格EOS/prompt256/PAD17/SEP-EOS0/prefix383/logit382、FP32/batch1/seed1234/TF32off/无KV/argmax300/raw原样官方评分。
+评测自身代码/输入/checkpoint指纹继续只用于同一输出续评身份，不与checkpoint训练SHA比较；避免改变模型实现后混写raw。原官方数据/scorer语义审计保持。
+CPU每模型一次预检，失败不vc、其他模型继续；资源4090/1GPU/8CPU/32G/1node及输出目录不变。用户这次vc前失败不需要重训或删除旧缓存。
+
+本地最终19/19 CPU回归通过无skip：新增三模型真实torch.save/load夹具中训练SHA不同或缺失、contract/frozen摘要缺失仍READY_FOR_GPU，无Git对象调用；错误route/架构/runtime仍拒绝。
+原三模型eager/SDPA独立门控公式/38-38-40轨迹、479与383/384答案位置、严格训练值重载/冻结tensor漂移拒绝、真实tokenizer/24s音频/六项输入一致、六项完整1000/13题中断续评/坏行拒绝及真实Bash参数链全部再通过，GPU/权重资产及vc为明确CPU/接口夹具。
+首轮有一条旧负例仍要求拒绝仅训练prompt_eos字段变化，现评测独立固定题面故移除该过时断言；最终全套重跑通过，旧失败记录保留validation_runs。
+README说明当前直接加载和无训练SHA门槛，常规提交命令不变；Python3.10/whitespace/Git diff检查通过，两个Shell入口及README Bash命令逐字节保持，Bash参数链回归通过。
+修改范围仅本评测包/相关两测试/报告/RM；原三训练路线/其他评测保持，原RM全部字节保留。未自动commit/push或远程提交GPU，实际生产权重/CUDA仍由远程运行验证。
+
+以下原RM全部字节保留。
+
+<!-- mizar_s3_residual_gate_eval_no_sha_original_rm -->
 ## 2026-11-29：三个S3 residual gate最终step4264的MMAU/MMAR六项统一评测
 
 按用户批准计划新增隔离 code/RSmol/mizar_s3_residual_gate_eval/ 与 run_mizar_s3_residual_gate_eval_4090.sh，三模型各MMAU test-mini1000/MMAR1000共6项。

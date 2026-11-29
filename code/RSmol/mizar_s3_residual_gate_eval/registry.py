@@ -24,7 +24,7 @@ for name,start,width in (('l11_14x3',10,4),('l17_20x3',16,4),('l21_25x3',20,5)):
 def variant_spec(variant):
     if variant not in ROUTES:raise ValueError('unsupported S3 residual-gate model: '+str(variant))
     result=dict(ROUTES[variant])
-    result['revision']=json.loads((PACKAGE/'source_manifest.json').read_text(encoding='utf-8'))[variant]['revision']
+    result['revision']='current_checkout'
     return result
 
 

@@ -20,11 +20,12 @@ PROTOCOL = copy.deepcopy(reference.PROTOCOL)
 sha256_file = reference.sha256_file
 
 
-def evaluation_sources():
+def evaluation_sources(eval_variant=None):
     files = set(PACKAGE.glob('*.py')) | set(PACKAGE.glob('*.sh')) | set(PACKAGE.glob('*.json'))
     files.add(ROOT/'run_mizar_s3_residual_gate_eval_4090.sh')
     files.add(ROOT/'mizar_s1_ced_mmsu_eval/storage.py')
     files.add(ROOT/'mizar_s1_ced_reasonaqa5000_eval/storage.py')
+    if eval_variant is not None:files.update(sources.route_root(eval_variant).rglob('*.py'))
     for name in ('mizar_s1_ced_eval_runtime.py','evaluate_mmau_test_mini_5_10x2_5_mesh_mellow.py',
                  'evaluate_mmar_5_10x2_5_mesh_mellow.py'):
         files.add(ROOT/'scripts'/name)
@@ -33,7 +34,7 @@ def evaluation_sources():
 
 
 def read_checkpoint(args):
-    sources.prepare(args.eval_variant,args.sources_cache,args.source_revision)
+    args.route_root=sources.prepare(args.eval_variant)
     stat = args.checkpoint.stat()
     runtime_before = args.runtime_config.stat()
     signature = (stat.st_size,stat.st_mtime_ns,runtime_before.st_size,runtime_before.st_mtime_ns)
@@ -48,8 +49,7 @@ def read_checkpoint(args):
     if signature != (after.st_size,after.st_mtime_ns,runtime_after.st_size,runtime_after.st_mtime_ns):
         raise ValueError('checkpoint changed during read')
     config = json.loads(args.runtime_config.read_text(encoding='utf-8'))
-    validate_checkpoint(saved,config,args.eval_variant,args.expected_step,
-        sources.load_contract(args.eval_variant,args.sources_cache,args.source_revision))
+    validate_checkpoint(saved,config,args.eval_variant,args.expected_step)
     runtime_after = args.runtime_config.stat()
     if signature[2:] != (runtime_after.st_size,runtime_after.st_mtime_ns):
         raise ValueError('runtime changed during contract read')
@@ -63,35 +63,28 @@ def validate_checkpoint(saved,config,target,expected_step=None,registered=None):
     if not isinstance(saved,dict) or not isinstance(saved.get('contract'),dict):
         raise ValueError('expected full formal checkpoint mapping')
     c = saved['contract']
-    from mizar_s1_ced_reasonaqa5000_eval.storage import object_sha
-    sha = object_sha(c)
     if (saved.get('schema_version') != 1 or saved.get('mode') != 'formal'
             or saved.get('route_variant') != spec['route'] or c.get('route') != spec['route']
             or config.get('route') != spec['route'] or config.get('mode') != 'formal'
-            or config.get('contract') != c or saved.get('contract_sha256') != sha
-            or config.get('contract_sha256') != sha):
-        raise ValueError('checkpoint/runtime route or contract identity differs')
-    if c.get('code_sha256') != sources.profile(target)['code_sha256']:
-        raise ValueError('checkpoint training source differs from registered source')
-    registered = registered or sources.load_contract(target)
-    prepared = {key:c[key] for key in ('rows_canonical_sha256','mapping_sha256','source_rows','dataset_selection') if key in c}
-    prepared['rows'] = c.get('geometry',{}).get('rows')
-    selection = prepared.get('dataset_selection')
-    if not isinstance(selection,dict) or not all(k in selection for k in ('seal_sha256','historical_inputs','selected_counts')):
-        raise ValueError('S3 dataset selection seal is missing')
-    registered.validate_data_counts(prepared['rows'],prepared.get('source_rows'),selection['selected_counts'])
-    expected = registered.semantic_contract(prepared,c.get('model_dir'),c.get('official_bundle'))
-    actual = {key:value for key,value in c.items() if key not in ('packages','python')}
-    if actual != expected:
-        fields = sorted(key for key in set(actual)|set(expected) if actual.get(key) != expected.get(key) or (key in actual) != (key in expected))
-        raise ValueError('native training semantic contract differs: '+','.join(fields))
+            or config.get('contract') != c):
+        raise ValueError('checkpoint/runtime route or model contract differs')
+    expected=dict(physical_layers=30,schedule=list(spec['schedule']),recurrence_passes=3,
+        recurrent_layers_1based=[i+1 for i in spec['core']],trainable_layers_1based=[i+1 for i in spec['trainable']],
+        prefix=[126,1,256],answer_tokens=96,sequence_tokens=479,attention_mask=None,audio_injection=False,added_parameters=2306)
+    if any(c.get(key)!=value for key,value in expected.items()):raise ValueError('checkpoint model architecture differs')
+    if (c.get('loop_bias',{}).get('shape')!=[2,576]
+            or c.get('gated_update',{}).get('independent_repeats')!=[2,3]
+            or c.get('gated_update',{}).get('gate_shape')!=[1,576]
+            or c.get('gated_update',{}).get('rmsnorm_affine') is not False
+            or c.get('gated_update',{}).get('formula')!='X=H+repeat_bias; H_next=X+sigmoid(Linear(RMSNorm(X)))*(F(X)-X)'):
+        raise ValueError('checkpoint residual gates/bias differ')
     geometry = c['geometry']
     total = geometry.get('total_steps')
     step = saved.get('total_step')
     if (type(total) is not int or type(step) is not int or not 1 <= step <= total
             or expected_step is not None and expected_step != step or saved.get('num_epochs') != 2
             or config.get('max_optimizer_steps') != total
-            or (saved.get('epoch'),saved.get('next_optimizer_step')) != registered.training_cursor(step,geometry)):
+            or (saved.get('epoch'),saved.get('next_optimizer_step')) != (2,0)):
         raise ValueError('invalid checkpoint step/epoch cursor')
     if (step != EXPECTED_STEP or total != EXPECTED_STEP or geometry.get('steps_per_epoch') != 2132
             or tuple(geometry.get(k) for k in
@@ -118,11 +111,6 @@ def validate_model_state(model,saved,contract_module):
     a,b = 'caption_decoder.lm.model.embed_tokens.weight','caption_decoder.lm.lm_head.weight'
     if not torch.equal(state[a],state[b]):
         raise ValueError('tied embedding/head values disagree')
-    # Verify actual frozen tensor digest, without creating/loading any optimizer.
-    from training_helpers import tensor_digest
-    frozen = [(n,t) for n,t in current.items() if contract_module.parameter_role(n) == 'frozen']
-    if saved.get('frozen_sha256') != tensor_digest(frozen):
-        raise ValueError('frozen official state digest differs')
     return state
 
 
@@ -185,11 +173,9 @@ def load_runtime(args):
     torch.backends.cudnn.deterministic = True
     device = torch.device('cuda:0');torch.cuda.set_device(device)
     saved = read_checkpoint(args)
-    modules = sources.import_training(args.eval_variant,args.sources_cache,args.source_revision)
+    modules = sources.import_training(args.eval_variant)
     c = saved['contract']
-    bundle = modules['assets'].audit_bundle(args.model_dir)
-    if bundle != c['official_bundle'] or str(args.model_dir.resolve()) != c['model_dir']:
-        raise ValueError('official initialization assets differ from training')
+    bundle = audit_asset_presence(args.model_dir)
     model = modules['model'].load_official(args.model_dir)
     state = validate_model_state(model,saved,modules['contract'])
     model.load_state_dict(state,strict=True)
@@ -209,12 +195,12 @@ def load_runtime(args):
     from . import eval_audio
     text_encoder = TextEncoder(tokenizer)
     audit = dict(status='PASS',eval_variant=args.eval_variant,checkpoint_step=saved['total_step'],
-        training_route=saved['route_variant'],training_geometry=c['geometry'],training_code_sha256=c['code_sha256'],
-        contract_sha256=saved['contract_sha256'],strict_state_dict=True,trained_values_preserved=True,
+        training_route=saved['route_variant'],training_geometry=c['geometry'],training_code_sha256_recorded=c.get('code_sha256'),
+        contract_sha256_recorded=saved.get('contract_sha256'),strict_state_dict=True,trained_values_preserved=True,
         frozen_official_state_verified=True,all_modules_eval=True,all_parameters_frozen=True,
         state_tensor_count=len(state),parameter_count=sum(p.numel() for p in model.parameters()),
         dtype='float32',tf32=False,tokenizer=tokens,assets=bundle,
-        source_revision=sources.profile(args.eval_variant)['revision'],
+        source_revision='current_checkout',training_sha_gate=False,
         training_input_policy=dict(prompt_eos=False,answer_tokens=96,audio='resample_then_mono_center20'),
         evaluation_input_policy=dict(prompt_eos=True,max_new_tokens=300,audio='mono_then_resample_center20'),
         training_source_root=str(args.route_root),model_execution=execution_policy(args.eval_variant),
@@ -224,6 +210,17 @@ def load_runtime(args):
     evaluation_modules=dict(modules)
     evaluation_modules['data.fixed20']=eval_audio
     return model,tokenizer,device,text_encoder,eval_audio,audit,evaluation_modules
+
+
+def audit_asset_presence(model_dir):
+    root=Path(model_dir).resolve()
+    release=json.loads((ROOT/'mizar_s3_l11_14x3_residual_gate/release_manifest.json').read_text(encoding='utf-8'))
+    records=[]
+    for item in [release['checkpoint'],*release['files']]:
+        path=root/item['path']
+        if not path.is_file() or path.stat().st_size<=0:raise FileNotFoundError('missing/empty Mizar asset: '+str(path))
+        records.append(dict(path=item['path'],bytes=path.stat().st_size))
+    return dict(model_dir=str(root),files=records,validation='presence_then_native_strict_tensor_loading',sha_gate=False)
 
 
 def generate_prefix_inference(model,inputs,*,eval_variant,audit):
