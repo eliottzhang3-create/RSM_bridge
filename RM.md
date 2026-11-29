@@ -1,3 +1,18 @@
+## 2026-11-29：Samsone-134M第一阶段，复用Mizar环境检查与FP32小规模原生推理
+
+按用户确认，仅准备隔离 code/RSmol/samsone_stage1/ 与 run_samsone_stage1_4090.sh；先尝试原 mellow_c8204d8，不自动安装/升级或因官方最低版本声明拒绝旧环境。未接训练或1000题正式评分。
+默认目标 /hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_134m_model_bf16.ckpt；完整继承Whisper encoder/projector/LM/学习SEP，strict keys/shape/dtype/finite/tied及加载后逐tensor等值。默认转FP32，不恢复optimizer/RNG/训练游标。
+原生数值源码从本地 C:/Xlance/assets/someone/samsone-main 复制，独立包导出省略无关Lightning训练导入；upstream_manifest记录16项原文件/词表映射来源。CPU构造和资产路径适配在vendor外，不改变原模型/前处理/生成数学。
+环境env实际导入NumPy/Torch/Transformers/torchaudio/TorchCodec并解码临时双声道8k WAV到16k，依赖或FFmpeg/ABI失败保留逐项traceback；无SoundFile回退，无环境变更。Whisper config/feature配置须已有离线缓存或显式目录，README给只下载两个配置文件的可选登录节点命令，不需要基础Whisper权重。
+保留16k/mono/开头30s或短右补零480000、原Whisper特征/50音频token、学习SEP前后分隔、30独立LM层/34111词双向映射、原生小写ASCII规范化及精确 answer: 后缀；不套用Mizar EOS/PAD17/prompt256/prefix383/logit382。
+默认FP32/eval/无autocast/TF32off，原HF generate/greedy/单beam/原生KV cache/argmax最多100/首EOS停，原skip_special_tokens与公开接口strip；另存strip前/含特殊token文本、裁剪和原词表ID、实际prefix/mask和音频特征指纹。
+MMAU严格parquet物理前5题、metadata按ID/原序选项连接；原ID WAV优先否则原编码bytes。MMAR严格metadata前5题、保留空槽。GT不进模型，不筛选补抽；每任务第一题额外原生重复对照prefix/IDs/文本，共最多12次生成。
+all仅提交两个pdgpu-4090/1GPU/8CPU/32G/1node作业，原镜像/原conda。CPU功能及完整模型预检一次，失败不vc，单项失败继续另一项；预览不读资产。独立输出 outputs/RSmol/samsone134m_stage1_fp32_v1/float32/{mmau,mmar}，独立日志/提交报告；同身份补剩余题，坏完整行/partial末行/身份冲突保留并拒绝。
+INFERENCE_ONLY_PASS只证明执行/对照，不代表回答正确或官方1000分母PASS。README/sync_files给环境检查、离线资产、CPU预检、单/双任务提交与输出命令。
+本地最终14/14 CPU回归无skip通过：真实小30层Llama/原AudioLM/projector和HF KV生成（含EOS及100上限）、BF16 torch.save/load转FP32逐值/坏库存与别名拒绝、真实原生Whisper特征与Transformers4.54.1逐值对照、真实裁剪/mono/padding、MMAU实际parquet原序/编码bytes、MMAR原序空槽、续跑/坏行、真实Bash参数链与模拟vc失败继续。报告 audit_reports/samsone_stage1_validation.json 保留此前失败。
+Torch2.15CPU/Transformers4.54.1；本地缺TorchCodec，其导入及微型encoder/tokenizer/部分音频特征为明确夹具；未用torchaudio native扩展适配仅测试进程。Windows沙箱拒绝临时文件/依赖及Bash signal pipe后，获准沙箱外离线验证。两个Bash入口、README七段Bash、32份Python3.10语法/编译通过。
+本地Windows改代码、GitHub中转；未自动commit/push、读取远程生产checkpoint/音频、安装依赖或提交GPU。现有Mizar环境是否满足真实TorchCodec/CUDA及Samsone FP32推理仍由远程报告确认；原Mizar训练/评测代码保持，以下原RM全部字节保留。
+
 ## 2026-11-29：step2132六项统一评测与step4264的MMAR前20题门控诊断
 
 按用户批准计划扩展现有mizar_s3_residual_gate_eval，三个run绑定保持：L11–14 formal_20261129_000311502360580、L17–20 formal_20261129_004314236065729、L21–25 formal_20261129_004333523961568。

@@ -1,0 +1,118 @@
+{
+  "upstream": "https://github.com/SamsungLabs/samsone",
+  "paper": "https://arxiv.org/pdf/2609.21666",
+  "local_reference": "C:\\Xlance\\assets\\someone\\samsone-main",
+  "files": [
+    {
+      "source": "src/samsone/models/base.py",
+      "destination": "vendor/samsone/models/base.py",
+      "sha256": "c159815cba57086ee55c205c0f7439253d75b62caef6d817e7e7ef9caed1c7d0"
+    },
+    {
+      "source": "src/samsone/models/projectors.py",
+      "destination": "vendor/samsone/models/projectors.py",
+      "sha256": "ed96410c3c347dccdfb5d025377ed56541fa702fdfb88476eff6f101d40a40ad"
+    },
+    {
+      "source": "src/samsone/models/text/lm.py",
+      "destination": "vendor/samsone/models/text/lm.py",
+      "sha256": "48c026b50b3364d4393f7b1c253e419b749ecd52ddbe13e94a37ba7e6fae08e3"
+    },
+    {
+      "source": "src/samsone/models/text/utils.py",
+      "destination": "vendor/samsone/models/text/utils.py",
+      "sha256": "256a341fa3fa19cd454c8443ebc4eb9d51fabe6686a30ac8d53a19ee9be22ae7"
+    },
+    {
+      "source": "src/samsone/models/audio/encoders.py",
+      "destination": "vendor/samsone/models/audio/encoders.py",
+      "sha256": "ef68db8950b9075ce626057659b9193ea832d0b290966db1990efc2c75ee39d2"
+    },
+    {
+      "source": "src/samsone/models/audio/poolers.py",
+      "destination": "vendor/samsone/models/audio/poolers.py",
+      "sha256": "694c4d8ad97406b9c0a65f246e81bad6518c37ed9523f0cb74fd7fac2e37bc0f"
+    },
+    {
+      "source": "src/samsone/models/multimodal/audio_lm.py",
+      "destination": "vendor/samsone/models/multimodal/audio_lm.py",
+      "sha256": "f1bc55a5714c4fb9d6f3d352b27d117ccb4bd16c2028ee0e6bf21fc44b02f370"
+    },
+    {
+      "source": "src/samsone/data/constants.py",
+      "destination": "vendor/samsone/data/constants.py",
+      "sha256": "ce04b05347ab52892c7abb4ed89d0db5dba073d78f58465fd2b65a95e11299ca"
+    },
+    {
+      "source": "src/samsone/data/preprocessing/audio/feature_extractors.py",
+      "destination": "vendor/samsone/data/preprocessing/audio/feature_extractors.py",
+      "sha256": "496801c86ac44e0800a5e6e8cf2bc506f8a38725e83840d3f6782133ab3d129c"
+    },
+    {
+      "source": "src/samsone/data/preprocessing/audio/augmentation/wav_augmentations.py",
+      "destination": "vendor/samsone/data/preprocessing/audio/augmentation/wav_augmentations.py",
+      "sha256": "c7f96d42ee72d5b216480df671ccb0b5cd7340043c995cc5857790b8cc7637ee"
+    },
+    {
+      "source": "src/samsone/inference/models.py",
+      "destination": "vendor/samsone/inference/models.py",
+      "sha256": "826f719c8ace6ad4a2eb762174a013815e2d66345a498ec76166ea020e269b1e"
+    },
+    {
+      "source": "src/samsone/inference/download.py",
+      "destination": "vendor/samsone/inference/download.py",
+      "sha256": "850af69c997154e045bc08409057312aedb0cf9107c4e7fd1e39a7e099f28b52"
+    },
+    {
+      "source": "android/app/src/main/assets/prune_map.json",
+      "destination": "assets/prune_map.json",
+      "sha256": "da3f79b19aec1dc82b2f4688e9f7da1830c1031f0ff7da63cf97bddfa5eae4a8"
+    },
+    {
+      "source": "pyproject.toml",
+      "destination": "reference/pyproject.toml",
+      "sha256": "a432ad3874b52c6f0b5389391af1ca9d8298236bbda78d134ed8b7aba8bab883"
+    },
+    {
+      "source": "configs/Samsone134M.yaml",
+      "destination": "reference/Samsone134M.yaml",
+      "sha256": "f1b72b399e785450a92be43bd6c818a38452a5892e2ce1eb19dc87f2c2db63d4"
+    },
+    {
+      "source": "android/app/src/main/assets/prune_map.json",
+      "destination": "prune_map.json",
+      "sha256": "da3f79b19aec1dc82b2f4688e9f7da1830c1031f0ff7da63cf97bddfa5eae4a8"
+    }
+  ],
+  "adaptation": "Package __init__.py files omit unused training/Lightning imports. Numerical source files above are exact copies. Offline loader and observational adapter live outside vendor.",
+  "tokenizer_vocab_sha256": "f83e36f5b9bb6d236343a13fdff8226a4230bec165b833e950db1fac900ceac5",
+  "tokenizer_vocab_size": 49152,
+  "tokenizer_special_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "pruned_vocab_size": 34111,
+  "reference_environment": {
+    "python": "3.12",
+    "torch": "2.9.1",
+    "torchaudio": "2.9.1",
+    "torchcodec": "0.9.1",
+    "transformers": "4.57.4"
+  },
+  "environment_policy": "Try existing mellow_c8204d8; reference versions are informational, not admission gates."
+}

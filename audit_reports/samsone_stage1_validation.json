@@ -1,0 +1,91 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 11,
+      "skipped": 0,
+      "seconds": 7.636758499997086,
+      "failures": [
+        {
+          "test": "test_first_mmar_rows_preserve_empty_slots_and_never_inject_gold (test_samsone_stage1.Controls.test_first_mmar_rows_preserve_empty_slots_and_never_inject_gold)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_stage1.py\", line 112, in test_first_mmar_rows_preserve_empty_slots_and_never_inject_gold\n    selected = dataset.select(args)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\dataset.py\", line 74, in select\n    path = mmar.resolve_mmar_audio_path(args.audio_root, record['audio_path'])\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\scripts\\evaluate_mmar_5_10x2_5_mesh_mellow.py\", line 158, in resolve_mmar_audio_path\n    raise ValueError(f\"MMAR audio_path must be a non-empty relative path: {value!r}\")\nValueError: MMAR audio_path must be a non-empty relative path: 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmp4u11_y76\\\\source.wav'\n"
+        },
+        {
+          "test": "test_real_native_hf_cache_generation_and_readonly_hooks_fp32 (test_samsone_stage1.TensorTests.test_real_native_hf_cache_generation_and_readonly_hooks_fp32)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_stage1.py\", line 249, in test_real_native_hf_cache_generation_and_readonly_hooks_fp32\n    observed=runtime.generate(instance,['fixture'],'WHAT? a) x b) y')\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\runtime.py\", line 224, in generate\n    text = instance(audio=paths, prompt=prompt)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\inference\\models.py\", line 143, in __call__\n    paths = self._normalise_audio_paths(audio)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\inference\\models.py\", line 171, in _normalise_audio_paths\n    raise FileNotFoundError(\n        f\"Audio file(s) not found: {', '.join(missing_paths)}\"\n    )\nFileNotFoundError: Audio file(s) not found: fixture\n"
+        }
+      ]
+    },
+    {
+      "status": "FAILED",
+      "tests": 11,
+      "skipped": 0,
+      "seconds": 6.939985099998012,
+      "failures": [
+        {
+          "test": "test_real_native_hf_cache_generation_and_readonly_hooks_fp32 (test_samsone_stage1.TensorTests.test_real_native_hf_cache_generation_and_readonly_hooks_fp32)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_stage1.py\", line 249, in test_real_native_hf_cache_generation_and_readonly_hooks_fp32\n    observed=runtime.generate(instance,[Path(__file__)],'WHAT? a) x b) y')\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\runtime.py\", line 224, in generate\n    text = instance(audio=paths, prompt=prompt)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\inference\\models.py\", line 146, in __call__\n    audio_features_batch=self._prepare_audio(paths),\n                         ~~~~~~~~~~~~~~~~~~~^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_stage1.py\", line 244, in audio\n    def audio(_paths):return instance.feature_extractor(torch.ones(1,50,384))\n                             ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1893, in _call_impl\n    return inner()\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1854, in inner\n    hook_result = hook(self, args, result)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\runtime.py\", line 180, in features\n    metadata['audio'][-1]['features'] = {key: tensor_fingerprint(value) for key, value in output.items()}\n    ~~~~~~~~~~~~~~~~~^^^^\nIndexError: list index out of range\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 13,
+      "skipped": 0,
+      "seconds": 7.601396499994735,
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 14,
+      "skipped": 0,
+      "seconds": 6.685618800001976,
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 14,
+    "skipped": 0,
+    "seconds": 6.685618800001976,
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu"
+  },
+  "production_checkpoint": "NOT_RUN_REMOTE_ONLY",
+  "production_torchcodec": "NOT_RUN_LOCAL_MISSING",
+  "cuda": "NOT_RUN",
+  "remote_environment": "NOT_VERIFIED",
+  "vc_submission": "MOCK_ONLY",
+  "fixtures": "Real CPU Llama/AudioLM/projector/checkpoint/crop. Tiny encoder/tokenizer/audio features and TorchCodec import are explicit test fixtures. No production GPU PASS claimed.",
+  "syntax_python310_files": 31,
+  "test_only_audio_extension_adapter": true,
+  "shell_and_syntax": {
+    "status": "PASS",
+    "bash_entrypoints": 2,
+    "readme_bash_blocks": 7,
+    "python310_ast_and_compile_files": 32
+  },
+  "initial_sandbox_attempt": {
+    "status": "INCOMPLETE",
+    "reason": "Windows sandbox denied temporary files and existing SoundFile dependency reads; initial duplicate keyword/fixture issues were corrected before the recorded reruns. No production environment changes."
+  },
+  "native_sources": {
+    "files": 16,
+    "status": "PASS_LOCAL_BYTE_EQUAL",
+    "init_modules": "isolated import exports only"
+  },
+  "delivery": {
+    "sync_files": 44,
+    "git_ignored_files": 0,
+    "upstream_bytes_verified": 16,
+    "existing_tracked_changes": [
+      "RM.md"
+    ],
+    "whitespace": "PASS_OWN_FILES_AND_GIT_DIFF"
+  }
+}
