@@ -1,3 +1,13 @@
+## 2026-11-29：按用户要求将Samsone音频解码显式改为SoundFile，移除TorchCodec/FFmpeg运行依赖
+
+用户GPU回传MMAU/MMAR均failed_phase=environment/rows_completed=0，TorchCodec缺FFmpeg libavutil56..60；用户确认原mellow环境没有FFmpeg包/共享库，明确要求改用已有音频路径并保持Samsone频率等设置。此前登录节点ENVIRONMENT_READY不覆盖GPU容器系统库；这两次GPU作业尚未加载模型。
+新增隔离audio.py：SoundFile/libsndfile直接解码float32并保留[C,T]，各声道先用torchaudio.functional.resample到16000，再调用原生ToMono、开头30秒/右补零480000和Whisper特征。重采样固定sinc_interp_hann、width6、rolloff0.99；16k输入跳过重采样，空/非有限音频拒绝。没有调用torchaudio.load、旧Mizar32k/fixed20或自动后端回退。
+vendored inference/models.py只精确替换解码import和波形读取调用；manifest保留原始SHA、适配SHA和两处source_edits，验收逐字节重建核对其余源码不变。原模型、tokenizer、Whisper encoder/projector/SEP、prompt、FP32/greedy/cache/max100/EOS保持；现有Mizar路线不改。
+environment改查SoundFile并记录libsndfile版本，真实临时PCM8k双声道解码并重采样16k；不再导入或要求TorchCodec/FFmpeg，不安装环境。协议/环境/模型审计/逐题结果显式记录后端和重采样参数，参与续跑身份；不声称与官方FFmpeg逐波形或逐token等值。runtime声道审计hook移至ToMono之前，准确记录重采样后的原声道数。
+本地完整21/21 CPU回归无skip通过：禁止TorchCodec导入时环境检查和真实PCM WAV/编码FLAC→原生Whisper前端通过，立体声重采样后mono/首30裁剪/短补零/16k免重采样/特征逐值对照/坏音频拒绝；公开生成现接入真实文件解码，微型LM/部分特征仍为明确模型夹具，EOS/cache/100上限和观察对照保持。原完整词表/34111映射/严格checkpoint/离线Whisper配置/真实Bash等回归继续通过。
+首轮新增声道断言发现旧审计在mono后记录声道数，修正hook位置后完整重跑21项通过；失败历史保留。Python3.10语法、Git diff空白、47项同步清单存在/未忽略均通过；新增audio.py已入清单。README说明新后端及数值边界，audit_report记录全部证据。
+本地Windows修改经GitHub中转；未自动commit/push、安装依赖、读取远程生产资产或提交GPU。用户同步后可原命令all重提（内部先CPU预检），仍默认FP32/MMAU与MMAR各前5题；生产权重加载和CUDA推理由远程重试验证。原RM全部字节保留。
+
 ## 2026-11-29：Samsone随代码交付Whisper配置，消除未准备远程目录的阻塞
 
 用户回传新预检失败；ENVIRONMENT_READY及tokenizer/34111词映射/SmolLM2架构检查已通过，失败位于AutoConfig读取显式远程models/Samsone/whisper-tiny-config，无法获得config.json。尚未开始生产checkpoint加载，两任务vc_attempted=false。上次命令依赖该目录已手动准备，交付步骤未保证这一条件。

@@ -19,12 +19,14 @@ embedding/head 别名值及绑定，并在 CPU FP32 目的模型中逐tensor核�
 BF16 发布参数转 FP32 不恢复其保存时已舍入的精度。没有 optimizer/scheduler/训练游标恢复。
 
 原生数值模块位于 `vendor/samsone`，`upstream_manifest.json` 登记复制来源及摘要。
+按用户要求，`inference/models.py` 仅替换音频解码导入与读取调用；原文件、适配后摘要和两处精确替换均登记。
 只精简包的 `__init__.py` 导出，避免推理导入无关 Lightning/训练/评测依赖。
 离线路径构造和只读观察放在 vendor 外。不存在 checkpoint 训练源码 SHA 的准入门槛。
 
 推理保留：
 
-- TorchCodec 原生解码并重采样16k，原 `ToMono`、开头30秒/短右补零480000点；不调用旧 Mizar fixed20。
+- 显式 SoundFile/libsndfile 解码float32，各声道先经 `torchaudio.functional.resample` 到16k，
+  再进入原 `ToMono`、开头30秒/短右补零480000点；不调用旧 Mizar fixed20。
 - 原 Whisper feature extractor、50个音频token、非线性projector、音频前后学习到的SEP。
 - 30个独立LM层、34111词映射；输入原ID转裁剪ID，生成ID再映射回原tokenizer。
 - 原题与原序全部选项拼接后，原生小写/ASCII清理并追加精确 ` answer: `。
@@ -36,6 +38,10 @@ BF16 发布参数转 FP32 不恢复其保存时已舍入的精度。没有 optim
 每个任务第一题额外重复一次原生公开推理，与观察调用比较prefix、prompt IDs、生成IDs和文本。
 每任务5题、实际最多6次完整生成。审计包含同步/指纹拷贝，耗时不能当作正式吞吐benchmark。
 标准答案只保存在输出元数据，不参与自由生成。
+此处明确固定SoundFile后端，不导入TorchCodec、不需要FFmpeg，也不自动切换其它解码后端。
+重采样使用torchaudio的 `sinc_interp_hann` / lowpass_filter_width=6 / rolloff=0.99；
+与官方FFmpeg路径不承诺波形逐样本或生成逐token一致。协议、环境、模型审计和逐题结果均记录实际后端，
+后端变更参与输出身份检查，避免混用已有不同后端的结果。原生重复对照指同一已配置后端下的公开调用对照。
 
 ## 1. 同步代码
 
@@ -64,13 +70,14 @@ bash code/RSmol/samsone_stage1/run.sh env \
   --report /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone134m_stage1_fp32_v1/environment_report.json
 ```
 
-该命令不申请GPU、不读生产checkpoint，实际导入 NumPy/Torch/Transformers/torchaudio/TorchCodec，
-再通过 TorchCodec 解码一段临时PCM WAV，核对双声道8k→16k及输出形状/精度。
+该命令不申请GPU、不读生产checkpoint，实际导入 NumPy/Torch/Transformers/torchaudio/SoundFile，
+再用实际SoundFile解码和torchaudio重采样一段临时PCM WAV，核对双声道8k→16k及输出形状/精度。
+报告同时记录libsndfile版本；已安装但不可导入的TorchCodec不会影响本路径。
 只依据功能检查结果判断兼容性，不因现有 Python3.10、Transformers4.54.1 低于官方声明而直接拒绝。
 `ENVIRONMENT_READY` 只表示这些CPU检查通过；不表示CUDA推理通过。
 
 报告保留逐项version、import/native异常和traceback。若失败，先根据报告调整实际缺失/ABI不匹配的部分再重跑；
-不要直接整体安装官方训练依赖。这里没有SoundFile回退，也不会自动修改环境。
+不要直接整体安装官方训练依赖。SoundFile是明确选定的唯一解码后端，不会自动修改环境。
 官方锁定参考版本仅供排查：Python3.12、Torch/torchaudio2.9.1、TorchCodec0.9.1、Transformers4.57.4。
 
 ## 3. 离线构造配置
@@ -156,11 +163,13 @@ git diff --check
 ```
 
 测试使用真实CPU小Llama/原生AudioLM/projector、BF16 checkpoint保存重载、原生裁剪和Whisper特征；
-微型encoder/tokenizer/音频特征和缺失TorchCodec的导入接口有明确夹具。
+微型encoder/tokenizer/部分音频特征为明确模型夹具；真实SoundFile解码、torchaudio重采样参与公开生成回归。
+另在禁止导入TorchCodec的情况下，验证真实PCM WAV/编码FLAC、立体声8k→16k后转mono、原生首30秒裁剪/短补零、
+官方Whisper真实特征逐值对照、16k输入不重采样和坏音频拒绝。
 随包官方Whisper配置另外验证真实原生encoder构造及真实音频特征逐值相等；检查期间禁止网络下载和基础权重加载。
 完整词表回归另读取manifest中本地官方源码目录的 `android/app/src/main/assets/tokenizer.json`，
 实际加载全部49152词并核对原生34111词映射；该本地验收要求此源码文件存在。
-本地没有生产Samsone checkpoint、真实TorchCodec或CUDA验证，不以本地测试冒充远程PASS。
+本地没有生产Samsone checkpoint或CUDA验证，不以本地测试冒充远程PASS；当前路径不需要TorchCodec/FFmpeg。
 已有本地Torch2.15/torchaudio2.9的未用native扩展适配仅在validator进程中使用，生产环境不做此适配。
 
 参考：[Samsone仓库](https://github.com/SamsungLabs/samsone)、[论文](https://arxiv.org/pdf/2609.21666)、

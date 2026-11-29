@@ -5,6 +5,7 @@ code/RSmol/samsone_stage1/__init__.py
 code/RSmol/samsone_stage1/assets/prune_map.json
 code/RSmol/samsone_stage1/assets/whisper-tiny/config.json
 code/RSmol/samsone_stage1/assets/whisper-tiny/preprocessor_config.json
+code/RSmol/samsone_stage1/audio.py
 code/RSmol/samsone_stage1/common.py
 code/RSmol/samsone_stage1/dataset.py
 code/RSmol/samsone_stage1/environment.py

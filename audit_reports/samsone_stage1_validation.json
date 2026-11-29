@@ -55,13 +55,32 @@
       "skipped": 0,
       "seconds": 17.88694889999897,
       "failures": []
+    },
+    {
+      "status": "FAILED",
+      "tests": 21,
+      "skipped": 0,
+      "seconds": 13.204740699999093,
+      "failures": [
+        {
+          "test": "test_real_native_hf_cache_generation_and_readonly_hooks_fp32 (test_samsone_stage1.TensorTests.test_real_native_hf_cache_generation_and_readonly_hooks_fp32)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_stage1.py\", line 456, in test_real_native_hf_cache_generation_and_readonly_hooks_fp32\n    self.assertEqual(observed['audio'][0]['resampled_channels'], 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 2\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 21,
+      "skipped": 0,
+      "seconds": 14.122036300002947,
+      "failures": []
     }
   ],
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 19,
+    "tests": 21,
     "skipped": 0,
-    "seconds": 17.88694889999897,
+    "seconds": 14.122036300002947,
     "failures": []
   },
   "versions": {
@@ -71,12 +90,12 @@
     "torchaudio": "2.9.0+cpu"
   },
   "production_checkpoint": "NOT_RUN_REMOTE_ONLY",
-  "production_torchcodec": "NOT_RUN_LOCAL_MISSING",
+  "production_torchcodec": "NOT_REQUIRED_EXPLICIT_SOUNDFILE_BACKEND",
   "cuda": "NOT_RUN",
   "remote_environment": "NOT_VERIFIED",
   "vc_submission": "MOCK_ONLY",
-  "fixtures": "Real CPU Llama/AudioLM/projector/checkpoint/crop. Tiny encoder/tokenizer/audio features and TorchCodec import are explicit test fixtures. No production GPU PASS claimed.",
-  "syntax_python310_files": 31,
+  "fixtures": "Real CPU Llama/AudioLM/projector/checkpoint and SoundFile decode/torchaudio resample/native mono/crop/frontend. Tiny encoder/tokenizer/some audio features are explicit model fixtures. No TorchCodec stub; no production GPU PASS claimed.",
+  "syntax_python310_files": 32,
   "test_only_audio_extension_adapter": true,
   "shell_and_syntax": {
     "status": "PASS",
@@ -90,11 +109,14 @@
   },
   "native_sources": {
     "files": 16,
-    "status": "PASS_LOCAL_BYTE_EQUAL",
-    "init_modules": "isolated import exports only"
+    "status": "PASS_UPSTREAM_BYTES_WITH_DECLARED_AUDIO_EDITS",
+    "init_modules": "isolated import exports only",
+    "exact_copies": 15,
+    "adapted_files": 1,
+    "declared_audio_substitutions": 2
   },
   "delivery": {
-    "sync_files": 46,
+    "sync_files": 47,
     "git_ignored_files": 0,
     "upstream_bytes_verified": 16,
     "existing_tracked_changes": [
@@ -211,5 +233,44 @@
     "remote_gpu": "NOT_RUN",
     "vc_submission": "NOT_RUN",
     "environment_packages_changed": false
+  },
+  "audio_backend_change_followup": {
+    "status": "PASS_LOCAL_CPU",
+    "authorization": "User requested reuse of the existing SoundFile audio path with Samsone sample rate and settings preserved.",
+    "backend": {
+      "decoder": "soundfile/libsndfile float32",
+      "resampler": "torchaudio.functional.resample sinc_interp_hann, width6, rolloff0.99",
+      "sample_rate": 16000,
+      "order": "resample channels, native ToMono, first30s/right-zero-pad, native Whisper frontend",
+      "torchcodec_required": false,
+      "ffmpeg_required": false,
+      "original_ffmpeg_bitwise_equivalence": "NOT_CLAIMED"
+    },
+    "source_change": "Only two declared audio import/read substitutions in vendored inference/models.py; remaining source bytes checked against upstream.",
+    "tests": 21,
+    "skipped": 0,
+    "verified": [
+      "Real environment check succeeds with torchcodec and torchcodec.decoders disabled",
+      "Actual PCM WAV 2ch 8k to 2ch 16k before native mono",
+      "Native-rate encoded FLAC input bypasses resampling",
+      "Native first30 crop/right-pad and masks",
+      "Real native Whisper features equal HF features for the resulting waveforms",
+      "Empty/nonfinite audio and invalid target rate rejected",
+      "Real file decode/resample/mono/crop through public generation with tiny CPU model; EOS/cache/100-token limit and hook parity",
+      "Source-channel audit now hooks before ToMono"
+    ],
+    "initial_followup_failure": "Stereo-channel assertion exposed that the old audit captured channels after mono. Hook was moved before ToMono and the entire 21-test suite then passed. History retained.",
+    "backend_in_reports": [
+      "protocol",
+      "environment",
+      "model audit",
+      "per-sample generation"
+    ],
+    "original_ffmpeg_bitwise_parity": "NOT_CLAIMED",
+    "remote_checkpoint": "NOT_RUN",
+    "remote_gpu_inference": "NOT_RUN",
+    "vc_submission": "NOT_RUN",
+    "dependencies_installed": false,
+    "existing_mizar_sources_changed": false
   }
 }

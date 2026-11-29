@@ -9,7 +9,7 @@ import re
 from typing import TypeAlias
 
 import torch
-from torchcodec.decoders import AudioDecoder
+from samsone_stage1.audio import load_audio
 from transformers import AutoTokenizer, PreTrainedTokenizerBase
 
 from samsone.data.constants import ATTENTION_MASK_KEY, AUDIO_TO_SAMPLE_ASSIGNMENT_KEY
@@ -182,9 +182,7 @@ class SamsoneModel:
     def _prepare_audio(self, paths: list[Path]) -> dict[str, torch.Tensor]:
         features_by_key: dict[str, list[torch.Tensor]] = {}
         for path in paths:
-            waveform = (
-                AudioDecoder(path, sample_rate=self.sample_rate).get_all_samples().data
-            )
+            waveform = load_audio(path, sample_rate=self.sample_rate)
             attention_mask = torch.ones_like(waveform)
             waveform, attention_mask = self.to_mono(waveform, attention_mask)
             waveform, attention_mask = self.crop_or_pad(waveform, attention_mask)

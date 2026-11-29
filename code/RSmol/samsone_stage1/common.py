@@ -8,6 +8,8 @@ import os
 from pathlib import Path
 import sys
 
+from .audio import BACKEND
+
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parent
 WHISPER_CONFIG_DIR = PACKAGE/'assets/whisper-tiny'
@@ -123,6 +125,7 @@ def printable(args):
 
 def protocol(dtype='float32'):
     return dict(model='Samsone134M', dtype=dtype, sample_rate=16000,
+                audio_backend=dict(BACKEND),
                 audio_samples=480000, crop='first30s_or_right_zero_pad', audio_tokens=50,
                 sep='learned_checkpoint_vector_before_and_after_audio',
                 prompt='fixed_order_choices_then_native_normalization_then_space_answer_colon_space',

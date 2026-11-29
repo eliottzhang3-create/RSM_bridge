@@ -44,9 +44,9 @@ def main():
     report['validation_runs'].append(run)
     report.update(latest=run, versions=dict(python=sys.version, torch=torch.__version__,
                                          transformers=transformers.__version__, torchaudio=getattr(torchaudio,'__version__','unknown')),
-                  production_checkpoint='NOT_RUN_REMOTE_ONLY', production_torchcodec='NOT_RUN_LOCAL_MISSING',
+                  production_checkpoint='NOT_RUN_REMOTE_ONLY', production_torchcodec='NOT_REQUIRED_EXPLICIT_SOUNDFILE_BACKEND',
                   cuda='NOT_RUN', remote_environment='NOT_VERIFIED', vc_submission='MOCK_ONLY',
-                  fixtures='Real CPU Llama/AudioLM/projector/checkpoint/crop. Tiny encoder/tokenizer/audio features and TorchCodec import are explicit test fixtures. No production GPU PASS claimed.',
+                  fixtures='Real CPU Llama/AudioLM/projector/checkpoint and SoundFile decode/torchaudio resample/native mono/crop/frontend. Tiny encoder/tokenizer/some audio features are explicit model fixtures. No TorchCodec stub; no production GPU PASS claimed.',
                   syntax_python310_files=len(syntax_files), test_only_audio_extension_adapter=True)
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8', newline='\n')
     print(json.dumps(run))

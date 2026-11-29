@@ -56,7 +56,18 @@
     {
       "source": "src/samsone/inference/models.py",
       "destination": "vendor/samsone/inference/models.py",
-      "sha256": "826f719c8ace6ad4a2eb762174a013815e2d66345a498ec76166ea020e269b1e"
+      "sha256": "826f719c8ace6ad4a2eb762174a013815e2d66345a498ec76166ea020e269b1e",
+      "adapted_sha256": "7bb3aa15da6b166578bf62a127f8e300b813b74e89f54984799aaa012d57ecac",
+      "source_edits": [
+        {
+          "old": "from torchcodec.decoders import AudioDecoder",
+          "new": "from samsone_stage1.audio import load_audio"
+        },
+        {
+          "old": "            waveform = (\n                AudioDecoder(path, sample_rate=self.sample_rate).get_all_samples().data\n            )",
+          "new": "            waveform = load_audio(path, sample_rate=self.sample_rate)"
+        }
+      ]
     },
     {
       "source": "src/samsone/inference/download.py",
@@ -84,7 +95,7 @@
       "sha256": "da3f79b19aec1dc82b2f4688e9f7da1830c1031f0ff7da63cf97bddfa5eae4a8"
     }
   ],
-  "adaptation": "Package __init__.py files omit unused training/Lightning imports. Numerical source files above are exact copies. Offline loader and observational adapter live outside vendor.",
+  "adaptation": "Package initializers omit unused training/Lightning imports. Only the declared inference/models.py audio import and decode call are replaced by explicit SoundFile + torchaudio resampling. All other listed upstream source bytes are preserved; model/frontend/generation methods are unchanged outside those two source edits.",
   "tokenizer_vocab_sha256": "dcc17643dcf9d4db80450fa2d138f98424fed1ecc9165a1851c81c61032fb667",
   "tokenizer_reference": "HuggingFaceTB/SmolLM2-135M tokenizer.json + tokenizer_config.json; full token-to-ID mapping also equals upstream android/app/src/main/assets/tokenizer.json. Digest uses common.sha(tokenizer.get_vocab()).",
   "tokenizer_vocab_size": 49152,
@@ -135,5 +146,14 @@
         "destination": "assets/whisper-tiny/preprocessor_config.json"
       }
     ]
+  },
+  "audio_backend": {
+    "decoder": "soundfile/libsndfile float32",
+    "resampler": "torchaudio.functional.resample sinc_interp_hann, width6, rolloff0.99",
+    "sample_rate": 16000,
+    "order": "resample channels, native ToMono, first30s/right-zero-pad, native Whisper frontend",
+    "torchcodec_required": false,
+    "ffmpeg_required": false,
+    "original_ffmpeg_bitwise_equivalence": "NOT_CLAIMED"
   }
 }

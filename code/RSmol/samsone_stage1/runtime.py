@@ -1,4 +1,4 @@
-"""Offline construction and observation of unchanged Samsone inference methods."""
+"""Offline Samsone construction and observation with explicit SoundFile inputs."""
 from __future__ import annotations
 
 import json
@@ -6,7 +6,7 @@ import random
 from pathlib import Path
 import time
 
-from . import common
+from . import audio, common
 
 
 def tensor_fingerprint(value):
@@ -155,7 +155,8 @@ def construct(args, device='cpu', dtype='float32'):
                  text_config=model.text_model.model.config.to_dict(),
                  feature_extractor_config=extractor.to_dict(),
                  whisper_config=audio_encoder.encoder.encoder.config.to_dict(),
-                 implementation='vendored_upstream_methods_with_offline_constructor',
+                 implementation='vendored_upstream_with_soundfile_input_and_offline_constructor',
+                 audio_backend=dict(audio.BACKEND),
                  model_import=str(Path(__import__('samsone').__file__).resolve()),
                  optimizer_created=False, tf32=False)
     return instance, audit
@@ -165,12 +166,12 @@ def generate(instance, paths, prompt, *, observers=True):
     import torch
     lm = instance.model.text_model.model
     captured, handles, trace = {}, [], []
-    metadata = dict(audio=[], checked_forwards=0, audio_encoder_calls=0)
+    metadata = dict(audio=[], audio_backend=dict(audio.BACKEND), checked_forwards=0, audio_encoder_calls=0)
     original_generate = lm.generate
     had_override = 'generate' in lm.__dict__
     old_override = lm.__dict__.get('generate')
 
-    def crop_input(_module, values):
+    def mono_input(_module, values):
         metadata['audio'].append(dict(resampled_channels=int(values[0].shape[0]),
                                       resampled_samples=int(values[0].shape[-1])))
 
@@ -211,7 +212,7 @@ def generate(instance, paths, prompt, *, observers=True):
     lm.generate = capture
     try:
         if observers:
-            handles += [instance.crop_or_pad.register_forward_pre_hook(crop_input),
+            handles += [instance.to_mono.register_forward_pre_hook(mono_input),
                         instance.crop_or_pad.register_forward_hook(crop_output),
                         instance.feature_extractor.register_forward_hook(features),
                         instance.model.audio_encoder.register_forward_hook(encoder),

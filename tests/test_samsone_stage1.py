@@ -60,11 +60,11 @@ class Controls(unittest.TestCase):
                 common.validate_whisper_reference(str(path))
             self.assertIn('preprocessor_config.json', str(caught.exception))
 
-    def test_environment_reports_failed_codec_without_install_or_version_gate(self):
+    def test_environment_reports_failed_soundfile_without_install_or_version_gate(self):
         real_import = environment.importlib.import_module
         def fake(name):
-            if name == 'torchcodec':
-                raise ImportError('fixture: torchcodec absent in old environment')
+            if name == 'soundfile':
+                raise ImportError('fixture: soundfile absent')
             if name in ('torch', 'transformers', 'numpy', 'torchaudio'):
                 return types.SimpleNamespace(__version__='4.54.1', __file__='fixture')
             return real_import(name)
@@ -99,9 +99,14 @@ class Controls(unittest.TestCase):
         upstream = Path(manifest['local_reference'])
         for item in manifest['files']:
             relative = Path(item['source']) if 'source' in item else Path(item['path'])
-            self.assertEqual(common.file_sha(common.PACKAGE/item['destination']), item['sha256'])
+            self.assertEqual(common.file_sha(common.PACKAGE/item['destination']), item.get('adapted_sha256', item['sha256']))
             if upstream.exists():
                 self.assertEqual(common.file_sha(upstream/relative), item['sha256'])
+                original = (upstream/relative).read_bytes()
+                for edit in item.get('source_edits', []):
+                    self.assertEqual(original.count(edit['old'].encode()), 1)
+                    original = original.replace(edit['old'].encode(), edit['new'].encode())
+                self.assertEqual((common.PACKAGE/item['destination']).read_bytes(), original)
         self.assertNotIn('lightning', (common.PACKAGE/'vendor/samsone/__init__.py').read_text())
 
     def test_audio_source_preserves_encoded_bytes_and_rejects_arrays(self):
@@ -201,7 +206,7 @@ class Controls(unittest.TestCase):
             self.assertIn(report['status'],('ENVIRONMENT_READY','FAILED'))
             self.assertEqual(result.returncode,int(report['status']!='ENVIRONMENT_READY'))
             self.assertEqual([c['component'] for c in report['checks'][:5]],
-                             ['numpy','torch','transformers','torchaudio','torchcodec'])
+                             ['numpy','torch','transformers','torchaudio','soundfile'])
 
     def test_probe_journal_resume_and_conflicting_complete_rows_rejected(self):
         from samsone_stage1 import runtime
@@ -270,16 +275,75 @@ class TensorTests(unittest.TestCase):
             additional_special_tokens=[t['content'] for t in definition['added_tokens'] if t['special']],
             clean_up_tokenization_spaces=False)
 
+    def test_audio_soundfile_environment_and_real_native_frontend_without_torchcodec(self):
+        import numpy as np
+        import soundfile as sf
+        from transformers import WhisperFeatureExtractor as HFExtractor
+        from samsone_stage1 import audio
+        torch = self.torch
+        # A broken or absent TorchCodec must not affect imports or inference.
+        with patch.dict(sys.modules, {'torchcodec': None, 'torchcodec.decoders': None}):
+            checked = environment.check()
+            self.assertEqual(checked['status'], 'ENVIRONMENT_READY', checked)
+            self.assertEqual(checked['checks'][-1]['output_shape'], [2, 1600])
+            from samsone.inference.models import Samsone134M
+            from samsone.data.preprocessing.audio import WhisperFeatureExtractor, ToMono, CropOrPad
+            native = Samsone134M.__new__(Samsone134M)
+            native.device, native.dtype = torch.device('cpu'), torch.float32
+            native.to_mono, native.crop_or_pad = ToMono(), CropOrPad(480000)
+            native.feature_extractor = WhisperFeatureExtractor(str(common.WHISPER_CONFIG_DIR), sample_rate=16000)
+            before_mono, cropped = [], []
+            native.to_mono.register_forward_pre_hook(lambda _m, v: before_mono.append(v[0].clone()))
+            native.crop_or_pad.register_forward_hook(lambda _m, _v, out: cropped.append(out[0].clone()))
+            with tempfile.TemporaryDirectory() as temp:
+                path = Path(temp)/'long stereo.wav'
+                t = np.arange(248000, dtype=np.float32)
+                sf.write(path, np.stack((np.sin(t/31)*0.5, np.cos(t/41)*0.25), axis=1),
+                         8000, subtype='PCM_16')
+                encoded = io.BytesIO()
+                sf.write(encoded, np.linspace(-0.2, 0.2, 2000, dtype=np.float32),
+                         16000, format='FLAC', subtype='PCM_16')
+                with dataset.paths({'audio': {'bytes': encoded.getvalue()}}) as embedded:
+                    from torchaudio.functional import resample
+                    with patch('torchaudio.functional.resample', wraps=resample) as called:
+                        features = native._prepare_audio([path, *embedded])
+                    self.assertEqual(called.call_count, 1)  # Native-rate FLAC bypasses resampling.
+                    self.assertEqual(called.call_args.kwargs['new_freq'], 16000)
+                self.assertEqual([tuple(w.shape) for w in before_mono], [(2, 496000), (1, 2000)])
+                self.assertTrue(torch.equal(cropped[0], before_mono[0].mean(0, keepdim=True)[:, :480000]))
+                self.assertTrue(torch.equal(cropped[1][:, :2000], before_mono[1]))
+                self.assertEqual(cropped[1][:, 2000:].count_nonzero(), 0)
+                self.assertEqual(tuple(features['input_features'].shape), (2, 80, 3000))
+                self.assertEqual(features['input_features'].dtype, torch.float32)
+                hf = HFExtractor.from_pretrained(str(common.WHISPER_CONFIG_DIR), local_files_only=True)
+                for i, waveform in enumerate(cropped):
+                    expected = hf(waveform.numpy(), sampling_rate=16000, return_tensors='pt')['input_features']
+                    self.assertTrue(torch.equal(features['input_features'][i:i+1], expected))
+                self.assertEqual(features['attention_mask'][1, 13:].count_nonzero(), 0)
+            self.assertEqual(audio.BACKEND, common.protocol()['audio_backend'])
+
+    def test_audio_soundfile_rejects_empty_nonfinite_and_invalid_target_rate(self):
+        import numpy as np
+        import soundfile as sf
+        from samsone_stage1.audio import load_audio
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/'input.wav'
+            for values in (np.empty((0, 2), dtype=np.float32),
+                           np.array([[float('nan')]], dtype=np.float32)):
+                sf.write(path, values, 16000, subtype='FLOAT')
+                with self.assertRaisesRegex(ValueError, 'empty or nonfinite'):
+                    load_audio(path)
+            sf.write(path, np.zeros(100, dtype=np.float32), 16000)
+            with self.assertRaisesRegex(ValueError, 'sample rate'):
+                load_audio(path, sample_rate=0)
+
     def test_real_full_upstream_tokenizer_contract_and_native_prune_mapping(self):
         from samsone_stage1 import runtime
         tokenizer = self.upstream_tokenizer()
         audit = runtime.tokenizer_contract(tokenizer)
         self.assertEqual(audit['vocab_size'], 49152)
         self.assertEqual(audit['special_ids'], list(range(17)))
-        codec, decoders = types.ModuleType('torchcodec'), types.ModuleType('torchcodec.decoders')
-        decoders.AudioDecoder = object  # Import only; this test performs no audio decoding.
-        with patch.dict(sys.modules, {'torchcodec': codec, 'torchcodec.decoders': decoders}):
-            from samsone.inference.models import _build_pruned_token_map
+        from samsone.inference.models import _build_pruned_token_map
         native = _build_pruned_token_map(tokenizer)
         bundled = {int(k): int(v) for k, v in json.loads((common.PACKAGE/'prune_map.json').read_text()).items()}
         self.assertEqual(len(native), 34111)
@@ -361,45 +425,44 @@ class TensorTests(unittest.TestCase):
     def test_real_native_hf_cache_generation_and_readonly_hooks_fp32(self):
         from samsone_stage1 import runtime
         torch = self.torch
-        # Only the absent TorchCodec decoder is an explicit import fixture.
-        # Actual production decoding remains mandatory in environment.check().
-        import types
-        codec = types.ModuleType('torchcodec')
-        decoders = types.ModuleType('torchcodec.decoders')
-        decoders.AudioDecoder = object
-        with patch.dict(sys.modules,{'torchcodec':codec,'torchcodec.decoders':decoders}):
-            from samsone.inference.models import Samsone134M
+        from samsone.inference.models import Samsone134M
         instance = Samsone134M.__new__(Samsone134M)
         instance.model = self.model().float().eval()
         instance.device,instance.dtype,instance.max_new_tokens = torch.device('cpu'),torch.float32,100
         instance._original_to_pruned_token_id={i:i for i in range(32)}
         class Features(torch.nn.Module):
-            def forward(self,x):return {'input_features':x}
+            def forward(self,waveform,mask):return {'input_features':torch.ones(1,50,384)}
         instance.feature_extractor=Features()
-        # Preserve native public tokenization/composition/decoder. Encoder and
-        # precomputed audio features are tiny CPU fixtures, not production audio.
-        def audio(_paths):
-            waveform,_=instance.crop_or_pad(torch.ones(1,640000),torch.ones(1,640000))
-            return instance.feature_extractor(torch.ones(1,50,384))
-        instance._prepare_audio=audio
-        from samsone.data.preprocessing.audio.augmentation.wav_augmentations import CropOrPad
+        # Real decode/resample/mono/crop/public generation; only the encoder,
+        # features and tokenizer are tiny model fixtures.
+        from samsone.data.preprocessing.audio.augmentation.wav_augmentations import CropOrPad, ToMono
         instance.crop_or_pad=CropOrPad(480000)
+        instance.to_mono=ToMono()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        import soundfile as sf
+        path = Path(temp.name)/'real stereo.wav'
+        signal = torch.sin(torch.arange(248000)/37).numpy()
+        sf.write(path, __import__('numpy').stack((signal, signal*0.5), axis=1), 8000, subtype='PCM_16')
         with torch.no_grad():
             for p in instance.model.text_model.model.parameters():p.zero_()
-        observed=runtime.generate(instance,[Path(__file__)],'WHAT? a) x b) y')
-        native=runtime.generate(instance,[Path(__file__)],'WHAT? a) x b) y',observers=False)
+        observed=runtime.generate(instance,[path],'WHAT? a) x b) y')
+        native=runtime.generate(instance,[path],'WHAT? a) x b) y',observers=False)
         self.assertEqual(observed['generated_token_ids'],[0])
         self.assertEqual(observed['prefix'],native['prefix'])
         self.assertEqual(observed['generated_text'],native['generated_text'])
         self.assertEqual(observed['checked_forwards'],1)
         self.assertEqual(observed['prompt_normalized'],'what? a) x b) y answer: ')
+        self.assertEqual(observed['audio'][0]['resampled_channels'], 2)
+        self.assertEqual(observed['audio'][0]['resampled_samples'], 496000)
+        self.assertEqual(observed['audio_backend']['decoder'], 'soundfile_libsndfile')
         with torch.no_grad():
             instance.model.text_model.model.model.norm.weight.fill_(1)
             for layer in instance.model.text_model.model.model.layers:
                 layer.input_layernorm.weight.fill_(1)
                 layer.post_attention_layernorm.weight.fill_(1)
             instance.model.text_model.model.get_input_embeddings().weight[3].fill_(1)
-        capped=runtime.generate(instance,[Path(__file__)],'question')
+        capped=runtime.generate(instance,[path],'question')
         self.assertEqual(len(capped['generated_token_ids']),100)
         self.assertEqual(capped['checked_forwards'],100)
         self.assertEqual(capped['stop_reason'],'max_new_tokens')

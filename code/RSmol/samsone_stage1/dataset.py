@@ -1,4 +1,4 @@
-"""First physical MMAU rows / first metadata MMAR rows, with native audio decode."""
+"""First physical MMAU rows / first metadata MMAR rows, with encoded audio inputs."""
 from __future__ import annotations
 
 import contextlib
@@ -33,7 +33,7 @@ def audio_source(payload, *, base_dir):
         if payload.get('path'):
             payload = payload['path']
         else:
-            raise ValueError('native TorchCodec input needs an encoded audio file/bytes, not a predecoded array')
+            raise ValueError('audio input needs an encoded file/bytes, not a predecoded array')
     if isinstance(payload, (bytes, bytearray, memoryview)):
         return audio_source({'bytes': payload}, base_dir=base_dir)
     if not isinstance(payload, (str, Path)):
@@ -92,7 +92,7 @@ def paths(sample):
     if 'path' in source:
         yield [Path(source['path'])]
     else:
-        # Preserve encoded bytes; all decoding/resampling remains TorchCodec's.
+        # Preserve encoded bytes; the configured audio backend handles decoding/resampling.
         with tempfile.TemporaryDirectory(prefix='samsone_audio_') as temp:
             path = Path(temp)/'embedded.audio'
             path.write_bytes(source['bytes'])
