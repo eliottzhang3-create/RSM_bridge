@@ -1,3 +1,16 @@
+## 2026-11-29：交付Samsone-134M完整MMAU test-mini/MMAR各1000题评测
+
+用户报告第一阶段INFERENCE_ONLY_PASS后，明确要求修改代码并交付完整两项评测。新增隔离code/RSmol/samsone_eval/与run_samsone_eval_4090.sh；复用已验证的samsone_stage1.runtime/environment/audio与随包Whisper配置，第一阶段及既有Mizar代码逐字节保持。
+默认完整Samsone checkpoint/models/SmolLM2资产、mellow_c8204d8、FP32/batch1/SoundFile+torchaudio16k/先重采样后mono/首30s右补零/原Whisper与50音频token/30层LM/原prompt/greedy-cache-max100-EOS全部沿用。无训练、无自动依赖安装、无TorchCodec/FFmpeg。两项独立pdgpu-4090/1GPU/8CPU/32G/1node，原镜像。
+MMAU逐条流式读取parquet物理1000行并按官方ID关联，原ID WAV优先、缺失使用原编码bytes；MMAR依原metadata1000条顺序，保留空选项及原序。完整数据目录默认与原Mizar一致；MMAU scorer为MMAU_test_mini/evaluation.py，MMAR为MMAR/code/evaluation.py，均核对已有官方资产/语义，不检查checkpoint训练源码SHA。
+生成原文按实际scorer output_key写入完整官方schema，MMAU model_output、MMAR answer_prediction/model_prediction兼容；不去字母、不改写答案、不注入GT，空回答仍保留完整分母。执行原evaluation.py --input子进程并保留stdout/stderr、总分与分项，须返回0/合法总分/1000分母/完整1000生成且无skip才最终PASS。
+独立输出outputs/RSmol/samsone134m_eval_fp32_v1/float32/{mmau,mmar}；run_config/input_catalog/raw_generations/progress/predictions/official_evaluation/evaluation_report完整保留。逐题fsync并以raw为恢复依据；13题中断补余下987，全部生成后重提只重评分。完整坏行/身份/进度冲突拒绝；仅未写完末行先备份partial bin再截回完整边界。checkpoint/数据/实际音频/配置/环境版本/代码/后端身份用于续跑配对，不混入旧五题结果；进程锁避免并发写。
+提交器共享CPU严格模型预检一次，再逐项完整数据与scorer预检；失败不vc，单项数据/提交失败继续另一项。支持all/mmau/mmar、--check-args、--preflight-only、显式资产/单项数据覆盖和独立output-root；all拒绝歧义单项数据覆盖。GPU容器内再检查环境/模型/全量输入，不将CPU_READY/SUBMITTED当作评测PASS。
+最终29/29本地CPU回归无skip通过：原21项真实模型/音频/入口继续通过，新增两项实际1000行流程/原官方脚本实际子进程、原文/空答分母/metadata映射/空选项、13+987中断及partial备份、1000复用不再生成、坏行/进度/错checkpoint拒绝、错误评分分母拒绝与MMAR HF字段、真实Bash/参数转发/4090资源/CPU不提交与vc单失败继续。默认scorer路径最终核对原Mizar入口后补入回归，最终整套重跑通过。
+全量metadata/parquet/audio为合成夹具，GPU模型与资产准入为明确夹具；真实官方评分程序从已登记commit下载到本地忽略缓存，仅测试用，生产仍用远程原评分脚本。原21项另验证真实CPU小模型/音频；不以本地PASS冒充生产全量分数。验证记录audit_reports/samsone_eval_validation.json保留两轮结果。
+README给完整同步/提交/续跑/目录与状态；sync_files共64项含第一阶段配置和实际共享helper依赖，全部存在且Git未忽略；Python3.10语法及Git whitespace检查通过。第一阶段/原Mizar/共享评分helper无修改。
+本地Windows改代码经GitHub中转；未自动commit/push、安装依赖、读取远程生产权重/音频或提交GPU。用户同步后可bash code/RSmol/run_samsone_eval_4090.sh all启动两项，真实1000题覆盖和官方分数待远程结果确认。原RM全部字节保留。
+
 ## 2026-11-29：按用户要求将Samsone音频解码显式改为SoundFile，移除TorchCodec/FFmpeg运行依赖
 
 用户GPU回传MMAU/MMAR均failed_phase=environment/rows_completed=0，TorchCodec缺FFmpeg libavutil56..60；用户确认原mellow环境没有FFmpeg包/共享库，明确要求改用已有音频路径并保持Samsone频率等设置。此前登录节点ENVIRONMENT_READY不覆盖GPU容器系统库；这两次GPU作业尚未加载模型。

@@ -1,0 +1,72 @@
+{
+  "validation_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 29,
+      "skipped": 0,
+      "seconds": 67.95258070000273,
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 29,
+      "skipped": 0,
+      "seconds": 67.13129199999821,
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 29,
+    "skipped": 0,
+    "seconds": 67.13129199999821,
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0",
+    "libsndfile": "1.2.2"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "full_pipeline_fixtures": "Synthetic 1000-row metadata/parquet/audio; artifact admission and GPU model are explicit fixtures. Original official scorer subprocesses are real and unchanged. Stage-one suite separately exercises native CPU model/audio.",
+  "syntax_python310_files": 9,
+  "test_only_audio_extension_adapter": true,
+  "official_scorer_sources": {
+    "mmau": {
+      "url": "https://raw.githubusercontent.com/Sakshi113/MMAU/110127f54c0dfba3faa5ec9feee4a7e4148679c5/evaluation.py",
+      "sha256": "85480e1c0dfe8ee1406e9c6e598eff0dca9e0216701f076faf69081c6aab1558"
+    },
+    "mmar": {
+      "url": "https://raw.githubusercontent.com/ddlBoJack/MMAR/3bce090a967db576c8ad433b290a8da582d6d2a0/code/evaluation.py",
+      "sha256": "a3c57b829e40e67e3f7f0bbe7d54a112ea06ed7a781534241ecc5d3751486198"
+    }
+  },
+  "delivery": {
+    "sync_files": 64,
+    "missing_files": 0,
+    "git_ignored_files": 0,
+    "stage1_numerical_sources": "UNCHANGED",
+    "existing_mizar_sources_and_scorer_helpers": "UNCHANGED",
+    "default_scorer_paths": "MMAU dataset root/evaluation.py; MMAR dataset root/code/evaluation.py",
+    "production_submitted": false,
+    "git_commit_push": "NOT_PERFORMED"
+  },
+  "coverage": [
+    "All original 21 CPU model/audio/entrypoint tests",
+    "MMAU 1000 physical parquet rows + real official scorer subprocess",
+    "MMAR 1000 original metadata rows incl empty options + real official scorer subprocess",
+    "Raw output retained; empty outputs included in 1000 denominator",
+    "13 rows interrupted, 987 generated after partial-tail preservation",
+    "Completed 1000 rows reused without regeneration",
+    "Checkpoint identity conflict leaves old report/raw intact",
+    "Corrupt complete raw/progress rejected; raw-before-progress crash repaired",
+    "Wrong official denominator rejected; MMAR HF key supported",
+    "Real Bash public help/preview; both job commands/resources/quoted paths",
+    "CPU failure blocks vc; one vc failure continues second benchmark"
+  ]
+}
