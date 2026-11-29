@@ -41,13 +41,20 @@
       "skipped": 0,
       "seconds": 6.685618800001976,
       "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 17,
+      "skipped": 0,
+      "seconds": 10.165104100000462,
+      "failures": []
     }
   ],
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 14,
+    "tests": 17,
     "skipped": 0,
-    "seconds": 6.685618800001976,
+    "seconds": 10.165104100000462,
     "failures": []
   },
   "versions": {
@@ -102,6 +109,63 @@
     "remote_environment": "NOT_YET_CHECKED_BY_FAILED_USER_COMMAND",
     "dependencies_changed": false,
     "model_inference_changed": false,
+    "remote_jobs_submitted": false
+  },
+  "tokenizer_contract_fix_followup": {
+    "status": "PASS_LOCAL_REAL_OFFICIAL_TOKENIZER",
+    "root_cause": "Incorrect reference vocabulary digest in upstream_manifest.json rejected an unchanged official tokenizer.",
+    "before_fix": "Reproduced the user error with real AutoTokenizer loaded from official SmolLM2 assets.",
+    "old_incorrect_digest": "f83e36f5b9bb6d236343a13fdff8226a4230bec165b833e950db1fac900ceac5",
+    "official_hf_source": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/main",
+    "official_assets": {
+      "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424"
+    },
+    "android_reference_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "full_mapping_differences": 0,
+    "after_fix_actual_auto_tokenizer": {
+      "vocab_size": 49152,
+      "vocab_sha256": "dcc17643dcf9d4db80450fa2d138f98424fed1ecc9165a1851c81c61032fb667",
+      "special_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "tokenizer_path": ".cache\\samsone_tokenizer_reference"
+    },
+    "native_prune_map": "34111 entries; exact equality checked by full CPU suite",
+    "regression_tests": {
+      "tests": 17,
+      "skipped": 0,
+      "status": "PASS_LOCAL_CPU"
+    },
+    "user_reported_remote_environment": {
+      "status": "ENVIRONMENT_READY",
+      "torch": "2.11.0+cu128",
+      "python": "3.10.20",
+      "torchcodec": "0.11.1+cpu",
+      "native_pcm_decode_resample": "PASS",
+      "model_loaded": false,
+      "vc_attempted": false
+    },
+    "remote_checkpoint_validation": "NOT_RUN",
+    "cuda_inference": "NOT_RUN",
+    "dependencies_changed": false,
+    "production_inference_numerics_changed": false,
     "remote_jobs_submitted": false
   }
 }

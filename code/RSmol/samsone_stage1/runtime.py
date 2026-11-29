@@ -19,11 +19,20 @@ def tensor_fingerprint(value):
 
 def tokenizer_contract(tokenizer):
     expected = json.loads((common.PACKAGE/'upstream_manifest.json').read_text())
-    if common.sha(tokenizer.get_vocab()) != expected['tokenizer_vocab_sha256']:
-        raise ValueError('SmolLM2 tokenizer vocabulary/IDs differ from the upstream Samsone reference')
-    if sorted(tokenizer.all_special_ids) != expected['tokenizer_special_ids']:
-        raise ValueError('tokenizer special IDs differ from the upstream reference')
-    return dict(vocab_size=len(tokenizer), vocab_sha256=common.sha(tokenizer.get_vocab()))
+    actual = dict(vocab_size=len(tokenizer), vocab_sha256=common.sha(tokenizer.get_vocab()),
+                  special_ids=sorted(tokenizer.all_special_ids),
+                  tokenizer_path=str(getattr(tokenizer, 'name_or_path', 'unknown')))
+    if (actual['vocab_size'] != expected['tokenizer_vocab_size'] or
+            actual['vocab_sha256'] != expected['tokenizer_vocab_sha256']):
+        raise ValueError('SmolLM2 tokenizer vocabulary/IDs differ from the upstream Samsone reference: '
+                         f"expected_size={expected['tokenizer_vocab_size']}, "
+                         f"expected_sha256={expected['tokenizer_vocab_sha256']}, "
+                         f'actual={json.dumps(actual, ensure_ascii=True, sort_keys=True)}')
+    if actual['special_ids'] != expected['tokenizer_special_ids']:
+        raise ValueError('tokenizer special IDs differ from the upstream reference: '
+                         f"expected={expected['tokenizer_special_ids']}, "
+                         f'actual={json.dumps(actual, ensure_ascii=True, sort_keys=True)}')
+    return actual
 
 
 def load_checkpoint(model, checkpoint):

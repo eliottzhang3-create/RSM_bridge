@@ -1,3 +1,12 @@
+## 2026-11-29：修正Samsone参考词表摘要导致的预检误拒绝
+
+用户远程报告现有mellow_c8204d8已ENVIRONMENT_READY：NumPy/Torch/Transformers/torchaudio/TorchCodec导入及真实PCM解码重采样通过；TorchCodec0.11.1+cpu、Torch2.11.0+cu128/Python3.10.20。模型预检停在tokenizer_contract，model=null，两任务vc_attempted=false。该报告不代表生产checkpoint已加载或GPU推理通过。
+已用官方HuggingFaceTB/SmolLM2-135M的tokenizer.json/tokenizer_config.json离线AutoTokenizer复现旧错误；全49152词与本地官方Samsone Android tokenizer逐项token/ID一致，差异0。根因是本地upstream_manifest中参考词表摘要写错，不能据此认定远程tokenizer损坏或环境不兼容。
+按common.sha(tokenizer.get_vocab())修正参考摘要为dcc17643dcf9d4db80450fa2d138f98424fed1ecc9165a1851c81c61032fb667，保留词表/特殊ID/原生34111词映射检查；错误报告增加实际路径、词表大小、摘要和特殊ID。未改vendor原生模型/音频/生成数值或现有Mizar路线。
+新增真实完整上游tokenizer回归、原生裁剪映射逐项相等、同大小token-ID交换仍拒绝、Mizar PAD17特殊角色差异仍拒绝及错误诊断检查。本地完整17/17 CPU回归无skip通过；另实际官方AutoTokenizer修正后通过。此前微型tokenizer回归未覆盖错误基准，现补真实全词表验收。
+README说明先同步修正后重跑原CPU预检；无需据此重新下载权重或重装环境。audit_reports/samsone_stage1_validation.json保留本地验证及用户报告边界。官方两个小tokenizer文件仅下载到本地忽略缓存用于核对，不下载权重、不安装依赖。
+本地Windows修改经GitHub中转；未自动commit/push、读取远程权重/数据或提交GPU。生产tokenizer是否与修正基准一致、后续完整checkpoint加载和FP32推理仍须远程验证。原RM全部字节保留。
+
 ## 2026-11-29：修复Samsone环境检查env入口模块名错误
 
 用户远程运行 run.sh env --report 报 No module named samsone_stage1.env，尚未执行环境检查。根因是run.sh把公开命令env直接拼成模块名，实际文件为environment.py；属于本地交付入口缺陷，不据此判断远程依赖状态。

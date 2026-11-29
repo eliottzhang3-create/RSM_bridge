@@ -85,7 +85,8 @@
     }
   ],
   "adaptation": "Package __init__.py files omit unused training/Lightning imports. Numerical source files above are exact copies. Offline loader and observational adapter live outside vendor.",
-  "tokenizer_vocab_sha256": "f83e36f5b9bb6d236343a13fdff8226a4230bec165b833e950db1fac900ceac5",
+  "tokenizer_vocab_sha256": "dcc17643dcf9d4db80450fa2d138f98424fed1ecc9165a1851c81c61032fb667",
+  "tokenizer_reference": "HuggingFaceTB/SmolLM2-135M tokenizer.json + tokenizer_config.json; full token-to-ID mapping also equals upstream android/app/src/main/assets/tokenizer.json. Digest uses common.sha(tokenizer.get_vocab()).",
   "tokenizer_vocab_size": 49152,
   "tokenizer_special_ids": [
     0,

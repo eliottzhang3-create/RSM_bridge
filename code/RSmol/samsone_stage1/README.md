@@ -77,6 +77,10 @@ bash code/RSmol/samsone_stage1/run.sh env \
 
 默认文本目录是已有 `/hpc_stor03/sjtu_home/jinwei.zhang/models/SmolLM2`，需要原始config/tokenizer。
 不使用Mizar的final文本权重；构造的初值会被完整Samsone权重覆盖。
+2026-11-29修正：原 `upstream_manifest.json` 的参考词表摘要填错，导致未修改的官方tokenizer也被拒绝。
+现已用官方 `HuggingFaceTB/SmolLM2-135M` 与Samsone Android的完整49152词/ID逐项核对并修正；
+继续核验词表、特殊ID和原生34111词裁剪映射，失败报告附实际路径/大小/摘要/特殊ID。
+遇到旧版 `tokenizer vocabulary/IDs differ`，先同步本修正后重跑CPU预检，无需因此重装环境或下载模型权重。
 默认 `--whisper-dir openai/whisper-tiny` **只读已有HF缓存**。若缓存中没有，需要先准备
 Whisper的 `config.json` 和 `preprocessor_config.json`，不需要另外下载Whisper模型权重。
 
@@ -158,6 +162,8 @@ git diff --check
 
 测试使用真实CPU小Llama/原生AudioLM/projector、BF16 checkpoint保存重载、原生裁剪和Whisper特征；
 微型encoder/tokenizer/音频特征和缺失TorchCodec的导入接口有明确夹具。
+完整词表回归另读取manifest中本地官方源码目录的 `android/app/src/main/assets/tokenizer.json`，
+实际加载全部49152词并核对原生34111词映射；该本地验收要求此源码文件存在。
 本地没有生产Samsone checkpoint、真实TorchCodec或CUDA验证，不以本地测试冒充远程PASS。
 已有本地Torch2.15/torchaudio2.9的未用native扩展适配仅在validator进程中使用，生产环境不做此适配。
 

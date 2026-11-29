@@ -242,6 +242,54 @@ class TensorTests(unittest.TestCase):
         cls.Text, cls.Generation, cls.Audio, cls.Projector = HuggingFaceLM, GenerationConfig, AudioLM, NonLinearProjector
         torch.set_num_threads(1)
 
+    def upstream_tokenizer(self):
+        from transformers import PreTrainedTokenizerFast
+        manifest = json.loads((common.PACKAGE/'upstream_manifest.json').read_text())
+        source = Path(manifest['local_reference'])/'android/app/src/main/assets/tokenizer.json'
+        self.assertTrue(source.is_file(), f'Local acceptance requires upstream tokenizer: {source}')
+        definition = json.loads(source.read_text(encoding='utf-8'))
+        # The complete upstream BPE, pre-tokenizer, decoder and token IDs are real.
+        # These role declarations match the official SmolLM2 tokenizer_config.json.
+        return PreTrainedTokenizerFast(
+            tokenizer_file=str(source), bos_token='<|endoftext|>',
+            eos_token='<|endoftext|>', unk_token='<|endoftext|>',
+            additional_special_tokens=[t['content'] for t in definition['added_tokens'] if t['special']],
+            clean_up_tokenization_spaces=False)
+
+    def test_real_full_upstream_tokenizer_contract_and_native_prune_mapping(self):
+        from samsone_stage1 import runtime
+        tokenizer = self.upstream_tokenizer()
+        audit = runtime.tokenizer_contract(tokenizer)
+        self.assertEqual(audit['vocab_size'], 49152)
+        self.assertEqual(audit['special_ids'], list(range(17)))
+        codec, decoders = types.ModuleType('torchcodec'), types.ModuleType('torchcodec.decoders')
+        decoders.AudioDecoder = object  # Import only; this test performs no audio decoding.
+        with patch.dict(sys.modules, {'torchcodec': codec, 'torchcodec.decoders': decoders}):
+            from samsone.inference.models import _build_pruned_token_map
+        native = _build_pruned_token_map(tokenizer)
+        bundled = {int(k): int(v) for k, v in json.loads((common.PACKAGE/'prune_map.json').read_text()).items()}
+        self.assertEqual(len(native), 34111)
+        self.assertEqual(native, bundled)
+        self.assertEqual(tokenizer.eos_token_id, 0)
+        self.assertIsNone(tokenizer.pad_token_id)
+
+    def test_tokenizer_contract_rejects_real_id_changes_and_reports_actual_values(self):
+        from samsone_stage1 import runtime
+        tokenizer = self.upstream_tokenizer()
+        original = tokenizer.get_vocab()
+        changed = dict(original)
+        changed['!'], changed['"'] = changed['"'], changed['!']
+        with patch.object(tokenizer, 'get_vocab', return_value=changed):
+            with self.assertRaises(ValueError) as caught:
+                runtime.tokenizer_contract(tokenizer)
+        self.assertIn('expected_sha256=', str(caught.exception))
+        self.assertIn(common.sha(changed), str(caught.exception))
+        self.assertIn('tokenizer_path', str(caught.exception))
+        tokenizer.add_special_tokens({'pad_token': '!'})
+        self.assertEqual(tokenizer.get_vocab(), original)
+        with self.assertRaisesRegex(ValueError, 'special IDs differ'):
+            runtime.tokenizer_contract(tokenizer)
+
     def model(self):
         torch = self.torch
         lm = self.Llama(self.Config(hidden_size=16, intermediate_size=32, num_hidden_layers=30,
