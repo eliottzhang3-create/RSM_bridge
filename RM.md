@@ -1,3 +1,26 @@
+## 2026-11-29：step2132六项统一评测与step4264的MMAR前20题门控诊断
+
+按用户批准计划扩展现有mizar_s3_residual_gate_eval，三个run绑定保持：L11–14 formal_20261129_000311502360580、L17–20 formal_20261129_004314236065729、L21–25 formal_20261129_004333523961568。
+完整评测入口支持--step 2132/4264，默认仍4264；显式checkpoint自动识别步数，与--step同时给出须一致。2132游标(1,0)、4264游标(2,0)，仍为两轮训练/总4264/459模型state，不恢复优化器。
+三个2132各MMAU1000/MMAR1000，共六个独立任务。继续直接import对应当前训练模型，不恢复训练源码SHA/contract SHA/frozen摘要/官方文件SHA准入门槛。
+音频/题面/greedy/scorer公共数值函数保持AST一致：mono32k/中间20s/短右补零、10+10合whole CED每题一次、prompt256/EOS后缀/PAD17/SEP-EOS0/prefix383、FP32/batch1/seed1234/TF32off/无KV/argmax300/首EOS停/原官方评分。
+新完整评测目录mizar_s3_residual_gate_eval_20261129_v2，按模型/任务/步数隔离；旧v1结果原处保留，新代码不混写旧raw。--output-root也按实际checkpoint步数命名。
+
+新增run_mizar_s3_residual_gate_diagnostics_4090.sh与diagnostic.py，all提交三个step4264的MMAR20诊断。严格取metadata原顺序前20条，不排序/筛选，不注入标准答案；保存音频路径、题目、选项、GT、生成raw/token IDs。
+保持原greedy函数与一次音频编码，两个只读gate hook读取真实sigmoid输出，生成后额外一次prefix+非EOS生成答案的完整因果前向，每位置仅计一次，覆盖300上限最后token；与生成期间已观测位置按atol/rtol1e-4比较并记录差异，不改生成结果。
+第1遍无gate/loop_bias，明确N/A；第2/3遍分别输出audio126、有效题目+选项token、非EOS生成答案的count/mean/median/min/max。SEP/PAD/特殊token单列，推理PAD仍可见；空答案count0/其余null，偶数中位数取中间两值平均。
+汇总区分合并token和等题权均值；全部位置gate值和区域索引写samples.jsonl。两个静态576维loop_bias分别给完整向量、有符号mean/median/min/max、mean_abs/max_abs/L2/RMS。
+诊断独立目录mizar_s3_residual_gate_mmar20_20261129_v1/mmar/model--step-4264，含逐题/汇总CSV/JSON、loop_bias、diagnostic_report；可逐题续跑，拒绝坏完整行/身份冲突，仅恢复未写完末行。不执行20条官方评分。
+九任务均pdgpu-4090/1GPU/8CPU/32G/1node，原镜像与mellow_c8204d8环境；CPU每模型一次预检，保留独立日志/提交报告。README和sync_files包含两个批量入口及单模型命令。
+
+最终本地28/28 CPU回归通过无skip：2132真实torch.save/load与游标、六项/三项精确绑定、三路线真实小Llama eager/SDPA hook生成一致和因果门控、诊断与完整评测实际输入指纹一致/每题音频一次、空答案/300上限683位置、独立统计/偏置计算、MMAR20原序/中断7条后补13及输出CSV/JSON。原六项完整1000和中断续评夹具、真实tokenizer/音频、严格模型加载与无训练SHA回归继续通过。
+Torch2.9CPU/Transformers4.54.1/torchaudio2.9CPU；沙箱拒读已有依赖后获准沙箱外离线检查，torchaudio未用native扩展适配仅测试进程。完整runner模型/音频/parquet与vc明确为夹具/模拟，不代表生产GPU通过。
+Python3.10、三个Bash入口和README Bash块语法、Git diff空白、同步清单Git可见性均检查；未改三条训练模型或其它评测数值代码，原RM全部字节保留。
+本地Windows改代码经GitHub中转；未自动commit/push、远程读取生产checkpoint/音频或提交GPU。远程真实权重/CUDA/4090资源与统计结果仍由用户服务器运行验证。
+
+以下原RM全部字节保留。
+
+<!-- mizar_s3_residual_gate_epoch_diagnostics_original_rm -->
 ## 2026-11-29：修复residual gate六项评测被训练源码SHA预检全部拦截
 
 用户回传L11–14 MMAU提交FAILED/vc_attempted=false，error为checkpoint training source differs from registered source，并表示六项均未启动。

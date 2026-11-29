@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import random
 import sys
-from .registry import ROOT, PACKAGE, ROUTES, EXPECTED_STEP, variant_spec
+from .registry import ROOT, PACKAGE, ROUTES, EXPECTED_STEP, SUPPORTED_STEPS, variant_spec
 from . import sources
 
 if str(ROOT/'scripts') not in sys.path:
@@ -23,6 +23,7 @@ sha256_file = reference.sha256_file
 def evaluation_sources(eval_variant=None):
     files = set(PACKAGE.glob('*.py')) | set(PACKAGE.glob('*.sh')) | set(PACKAGE.glob('*.json'))
     files.add(ROOT/'run_mizar_s3_residual_gate_eval_4090.sh')
+    files.add(ROOT/'run_mizar_s3_residual_gate_diagnostics_4090.sh')
     files.add(ROOT/'mizar_s1_ced_mmsu_eval/storage.py')
     files.add(ROOT/'mizar_s1_ced_reasonaqa5000_eval/storage.py')
     if eval_variant is not None:files.update(sources.route_root(eval_variant).rglob('*.py'))
@@ -84,12 +85,12 @@ def validate_checkpoint(saved,config,target,expected_step=None,registered=None):
     if (type(total) is not int or type(step) is not int or not 1 <= step <= total
             or expected_step is not None and expected_step != step or saved.get('num_epochs') != 2
             or config.get('max_optimizer_steps') != total
-            or (saved.get('epoch'),saved.get('next_optimizer_step')) != (2,0)):
+            or (saved.get('epoch'),saved.get('next_optimizer_step')) != (step//2132,0)):
         raise ValueError('invalid checkpoint step/epoch cursor')
-    if (step != EXPECTED_STEP or total != EXPECTED_STEP or geometry.get('steps_per_epoch') != 2132
+    if (step not in SUPPORTED_STEPS or total != EXPECTED_STEP or geometry.get('steps_per_epoch') != 2132
             or tuple(geometry.get(k) for k in
             ('world_size','microbatch','gradient_accumulation_steps')) != (8,4,4)):
-        raise ValueError('requires selected final step4264, two full epochs and training geometry 8,4,4')
+        raise ValueError('requires step2132/4264 from two-epoch training with geometry 8,4,4')
     state = saved.get('state_dict')
     if not isinstance(state,dict) or len(state) != spec['state_count']:
         raise ValueError('incomplete model state inventory')
@@ -114,7 +115,7 @@ def validate_model_state(model,saved,contract_module):
     return state
 
 
-def install_forward_audit(lm,target):
+def install_forward_audit(lm,target,*,max_sequence_tokens=682):
     spec = variant_spec(target)
     trace,norm_calls,gate_calls = [],[],[]
     audit = dict(status='PENDING',checked_forwards=0,expected_layers=list(spec['schedule']),
@@ -125,7 +126,7 @@ def install_forward_audit(lm,target):
         trace.clear();norm_calls.clear();gate_calls.clear()
         x = kwargs.get('inputs_embeds')
         if (x is None or x.shape[0] != 1 or x.shape[2] != lm.config.hidden_size
-                or not 383 <= x.shape[1] <= 682 or kwargs.get('use_cache') is not False
+                or not 383 <= x.shape[1] <= max_sequence_tokens or kwargs.get('use_cache') is not False
                 or kwargs.get('attention_mask') is not None or kwargs.get('past_key_values') is not None):
             raise ValueError('full-recompute inference contract differs')
     def layer(index):
@@ -143,7 +144,7 @@ def install_forward_audit(lm,target):
     def gate(index):
         def observe(module,args):
             x=args[0]
-            if x.ndim!=3 or x.shape[0]!=1 or x.shape[2]!=lm.config.hidden_size or not 383<=x.shape[1]<=682:
+            if x.ndim!=3 or x.shape[0]!=1 or x.shape[2]!=lm.config.hidden_size or not 383<=x.shape[1]<=max_sequence_tokens:
                 raise ValueError('each repeat gate must consume the full audio/SEP/text/PAD sequence')
             gate_calls.append((index,len(trace)))
         return observe
@@ -204,7 +205,8 @@ def load_runtime(args):
         training_input_policy=dict(prompt_eos=False,answer_tokens=96,audio='resample_then_mono_center20'),
         evaluation_input_policy=dict(prompt_eos=True,max_new_tokens=300,audio='mono_then_resample_center20'),
         training_source_root=str(args.route_root),model_execution=execution_policy(args.eval_variant),
-        forward_audit=install_forward_audit(model.caption_decoder.lm,args.eval_variant),
+        forward_audit=install_forward_audit(model.caption_decoder.lm,args.eval_variant,
+            max_sequence_tokens=683 if getattr(args,'diagnostic',False) else 682),
         torch=torch.__version__,cuda=torch.version.cuda,gpu=torch.cuda.get_device_name(device))
     vars(args).pop('_checkpoint_payload',None)
     evaluation_modules=dict(modules)

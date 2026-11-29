@@ -1,4 +1,4 @@
-"""Three selected S3 residual-gate final checkpoints; MMAU/MMAR only."""
+"""Three selected S3 residual-gate runs, with explicit epoch checkpoint selection."""
 import json
 from pathlib import Path
 PACKAGE=Path(__file__).resolve().parent
@@ -7,9 +7,11 @@ REMOTE=Path('/hpc_stor03/sjtu_home/jinwei.zhang')
 MODEL_DIR=REMOTE/'models/Mizar159M'
 BENCHMARKS=('mmau','mmar')
 EXPECTED_STEP=4264
+SUPPORTED_STEPS=(2132,4264)
 TRAINING_GEOMETRY=(8,4,4)
 SOURCE_CACHE=ROOT/'log/mizar_s3_residual_gate_eval_sources'
-OUTPUT_NAMESPACE='mizar_s3_residual_gate_eval_20261129_v1'
+OUTPUT_NAMESPACE='mizar_s3_residual_gate_eval_20261129_v2'
+DIAGNOSTIC_NAMESPACE='mizar_s3_residual_gate_mmar20_20261129_v1'
 ROUTES={}
 for name,start,width in (('l11_14x3',10,4),('l17_20x3',16,4),('l21_25x3',20,5)):
     successor=start+width+1
@@ -28,8 +30,9 @@ def variant_spec(variant):
     return result
 
 
-def targets():
+def targets(step=EXPECTED_STEP):
+    if step not in SUPPORTED_STEPS:raise ValueError('supported checkpoint steps: 2132, 4264')
     records=json.loads((PACKAGE/'targets.json').read_text(encoding='utf-8'))
     if set(records)!=set(ROUTES) or any(not isinstance(p,str) or not p.startswith('/') or not p.endswith('/formal/checkpoints/model--step-4264.ckpt') for p in records.values()):
         raise ValueError('selected three-checkpoint bindings differ')
-    return {name:Path(path) for name,path in records.items()}
+    return {name:Path(path).with_name(f'model--step-{step}.ckpt') for name,path in records.items()}

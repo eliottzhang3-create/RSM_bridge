@@ -28,15 +28,31 @@
       "skipped": [],
       "failures": [],
       "seconds": 25.80149789999996
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 27,
+      "passed": 27,
+      "skipped": [],
+      "failures": [],
+      "seconds": 120.36153700000432
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 28,
+      "passed": 28,
+      "skipped": [],
+      "failures": [],
+      "seconds": 35.92681479999737
     }
   ],
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 19,
-    "passed": 19,
+    "tests": 28,
+    "passed": 28,
     "skipped": [],
     "failures": [],
-    "seconds": 25.80149789999996
+    "seconds": 35.92681479999737
   },
   "status": "PASS_LOCAL_CPU",
   "versions": {
@@ -51,8 +67,8 @@
   "fixtures": "Full-size runners use explicit model/audio/parquet fixtures; native Llama and SoundFile tests are real CPU.",
   "shell_syntax": {
     "status": "PASS",
-    "entrypoints": 2,
-    "readme_blocks": 4
+    "entrypoints": 3,
+    "readme_blocks": 6
   },
   "environment_notes": [
     "Sandbox denied reading existing torchaudio; offline CPU tests used explicit approval outside sandbox. No network/GPU jobs.",
@@ -103,5 +119,23 @@
       "tests/test_mizar_s3_residual_gate_eval_tensors.py"
     ],
     "original_rm_bytes_preserved": 680845
+  },
+  "epoch_and_gate_diagnostics": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 28,
+    "selected_eval_step": 2132,
+    "diagnostic_step": 4264,
+    "full_evaluations": 6,
+    "diagnostic_jobs": 3,
+    "training_sha_gate": false,
+    "python310": "PASS",
+    "shell_syntax": "PASS",
+    "sync_files": 30,
+    "original_rm_bytes_preserved": 684353,
+    "numerical_protocol": "unchanged AST and actual diagnostic/full input parity verified",
+    "native_gate_hooks": "three routes, eager/SDPA; generated IDs unchanged; no prefix double counting",
+    "remote_checkpoint_loading": "NOT_RUN",
+    "cuda": "NOT_RUN",
+    "job_submission": "MOCK_ONLY"
   }
 }
