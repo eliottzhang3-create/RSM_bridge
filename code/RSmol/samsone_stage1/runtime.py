@@ -72,6 +72,7 @@ def load_checkpoint(model, checkpoint):
 
 def construct(args, device='cpu', dtype='float32'):
     common.offline()
+    common.validate_whisper_reference(args.whisper_dir)
     common.vendor()
     import numpy as np
     import torch

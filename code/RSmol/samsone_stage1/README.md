@@ -81,19 +81,17 @@ bash code/RSmol/samsone_stage1/run.sh env \
 现已用官方 `HuggingFaceTB/SmolLM2-135M` 与Samsone Android的完整49152词/ID逐项核对并修正；
 继续核验词表、特殊ID和原生34111词裁剪映射，失败报告附实际路径/大小/摘要/特殊ID。
 遇到旧版 `tokenizer vocabulary/IDs differ`，先同步本修正后重跑CPU预检，无需因此重装环境或下载模型权重。
-默认 `--whisper-dir openai/whisper-tiny` **只读已有HF缓存**。若缓存中没有，需要先准备
-Whisper的 `config.json` 和 `preprocessor_config.json`，不需要另外下载Whisper模型权重。
+Whisper的两个官方配置文件现随代码交付，默认读取本包 `assets/whisper-tiny/`：
+`config.json` 和 `preprocessor_config.json` 共约187KB，保留官方原始字节，包括mel滤波器表。
+来源为 `openai/whisper-tiny` revision `169d4a4341b33bc18d8881c4b69c2e104e1cc0af`，
+来源URL和摘要记在manifest的 `whisper_configuration_assets`，没有新增模型权重。
 
-若登录节点可以联网，可手动执行下面的资产准备命令。它不安装依赖、不申请GPU，只下载两个配置文件：
-
-```bash
-source /hpc_stor03/sjtu_home/jinwei.zhang/env/miniconda3/etc/profile.d/conda.sh
-conda activate mellow_c8204d8
-HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 python -c "from huggingface_hub import snapshot_download; print(snapshot_download('openai/whisper-tiny', allow_patterns=['config.json','preprocessor_config.json'], local_dir='/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/whisper-tiny-config'))"
-```
-
-所有实际检查/推理入口都强制离线。手动准备好后，显式使用下面的 `--whisper-dir`；
-若早已有完整缓存，则可省略该参数。非默认文本目录用 `--text-model-dir` 指定。
+同步时包含新增的两个JSON即可；**常规命令省略 `--whisper-dir`**，不依赖服务器联网或已有HF缓存。
+若继续显式传入旧的 `/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/whisper-tiny-config`，
+该目录仍必须存在且含两个JSON；缺失会直接报明缺少哪些文件，不自动替换自定义路径。
+已有完整配置目录或已缓存HF ID仍支持覆盖，例如 `--whisper-dir openai/whisper-tiny`。
+所有实际检查/推理入口强制离线，不下载配置或基础Whisper权重；全部音频编码参数由完整Samsone checkpoint提供。
+非默认文本目录用 `--text-model-dir` 指定。
 
 ## 4. CPU预检，再提交小规模真实推理
 
@@ -101,15 +99,13 @@ CPU严格加载一次完整模型并检查两项任务前5题的来源；失败�
 
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
-bash code/RSmol/run_samsone_stage1_4090.sh all --preflight-only \
-  --whisper-dir /hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/whisper-tiny-config
+bash code/RSmol/run_samsone_stage1_4090.sh all --preflight-only
 ```
 
 预检通过后正式提交本阶段两项小规模作业：
 
 ```bash
-bash code/RSmol/run_samsone_stage1_4090.sh all \
-  --whisper-dir /hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/whisper-tiny-config
+bash code/RSmol/run_samsone_stage1_4090.sh all
 ```
 
 每任务 `pdgpu-4090 / 1GPU / 8CPU / 32G / 1node`，沿用原镜像和 `mellow_c8204d8`。
@@ -125,8 +121,7 @@ bash code/RSmol/run_samsone_stage1_4090.sh all --check-args
 单任务或路径覆盖：
 
 ```bash
-bash code/RSmol/run_samsone_stage1_4090.sh mmar --samples 5 \
-  --whisper-dir /hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/whisper-tiny-config
+bash code/RSmol/run_samsone_stage1_4090.sh mmar --samples 5
 ```
 
 MMAU按parquet物理顺序前5题，与原metadata按ID/选项连接；优先原ID WAV，缺失才使用原parquet编码音频bytes。
@@ -162,6 +157,7 @@ git diff --check
 
 测试使用真实CPU小Llama/原生AudioLM/projector、BF16 checkpoint保存重载、原生裁剪和Whisper特征；
 微型encoder/tokenizer/音频特征和缺失TorchCodec的导入接口有明确夹具。
+随包官方Whisper配置另外验证真实原生encoder构造及真实音频特征逐值相等；检查期间禁止网络下载和基础权重加载。
 完整词表回归另读取manifest中本地官方源码目录的 `android/app/src/main/assets/tokenizer.json`，
 实际加载全部49152词并核对原生34111词映射；该本地验收要求此源码文件存在。
 本地没有生产Samsone checkpoint、真实TorchCodec或CUDA验证，不以本地测试冒充远程PASS。

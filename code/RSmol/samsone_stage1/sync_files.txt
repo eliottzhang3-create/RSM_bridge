@@ -3,6 +3,8 @@ code/RSmol/run_samsone_stage1_4090.sh
 code/RSmol/samsone_stage1/.gitignore
 code/RSmol/samsone_stage1/__init__.py
 code/RSmol/samsone_stage1/assets/prune_map.json
+code/RSmol/samsone_stage1/assets/whisper-tiny/config.json
+code/RSmol/samsone_stage1/assets/whisper-tiny/preprocessor_config.json
 code/RSmol/samsone_stage1/common.py
 code/RSmol/samsone_stage1/dataset.py
 code/RSmol/samsone_stage1/environment.py

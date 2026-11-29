@@ -10,6 +10,7 @@ import sys
 
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parent
+WHISPER_CONFIG_DIR = PACKAGE/'assets/whisper-tiny'
 REMOTE = Path('/hpc_stor03/sjtu_home/jinwei.zhang')
 NAMESPACE = 'samsone134m_stage1_fp32_v1'
 
@@ -69,10 +70,23 @@ def parser(description):
     p = argparse.ArgumentParser(description=description)
     p.add_argument('--checkpoint', type=Path, default=REMOTE/'models/Samsone/samsone_134m_model_bf16.ckpt')
     p.add_argument('--text-model-dir', default=str(REMOTE/'models/SmolLM2'))
-    p.add_argument('--whisper-dir', default='openai/whisper-tiny',
-                   help='Local Whisper directory or an already cached HF ID; never downloads.')
+    p.add_argument('--whisper-dir', default=str(WHISPER_CONFIG_DIR),
+                   help='Defaults to bundled official Whisper configs. Overrides use a local directory or cached HF ID; never downloads.')
     p.add_argument('--report', type=Path)
     return p
+
+
+def validate_whisper_reference(reference):
+    path = Path(reference).expanduser()
+    if not path.is_absolute() and not path.exists():
+        return  # Hugging Face IDs remain supported through the offline cache.
+    missing = [name for name in ('config.json', 'preprocessor_config.json')
+               if not (path/name).is_file()]
+    if missing:
+        raise FileNotFoundError(
+            f'Whisper configuration directory {str(path)!r} is missing {missing}. '
+            'Omit --whisper-dir to use the official configs bundled with this code, '
+            'or supply a directory containing both JSON files. No Whisper weights are needed.')
 
 
 def add_probe_args(p):

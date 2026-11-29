@@ -46,6 +46,20 @@ class Controls(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             submit.parse_args(['all', '--metadata-json', '/one-task.json'])
 
+    def test_missing_custom_whisper_configuration_reports_both_required_files(self):
+        common.validate_whisper_reference(str(common.WHISPER_CONFIG_DIR))
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/'whisper-tiny-config'
+            with self.assertRaises(FileNotFoundError) as caught:
+                common.validate_whisper_reference(str(path))
+            for text in ('config.json', 'preprocessor_config.json', 'Omit --whisper-dir'):
+                self.assertIn(text, str(caught.exception))
+            path.mkdir()
+            (path/'config.json').write_text('{}')
+            with self.assertRaises(FileNotFoundError) as caught:
+                common.validate_whisper_reference(str(path))
+            self.assertIn('preprocessor_config.json', str(caught.exception))
+
     def test_environment_reports_failed_codec_without_install_or_version_gate(self):
         real_import = environment.importlib.import_module
         def fake(name):
@@ -402,14 +416,35 @@ class TensorTests(unittest.TestCase):
         self.assertEqual(padded[:,200:].count_nonzero(),0)
         self.assertEqual(pmask.sum(),200)
 
+    def test_bundled_official_whisper_builds_native_encoder_without_weights_or_network(self):
+        from transformers import AutoConfig
+        from samsone.models.audio import WhisperAudioEncoder
+        common.offline()
+        args = common.parser('bundled configs').parse_args([])
+        source = args.whisper_dir
+        self.assertEqual(Path(source), common.WHISPER_CONFIG_DIR)
+        manifest = json.loads((common.PACKAGE/'upstream_manifest.json').read_text())['whisper_configuration_assets']
+        for item in manifest['files']:
+            self.assertEqual(common.file_sha(common.PACKAGE/item['destination']), item['sha256'])
+        with patch('transformers.utils.hub.hf_hub_download', side_effect=AssertionError('network forbidden')), \
+             patch('transformers.AutoModel.from_pretrained', side_effect=AssertionError('base weights forbidden')):
+            config = AutoConfig.from_pretrained(source, local_files_only=True)
+            native = WhisperAudioEncoder(source, load_pretrained_weights=False)
+        self.assertEqual(config.model_type, 'whisper')
+        self.assertEqual((config.d_model, config.encoder_layers, config.encoder_attention_heads,
+                          config.encoder_ffn_dim, config.num_mel_bins, config.max_source_positions),
+                         (384, 4, 6, 1536, 80, 1500))
+        self.assertEqual(len(native.encoder.layers), 4)
+        self.assertEqual(tuple(native.encoder.conv1.weight.shape), (384, 80, 3))
+
     def test_native_whisper_frontend_real_features_on_existing_transformers(self):
         from transformers import WhisperFeatureExtractor as HFExtractor
         from samsone.data.preprocessing.audio.feature_extractors import WhisperFeatureExtractor
         torch=self.torch
-        with tempfile.TemporaryDirectory() as temp:
-            hf=HFExtractor()
-            hf.save_pretrained(temp)
-            native=WhisperFeatureExtractor(temp,sample_rate=16000)
+        source = str(common.WHISPER_CONFIG_DIR)
+        with patch('transformers.utils.hub.hf_hub_download', side_effect=AssertionError('network forbidden')):
+            hf=HFExtractor.from_pretrained(source,local_files_only=True)
+            native=WhisperFeatureExtractor(source,sample_rate=16000)
             waveform=torch.sin(torch.arange(480000,dtype=torch.float32)/37).reshape(1,-1)
             features=native(waveform,torch.ones_like(waveform))
             reference=hf(waveform.numpy(),sampling_rate=16000,return_tensors='pt',return_attention_mask=True)

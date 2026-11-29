@@ -1,3 +1,12 @@
+## 2026-11-29：Samsone随代码交付Whisper配置，消除未准备远程目录的阻塞
+
+用户回传新预检失败；ENVIRONMENT_READY及tokenizer/34111词映射/SmolLM2架构检查已通过，失败位于AutoConfig读取显式远程models/Samsone/whisper-tiny-config，无法获得config.json。尚未开始生产checkpoint加载，两任务vc_attempted=false。上次命令依赖该目录已手动准备，交付步骤未保证这一条件。
+新增assets/whisper-tiny/config.json与preprocessor_config.json，按官方openai/whisper-tiny同revision 169d4a4341b33bc18d8881c4b69c2e104e1cc0af原始字节交付，共186973字节，包含官方mel滤波器表；来源URL/摘要登记在upstream_manifest独立whisper_configuration_assets。只增加配置，不下载或交付Whisper基础权重。
+默认--whisper-dir现解析为本包assets/whisper-tiny，随GitHub同步即可离线读取，不需要远程联网/缓存/额外模型目录。显式自定义本地目录缺两个JSON时直接列出缺失文件并提示可省略覆盖；不静默替换用户路径。缓存HF ID覆盖继续支持。
+README所有常规预检/提交命令移除旧whisper-dir，sync_files包含两个新JSON共46文件；全部音频编码参数仍由完整Samsone checkpoint严格加载。vendor数值源码、Mizar路线、环境与权重路径未改。
+本地19/19 CPU回归无skip通过：新增默认官方配置读取/真实原生Whisper encoder无基础权重构造，真实官方前端音频特征与HF逐tensor相等，验证过程禁止下载；缺失/不完整显式目录错误检查。此前全部17项真实词表/34111映射/微型LM/checkpoint/入口/数据回归继续通过。两配置的原始文件摘要与固定官方来源一致；同步清单全存在且Git未忽略。
+生产权重/真实数据/CUDA仍未本地验证；未自动commit/push、安装依赖或提交GPU。用户需同步含两个新增JSON的本地改动，省略旧whisper-dir重新CPU预检，再根据完整checkpoint加载结果决定下一步。原RM全部字节保留。
+
 ## 2026-11-29：修正Samsone参考词表摘要导致的预检误拒绝
 
 用户远程报告现有mellow_c8204d8已ENVIRONMENT_READY：NumPy/Torch/Transformers/torchaudio/TorchCodec导入及真实PCM解码重采样通过；TorchCodec0.11.1+cpu、Torch2.11.0+cu128/Python3.10.20。模型预检停在tokenizer_contract，model=null，两任务vc_attempted=false。该报告不代表生产checkpoint已加载或GPU推理通过。

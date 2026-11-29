@@ -48,13 +48,20 @@
       "skipped": 0,
       "seconds": 10.165104100000462,
       "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 19,
+      "skipped": 0,
+      "seconds": 17.88694889999897,
+      "failures": []
     }
   ],
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 17,
+    "tests": 19,
     "skipped": 0,
-    "seconds": 10.165104100000462,
+    "seconds": 17.88694889999897,
     "failures": []
   },
   "versions": {
@@ -87,7 +94,7 @@
     "init_modules": "isolated import exports only"
   },
   "delivery": {
-    "sync_files": 44,
+    "sync_files": 46,
     "git_ignored_files": 0,
     "upstream_bytes_verified": 16,
     "existing_tracked_changes": [
@@ -167,5 +174,42 @@
     "dependencies_changed": false,
     "production_inference_numerics_changed": false,
     "remote_jobs_submitted": false
+  },
+  "bundled_whisper_config_followup": {
+    "status": "PASS_LOCAL_CPU",
+    "user_reported_failure": "Explicit remote whisper-tiny-config directory could not supply config.json; environment/tokenizer/native prune map/SmolLM2 config checks had passed. No checkpoint load or vc submission yet.",
+    "fix": "Ship both unchanged official Whisper JSON configs with code and use their package-relative directory by default; an explicitly missing directory remains an error with an actionable message.",
+    "source": {
+      "repository": "openai/whisper-tiny",
+      "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
+      "files": [
+        {
+          "name": "config.json",
+          "url": "https://huggingface.co/openai/whisper-tiny/resolve/169d4a4341b33bc18d8881c4b69c2e104e1cc0af/config.json",
+          "bytes": 1983,
+          "sha256": "ffdccec4f3211f4c63310f2b7098f309fe70f3952cedc5e4d11e43f5b2379b98",
+          "destination": "assets/whisper-tiny/config.json"
+        },
+        {
+          "name": "preprocessor_config.json",
+          "url": "https://huggingface.co/openai/whisper-tiny/resolve/169d4a4341b33bc18d8881c4b69c2e104e1cc0af/preprocessor_config.json",
+          "bytes": 184990,
+          "sha256": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666",
+          "destination": "assets/whisper-tiny/preprocessor_config.json"
+        }
+      ]
+    },
+    "checks": [
+      "Default parser path resolves to complete bundled configs",
+      "Real native Whisper encoder construction without base weights or network",
+      "Real native Whisper frontend matches HF features tensor-for-tensor using bundled official settings",
+      "Missing and partial explicit config directories identify required files"
+    ],
+    "suite_tests": 19,
+    "suite_skipped": 0,
+    "remote_checkpoint": "NOT_RUN",
+    "remote_gpu": "NOT_RUN",
+    "vc_submission": "NOT_RUN",
+    "environment_packages_changed": false
   }
 }
