@@ -15,7 +15,7 @@ import traceback
 
 from mizar_s3_data_prepare.io_utils import canonical, digest, identity, iter_rows, loads, publish, sha256_file, sync, write_json
 from mizar_s3_data_prepare.mapping import Unmatched, candidate_mcq_key
-from .audio import AudioAuditor, EnvironmentFailure
+from .audio import AudioAuditor, AuditInputChanged
 from .mapping import Mappers
 from .schema import AUDIO_MODE, BASE, EXPECTED_COUNTS, FILES, FORMAT, POLICY, text_audit, validate_s2
 
@@ -28,9 +28,7 @@ TSV_FIELDS = ("sample_key", "source_row_index", "source_dataset", "source_sample
 def source_identity():
     paths = [*PACKAGE.glob("*.py"), ROOT / "prepare_samsone_s2_data.sh",
              *(ROOT / "mizar_s3_data_prepare" / name for name in ("__init__.py", "mapping.py", "prepare.py", "audio.py", "io_utils.py")),
-             ROOT / "scripts/audit_mizar_s1_raw_audio.py", ROOT / "samsone_stage1/__init__.py",
-             ROOT / "samsone_stage1/audio.py",
-             ROOT / "samsone_stage1/vendor/samsone/data/preprocessing/audio/augmentation/wav_augmentations.py"]
+             ROOT / "scripts/audit_mizar_s1_raw_audio.py"]
     return {p.relative_to(ROOT).as_posix(): sha256_file(p) for p in sorted(paths)}
 
 
@@ -52,11 +50,12 @@ def records(path):
 
 
 def verify_dataset(root, *, check_audio=True, check_inputs=False):
-    """Artifact verification needs no torch/model and does not decode again."""
+    """Verify artifacts and optional file stat, without reading audio content."""
     root = Path(root).resolve(strict=True)
     manifest = loads((root / "manifest.json").read_text(encoding="utf-8"))
     body = {k: v for k, v in manifest.items() if k != "seal_sha256"}
     if (manifest.get("status") != "PASS" or manifest.get("format") != FORMAT
+            or manifest.get("decode_status") != "NOT_CHECKED" or manifest.get("audio_content_read") is not False
             or manifest.get("policy") != POLICY or manifest.get("seal_sha256") != digest(body)
             or set(manifest.get("files", {})) != set(FILES)):
         raise ValueError("invalid Samsone S2 manifest/seal/policy/inventory")
@@ -65,7 +64,9 @@ def verify_dataset(root, *, check_audio=True, check_inputs=False):
         if not path.is_file() or path.stat().st_size != value["bytes"] or sha256_file(path) != value["sha256"]:
             raise ValueError(f"prepared file changed: {name}")
     report = loads((root / "dataset_report.json").read_text(encoding="utf-8"))
-    if report.get("status") != "PASS" or report.get("binding") != manifest["binding"] or report.get("policy") != POLICY:
+    if (report.get("status") != "PASS" or report.get("binding") != manifest["binding"] or report.get("policy") != POLICY
+            or report.get("decode_status") != "NOT_CHECKED" or report.get("audio_content_read") is not False
+            or report.get("waveform_processing") != "NOT_RUN"):
         raise ValueError("dataset report contradicts manifest")
     if check_inputs:
         for item in manifest["binding"]["inputs"].values():
@@ -77,11 +78,11 @@ def verify_dataset(root, *, check_audio=True, check_inputs=False):
         key = item["resolved_path"]
         if key in audited or not Path(key).is_absolute():
             raise ValueError("duplicate/nonabsolute audio audit identity")
-        waveform = item.get("samsone_input", {})
-        if (waveform.get("shape") != [1, 480000] or waveform.get("dtype") != "float32"
-                or waveform.get("sample_rate") != 16000 or not 0 < waveform.get("valid_samples", 0) <= 480000
-                or item.get("decoded_frames", 0) <= 0):
-            raise ValueError("audio audit lacks complete native/Samsone CPU input evidence")
+        if (item.get("check_type") != "regular_nonempty_file_stat_only"
+                or item.get("decode_status") != "NOT_CHECKED" or item.get("audio_content_read") is not False
+                or type(item.get("stat", {}).get("bytes")) is not int or item["stat"]["bytes"] <= 0
+                or set(item) != {"resolved_path", "stat", "check_type", "decode_status", "audio_content_read"}):
+            raise ValueError("audio audit lacks explicit stat-only/no-decoding evidence")
         if check_audio and AudioAuditor.stat(key)[1] != item["stat"]:
             raise ValueError(f"retained audio identity changed: {key}")
         audited[key] = item
@@ -107,7 +108,7 @@ def verify_dataset(root, *, check_audio=True, check_inputs=False):
                 raise ValueError("retained metadata/order/provenance mismatch")
             path = str(resolve_audio(row, paths))
             if path not in audited or selected["resolved_path"] != path:
-                raise ValueError("retained recording is not fully audited")
+                raise ValueError("retained recording has no file metadata audit")
             expected_tsv = tsv_entry(row, index, path)
             if tsv != {k: str(v) for k, v in expected_tsv.items()}:
                 raise ValueError("resolved TSV disagrees with sample-key map")
@@ -179,10 +180,10 @@ def prepare(source, avqa_metadata, avqa_root, historical_manifest, historical_au
         if verified["binding"]["invocation"] != requested or verified["binding"]["source_files_sha256"] != code:
             raise ValueError("existing dataset uses different inputs/code; use a new output directory")
         print(canonical({"event": "S2_DATASET_REUSED", "output": str(output), "rows": verified["rows"],
-                         "audio_redecoded": False}), flush=True)
+                         "decode_status": "NOT_CHECKED", "audio_content_read": False}), flush=True)
         return verified
-    print("[samsone-s2] checking CPU SoundFile/torchaudio/native mono/crop input path", flush=True)
-    decoder = AudioAuditor()
+    print("[samsone-s2] checking audio paths/nonempty file metadata only; decoding NOT_CHECKED", flush=True)
+    auditor = AudioAuditor()
     inputs = {}
     for name, path in (("s2", source), ("avqa_metadata", avqa_metadata), ("historical_manifest", historical_manifest),
                        ("historical_audit", historical_audit), ("mapping_json", mapping_json)):
@@ -218,7 +219,7 @@ def prepare(source, avqa_metadata, avqa_root, historical_manifest, historical_au
         os.close(fd)
         fd = None
         stage = Path(tempfile.mkdtemp(prefix=output.name + ".building-", dir=output.parent))
-        pending, references, decode_errors = stage / ".decisions.jsonl", defaultdict(set), {}
+        pending, references, file_errors = stage / ".decisions.jsonl", defaultdict(set), {}
         canonical_paths = {}
         with pending.open("w", encoding="utf-8", newline="\n") as handle:
             for index, row in enumerate(iter_rows(source)):
@@ -231,27 +232,26 @@ def prepare(source, avqa_metadata, avqa_root, historical_manifest, historical_au
                     path = canonical_paths[path]
                     decision.update(resolved_path=path, evidence=evidence)
                     references[(row["source_dataset"], row["filepath1"])].add(path)
-                    if path in decode_errors:
-                        raise Unmatched("audio_decode_or_input_check_failed", decode_errors[path])
-                    decoder.require_formats([path])
+                    if path in file_errors:
+                        raise Unmatched("audio_file_metadata_check_failed", file_errors[path])
                     try:
-                        previous = len(decoder.cache)
-                        if path not in decoder.cache or "samsone_input" not in decoder.cache[path]:
-                            decoder.check(path)
-                        if len(decoder.cache) != previous and len(decoder.cache) % 200 == 0:
-                            print(f"[samsone-s2] fully decoded and input-checked unique audio={len(decoder.cache):,}", flush=True)
-                    except (PermissionError, EnvironmentFailure):
+                        previous = len(auditor.cache)
+                        if path not in auditor.cache:
+                            auditor.check(path)
+                        if len(auditor.cache) != previous and len(auditor.cache) % 1000 == 0:
+                            print(f"[samsone-s2] unique audio files stat-checked={len(auditor.cache):,}; no decoding", flush=True)
+                    except (PermissionError, AuditInputChanged):
                         raise
                     except OSError as error:
                         if error.errno not in {None, errno.ENOENT, errno.ENOTDIR}:
                             raise
                         details = {"resolved_path": path, "error_type": type(error).__name__, "error": str(error)}
-                        decode_errors[path] = details
-                        raise Unmatched("audio_decode_or_input_check_failed", details) from error
-                    except (ValueError, RuntimeError) as error:
+                        file_errors[path] = details
+                        raise Unmatched("audio_file_metadata_check_failed", details) from error
+                    except ValueError as error:
                         details = {"resolved_path": path, "error_type": type(error).__name__, "error": str(error)}
-                        decode_errors[path] = details
-                        raise Unmatched("audio_decode_or_input_check_failed", details) from error
+                        file_errors[path] = details
+                        raise Unmatched("audio_file_metadata_check_failed", details) from error
                     decision["status"] = "verified"
                 except Unmatched as error:
                     decision.update(status="excluded", reason=error.reason, details=error.details)
@@ -304,17 +304,17 @@ def prepare(source, avqa_metadata, avqa_root, historical_manifest, historical_au
             for handle in (train, selected, rejected, tsv):
                 sync(handle)
         if not paths:
-            raise ValueError("no reliably paired and decodable samples remain; dataset not published")
+            raise ValueError("no reliably paired samples with regular nonempty files remain; dataset not published")
         write_json(stage / "audio_path_map.json", paths)
         with (stage / "audio_audit.jsonl").open("w", encoding="utf-8", newline="\n") as handle:
             for path in sorted(used):
-                handle.write(canonical(decoder.cache[path]) + "\n")
+                handle.write(canonical(auditor.cache[path]) + "\n")
             sync(handle)
         for key, record in mappers.rules.inputs.items():
             inputs["source_rule_asset:" + key] = record
         binding = {"invocation": requested, "inputs": inputs, "source_files_sha256": code,
-                   "decoder": decoder.decoder, "avqa_inventory_sha256": mappers.avqa.inventory_sha256}
-        audio = [decoder.cache[path] for path in used]
+                   "audio_check": auditor.policy, "avqa_inventory_sha256": mappers.avqa.inventory_sha256}
+        audio = [auditor.cache[path] for path in used]
         report = {"status": "PASS", "format": FORMAT, "policy": POLICY, "binding": binding,
                   "input_rows": sum(counts.values()), "input_by_source": dict(counts),
                   "kept_rows": sum(kept.values()), "kept_by_source": dict(kept),
@@ -323,18 +323,14 @@ def prepare(source, avqa_metadata, avqa_root, historical_manifest, historical_au
                   "retained_audiomcq_historical_gold_differences": historical_gold_differences,
                   "retained_text_audit": dict(text_counts), "unique_retained_audio": len(used),
                   "unique_retained_audio_bytes": sum(x["stat"]["bytes"] for x in audio),
-                  "native_sample_rates": dict(Counter(str(x["samplerate"]) for x in audio)),
-                  "native_channels": dict(Counter(str(x["channels"]) for x in audio)),
-                  "native_formats": dict(Counter(x["format"] for x in audio)),
-                  "all_zero_audio": sum(x["all_zero"] for x in audio),
-                  "first30_crop_audio": sum(x["samsone_input"]["first30_will_crop"] for x in audio),
-                  "right_pad_audio": sum(x["samsone_input"]["right_padding"] for x in audio),
-                  "audio_errors": decode_errors, "model_loaded": False, "cuda_used": False,
+                  "decode_status": "NOT_CHECKED", "audio_content_read": False,
+                  "waveform_processing": "NOT_RUN", "audio_file_errors": file_errors,
+                  "model_loaded": False, "cuda_used": False,
                   "audio_copied_or_modified": False,
-                  "limits": ["native and Samsone input hashes are not the old S2 exact20 hashes",
+                  "limits": ["file existence/nonempty stat checks do not establish decodability or waveform validity",
                              "original-recording AVQA is not historical S2 chunk-pair replay",
                              "no model/tokenizer/features/training or new train/probe split",
-                             "waveform input check uses one full recording in RAM at a time after streaming full decode",
+                             "no audio content/header/hash reads, decoding, resampling, mono, crop or padding performed",
                              "completed reuse checks file stat; new/repaired audio requires a new output directory"]}
         write_json(stage / "dataset_report.json", report)
         for item in inputs.values():
@@ -342,13 +338,14 @@ def prepare(source, avqa_metadata, avqa_root, historical_manifest, historical_au
                 raise ValueError(f"input changed during preparation: {item['path']}")
         if source_identity() != code:
             raise ValueError("preparation source changed during audit")
-        decoder.recheck()
+        auditor.recheck()
         # Reindex AVQA so a newly appeared ambiguous WAV cannot slip into a seal.
         from mizar_s3_data_prepare.mapping import AVQAMapper
         if AVQAMapper(avqa_metadata, avqa_root).inventory_sha256 != mappers.avqa.inventory_sha256:
             raise ValueError("AVQA inventory changed during audit")
         mappers.rules.recheck()
         manifest = {"status": "PASS", "format": FORMAT, "policy": POLICY, "binding": binding,
+                    "decode_status": "NOT_CHECKED", "audio_content_read": False,
                     "rows": sum(kept.values()), "files": {name: {"bytes": (stage / name).stat().st_size,
                     "sha256": sha256_file(stage / name)} for name in FILES}}
         manifest["seal_sha256"] = digest(manifest)
@@ -358,7 +355,8 @@ def prepare(source, avqa_metadata, avqa_root, historical_manifest, historical_au
         publish(stage, output)
         stage = None
         print(canonical({"event": "S2_DATASET_PASS", "output": str(output), "kept": manifest["rows"],
-                         "excluded": report["excluded_rows"], "kept_by_source": dict(kept)}), flush=True)
+                         "excluded": report["excluded_rows"], "kept_by_source": dict(kept),
+                         "decode_status": "NOT_CHECKED", "audio_content_read": False}), flush=True)
         return manifest
     except BaseException as error:
         if stage is not None:
@@ -386,7 +384,7 @@ def parser():
     group.add_argument("--s3-dataset", type=Path, default=Path(BASE + "/data/Mizar/s3_full_filtered_v1"))
     group.add_argument("--no-s3-dataset", dest="s3_dataset", action="store_const", const=None)
     p.add_argument("--mapping-json", type=Path, default=ROOT / "scripts/mizar_s1_audio_mapping_s2_hybrid.json")
-    p.add_argument("--output-dir", type=Path, default=Path(BASE + "/data/Mizar/s2_samsone_filtered_v1"))
+    p.add_argument("--output-dir", type=Path, default=Path(BASE + "/data/Mizar/s2_samsone_paths_filtered_v2"))
     p.add_argument("--progress-every", type=int, default=10000)
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--check-args", action="store_true")
@@ -404,7 +402,8 @@ def main(argv=None):
     try:
         if args.verify_only:
             manifest = verify_dataset(args.output_dir, check_inputs=True)
-            print(canonical({"event": "S2_DATASET_VERIFIED", "rows": manifest["rows"], "audio_redecoded": False}))
+            print(canonical({"event": "S2_DATASET_VERIFIED", "rows": manifest["rows"],
+                             "decode_status": "NOT_CHECKED", "audio_content_read": False}))
         else:
             prepare(args.source, args.avqa_metadata, args.avqa_root, args.historical_manifest,
                     args.historical_audit, args.output_dir, s3_dataset=args.s3_dataset,

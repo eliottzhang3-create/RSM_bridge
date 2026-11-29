@@ -1,3 +1,13 @@
+## 2026-11-30：按用户要求取消Samsone S2逐文件解码，改为stat-only路径过滤
+
+用户明确要求去掉逐音频解码以避免耗时；本条覆盖下方同日旧解码版交付记录。samsone_s2_data_prepare/audio.py已改为纯标准库路径与stat检查：存在、普通文件、非零字节、size/mtime/device/inode；每唯一路径缓存，发布前/核验/复用再检查stat。完全不打开音频内容、不读文件头、不计算音频内容或波形hash、不做解码/格式支持/重采样/mono/crop/pad/NaN/Inf/时长/静音检查；非空损坏音频会保留，可解码性留给后续训练读取。
+S2监督、原对象/大小写/答案/选项顺序/行序、sample_key映射、已有S3配对证据核验、历史strong-direct与成功TSV、七来源规则、AVQA原ID/原序选项/gold/大小写敏感录音与起点核对保持。AVQA仍用可靠匹配的单原录音，旧chunk1/2与exact20 hash仅保留溯源。本次只取消音频内容检查；metadata/代码/产物hash和映射冲突/完整覆盖/锁/原子发布仍保留。
+新版format=samsone_s2_original_recording_paths_filtered_v2；默认data/Mizar/s2_samsone_paths_filtered_v2。manifest/report/每音频audit/PASS与复用日志明确decode_status=NOT_CHECKED、audio_content_read=false；report及binding明确waveform_processing=NOT_RUN。旧v1产物不覆盖、不冒充新版复用。旧进程若仍在跑，需先停止并同步代码后重启；同步代码不会改变已导入的旧进程。
+去除Samsone波形模块和音频第三方依赖，生产准备只需Python3.10+标准库；wrapper继续激活既有mellow_c8204d8并隐藏CUDA。共享旧S3/训练/评测实现未改；只导入旧S3 metadata verifier且check_audio=False，不实例化旧解码器。sync_files调整为21项，README同步新默认路径/检查边界/命令/产物。
+本地最终32/32项回归通过无skip：prepare/verify/reuse在禁止打开源音频和禁用Torch/torchaudio/SoundFile/NumPy/TorchCodec/Transformers/Samsone模块下通过；七来源规则、封存S3配对/缺ID恢复/矛盾拒绝、缺失/零字节过滤、非空损坏内容保留、stat变化/权限错误、完整分母/原文、旧v1拒绝且不覆盖、重封report不能伪称已解码、真实CLI/Bash链均覆盖。S3是明确合成的历史metadata证据夹具，不执行旧解码流程；Bash conda/python为接口夹具。
+完整本地参考S2仍为289952条、SHA bbe451927543a389c7f4e749cde1f728a139709e499b13debcab3c52ce3fb60e；结构/来源计数及与S3逐条身份/选项/gold/规范化文本核对通过。8份Python3.10语法、入口及README五块Bash语法、21项同步清单存在/Git未忽略和whitespace检查通过。报告audit_reports/samsone_s2_data_prepare_validation.json保留旧解码版结果及范围，当前结果明确stat-only。
+首次沙箱执行因临时文件权限失败，沙箱外同一离线测试30项通过，补充隔离/标记回归后最终32项通过；未安装依赖。未读取远程生产音频/权重、未自动commit/push或提交作业。用户按GitHub工作流同步后，在/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM运行bash code/RSmol/prepare_samsone_s2_data.sh，完成后同命令加--verify-only；实际保留N以远程报告为准。以下旧RM全部字节保留。
+
 ## 2026-11-30：Samsone S2 CPU音频审计过滤、原录音映射及训练manifest
 
 按用户批准计划新增隔离 code/RSmol/samsone_s2_data_prepare/ 与 prepare_samsone_s2_data.sh；仅CPU数据准备，不加载模型/Whisper/LM、不计算音频特征、不训练或提交GPU。既有Samsone推理/评测/分析与Mizar训练/映射/过滤实现保持。

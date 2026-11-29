@@ -1,25 +1,38 @@
 {
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests_run": 50,
+    "format": "samsone_s2_original_recording_paths_filtered_v2",
+    "decode_status": "NOT_CHECKED",
+    "audio_content_read_by_preparation": false,
+    "tests_run": 32,
     "skipped": 0,
-    "seconds": 21.33875640000042,
+    "seconds": 15.632996999993338,
     "failures": []
   },
   "versions": {
-    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
-    "torch": "2.15.0+cpu",
-    "torchaudio": "2.9.0+cpu",
-    "soundfile": "0.14.0",
-    "libsndfile": "1.2.2"
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]"
   },
-  "test_only_audio_extension_adapter": true,
-  "scope": "real CPU WAV/FLAC/MP3, native mono/crop/torch resample, mapping and full prepare/verify/reuse; synthetic metadata/audio fixtures; Bash conda/python interfaces explicitly simulated",
+  "runtime_dependencies": "Python standard library only",
+  "forbidden_modules_imported": [],
+  "scope": "stat-only prepare/verify/reuse with source-audio reads forbidden; unchanged pairing/source rules, synthetic prior S3 metadata evidence, missing/empty files, invalid nonempty audio accepted; Bash conda/python interfaces explicitly simulated",
+  "audio_decode_and_waveform_validation": "NOT_RUN_BY_DESIGN",
   "remote_production_s2_audio": "NOT_RUN_REMOTE_ONLY",
   "cuda": "NOT_RUN",
   "model_weights": "NOT_LOADED",
   "python310_syntax_files": 8,
   "bash_syntax": "PASS",
+  "delivery_checks": {
+    "readme_bash_blocks": 5,
+    "readme_bash_syntax": "PASS",
+    "sync_files": 21,
+    "sync_missing": [],
+    "sync_git_ignored": [],
+    "git_diff_whitespace": "PASS",
+    "rm_original_bytes_preserved": true,
+    "rm_original_bytes": 712860,
+    "rm_original_sha256": "8adafe042b1eeefdaf45aa4f7e114781adf51fe0029c97aaf3bf25174a5f101d",
+    "existing_training_inference_evaluation_files_modified": false
+  },
   "reference_metadata": {
     "scope": "local reference metadata only; no remote files or audio decoded",
     "rows": 289952,
@@ -48,30 +61,86 @@
       "skipped": 0,
       "seconds": 17.813890000004903,
       "failures": []
-    }
-  ],
-  "delivery_checks": {
-    "readme_bash_blocks": 5,
-    "readme_bash_syntax": "PASS",
-    "sync_files": 25,
-    "sync_missing": [],
-    "sync_git_ignored": [],
-    "python310_files": 8,
-    "rm_original_bytes_preserved": true,
-    "rm_original_bytes": 708187,
-    "rm_original_sha256": "a8b1b3cb97dab73ee5ece2de1111ed7571e1d6b2b33be687098a571f1c647809",
-    "existing_training_inference_evaluation_files_modified": false
-  },
-  "validation_environment_events": [
-    {
-      "phase": "initial sandbox execution",
-      "result": "PermissionError reading existing torchaudio __init__.py",
-      "resolution": "approved offline CPU validation outside sandbox; no dependency install"
     },
     {
-      "phase": "README Bash syntax in sandbox",
-      "result": "Git Bash could not create signal pipe, Windows error 5",
-      "resolution": "approved syntax-only check outside sandbox; five Bash blocks passed"
+      "latest": {
+        "status": "PASS_LOCAL_CPU",
+        "tests_run": 50,
+        "skipped": 0,
+        "seconds": 21.33875640000042,
+        "failures": []
+      },
+      "versions": {
+        "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+        "torch": "2.15.0+cpu",
+        "torchaudio": "2.9.0+cpu",
+        "soundfile": "0.14.0",
+        "libsndfile": "1.2.2"
+      },
+      "test_only_audio_extension_adapter": true,
+      "scope": "real CPU WAV/FLAC/MP3, native mono/crop/torch resample, mapping and full prepare/verify/reuse; synthetic metadata/audio fixtures; Bash conda/python interfaces explicitly simulated",
+      "remote_production_s2_audio": "NOT_RUN_REMOTE_ONLY",
+      "cuda": "NOT_RUN",
+      "model_weights": "NOT_LOADED",
+      "python310_syntax_files": 8,
+      "bash_syntax": "PASS",
+      "reference_metadata": {
+        "scope": "local reference metadata only; no remote files or audio decoded",
+        "rows": 289952,
+        "counts": {
+          "AudioCaps": 49687,
+          "Clotho": 1992,
+          "CompA-R": 48045,
+          "LP-MusicCaps-MTT": 7871,
+          "MusicCaps": 637,
+          "SpeechCraft": 123529,
+          "TACOS": 24316,
+          "AVQA": 33875
+        },
+        "text_audit": {
+          "non_ascii": 60,
+          "native_normalization_empty_text": 0,
+          "native_normalization_option_collision": 0
+        },
+        "sha256": "bbe451927543a389c7f4e749cde1f728a139709e499b13debcab3c52ce3fb60e",
+        "s3_pairing_rows_checked": 289952
+      },
+      "delivery_checks": {
+        "readme_bash_blocks": 5,
+        "readme_bash_syntax": "PASS",
+        "sync_files": 25,
+        "sync_missing": [],
+        "sync_git_ignored": [],
+        "python310_files": 8,
+        "rm_original_bytes_preserved": true,
+        "rm_original_bytes": 708187,
+        "rm_original_sha256": "a8b1b3cb97dab73ee5ece2de1111ed7571e1d6b2b33be687098a571f1c647809",
+        "existing_training_inference_evaluation_files_modified": false
+      },
+      "validation_environment_events": [
+        {
+          "phase": "initial sandbox execution",
+          "result": "PermissionError reading existing torchaudio __init__.py",
+          "resolution": "approved offline CPU validation outside sandbox; no dependency install"
+        },
+        {
+          "phase": "README Bash syntax in sandbox",
+          "result": "Git Bash could not create signal pipe, Windows error 5",
+          "resolution": "approved syntax-only check outside sandbox; five Bash blocks passed"
+        }
+      ]
+    }
+  ],
+  "validation_environment_events": [
+    {
+      "phase": "initial stat-only unittest in sandbox",
+      "result": "FAILED: temporary fixture files inaccessible; 30 tests, 57 setup/cleanup errors",
+      "resolution": "same offline unittest command outside sandbox: 30 tests passed; no dependency installation"
+    },
+    {
+      "phase": "final stat-only validator outside sandbox",
+      "result": "32 tests passed, no skips; full local reference metadata and delivery checks passed",
+      "resolution": "no production assets, audio decoding or training invoked"
     }
   ]
 }

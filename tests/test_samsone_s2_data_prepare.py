@@ -1,4 +1,4 @@
-"""Real CPU WAV/FLAC/MP3, native resampling, paired metadata and publication tests."""
+"""Standard-library stat-only preparation; audio content reads/imports are forbidden."""
 from __future__ import annotations
 
 from collections import Counter
@@ -18,9 +18,9 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "code/RSmol"), str(ROOT / "tests")]
 from mizar_s3_data_prepare.io_utils import canonical, digest, iter_rows, sha256_file, write_json
-from mizar_s3_data_prepare.mapping import AUDIO_CONTRACT, AVQAMapper, Unmatched
-from mizar_s3_data_prepare.prepare import prepare as prepare_s3
-from samsone_s2_data_prepare.audio import AudioAuditor, EnvironmentFailure
+from mizar_s3_data_prepare.mapping import AUDIO_CONTRACT, AVQAMapper, AudioMCQMapper, Unmatched, candidate_mcq_key
+from mizar_s3_data_prepare.prepare import FORMAT as S3_FORMAT, POLICY as S3_POLICY, FILES as S3_FILES
+from samsone_s2_data_prepare.audio import AudioAuditor, AuditInputChanged
 from samsone_s2_data_prepare.mapping import Mappers, SealedS3, SourceRules, s2_raw_reference
 from samsone_s2_data_prepare.prepare import main, prepare, resolve_audio, verify_dataset
 from samsone_s2_data_prepare.schema import AUDIO_MODE, EXPECTED_COUNTS, pairing_digest, validate_s2
@@ -103,11 +103,46 @@ class Fixture:
             for key in ("input", "answer", "question", "gold_choice"):
                 row[key] = row[key].lower()
             row["choices"] = [x.lower() for x in row["choices"]]
-        source = self.folder / "s3.json"
-        write_json(source, rows)
-        with contextlib.redirect_stdout(io.StringIO()):
-            prepare_s3(source, self.ann, self.root, self.history, self.audit, self.s3,
-                       expected_sha=sha256_file(source), expected_counts=dict(Counter(r["source_dataset"] for r in rows)))
+        # Synthetic *prior* S3 artifacts exercise sealed mapping import. This
+        # fixture never decodes and does not pretend to rerun the old S3 audit.
+        self.s3.mkdir()
+        avqa = AVQAMapper(self.ann, self.root)
+        history = AudioMCQMapper(self.history, self.audit,
+                   {candidate_mcq_key(r) for r in rows if r["source"] == "audiomcq"})
+        for row in rows:
+            if row["source"] == "avqa": avqa.observe(row)
+        kept, selected, rejected, paths = [], [], [], {}
+        for index,row in enumerate(rows):
+            item = {"source_row_index":index,"source_record_sha256":digest(row),"sample_key":row["sample_key"]}
+            try:
+                path,evidence=(avqa if row["source"]=="avqa" else history).resolve(row)
+                path=str(Path(path).resolve())
+                selected.append(dict(item,selected_index=len(kept),status="verified",resolved_path=path,evidence=evidence))
+                kept.append(row)
+                paths[row["filepath1"]]=path
+            except Unmatched as error:
+                rejected.append(dict(item,status="excluded",metadata=row,reason=error.reason))
+        write_json(self.s3/"train.json",kept)
+        write_json(self.s3/"audio_path_map.json",paths)
+        for name,items in (("selection.jsonl",selected),("excluded.jsonl",rejected),
+               ("audio_audit.jsonl",[{"resolved_path":path,"stat":AudioAuditor.stat(path)[1],
+                   "fixture":"synthetic prior S3 evidence; no decoding performed by this fixture"} for path in sorted(set(paths.values()))])):
+            (self.s3/name).write_text("".join(canonical(r)+"\n" for r in items),encoding="utf-8")
+        with (self.s3/"resolved_paths.tsv").open("w",encoding="utf-8",newline="") as handle:
+            writer=csv.DictWriter(handle,fieldnames=["field","raw_path","status","resolved_path"],delimiter="\t")
+            writer.writeheader()
+            for raw,path in paths.items():writer.writerow(dict(field="filepath1",raw_path=raw,status="exists",resolved_path=path))
+        binding={"fixture":"synthetic prior sealed S3 metadata only"}
+        report={"binding":binding,"policy":S3_POLICY,"input_rows":len(rows),"kept_rows":len(kept),
+            "excluded_rows":len(rejected),"input_by_source":dict(Counter(r["source_dataset"] for r in rows)),
+            "kept_by_source":dict(Counter(r["source_dataset"] for r in kept)),
+            "excluded_by_source":dict(Counter(r["metadata"]["source_dataset"] for r in rejected)),
+            "excluded_by_reason":dict(Counter(r["reason"] for r in rejected)),"unique_retained_audio":len(set(paths.values()))}
+        write_json(self.s3/"dataset_report.json",report)
+        seal={"status":"PASS","format":S3_FORMAT,"policy":S3_POLICY,"binding":binding,"rows":len(kept),
+            "files":{name:{"bytes":(self.s3/name).stat().st_size,"sha256":sha256_file(self.s3/name)} for name in S3_FILES}}
+        seal["seal_sha256"]=digest(seal)
+        write_json(self.s3/"manifest.json",seal)
 
 
 class S2PreparationTests(unittest.TestCase):
@@ -131,7 +166,7 @@ class S2PreparationTests(unittest.TestCase):
         self.assertEqual(paths["av"]["s2_filepath2"], f.rows[1]["filepath2"])
         audit = list(iter_rows(f.output / "audio_audit.jsonl"))
         self.assertEqual(len(audit), 2)
-        self.assertTrue(all(x["samsone_input"]["shape"] == [1, 480000] for x in audit))
+        self.assertTrue(all(x["decode_status"] == "NOT_CHECKED" and x["audio_content_read"] is False for x in audit))
         report = json.loads((f.output / "dataset_report.json").read_text(encoding="utf-8"))
         self.assertEqual((report["input_rows"], report["kept_rows"], report["excluded_rows"]), (3, 2, 1))
         self.assertFalse(report["cuda_used"])
@@ -143,20 +178,48 @@ class S2PreparationTests(unittest.TestCase):
     def test_complete_reuse_never_decodes_or_rewrites(self):
         self.f.run()
         hashes = {p: sha256_file(p) for p in self.f.output.iterdir()}
-        with patch.object(AudioAuditor, "__init__", side_effect=AssertionError("must not load decoder")):
+        with patch.object(AudioAuditor, "__init__", side_effect=AssertionError("must not initialize audit again")):
             self.assertEqual(self.f.run()["rows"], 2)
         self.assertEqual(hashes, {p: sha256_file(p) for p in hashes})
+
+    def test_old_decode_format_is_rejected_without_overwriting_output(self):
+        self.f.run()
+        path = self.f.output / "manifest.json"
+        seal = json.loads(path.read_text(encoding="utf-8"))
+        seal["format"] = "samsone_s2_original_recording_filtered_v1"
+        seal.pop("seal_sha256")
+        seal["seal_sha256"] = digest(seal)
+        write_json(path, seal)
+        before = {p: sha256_file(p) for p in self.f.output.iterdir()}
+        with self.assertRaisesRegex(ValueError, "invalid Samsone S2 manifest"):
+            self.f.run()
+        self.assertEqual(before, {p: sha256_file(p) for p in before})
+
+    def test_resealed_report_cannot_claim_decoding_was_checked(self):
+        self.f.run()
+        path = self.f.output / "dataset_report.json"
+        report = json.loads(path.read_text(encoding="utf-8"))
+        report["decode_status"] = "CHECKED"
+        write_json(path, report)
+        seal_path = self.f.output / "manifest.json"
+        seal = json.loads(seal_path.read_text(encoding="utf-8"))
+        seal["files"][path.name] = {"bytes": path.stat().st_size, "sha256": sha256_file(path)}
+        seal.pop("seal_sha256")
+        seal["seal_sha256"] = digest(seal)
+        write_json(seal_path, seal)
+        with self.assertRaisesRegex(ValueError, "report contradicts manifest"):
+            verify_dataset(self.f.output)
 
     def test_same_audio_multiple_qa_retained_but_input_checked_once(self):
         row = copy.deepcopy(self.f.rows[0])
         row["sample_key"] = row["id"] = "another question"
         self.f.rows.insert(1, row)
         self.f.save()
-        calls, original = [], AudioAuditor.prepare_waveform
+        calls, original = [], AudioAuditor.check
         def observe(auditor, path):
             calls.append(str(path))
             return original(auditor, path)
-        with patch.object(AudioAuditor, "prepare_waveform", observe):
+        with patch.object(AudioAuditor, "check", observe):
             self.assertEqual(self.f.run()["rows"], 3)
         self.assertEqual(sum(Path(x).name == self.f.mcqwav.name for x in calls), 1)
         self.assertEqual(len(list(iter_rows(self.f.output / "audio_audit.jsonl"))), 2)
@@ -228,20 +291,39 @@ class S2PreparationTests(unittest.TestCase):
         self.assertEqual(self.f.run()["rows"], 1)
         self.assertIn("multiple_wavs", next(r for r in iter_rows(self.f.output / "excluded.jsonl") if r["sample_key"] == "av")["reason"])
 
-    def test_missing_and_corrupt_audio_excluded_but_permission_error_aborts(self):
+    def test_nonempty_corrupt_file_retained_missing_empty_filtered_permission_fatal(self):
         self.f.mcqwav.write_bytes(b"not an audio file")
-        self.assertEqual(self.f.run()["rows"], 1)
-        self.assertEqual(next(iter_rows(self.f.output / "excluded.jsonl"))["reason"], "audio_decode_or_input_check_failed")
+        self.assertEqual(self.f.run()["rows"], 2)
+        report=json.loads((self.f.output/"dataset_report.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["decode_status"],"NOT_CHECKED")
+        self.assertFalse(report["audio_content_read"])
+        for name,action in (("missing",lambda:self.f.mcqwav.unlink()),("empty",lambda:self.f.mcqwav.write_bytes(b""))):
+            self.f.output=self.f.folder/name
+            action()
+            self.assertEqual(self.f.run()["rows"],1)
+            self.assertEqual(next(iter_rows(self.f.output/"excluded.jsonl"))["reason"],"audio_file_metadata_check_failed")
         self.f.output = self.f.folder / "permission-failed"
         with patch.object(AudioAuditor, "check", side_effect=PermissionError("shared mount denied")):
             with self.assertRaises(PermissionError): self.f.run()
         self.assertFalse(self.f.output.exists())
         self.assertTrue(list(self.f.folder.glob("permission-failed.building-*/failure.json")))
 
-    def test_missing_required_codec_aborts_not_mass_excludes(self):
-        with patch.object(AudioAuditor, "require_formats", side_effect=EnvironmentFailure("no MP3 decoder")):
-            with self.assertRaises(EnvironmentFailure): self.f.run()
-        self.assertFalse(self.f.output.exists())
+    def test_prepare_verify_reuse_never_open_audio_or_import_audio_dependencies(self):
+        import builtins
+        self.f.seal_s3()
+        protected={self.f.avwav.resolve(),self.f.mcqwav.resolve()}
+        original_builtin, original_io=builtins.open,io.open
+        def guard(original):
+            def checked(file,*args,**kwargs):
+                if isinstance(file,(str,Path)) and Path(file).resolve() in protected:
+                    raise AssertionError("audio content must not be opened")
+                return original(file,*args,**kwargs)
+            return checked
+        blocked={name:None for name in ("torch","torchaudio","soundfile","numpy","torchcodec","transformers","samsone_stage1")}
+        with patch.dict(sys.modules,blocked),patch("builtins.open",guard(original_builtin)),patch("io.open",guard(original_io)):
+            self.assertEqual(self.f.run(s3_dataset=self.f.s3)["rows"],2)
+            self.assertEqual(verify_dataset(self.f.output,check_inputs=True)["rows"],2)
+            self.assertEqual(self.f.run(s3_dataset=self.f.s3)["rows"],2)
 
     def test_invalid_schema_chunk_order_duplicate_ids_and_source_counts_rejected(self):
         source = copy.deepcopy(self.f.rows)
@@ -357,10 +439,10 @@ class S2PreparationTests(unittest.TestCase):
         path.write_bytes(original)
         (self.f.output / "audio_audit.jsonl").write_text("", encoding="utf-8")
         reseal()
-        with self.assertRaisesRegex(ValueError, "not fully audited"): verify_dataset(self.f.output)
+        with self.assertRaisesRegex(ValueError, "no file metadata audit"): verify_dataset(self.f.output)
 
     def test_no_survivors_retains_diagnostics_without_publishing(self):
-        self.f.mcqwav.write_bytes(b"bad")
+        self.f.mcqwav.write_bytes(b"")
         self.f.annotations[0]["question_relation"] = "View"
         self.f.save()
         with self.assertRaisesRegex(ValueError, "no reliably paired"): self.f.run()
@@ -385,8 +467,6 @@ class S2PreparationTests(unittest.TestCase):
         rules.recheck()
 
     def test_all_seven_audiomcq_sources_resolve_through_actual_existing_rules(self):
-        import numpy as np
-        import soundfile as sf
         f = self.f
         f.histories[0]["id"] = "not-in-S2"
         entries = [
@@ -400,8 +480,7 @@ class S2PreparationTests(unittest.TestCase):
             directory = f.folder / (source + " source")
             file = directory / relative
             file.parent.mkdir(parents=True, exist_ok=True)
-            sf.write(file, np.sin(np.arange(800, dtype="float32") * .03), 16000,
-                     format="MP3" if file.suffix == ".mp3" else "WAV")
+            file.write_bytes(b"unchecked nonempty audio content; no decoding in this fixture")
             row = s2_row(source, source, source_id)
             row["filepath1"] = "/old/source/" + Path(relative).name
             rule = {"name": source, "field": "audio_path", "prefix": prefix, "roots": [str(directory)], "match": match}
@@ -422,7 +501,8 @@ class S2PreparationTests(unittest.TestCase):
         report = json.loads((f.output / "dataset_report.json").read_text(encoding="utf-8"))
         self.assertEqual(set(report["kept_by_source"]), set(EXPECTED_COUNTS))
         self.assertEqual(report["mapping_methods"]["established_mizar_source_rule"], 7)
-        self.assertIn("MP3", report["native_formats"])
+        self.assertEqual(report["decode_status"], "NOT_CHECKED")
+        self.assertNotIn("native_formats", report)
 
     def test_check_args_requires_no_assets_models_or_audio_dependencies(self):
         env = dict(os.environ, PYTHONPATH=str(ROOT / "code/RSmol"))
@@ -451,69 +531,33 @@ class S2PreparationTests(unittest.TestCase):
                          ["-B", "-u", "-m", "samsone_s2_data_prepare", "--check-args", "--output-dir", "output with spaces", "CUDA="])
 
 
-class S2AudioTests(unittest.TestCase):
-    def test_cpu_transformation_or_libsndfile_system_errors_are_fatal(self):
-        from mizar_s3_data_prepare.audio import AudioAuditor as Native
+class S2FileTests(unittest.TestCase):
+    def test_stat_only_accepts_nonempty_invalid_audio_without_reading_content(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("RSMOL_TEST_TMPDIR")) as temp:
-            path = Path(temp) / "ok.wav"
-            wav(path)
-            auditor = AudioAuditor()
-            with patch.object(auditor, "prepare_waveform", side_effect=RuntimeError("DefaultCPUAllocator out of memory")):
-                with self.assertRaises(EnvironmentFailure): auditor.check(path)
-            with patch.object(Native, "check", side_effect=RuntimeError("System error.")):
-                with self.assertRaises(EnvironmentFailure): AudioAuditor().check(path)
+            path=Path(temp)/"not-a-real-audio.mp3"
+            path.write_bytes(b"deliberately invalid audio")
+            auditor=AudioAuditor()
+            with patch.object(Path,"open",side_effect=AssertionError("no file content reads")):
+                result=auditor.check(path)
+                auditor.recheck()
+            self.assertEqual(result["decode_status"],"NOT_CHECKED")
+            self.assertFalse(result["audio_content_read"])
+            self.assertEqual(result["stat"]["bytes"],len(b"deliberately invalid audio"))
+            self.assertNotIn("decoded_frames",result)
 
-    def test_real_stereo_resample_mono_first30_padding_and_full_native_hash(self):
-        import numpy as np
-        import soundfile as sf
+    def test_empty_missing_and_directory_paths_rejected(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("RSMOL_TEST_TMPDIR")) as temp:
-            root, auditor = Path(temp), AudioAuditor()
-            short = root / "stereo.flac"
-            samples = np.stack([np.full(800, .2), np.full(800, -.1)], axis=1).astype("float32")
-            sf.write(short, samples, 8000)
-            result = auditor.check(short)
-            self.assertEqual(result["samsone_input"]["valid_samples"], 1600)
-            waveform, mask = auditor.prepare_waveform(short)
-            self.assertGreater(float(waveform[0, 200:1200].mean()), .04)
-            self.assertTrue(bool((waveform[:, 1600:] == 0).all()))
-            long = root / "long.wav"
-            value = np.concatenate([np.full(480000, .25), np.full(16000, -.75)]).astype("float32")
-            sf.write(long, value, 16000, subtype="FLOAT")
-            result = auditor.check(long)
-            waveform, mask = auditor.prepare_waveform(long)
-            self.assertTrue(bool((waveform == .25).all()))
-            self.assertEqual(int(mask.sum()), 480000)
-            self.assertTrue(result["samsone_input"]["first30_will_crop"])
-            self.assertEqual(result["decoded_frames"], 496000)
-            self.assertNotEqual(result["decoded_native_f32_sha256"], result["samsone_input"]["waveform_f32_sha256"])
+            root=Path(temp); empty=root/"empty.wav"; empty.touch()
+            with self.assertRaises(ValueError): AudioAuditor().check(empty)
+            with self.assertRaises(ValueError): AudioAuditor().check(root)
+            with self.assertRaises(FileNotFoundError): AudioAuditor().check(root/"missing.wav")
 
-    def test_full_decode_detects_nonfinite_beyond_first30_and_zero_audio_is_valid(self):
-        import numpy as np
-        import soundfile as sf
+    def test_changed_stat_is_fatal(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("RSMOL_TEST_TMPDIR")) as temp:
-            path, auditor = Path(temp) / "bad-tail.wav", AudioAuditor()
-            value = np.zeros(496000, dtype="float32")
-            value[-1] = np.nan
-            sf.write(path, value, 16000, subtype="FLOAT")
-            with self.assertRaisesRegex(ValueError, "NaN"): auditor.check(path)
-            zero = Path(temp) / "zero.wav"
-            sf.write(zero, np.zeros(80, dtype="float32"), 16000)
-            self.assertTrue(auditor.check(zero)["all_zero"])
-            empty = Path(temp) / "empty.wav"
-            sf.write(empty, np.zeros(0, dtype="float32"), 16000)
-            with self.assertRaises(ValueError): auditor.check(empty)
-
-    def test_real_mp3_uses_soundfile_without_torchcodec_or_ffmpeg(self):
-        import numpy as np
-        import soundfile as sf
-        with tempfile.TemporaryDirectory(dir=os.environ.get("RSMOL_TEST_TMPDIR")) as temp:
-            path = Path(temp) / "audio.mp3"
-            sf.write(path, np.sin(np.arange(8000, dtype="float32") * .03), 16000, format="MP3")
-            auditor = AudioAuditor()
-            auditor.require_formats([path])
-            self.assertEqual(auditor.check(path)["format"], "MP3")
-            self.assertEqual(auditor.check(path)["samsone_input"]["shape"], [1, 480000])
-            self.assertNotIn("torchcodec", sys.modules)
+            path=Path(temp)/"audio.wav";path.write_bytes(b"a")
+            auditor=AudioAuditor();auditor.check(path);path.write_bytes(b"changed")
+            with self.assertRaises(AuditInputChanged):auditor.check(path)
+            with self.assertRaises(AuditInputChanged):auditor.recheck()
 
 
 if __name__ == "__main__":

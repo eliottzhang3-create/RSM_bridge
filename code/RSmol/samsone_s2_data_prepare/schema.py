@@ -7,7 +7,7 @@ import re
 from mizar_s3_data_prepare.io_utils import digest
 from mizar_s3_data_prepare.mapping import SOURCES, norm, slash
 
-FORMAT = "samsone_s2_original_recording_filtered_v1"
+FORMAT = "samsone_s2_original_recording_paths_filtered_v2"
 BASE = "/hpc_stor03/sjtu_home/jinwei.zhang"
 EXPECTED_COUNTS = {"AudioCaps": 49687, "Clotho": 1992, "CompA-R": 48045,
                    "LP-MusicCaps-MTT": 7871, "MusicCaps": 637, "SpeechCraft": 123529,
@@ -15,13 +15,14 @@ EXPECTED_COUNTS = {"AudioCaps": 49687, "Clotho": 1992, "CompA-R": 48045,
 AUDIO_MODE = "single_verified_original_recording"
 POLICY = {
     "metadata": "original S2 objects and order unchanged; S2 alone supplies supervision",
-    "selection": "all reliably paired, present and fully decodable rows; no sampling or augmentation",
+    "selection": "all reliably paired, present regular nonempty files; no sampling or augmentation",
     "audio_mode": AUDIO_MODE,
     "avqa": "verified original recording, not historical S2 chunk-pair replay",
-    "audio": "SoundFile float32; resample each channel to 16000 then native mono; first30/right-pad480000",
-    "decode": "complete native file, finite; additionally execute actual Samsone CPU waveform input path",
+    "audio_check": "file stat only; no audio content reads, header inspection, decoding or waveform processing",
+    "decode": "NOT_CHECKED",
+    "training_audio_intent": "Samsone 16k/mono/first30/right-pad480000; not executed by this preparation tool",
     "targets": "complete original S2 answer; no letter-only conversion or token truncation",
-    "old_audio_hashes": "historical 32k/exact20 provenance only; never compared to native or Samsone waveform hash",
+    "old_audio_hashes": "historical 32k/exact20 provenance only; no current audio content hashes calculated",
     "split": "no new train/probe split; no claim of unseen evaluation data",
 }
 FILES = ("train.json", "audio_path_map.json", "resolved_paths.tsv", "selection.jsonl",
