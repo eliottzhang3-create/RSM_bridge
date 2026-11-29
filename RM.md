@@ -1,3 +1,18 @@
+## 2026-11-30：Samsone S2 CPU音频审计过滤、原录音映射及训练manifest
+
+按用户批准计划新增隔离 code/RSmol/samsone_s2_data_prepare/ 与 prepare_samsone_s2_data.sh；仅CPU数据准备，不加载模型/Whisper/LM、不计算音频特征、不训练或提交GPU。既有Samsone推理/评测/分析与Mizar训练/映射/过滤实现保持。
+S2是唯一监督，原对象/字段/大小写/问题/四选项/完整answer/顺序均保留，不抽样/补抽/重标/增CoT或新划分。原发布289952行：AudioMCQ256077、AVQA33875，最终保留N以服务器实际审计为准。
+优先验证已有封存S3完整性，逐sample_key核对S2身份/来源/选项顺序/gold及仅大小写空白规范化的文本，只复用配对证据。AudioMCQ再用旧实际hybrid strong-direct与成功TSV；未覆盖/无成功audit可用S2显式原引用及既有来源规则恢复，不限制为旧训练成员。AudioCaps核对CSV的YouTube ID/起点，MusicCaps精确S2 mapping key，SpeechCraft保持split与已有混合音频版本；错录音名、冲突、失效旧成功路径不猜配或静默替换。历史答案不覆盖S2。
+AVQA从原整数ID/原序选项/零基gold/Sound或Both/大小写敏感YouTube ID和起点连接四VGG目录唯一WAV。缺ID只允许封存S3同原录音引用及当前可靠anchor恢复，标签矛盾不回退。明确新输入为核实后的单原录音，经Samsone原生处理；S2旧chunk1/chunk2保留作溯源，不读旧chunk、不宣称exact20分块复现。
+每唯一音频SoundFile分块完整解码，查空/NaN/Inf、采样率/声道/实际帧数/时长/峰值/RMS/静音/native波形SHA；再实际既有load_audio逐声道16k重采样与原生ToMono/CropOrPad480000，记录CPU FP32输入和mask指纹。完整检查读取成功文件两遍，native阶段一次驻留一份完整录音；多QA复用审计不重做。短/全零只统计，坏音频排除；依赖/格式支持/权限/系统I/O/CPU allocator或变换故障整体失败。无TorchCodec/FFmpeg，不改共享环境。旧audio_identity/formal_exact20哈希只作历史记录，不与新native/16k30s hash混比。
+默认data/Mizar/s2_samsone_filtered_v1：原train.json、按sample_key的audio_path_map.json、逐题resolved TSV、selection/excluded/audio_audit、dataset_report及manifest seal。后续训练必须同时用原S2监督和新映射，不能直接open旧filepath1/2。保留+排除精确覆盖输入，所有保留项关联通过审计音频后，锁/同级building/CloudStor兼容no-replace发布；失败保留诊断，不覆盖旧产物。
+相同完整身份只读复用，检查输入/代码/全部产物内容及保留音频stat，不重解码；新增/修复音频或需重查内容用新output。--verify-only不导入Torch/解码器、不加载模型。中断building仅供诊断，不提供半程音频审计恢复。SHA用于数据来源/续用完整性，无checkpoint训练源码准入门槛。
+最终50/50 CPU回归无skip通过：新31项+原S3的19项。真实合成WAV/FLAC/MP3、实际native重采样/mono/first30/补零及30s后坏样本、七来源完整规则流程、封存S3与缺ID恢复/错误标签拒绝、同原引用冲突、原文与完整分母、缓存复用、损坏/重封错误映射/空音频清单拒绝、系统错误/锁/无幸存失败、真实CLI verify及Bash参数链。Bash conda/python为明确接口夹具，未模拟核心解码/过滤函数。
+本地完整参考s2.json SHA bbe451927543a389c7f4e749cde1f728a139709e499b13debcab3c52ce3fb60e及289952各来源计数/结构通过，与S3逐条身份、选项、gold及规范化文本匹配；60条含非ASCII、无规范化空串/选项碰撞。这里只检查本地参考metadata，不冒充远程生产音频或实际N。
+测试Torch2.15CPU/torchaudio2.9CPU/SoundFile0.14/libsndfile1.2.2；未用torchaudio native extension ABI适配仅显式本地validator进程，生产入口无适配。沙箱拒读已有依赖和Git Bash signal pipe后，获准沙箱外离线验证；首轮43项通过，补强后50项通过，报告保留历史和环境边界。
+8份Python3.10语法、入口与README五块Bash语法、25项同步清单存在/Git未忽略及whitespace检查通过。README给Git同步、远程CPU执行/预览/核验、输出和训练读取接口；报告audit_reports/samsone_s2_data_prepare_validation.json。
+本地Windows核心代码经GitHub中转；未自动commit/push、安装依赖、读取远程生产权重/音频或提交作业。远程根git pull --ff-only后运行bash code/RSmol/prepare_samsone_s2_data.sh，最终S2_DATASET_PASS和有效manifest才表示生产数据发布完成。以下原RM全部字节保留。
+
 ## 2026-11-29：交付Samsone四类内部分析，原生answer字母／无题面EOT／BF16／8×3090
 
 用户确认完整MMAU/MMAR生成评测均已顺利完成，现明确授权实现内部分析：原生Samsone输入、answer: 后裸小写字母likelihood、不追加<|endoftext|>、BF16加载和前向、全部8卡3090。新增隔离code/RSmol/samsone_analysis/与八个run_samsone_*_8gpu_3090.sh；沿用成功的samsone_stage1构造/音频入口，既有Mizar、第一阶段和完整Samsone评测文件保持原样。
