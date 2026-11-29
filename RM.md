@@ -1,3 +1,10 @@
+## 2026-11-29：修复Samsone环境检查env入口模块名错误
+
+用户远程运行 run.sh env --report 报 No module named samsone_stage1.env，尚未执行环境检查。根因是run.sh把公开命令env直接拼成模块名，实际文件为environment.py；属于本地交付入口缺陷，不据此判断远程依赖状态。
+现env显式映射environment，preflight/probe/submit仍映射原模块；参数与原环境/推理代码保持。新增真实Bash回归先复现同样报错，再核对四种公开mode的--help及真实env --report生成JSON；连同原提交预览入口共2项通过，无skip。
+此前14项CPU回归未覆盖env实际命令，不能据其PASS证明该入口已验证；本次entrypoint_fix_followup单列报告，保留历史记录。README已说明，原远程命令不变；同步前可激活mellow_c8204d8后从code/RSmol直接运行python -m samsone_stage1.environment。
+未安装或升级依赖、改模型/推理数值、读取远程资产、提交GPU或自动commit/push；原RM全部字节保留。
+
 ## 2026-11-29：Samsone-134M第一阶段，复用Mizar环境检查与FP32小规模原生推理
 
 按用户确认，仅准备隔离 code/RSmol/samsone_stage1/ 与 run_samsone_stage1_4090.sh；先尝试原 mellow_c8204d8，不自动安装/升级或因官方最低版本声明拒绝旧环境。未接训练或1000题正式评分。

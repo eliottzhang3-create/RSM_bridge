@@ -87,5 +87,21 @@
       "RM.md"
     ],
     "whitespace": "PASS_OWN_FILES_AND_GIT_DIFF"
+  },
+  "entrypoint_fix_followup": {
+    "status": "PASS_LOCAL_ENTRYPOINT",
+    "tests": 2,
+    "skipped": 0,
+    "root_cause": "run.sh dispatched public env to nonexistent samsone_stage1.env instead of samsone_stage1.environment",
+    "before_fix": "New real Bash env --help regression reproduced No module named samsone_stage1.env",
+    "after_fix": [
+      "Real Bash env/preflight/probe/submit --help passed",
+      "Real Bash env --report wrote dependency check JSON and returned the matching status",
+      "Existing submit preview through real Bash still passed"
+    ],
+    "remote_environment": "NOT_YET_CHECKED_BY_FAILED_USER_COMMAND",
+    "dependencies_changed": false,
+    "model_inference_changed": false,
+    "remote_jobs_submitted": false
   }
 }

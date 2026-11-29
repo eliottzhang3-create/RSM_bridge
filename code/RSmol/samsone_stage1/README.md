@@ -56,6 +56,8 @@ git pull --ff-only
 
 ## 2. 先检查原 Mizar 环境
 
+2026-11-29入口修正：公开命令 `env` 显式映射到 `environment.py`；此前错误地调用不存在的 `samsone_stage1.env`。原命令保持不变，此类报错发生在依赖检查之前。
+
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
 bash code/RSmol/samsone_stage1/run.sh env \

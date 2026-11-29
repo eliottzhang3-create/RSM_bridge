@@ -157,6 +157,38 @@ class Controls(unittest.TestCase):
             self.assertEqual(len(rows),2)
             self.assertTrue(all(r['binding']['dtype']=='float32' for r in rows))
 
+    def test_real_bash_env_report_and_all_public_mode_help(self):
+        import os
+        import shutil
+        bash=Path('C:/Program Files/Git/bin/bash.exe')
+        if not bash.exists():
+            bash=Path(shutil.which('bash'))
+        with tempfile.TemporaryDirectory(prefix='samsone env command ') as temp:
+            folder=Path(temp)
+            (folder/'etc/profile.d').mkdir(parents=True)
+            python=sys.executable.replace('\\','/')
+            (folder/'etc/profile.d/conda.sh').write_text(
+                'conda() { test "$1" = activate && test "$2" = mellow_c8204d8; }\n'
+                f'python() {{ "{python}" "$@"; }}\n')
+            env=os.environ.copy()
+            env['RSMOL_CONDA_BASE']=folder.as_posix()
+            env.pop('SAMSONE_CONDA_ENV',None)
+            entry=str(common.PACKAGE/'run.sh')
+            for mode in ('env','preflight','probe','submit'):
+                result=subprocess.run([str(bash),entry,mode,'--help'],env=env,
+                                      capture_output=True,text=True)
+                self.assertEqual(result.returncode,0,f'{mode}: {result.stderr}')
+                self.assertIn('--report',result.stdout)
+            path=folder/'actual environment report.json'
+            result=subprocess.run([str(bash),entry,'env','--report',str(path)],env=env,
+                                  capture_output=True,text=True)
+            self.assertTrue(path.is_file(),result.stderr)
+            report=json.loads(path.read_text(encoding='utf-8'))
+            self.assertIn(report['status'],('ENVIRONMENT_READY','FAILED'))
+            self.assertEqual(result.returncode,int(report['status']!='ENVIRONMENT_READY'))
+            self.assertEqual([c['component'] for c in report['checks'][:5]],
+                             ['numpy','torch','transformers','torchaudio','torchcodec'])
+
     def test_probe_journal_resume_and_conflicting_complete_rows_rejected(self):
         from samsone_stage1 import runtime
         with tempfile.TemporaryDirectory() as temp:
