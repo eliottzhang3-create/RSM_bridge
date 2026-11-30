@@ -355,6 +355,32 @@ class S2PreparationTests(unittest.TestCase):
         self.f.avwav.write_bytes(self.f.avwav.read_bytes() + b"changed")
         with self.assertRaisesRegex(ValueError, "audio identity changed"): verify_dataset(self.f.output)
 
+    def test_published_manifest_verification_and_reuse_allow_mount_local_stat_changes(self):
+        self.f.run()
+        before = {p: sha256_file(p) for p in self.f.output.iterdir()}
+        original = AudioAuditor.stat
+        def other_mount(path):
+            resolved, stamp = original(path)
+            return resolved, dict(stamp, device=stamp["device"] + 1000, inode=stamp["inode"] + 2000)
+        with patch.object(AudioAuditor, "stat", side_effect=other_mount):
+            self.assertEqual(verify_dataset(self.f.output, check_inputs=True)["rows"], 2)
+            self.assertEqual(self.f.run()["rows"], 2)
+        self.assertEqual(before, {p: sha256_file(p) for p in before})
+
+    def test_published_manifest_still_rejects_size_or_mtime_and_explains_difference(self):
+        self.f.run()
+        original = AudioAuditor.stat
+        for field in ("bytes", "mtime_ns"):
+            def changed(path):
+                resolved, stamp = original(path)
+                return resolved, dict(stamp, **{field: stamp[field] + 1})
+            with self.subTest(field=field), patch.object(AudioAuditor, "stat", side_effect=changed):
+                with self.assertRaisesRegex(ValueError, "audio identity changed") as captured:
+                    verify_dataset(self.f.output)
+                self.assertIn(f'"changed_fields": ["{field}"]', str(captured.exception))
+                self.assertIn('"expected":', str(captured.exception))
+                self.assertIn('"actual":', str(captured.exception))
+
     def test_mapping_accessor_rejects_row_from_different_sample(self):
         self.f.run()
         paths = json.loads((self.f.output / "audio_path_map.json").read_text(encoding="utf-8"))
@@ -532,6 +558,32 @@ class S2PreparationTests(unittest.TestCase):
 
 
 class S2FileTests(unittest.TestCase):
+    def test_saved_file_check_is_portable_without_audio_reads_but_local_check_is_strict(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("RSMOL_TEST_TMPDIR")) as temp:
+            path = Path(temp) / "audio.wav"
+            path.write_bytes(b"nonempty unchecked audio")
+            auditor = AudioAuditor()
+            saved = auditor.check(path)["stat"]
+            original = AudioAuditor.stat
+            def remounted(value):
+                resolved, stamp = original(value)
+                return resolved, dict(stamp, device=stamp["device"] + 1, inode=stamp["inode"] + 1)
+            with patch.object(AudioAuditor, "stat", side_effect=remounted), \
+                 patch.object(Path, "open", side_effect=AssertionError("no audio content reads")):
+                current = AudioAuditor.verify_saved_stat(path, saved)
+                self.assertNotEqual(current["inode"], saved["inode"])
+                with self.assertRaises(AuditInputChanged):
+                    auditor.recheck()
+            for invalid in ({"bytes": 1}, dict(saved, bytes=0), dict(saved, mtime_ns=True)):
+                with self.assertRaisesRegex(ValueError, "invalid saved"):
+                    AudioAuditor.verify_saved_stat(path, invalid)
+            path.unlink()
+            with self.assertRaises(FileNotFoundError):
+                AudioAuditor.verify_saved_stat(path, saved)
+            path.touch()
+            with self.assertRaisesRegex(ValueError, "nonempty"):
+                AudioAuditor.verify_saved_stat(path, saved)
+
     def test_stat_only_accepts_nonempty_invalid_audio_without_reading_content(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("RSMOL_TEST_TMPDIR")) as temp:
             path=Path(temp)/"not-a-real-audio.mp3"

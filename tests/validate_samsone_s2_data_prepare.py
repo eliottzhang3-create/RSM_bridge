@@ -56,7 +56,7 @@ def main():
            "failures": [{"test": str(t), "traceback": value} for t, value in result.errors + result.failures]}
     report = {"latest": run, "versions": {"python": sys.version},
               "runtime_dependencies": "Python standard library only", "forbidden_modules_imported": forbidden,
-              "scope": "stat-only prepare/verify/reuse with source-audio reads forbidden; unchanged pairing/source rules, synthetic prior S3 metadata evidence, missing/empty files, invalid nonempty audio accepted; Bash conda/python interfaces explicitly simulated",
+              "scope": "stat-only prepare/verify/reuse with source-audio reads forbidden; published cross-mount device/inode changes accepted, precise size/mtime changes rejected with diagnostics, same-process full-stat changes rejected; unchanged pairing/source rules, synthetic prior S3 metadata evidence, missing/empty files, invalid nonempty audio accepted; Bash conda/python interfaces explicitly simulated",
               "audio_decode_and_waveform_validation": "NOT_RUN_BY_DESIGN",
               "remote_production_s2_audio": "NOT_RUN_REMOTE_ONLY", "cuda": "NOT_RUN", "model_weights": "NOT_LOADED",
               "python310_syntax_files": len(files), "bash_syntax": "PASS",

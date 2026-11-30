@@ -1,6 +1,7 @@
 """Audio paths and file metadata only: never open or decode audio content."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import stat
 
@@ -23,6 +24,24 @@ class AudioAuditor:
             raise ValueError("audio is not a regular nonempty file")
         return path, {"bytes": info.st_size, "mtime_ns": info.st_mtime_ns,
                       "device": info.st_dev, "inode": info.st_ino}
+
+    @staticmethod
+    def verify_saved_stat(path, saved, *, context="retained audio identity changed"):
+        """Compare a persisted stamp across mounts, without reading audio.
+
+        device/inode describe a filesystem client/mount and are provenance only
+        across jobs or nodes. Keep full stamps for same-process change checks.
+        """
+        if (not isinstance(saved, dict) or type(saved.get("bytes")) is not int or saved["bytes"] <= 0
+                or type(saved.get("mtime_ns")) is not int):
+            raise ValueError(f"invalid saved audio file stat: {path}: {saved}")
+        resolved, current = AudioAuditor.stat(path)
+        differences = [name for name in ("bytes", "mtime_ns") if current[name] != saved[name]]
+        if differences:
+            details = {"changed_fields": differences, "expected": saved, "actual": current,
+                       "checked_fields": ["bytes", "mtime_ns"], "mount_local_provenance": ["device", "inode"]}
+            raise ValueError(f"{context}: {resolved}; {json.dumps(details, sort_keys=True)}")
+        return current
 
     def check(self, path):
         resolved, stamp = self.stat(path)

@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import random
+import sys
 from types import SimpleNamespace
 import time
 import traceback
@@ -291,6 +292,19 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
             records.close()
 
 
+def report_failure(config, rank, failure_traceback):
+    """A diagnostic-write error must never hide the original training error."""
+    path = Path(config["output_root"]) / "formal" / f"failure_rank{rank}.json"
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_json(path, {"status": "FAILED", "rank": rank, "traceback": failure_traceback})
+        return path
+    except Exception as error:
+        print(f"[samsone-ft] failure report could not be written: {path}: {type(error).__name__}: {error}",
+              file=sys.stderr, flush=True)
+        return None
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--config", type=Path, required=True)
@@ -309,8 +323,7 @@ def main():
     try:
         execute(config, device, stage_root=args.stage_root, stage_token=args.stage_token)
     except Exception:
-        write_json(Path(config["output_root"]) / "formal" / f"failure_rank{dist.get_rank()}.json",
-                   {"status": "FAILED", "traceback": traceback.format_exc()})
+        report_failure(config, dist.get_rank(), traceback.format_exc())
         raise
     finally:
         dist.destroy_process_group()

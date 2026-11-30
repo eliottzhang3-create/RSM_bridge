@@ -1,3 +1,14 @@
+## 2026-11-30：修复Samsone S2 GPU准入的跨挂载stat误判及早期failure报告目录缺失
+
+用户回传8卡正式作业在GPU-node admission退出：S2 verify_dataset对/mnt/cloudstorfs/sjtu_home/jinwei.zhang/data/AVQA/VGG10000/--EquRwM9IQ_8.wav报retained audio identity changed，随后写formal/failure_rank0.json时父目录未建又FileNotFoundError。发生于模型加载/optimizer更新之前，没有训练checkpoint。旧错误没有expected/actual，不能凭这段日志确认是device/inode还是大小/mtime差异，更不能当作音频损坏或已完成训练的证据。
+已检查用户指定的已跑通run_mizar_s3_full_finetune_3090.sh路线：stage_data.copy_one用bytes/mtime_ns核验原音频；run.sh在torchrun前mkdir formal。借鉴这两点修复Samsone，本次不改Mizar路线，不改冻结策略/FP32/原生序列/学习率/2epochs/数据选择和数量。
+新增samsone_s2_data_prepare.audio.AudioAuditor.verify_saved_stat：已封存音频跨节点/作业只比较精确bytes和mtime_ns，仍要求存在/普通非空；原device/inode保留溯源，不再当作跨挂载身份。verify_dataset及训练staging复制前后共用此检查；真正大小/mtime变化会输出changed_fields/expected/actual/checked_fields。准备进程内部check/recheck继续用完整stat；复制过程额外比较当前节点前后完整stat，仍可拒绝中途文件替换。全程不增加音频内容/hash/文件头读取或解码审计，既有v2 manifest/产物/配对/全部seal和metadata SHA检查保持，旧272824条发布集合无需重建或重封。
+Samsone run.sh在torchrun前创建formal目录；train.report_failure也自行创建父目录，即使日志写入受权限/IO影响失败也只stderr提示写入错误，再抛原异常。原FileNotFoundError不再覆盖最早准入原因。
+最终35/35项纯标准库数据回归通过无skip：已发布manifest/只读复用跨device/inode接受且不改产物、不读源音频，大小或纳秒mtime变化拒绝并列具体差异，同进程完整stat变化仍拒绝，缺失/空/权限等原回归保持。最终37/37项CPU训练回归通过无skip：本路线16+原stage1的21项，真实两Gloo进程每节点注入不同device/inode后执行完整生产GPU-node admission对应核验、两轮训练/尾批空rank、step1中断恢复和最终核验，模型与AdamW状态同连续训练逐值相同；真实raw copy跨node stamp接受、复制中同节点文件替换拒绝，early failure建目录与diagnostic I/O失败保留原异常、真实Bash单次提交/失败清理均通过。
+首轮训练验收37项中1个测试夹具错误：新增marker断言把Windows子进程日志当严格UTF8，子进程本身返回0；mock main用patch.dict(os.environ)恢复时丢失Windows空Git配置值，导致后续sync git check报缺GIT_CONFIG_VALUE_0。现只替换Python environ mapping、日志断言容许替换解码；不涉及生产逻辑，完整重跑37项通过，报告保留中间失败。已有Torch/torchaudio本地ABI adapter仍仅测试进程，未安装依赖。数据报告35与训练报告37分别写audit_reports/samsone_s2_{data_prepare,full_finetune}_validation.json并保留原历史范围。
+21份相关Python3.10语法、2个训练Bash入口及README命令块、87/21项训练/数据同步清单存在/Git未忽略与空白检查通过。RM本次只前插，旧字节完整保留。远程272824行及4264总更新/214warmup/最终step4264沿用已回传事实，不重复无变化的原S2全量token核对；未读取远程生产资产或提交GPU。
+用户同步修复后，在/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM重新执行bash code/RSmol/run_samsone_s2_full_finetune_3090.sh，不传resume，不复用此次失败输出目录；默认生成新时间戳，训练索引按新代码身份自动生成，只做metadata/stat检查，不重新生成数据manifest或全库解码。若新版仍报大小/mtime差异，根据新详细值检查真实文件，不能无条件绕过。未自动commit/push、重提或登记远程训练PASS。以下原RM全部字节保留。
+
 ## 2026-11-30：最新训练补充——冻结文本embedding及原生绑定head，仅训练projector/30层LM与final norm
 
 用户在正式代码交付前补充“冻结文本模型embedding，仅训练文本模型的权重和projector的权重”。本条优先于紧邻下方本轮先前“解除embedding冻结”的记录；此前实现未commit/push或提交远程训练。

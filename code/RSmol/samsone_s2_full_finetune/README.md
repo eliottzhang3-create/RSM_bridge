@@ -86,6 +86,10 @@ bash code/RSmol/run_samsone_s2_full_finetune_3090.sh \
 
 支持 `--checkpoint`、`--text-model-dir`、`--whisper-dir`、`--index-cache-root`、`--stage-workers`、`--loader-workers`。Whisper默认随代码的官方配置，不需要额外基础权重。GPU模型值全部来自完整Samsone checkpoint。Miniconda覆盖沿用 `RSMOL_CONDA_BASE` / `MELLOW_CONDA_BASE`，不自动安装或联网下载依赖。
 
+2026-11-30 GPU-node admission修复：旧代码把封存音频的device/inode当作跨节点身份，CloudStor不同挂载可能误报retained audio identity changed。现沿用Mizar S3原字节复制的大小/mtime检查方式，已发布音频在CPU/GPU核验及复制前后均要求存在、普通非空、bytes和mtime_ns一致；device/inode只保留溯源。复制前后同一节点仍比较完整stat，防止复制时文件被替换。大小/mtime真有差异会打印具体字段及expected/actual，不增加音频内容hash或解码审计。既有v2 manifest无需重建；更新代码后运行常规入口，会按新代码身份生成索引并使用默认新时间戳输出。本次报错发生在模型加载/optimizer更新之前，不使用--resume-checkpoint重提，不复用失败输出目录。
+
+与已跑通Mizar S3入口一致，在torchrun之前创建formal目录；rank的早期失败报告也会自行创建父目录。如果输出I/O连诊断都无法写入，仅在stderr补充写入错误并重新抛出原训练异常，避免二次FileNotFoundError覆盖根因。
+
 ## 保存、恢复、输出
 
 默认输出：`/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone134m_s2_full_projector_lm_frozen_embed_fp32_2epochs_gbs128_v1/formal_<timestamp>/formal/`。
@@ -118,3 +122,5 @@ bash code/RSmol/run_samsone_s2_full_finetune_3090.sh \
 当前和历史验收结果分别记录于报告，冻结embedding补充后的验收同时检查共享head无梯度、未进入optimizer且权重不变，并拒绝恢复时embedding/head被改动。两个真实Gloo进程运行完整生产训练循环，9条两轮/8+1尾批及空rank、step1中断后恢复，对照最终模型与AdamW状态。全量本地参考S2按实际原生文本处理及词表/EOS/长度检查。远程manifest的272,824条为用户回传发布结果；本地未读取该生产集合或执行GPU训练。
 
 冻结embedding后的最终34/34项CPU回归通过，无skip；含本路线13项和原stage1的21项。完整参考S2的289,952条原生文本序列最长219tokens。13份Python3.10语法、2个入口与README五块Bash语法、87项同步清单检查通过。
+
+跨挂载修复后37/37项训练回归通过（本路线16项+原stage1的21项），另外35/35项stat-only数据回归通过，无skip。双进程完整训练/step1中断恢复夹具在每节点注入不同device/inode，实际执行生产准入与最终核验且恢复后模型/AdamW逐值相同；复制过程同节点文件替换拒绝、早期报告建目录、诊断写入失败不覆盖原异常均通过。Windows测试日志解码及mock恢复环境的中间夹具故障已修正并保留记录。远程此次报错在GPU准入、模型加载和更新前，不是远程训练PASS；仍需用户同步后重提确认。

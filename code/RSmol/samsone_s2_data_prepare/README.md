@@ -32,7 +32,7 @@ S2 全部 AVQA 的 `filepath1/2` 是历史 chunk1/chunk2。本路线明确选择
 2. AudioMCQ 优先采用与 S2 身份一致的封存 S3 路径，再采用旧实际训练 strong-direct 身份和成功 audit 路径。源录音名、SpeechCraft split、历史路径冲突都检查；历史答案差异不覆盖 S2。先前成功但现在缺失/空的文件明确排除，不悄悄换副本。
 3. 未被旧数据覆盖或没有成功 audit 的 AudioMCQ，可以从 S2 明确的源引用提取原始 key，交给已有 Mizar 来源规则解析，不限制成“旧训练使用过的行才可训练”。AudioCaps 核对 CSV 的 YouTube ID/起始秒，MusicCaps 使用 `audio_mapping.s2.jsonl` 精确 key/真实文件名，SpeechCraft 保持指定 split/目录与既有 LibriTTS/LibriTTS-R 混合版本。不会全盘模糊搜索音频。
 4. AVQA 按原标注整数 ID 连接，核对选项顺序、零基 gold、Sound/Both、大小写敏感 YouTube ID 和起始秒；在四个 VGG 目录内只接受唯一 WAV。缺原 ID 时，只有已验证封存 S3 的同原录音引用和另一个当前标注可靠的 anchor 才可恢复；标签矛盾、视觉题、错起始秒或重名歧义不走回退。
-5. 每份唯一路径仅检查文件存在、为普通文件且字节数大于零，记录解析后的绝对路径、大小、mtime、device 和 inode。音频被多条 QA 引用时复用检查结果；发布前、核验和完整复用时再检查 stat 是否变化。
+5. 每份唯一路径仅检查文件存在、为普通文件且字节数大于零，记录解析后的绝对路径、大小、mtime、device 和 inode。音频被多条 QA 引用时复用检查结果。同次准备进程发布前检查完整stat；已发布产物跨节点核验/复用时检查大小与纳秒mtime，device/inode仅作原挂载溯源，不作为跨节点相等条件。
 
 **不打开音频内容，不读取文件头，不做解码、格式支持检查、重采样、转mono、裁剪、补零或波形哈希。** 不检查时长、采样率、声道、静音、NaN/Inf 或可解码性。非空但损坏的音频会保留，实际解码由后续训练读取阶段执行。输入 metadata、已有 S3 产物、代码和新 manifest 的内容摘要仍保留。
 
@@ -130,6 +130,8 @@ python -c 'import json; p="/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_sams
 
 `--verify-only` 检查目标已保存的输入绑定/产物/保留音频stat，不读取音频内容。stat 无法识别保持相同文件属性的内容替换，也不能证明可解码性；新目录重跑仍仅执行本版 stat-only 检查。
 
+CloudStor在登录节点和GPU容器可能返回不同device/inode。核验已发布音频使用存在/普通非空文件及精确bytes/mtime_ns检查；真正大小或mtime不符时列出changed_fields、expected和actual，不静默放行。原v2 seal、metadata和全部产物SHA检查保持，已发布272,824条manifest无需重建或重封；可直接使用更新代码执行--verify-only或训练入口。此调整没有增加任何解码或音频内容hash读取。
+
 新产物在同级 `.building-*` 内构建；验证保留/排除恰好覆盖原输入、所有映射都对应通过审计的文件后，原子 no-replace 发布，包含原有 CloudStor 兼容。失败保留决策与 `failure.json`；环境/输入等早期失败打印完整诊断。已有产物不覆盖。排他锁防止并发写入；异常正常退出释放自己的锁，外部强杀遗留锁需确认没有进程持有后人工处理。
 
 未完成的 building 目录用于诊断，不提供中途逐音频恢复；修正问题后重新运行完整准备。原始metadata、音频、旧S3/S1产物均只读。
@@ -148,4 +150,4 @@ python -B tests/validate_samsone_s2_data_prepare.py
 
 当前验收结果和历史解码版结果分别保存在报告中；旧版的解码测试不能作为本版的可解码性证明。本版只验收配对和 stat-only 行为，不读取远程生产音频。
 
-本版32/32项回归通过，无跳过，未导入音频/模型依赖。完整本地参考S2的289,952条结构/计数及与S3逐条配对核对通过；8份Python3.10语法、入口及README五块Bash语法、21项同步清单检查通过。远程实际保留N仍须运行后确认。
+stat-only首版32/32项回归通过。跨挂载修复后35/35项回归通过，无跳过，未导入音频/模型依赖；新增已发布manifest跨device/inode核验与只读复用、大小/mtime差异诊断、同次准备本地完整stat变化仍拒绝。此前完整本地参考S2的289,952条结构/计数及与S3逐条配对核对通过；本次不重复无变化的文本核对。8份Python3.10语法、入口及README五块Bash语法、21项同步清单检查通过。远程用户已回传272,824条S2_DATASET_PASS。

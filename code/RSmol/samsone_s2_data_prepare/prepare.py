@@ -83,8 +83,8 @@ def verify_dataset(root, *, check_audio=True, check_inputs=False):
                 or type(item.get("stat", {}).get("bytes")) is not int or item["stat"]["bytes"] <= 0
                 or set(item) != {"resolved_path", "stat", "check_type", "decode_status", "audio_content_read"}):
             raise ValueError("audio audit lacks explicit stat-only/no-decoding evidence")
-        if check_audio and AudioAuditor.stat(key)[1] != item["stat"]:
-            raise ValueError(f"retained audio identity changed: {key}")
+        if check_audio:
+            AudioAuditor.verify_saved_stat(key, item["stat"])
         audited[key] = item
     total = report["input_rows"]
     if type(total) is not int or total <= 0:

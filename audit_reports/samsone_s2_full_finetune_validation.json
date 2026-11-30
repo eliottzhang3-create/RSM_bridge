@@ -1,9 +1,9 @@
 {
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 34,
+    "tests": 37,
     "skipped": 0,
-    "seconds": 63.93442229999346,
+    "seconds": 59.7379897000028,
     "failures": []
   },
   "versions": {
@@ -13,29 +13,76 @@
     "torchaudio": "2.9.0+cpu",
     "soundfile": "0.14.0"
   },
-  "scope": "native FP32 width16 30-layer Llama/projector/loss, full official tokenizer, real SoundFile/resampling, exact no-padding sampling, real 2-rank CPU Gloo production train/interrupt/resume loop; tiny audio encoder/features fixtures; Bash vc/conda/python interfaces explicit fixtures; unchanged stage1 regressions included",
+  "scope": "native FP32 width16 30-layer Llama/projector/loss, full official tokenizer, real SoundFile/resampling, exact no-padding sampling, real 2-rank CPU Gloo production train/interrupt/resume with per-node device/inode differences at admission and final verification; portable raw-copy stat plus same-node replacement rejection; early failure report and diagnostic-I/O-error preservation. Tiny audio encoder/features and CLI failure injection are explicit fixtures; Bash vc/conda/python interfaces explicit fixtures; unchanged stage1 regressions included",
   "test_only_audio_extension_adapter": true,
   "python310_syntax_files": 13,
   "bash_scripts": 2,
   "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
   "cuda": "NOT_RUN",
   "remote_submission": "NOT_RUN",
-  "reference_s2": {
-    "rows": 289952,
-    "max_native_sequence_tokens": 219,
-    "sha256": "bbe451927543a389c7f4e749cde1f728a139709e499b13debcab3c52ce3fb60e",
-    "scope": "local original metadata; production retained rows not inspected locally"
+  "recipe": {
+    "route": "samsone134m_s2_full_projector_lm_frozen_embed_fp32_2epochs_gbs128_v1",
+    "epochs": 2,
+    "seed": 1234,
+    "world_size": 8,
+    "microbatch": 4,
+    "accumulation": 4,
+    "dtype": "float32",
+    "autocast": false,
+    "tf32": false,
+    "grad_scaler": false,
+    "gradient_clipping": null,
+    "use_cache": false,
+    "gradient_checkpointing": false,
+    "trainable": [
+      "projector.*",
+      "text_model.* except shared embedding/head weight"
+    ],
+    "frozen_eval": [
+      "audio_encoder.*"
+    ],
+    "embedding_trainable": false,
+    "tied_output_head_trainable": false,
+    "sep_trainable": false,
+    "physical_layers": 30,
+    "projector_dropout": 0.5,
+    "adamw": {
+      "max_lr": 2e-05,
+      "min_lr": 1e-06,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01,
+      "amsgrad": false,
+      "maximize": false,
+      "foreach": null,
+      "capturable": false,
+      "differentiable": false,
+      "fused": null
+    },
+    "warmup_ratio": 0.05,
+    "warmup_rounding": "ceil",
+    "lr": "first update=min; warmup last=max; cosine last actual update=min",
+    "sequence": "native AudioLM: empty pretext, learned SEP, audio50, learned SEP, normalized prompt + ' answer: ', separately tokenized complete normalized answer + EOS",
+    "max_sequence_tokens": 500,
+    "truncation": "forbidden",
+    "loss": "native HF answer-only shifted CE/token mean per microbatch; actual microbatch mean then active-rank mean",
+    "audio": "SoundFile FP32 -> each-channel16k -> native mono/first30/right-pad480000 -> Whisper features",
+    "sampling": "each epoch exact whole manifest permutation; no replacement, padding or dropped tail",
+    "audio_audit": "stat-only dataset; no pre-training full-audio decode pass"
   },
+  "tested_code_identity": "926c50c3bf183b02db2de734ca806cdd137378774b654c5565d6edbc3a8316f6",
   "readme_bash_blocks": 5,
   "delivery_checks": {
     "sync_files": 87,
     "sync_missing": [],
     "sync_ignored": [],
     "whitespace": "PASS",
-    "rm_before_frozen_update_bytes": 722649,
-    "rm_before_frozen_update_sha256": "6daed872e36051cac0a64d930b73a073e201fd2a7174679b964dd297bc401d4b",
-    "rm_before_frozen_update_bytes_preserved": true,
-    "existing_training_inference_evaluation_data_prepare_files_modified": false
+    "rm_previous_bytes": 725026,
+    "rm_previous_sha256": "f2233d60d095e6ffddb5a4919455cdeae639458a4d90320d7aa29f6703fc06f3",
+    "rm_previous_bytes_preserved": true
   },
   "previous_runs": [
     {
@@ -132,96 +179,171 @@
           4264
         ]
       }
+    },
+    {
+      "latest": {
+        "status": "PASS_LOCAL_CPU",
+        "tests": 34,
+        "skipped": 0,
+        "seconds": 63.93442229999346,
+        "failures": []
+      },
+      "versions": {
+        "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu",
+        "soundfile": "0.14.0"
+      },
+      "scope": "native FP32 width16 30-layer Llama/projector/loss, full official tokenizer, real SoundFile/resampling, exact no-padding sampling, real 2-rank CPU Gloo production train/interrupt/resume loop; tiny audio encoder/features fixtures; Bash vc/conda/python interfaces explicit fixtures; unchanged stage1 regressions included",
+      "test_only_audio_extension_adapter": true,
+      "python310_syntax_files": 13,
+      "bash_scripts": 2,
+      "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+      "cuda": "NOT_RUN",
+      "remote_submission": "NOT_RUN",
+      "reference_s2": {
+        "rows": 289952,
+        "max_native_sequence_tokens": 219,
+        "sha256": "bbe451927543a389c7f4e749cde1f728a139709e499b13debcab3c52ce3fb60e",
+        "scope": "local original metadata; production retained rows not inspected locally"
+      },
+      "readme_bash_blocks": 5,
+      "delivery_checks": {
+        "sync_files": 87,
+        "sync_missing": [],
+        "sync_ignored": [],
+        "whitespace": "PASS",
+        "rm_before_frozen_update_bytes": 722649,
+        "rm_before_frozen_update_sha256": "6daed872e36051cac0a64d930b73a073e201fd2a7174679b964dd297bc401d4b",
+        "rm_before_frozen_update_bytes_preserved": true,
+        "existing_training_inference_evaluation_data_prepare_files_modified": false
+      },
+      "recipe": {
+        "route": "samsone134m_s2_full_projector_lm_frozen_embed_fp32_2epochs_gbs128_v1",
+        "epochs": 2,
+        "seed": 1234,
+        "world_size": 8,
+        "microbatch": 4,
+        "accumulation": 4,
+        "dtype": "float32",
+        "autocast": false,
+        "tf32": false,
+        "grad_scaler": false,
+        "gradient_clipping": null,
+        "use_cache": false,
+        "gradient_checkpointing": false,
+        "trainable": [
+          "projector.*",
+          "text_model.* except shared embedding/head weight"
+        ],
+        "frozen_eval": [
+          "audio_encoder.*"
+        ],
+        "embedding_trainable": false,
+        "tied_output_head_trainable": false,
+        "sep_trainable": false,
+        "physical_layers": 30,
+        "projector_dropout": 0.5,
+        "adamw": {
+          "max_lr": 2e-05,
+          "min_lr": 1e-06,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.01,
+          "amsgrad": false,
+          "maximize": false,
+          "foreach": null,
+          "capturable": false,
+          "differentiable": false,
+          "fused": null
+        },
+        "warmup_ratio": 0.05,
+        "warmup_rounding": "ceil",
+        "lr": "first update=min; warmup last=max; cosine last actual update=min",
+        "sequence": "native AudioLM: empty pretext, learned SEP, audio50, learned SEP, normalized prompt + ' answer: ', separately tokenized complete normalized answer + EOS",
+        "max_sequence_tokens": 500,
+        "truncation": "forbidden",
+        "loss": "native HF answer-only shifted CE/token mean per microbatch; actual microbatch mean then active-rank mean",
+        "audio": "SoundFile FP32 -> each-channel16k -> native mono/first30/right-pad480000 -> Whisper features",
+        "sampling": "each epoch exact whole manifest permutation; no replacement, padding or dropped tail",
+        "audio_audit": "stat-only dataset; no pre-training full-audio decode pass"
+      },
+      "tested_code_identity": "bad892db59e24d81cf6b67aae19618a8789d74a44adb25679084ca4898640e78",
+      "remote_dataset_user_report": {
+        "status": "S2_DATASET_PASS",
+        "kept": 272824,
+        "excluded": 17128,
+        "decode_status": "NOT_CHECKED",
+        "audio_content_read": false,
+        "kept_by_source": {
+          "AVQA": 26509,
+          "AudioCaps": 49486,
+          "Clotho": 1991,
+          "CompA-R": 48045,
+          "LP-MusicCaps-MTT": 7871,
+          "MusicCaps": 631,
+          "SpeechCraft": 113975,
+          "TACOS": 24316
+        },
+        "scope": "user-reported remote input publication; no remote training submitted"
+      },
+      "confirmed_training_geometry": {
+        "rows": 272824,
+        "world_size": 8,
+        "microbatch": 4,
+        "accumulation": 4,
+        "global_batch_size": 128,
+        "epochs": 2,
+        "steps_per_epoch": 2132,
+        "total_steps": 4264,
+        "warmup_steps": 214,
+        "last_update_rows": 56,
+        "checkpoint_steps": [
+          1066,
+          2132,
+          3198,
+          4264
+        ]
+      },
+      "followup_failed_attempts": [
+        {
+          "status": "FAILED_LOCAL_CPU_TEST_HARNESS",
+          "tests_run": 37,
+          "test_errors": 1,
+          "seconds": 50.536,
+          "issues": [
+            "New mount-fixture marker assertion read Windows child output as strict UTF-8; child itself returned zero and completed production loop.",
+            "Mocked main test used patch.dict(os.environ), clearing/restoring empty Windows Git environment values; subsequent sync Git check failed."
+          ],
+          "resolution": "Use decoding replacement for log assertions and replace only Python os.environ mapping during mocked main, leaving process environment intact. Rerun full regression.",
+          "production_changes_for_these_issues": false
+        }
+      ]
     }
   ],
-  "recipe": {
-    "route": "samsone134m_s2_full_projector_lm_frozen_embed_fp32_2epochs_gbs128_v1",
-    "epochs": 2,
-    "seed": 1234,
-    "world_size": 8,
-    "microbatch": 4,
-    "accumulation": 4,
-    "dtype": "float32",
-    "autocast": false,
-    "tf32": false,
-    "grad_scaler": false,
-    "gradient_clipping": null,
-    "use_cache": false,
-    "gradient_checkpointing": false,
-    "trainable": [
-      "projector.*",
-      "text_model.* except shared embedding/head weight"
+  "followup_fix": {
+    "audio_stat_persisted_fields": [
+      "bytes",
+      "mtime_ns"
     ],
-    "frozen_eval": [
-      "audio_encoder.*"
-    ],
-    "embedding_trainable": false,
-    "tied_output_head_trainable": false,
-    "sep_trainable": false,
-    "physical_layers": 30,
-    "projector_dropout": 0.5,
-    "adamw": {
-      "max_lr": 2e-05,
-      "min_lr": 1e-06,
-      "betas": [
-        0.9,
-        0.999
-      ],
-      "eps": 1e-08,
-      "weight_decay": 0.01,
-      "amsgrad": false,
-      "maximize": false,
-      "foreach": null,
-      "capturable": false,
-      "differentiable": false,
-      "fused": null
-    },
-    "warmup_ratio": 0.05,
-    "warmup_rounding": "ceil",
-    "lr": "first update=min; warmup last=max; cosine last actual update=min",
-    "sequence": "native AudioLM: empty pretext, learned SEP, audio50, learned SEP, normalized prompt + ' answer: ', separately tokenized complete normalized answer + EOS",
-    "max_sequence_tokens": 500,
-    "truncation": "forbidden",
-    "loss": "native HF answer-only shifted CE/token mean per microbatch; actual microbatch mean then active-rank mean",
-    "audio": "SoundFile FP32 -> each-channel16k -> native mono/first30/right-pad480000 -> Whisper features",
-    "sampling": "each epoch exact whole manifest permutation; no replacement, padding or dropped tail",
-    "audio_audit": "stat-only dataset; no pre-training full-audio decode pass"
+    "device_inode": "mount-local provenance, not cross-node equality",
+    "same_process_stat": "full comparison retained",
+    "during_copy_stat": "current-node full before/after comparison retained",
+    "new_audio_content_or_decode_audit": false,
+    "existing_published_v2_dataset": "compatible; no rewrite or reseal",
+    "remote_training_after_fix": "NOT_RUN",
+    "failure_report": "mkdir parents; report-write failure cannot mask original exception",
+    "reference": "Mizar S3 raw copy size/mtime checks and pre-torchrun formal mkdir; Mizar unchanged"
   },
-  "tested_code_identity": "bad892db59e24d81cf6b67aae19618a8789d74a44adb25679084ca4898640e78",
-  "remote_dataset_user_report": {
-    "status": "S2_DATASET_PASS",
-    "kept": 272824,
-    "excluded": 17128,
-    "decode_status": "NOT_CHECKED",
-    "audio_content_read": false,
-    "kept_by_source": {
-      "AVQA": 26509,
-      "AudioCaps": 49486,
-      "Clotho": 1991,
-      "CompA-R": 48045,
-      "LP-MusicCaps-MTT": 7871,
-      "MusicCaps": 631,
-      "SpeechCraft": 113975,
-      "TACOS": 24316
-    },
-    "scope": "user-reported remote input publication; no remote training submitted"
-  },
-  "confirmed_training_geometry": {
-    "rows": 272824,
-    "world_size": 8,
-    "microbatch": 4,
-    "accumulation": 4,
-    "global_batch_size": 128,
-    "epochs": 2,
-    "steps_per_epoch": 2132,
-    "total_steps": 4264,
-    "warmup_steps": 214,
-    "last_update_rows": 56,
-    "checkpoint_steps": [
-      1066,
-      2132,
-      3198,
-      4264
-    ]
+  "remote_failure_user_report": {
+    "phase": "GPU-node admission",
+    "audio": "/mnt/cloudstorfs/sjtu_home/jinwei.zhang/data/AVQA/VGG10000/--EquRwM9IQ_8.wav",
+    "primary_error": "retained audio identity changed; old log did not disclose fields",
+    "secondary_error": "FileNotFoundError writing missing formal/failure_rank0.json parent",
+    "optimizer_updates_started": false
   }
 }

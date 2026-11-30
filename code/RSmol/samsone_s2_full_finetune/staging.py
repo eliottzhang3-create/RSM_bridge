@@ -71,13 +71,13 @@ class Stager:
         path, stamp = entry
         if self.stop.is_set():
             return
-        if AudioAuditor.stat(path)[1] != stamp:
-            raise ValueError(f"source stat changed before copy: {path}")
+        before = AudioAuditor.verify_saved_stat(path, stamp, context="source stat changed before copy")
         target = self.root / local_name(path)
         temporary = target.with_suffix(target.suffix + ".partial")
         shutil.copyfile(path, temporary)
-        if temporary.stat().st_size != stamp["bytes"] or AudioAuditor.stat(path)[1] != stamp:
-            raise ValueError(f"source changed/short raw copy: {path}")
+        after = AudioAuditor.verify_saved_stat(path, stamp, context="source stat changed during copy")
+        if temporary.stat().st_size != stamp["bytes"] or before != after:
+            raise ValueError(f"source changed/short raw copy: {path}; before={before}; after={after}")
         temporary.replace(target)
 
     def run(self):

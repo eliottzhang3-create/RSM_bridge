@@ -21,6 +21,7 @@ from samsone_stage1 import common
 common.vendor()
 import torch
 from samsone_s2_full_finetune import checkpoint, contract, data, model, preflight, staging, train
+from samsone_s2_data_prepare.audio import AudioAuditor
 import test_samsone_stage1 as stage_tests
 import test_samsone_s2_data_prepare as prepare_tests
 
@@ -291,6 +292,86 @@ class TrainingTests(unittest.TestCase):
         for wrong in ("/tmp/any", "/dev/shm", "/dev/shm/other"):
             with self.assertRaises(ValueError): staging.validate_root(wrong)
 
+    def test_staging_accepts_cross_node_ids_but_rejects_replacement_during_copy(self):
+        f, index = self.fixture(2)
+        records = data.Records(index)
+        self.addCleanup(records.close)
+        root = self.folder / "other-mount-stage"
+        original_stat, original_copy = AudioAuditor.stat, staging.shutil.copyfile
+        replaced = [False]
+        def mounted(path):
+            resolved, stamp = original_stat(path)
+            return resolved, dict(stamp, device=stamp["device"] + 17,
+                                  inode=stamp["inode"] + 29 + int(replaced[0]))
+        with patch.object(staging, "validate_root", lambda value: Path(value)), \
+             patch.object(staging.shutil, "disk_usage", return_value=SimpleNamespace(free=2**50)), \
+             patch.object(staging, "remaining_memory", return_value=None), \
+             patch.object(AudioAuditor, "stat", side_effect=mounted):
+            producer = staging.Stager(records, root, "cross-node", 2)
+            try:
+                producer.thread.join()
+                self.assertIsNone(producer.error)
+                self.assertTrue(producer.complete)
+                for source in (f.avwav, f.mcqwav):
+                    self.assertEqual(source.read_bytes(), (root / staging.local_name(str(source.resolve()))).read_bytes())
+                def copy_then_replace(*args, **kwargs):
+                    result = original_copy(*args, **kwargs)
+                    replaced[0] = True
+                    return result
+                with patch.object(staging.shutil, "copyfile", side_effect=copy_then_replace):
+                    item = records[0]
+                    with self.assertRaisesRegex(ValueError, "source changed/short raw copy"):
+                        producer.copy((item["path"], item["stat"]))
+            finally:
+                producer.close()
+                staging.cleanup(root, "cross-node")
+
+    def test_failure_report_creates_early_directory_and_preserves_original_error(self):
+        from contextlib import redirect_stderr
+        import traceback
+        config = {"output_root": str(self.folder / "not-yet-created")}
+        try:
+            raise ValueError("retained audio identity changed: original admission failure")
+        except ValueError as original:
+            failure_trace = traceback.format_exc()
+            path = train.report_failure(config, 0, failure_trace)
+            self.assertEqual(json.loads(path.read_text())["traceback"], failure_trace)
+            self.assertEqual(json.loads(path.read_text())["rank"], 0)
+            output = io.StringIO()
+            with redirect_stderr(output), patch.object(train, "write_json", side_effect=PermissionError("read-only output")):
+                self.assertIsNone(train.report_failure(config, 0, failure_trace))
+            self.assertIn("failure report could not be written", output.getvalue())
+            self.assertIn("PermissionError", output.getvalue())
+            self.assertIs(sys.exc_info()[1], original)
+
+    def test_main_keeps_admission_error_when_failure_report_write_also_fails(self):
+        from contextlib import ExitStack, redirect_stderr
+        config = {"output_root": str(self.folder / "early-failure"),
+                  "contract": {"geometry": contract.geometry(272824)}}
+        original = ValueError("original GPU admission file stat mismatch")
+        captured = io.StringIO()
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(sys, "argv", ["train", "--config", "fixture.json",
+                "--stage-root", "/dev/shm/samsone_s2_ft_fixture", "--stage-token", "fixture"]))
+            # Replace only the Python mapping during this mocked CLI test;
+            # clearing/restoring the process environment loses empty Windows
+            # Git-injected values and would corrupt unrelated delivery checks.
+            stack.enter_context(patch.object(os, "environ", {**os.environ, "LOCAL_RANK": "0", "WORLD_SIZE": "8"}))
+            stack.enter_context(patch.object(train, "load_sealed", return_value=config))
+            stack.enter_context(patch.object(torch.cuda, "is_available", return_value=True))
+            stack.enter_context(patch.object(torch.cuda, "set_device"))
+            stack.enter_context(patch.object(train.dist, "init_process_group"))
+            stack.enter_context(patch.object(train.dist, "get_rank", return_value=0))
+            destroy = stack.enter_context(patch.object(train.dist, "destroy_process_group"))
+            stack.enter_context(patch.object(train, "execute", side_effect=original))
+            stack.enter_context(patch.object(train, "write_json", side_effect=OSError("output unavailable")))
+            stack.enter_context(redirect_stderr(captured))
+            with self.assertRaises(ValueError) as error:
+                train.main()
+            self.assertIs(error.exception, original)
+            destroy.assert_called_once()
+        self.assertIn("output unavailable", captured.getvalue())
+
     def test_metrics_resume_backups_partial_and_rejects_complete_corruption(self):
         path = self.folder / "metrics.jsonl"
         with self.assertRaises(ValueError): checkpoint.recover_metrics(path, 1)
@@ -331,6 +412,8 @@ class TrainingTests(unittest.TestCase):
                 for process, (_, log) in zip(processes, streams):
                     status = process.wait(timeout=120)
                     self.assertEqual(status, 0, log.read_text(encoding="utf-8", errors="replace")[-16000:])
+                    if log == streams[0][1]:
+                        self.assertIn("MOUNT_LOCAL_STAT_FIXTURE_PASS", log.read_text(encoding="utf-8", errors="replace"))
             finally:
                 for process in processes:
                     if process.poll() is None: process.kill()
