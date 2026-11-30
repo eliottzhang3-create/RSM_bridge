@@ -1,3 +1,25 @@
+## 2026-11-30：CPU-only准备全部历史AudioMCQ＋过滤后Stage 2的新manifest
+
+用户批准完整S1 AudioMCQ与当前过滤S2合并计划，要求只交付CPU manifest代码和执行命令。新增独立code/RSmol/samsone_ac_avqa_data_prepare/及prepare_samsone_ac_avqa_data.sh，现有Samsone/Mizar训练、评测、分析、S2准备实现及原数据不改。本地Windows核心代码经GitHub中转，生产metadata/音频/tokenizer仍在远程Linux；没有访问生产文件或提交GPU。
+
+默认读取data/Mizar/s1_stage1_hybrid_filtered.json，按原七来源历史计数核对1,477,492行，提取全部720,524条source=audiomcq，排除756,968条ReasonAQA。strong/weak、直接答案/CoT及其他已有视图原input/answer和完整原对象保留，不补原未过滤S1。S1音频只按原始audio_path精确复用outputs/RSmol/mizar_s1_audio_audit_s2_hybrid_20261024_170403/resolved_paths.tsv的唯一成功记录；缺失/失败/冲突不猜路径。S2只读verify原data/Mizar/s2_samsone_paths_filtered_v2的seal/全部产物，复用audio_path_map.json中的原录音，AVQA旧chunk只溯源。当前272824行及246315 AudioMCQ/26509 AVQA是历史回传事实，程序以实际S2 seal为准。
+
+先保留全部S2及原序，再追加S1 novel views；只有dataset/原sample ID/实际规范化原录音路径/视图/原序choices/按Samsone精确规范化的完整input和answer全部相同才合并S1重复，保留双方完整候选及指向溯源。S2原行不删，不按音频或题目模糊去重，不合并不同prompt或直接答案/CoT。新sample_key为s2:<旧key>或s1:audiomcq:<原行号>，原source/id/对象及digest/行号保留。同dataset/ID/原序选项/规范化问题出现不同gold或路径阻断发布，不以S1覆盖S2。候选初始如993348则仅作追加前分母，最终行数依严格去重，不预定747033。
+
+逐唯一原音频仅stat普通非空文件、记录bytes/mtime_ns/device/inode，发布前同进程完整重查，跨挂载verify只比较bytes/mtime_ns。不打开音频内容、解码、做特征或复制音频，decode_status=NOT_CHECKED，不宣称实际可解码/GPU训练通过。SQLite临时磁盘索引处理百万级重复与逐行核验，metadata流式写出，原S2 verifier的内存行为继承；成功不把SQLite工作库发布。
+
+全量正常metadata/映射候选以既有tokenizers backend做原生Samsone文本检查，不导入Torch/Transformers/音频库或加载模型权重。核对官方49152词表/特殊ID摘要、原prune34111/EOS0/空system；精确lowercase→四空白压缩→非ASCII移除→重复-/#合并，题面追加 answer: 、完整答案单独编码并追加EOS，计52audio/SEP。默认总长500，嵌入EOS、空规范化文本、词表错误、超长均报告，不截断或静默删行。verify-only/check-args只用标准库，不导入tokenizers。--max-sequence-tokens只改变新数据检查合同，不修改旧500-token训练器。
+
+默认新目录data/Mizar/ac_full_avqa_merged_v1。产物manifest.json、train.jsonl、audio_path_map.jsonl、resolved_paths.tsv、provenance.jsonl、duplicates.jsonl、audio_audit.jsonl、issues.jsonl、token_length_report.json、dataset_report.json；保留原始候选对象，报告候选/保留/重复/阻断、来源/视图、唯一音频及字节数/长度直方图。候选=保留+重复+阻断，成功issues必须为空。任意缺映射/冲突/坏metadata/超长/配额错误/输入变化都拒绝正式publish，保留相邻*.building-*/全部可得诊断及failure.json；失败报告I/O不覆盖原异常。锁和CloudStor兼容no-replace原子发布继承；同输入/代码/长度合同只读复用，未知非空输出拒绝，不自动续写半成品。
+
+新格式samsone_full_ac_filtered_s2_union_v1独立于旧S2 schema，提供verify.verify_dataset和iter_training_records作为后续适配边界。原S2-only训练器不能仅更换--data-dir直接使用；本交付不接训练或改模型，之后指定训练版本需接新接口，并根据实际新行数重算步数/warmup/保存点。数据文件的stat/token通过不是实际音频解码或生产训练PASS。
+
+最终24/24本地CPU验收通过无skip。合成真实封存S2＋S1 strong/weak/direct/CoT、全原始metadata保留、同音频不同题/同题direct-CoT保留、严格重复溯源/实际样本唯一ID、缺映射/矛盾TSV/gold冲突/第二原录音/超长/嵌入EOS/空文本/坏choices/计数不符阻断、全音频Path.open禁止下完整prepare/verify、非空坏音频明确NOT_CHECKED、跨mount inode变接受而bytes/mtime变拒绝、源变/只读复用/未知目录/锁、tamper及重封错map拒绝、原S2各产物重新核验、诊断I/O保留原异常均通过。真实CLI verify/check-args无ML或tokenizers导入，真实Bash对conda/python为明确接口夹具；独立子进程用真实HF QATextDataset和完整官方tokenizer验证三种文本逐token摘要一致，该测试子进程才导入Torch/Transformers，不构造模型。测试主进程无Torch/Transformers/NumPy/音频库。
+
+首轮沙箱因Windows临时目录权限未执行合并用例，沙箱外首轮夹具history.tsv同名复制报错后修正；随后21/21通过、加入HF原生对照22/22通过、补强来源S2产物和失败诊断后最终24/24。audit_reports/samsone_ac_avqa_data_prepare_validation.json保留实际完整结果和前次范围，development_validation_notes记录早期环境/夹具问题，不登记生产PASS。8份Python3.10语法、1入口与README四块Bash语法、39项Git同步清单存在/未忽略/空白通过；final_delivery_checks单列文档/清单静态复核，tested_source_identity仍匹配。RM仅前插，旧全部字节及历史段落完整保留并核验SHA。
+
+本地用户按README执行git add --pathspec-from-file=code/RSmol/samsone_ac_avqa_data_prepare/sync_files.txt，检查cached stat后自行commit/push。远程仓库根/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM中git pull --ff-only，再bash code/RSmol/prepare_samsone_ac_avqa_data.sh；可先--check-args，成功后同命令加--verify-only。使用已有mellow_c8204d8与tokenizers，不安装依赖，不调用vc或申请GPU。成功事件MERGED_MANIFEST_PASS及MERGED_MANIFEST_VERIFIED；超长或其它阻断返回2，先检查building下token_length_report.json、issues.jsonl及dataset_report.json，再决定修复映射/标签或长序列合同，不能冒充完整数据成功。未自动commit/push或执行远程命令。以下原RM全部字节保留。
+
 ## 2026-11-30：隔离交付Samsone S2 L11～25十五层三循环与每轮共享门控
 
 按用户批准计划，直接从既有L11～14三循环母本复制隔离code/RSmol/samsone_s2_l11_25x3_concat_gate/及run_samsone_s2_l11_25x3_concat_gate_3090.sh，新增独立测试、CPU worker、validator和报告。不是从L11～22两循环训练代码派生。parent_sources.json保存22份直接母本文件的LF归一化SHA并逐项核验未变；现有所有训练、评测、分析、S2准备与Mizar代码未改。仍在本地Windows只改核心代码，经GitHub中转，生产权重/音频/输出留在远程Linux。

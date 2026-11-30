@@ -1,0 +1,129 @@
+{
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 24,
+    "skipped": 0,
+    "seconds": 33.46369840000989,
+    "failures": []
+  },
+  "scope": "real synthetic sealed S2 plus all S1 strong/weak/direct/CoT views, exact duplicate provenance, full original metadata preserved, independent native HF QATextDataset parity with official full vocabulary in a separate process, path stat without audio content reads, conflicts/missing/overlength/EOS/count failures block publication, atomic publish/lock/readonly reuse, tamper/resealed wrong map rejected, actual verify/check-args CLI without ML imports; real Bash uses explicit conda/python fixtures",
+  "forbidden_modules_in_preparation_test_process": [],
+  "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+  "production_assets": "REMOTE_ONLY_NOT_RUN",
+  "audio_decode": "NOT_CHECKED_BY_DESIGN",
+  "model_weights": "NOT_LOADED",
+  "gpu_submission": "NOT_RUN",
+  "python310_syntax_files": 8,
+  "tested_source_identity": {
+    "mizar_s3_data_prepare/__init__.py": "e531464364bf43499664a820bd0ff34f150c77779e9cf574b00223e9329694a1",
+    "mizar_s3_data_prepare/__main__.py": "3501b915d00063b9b16f3c817f977a21a5e47d51f540d3ecd7ef6a890c920eac",
+    "mizar_s3_data_prepare/audio.py": "e732098c82733cc9dbea7a32fe5deb451e5e6e906b0a75c0de103d4e8ea710c3",
+    "mizar_s3_data_prepare/io_utils.py": "36a8409aebe0ba3f3b5c97f4da89d45293b3a8ebba2550bf1ab05b38772b11bf",
+    "mizar_s3_data_prepare/mapping.py": "e330c00db4926d1161cf90e4053a5fc7bd4f77f9d55cb8a69816a4e659e68ee1",
+    "mizar_s3_data_prepare/prepare.py": "571c964f56d1fba03e8f5bd33308ca5c5d32974daf9c3a4d63749f416c92544c",
+    "prepare_samsone_ac_avqa_data.sh": "189d71f1319e6a19ee4ac11c008e15a01304f5753f025d1df1d7679530c58313",
+    "samsone_ac_avqa_data_prepare/__init__.py": "636660a8fc8e7dfc62c447161a022c645bbb2beed580194650aa639e865ac489",
+    "samsone_ac_avqa_data_prepare/__main__.py": "c52be391268332882ac2988f455abba95c2c6979a3a233bf4fc728d61de1c6fe",
+    "samsone_ac_avqa_data_prepare/prepare.py": "5736bd5a18835b86caa2fd5b997195c14f6c7c0b3239257875a52cd524af3a4e",
+    "samsone_ac_avqa_data_prepare/schema.py": "0f782ab6204c03e0dd38f79e80f0b82198425249959b135beaf34a8e7baf1b35",
+    "samsone_ac_avqa_data_prepare/text.py": "b24ed84c76eea8b6d1dd326ddbebab8759e18b30831d2d02c27628603bedb5b5",
+    "samsone_ac_avqa_data_prepare/verify.py": "d1d4c8c620af1a46b6561699d7351e31c34b3b8579ed1a6678f48ca39fbc1cfd",
+    "samsone_s2_data_prepare/__init__.py": "3c2a972778a59625c21c7896259472e5c734686f1dfbe7e5f2743fa636b5cb81",
+    "samsone_s2_data_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+    "samsone_s2_data_prepare/audio.py": "1c93e5a05938626ce8ddca634c567894298f2888014052670243990578ee93c0",
+    "samsone_s2_data_prepare/mapping.py": "f09da11a37ad3aef482afe3a982a502080b2111d555130085b8cff0716778fa7",
+    "samsone_s2_data_prepare/prepare.py": "465ec793ba426f2ed3d92bf09ed40519aa95c7b8f9cb1e5bf9ecd529afd88cb7",
+    "samsone_s2_data_prepare/schema.py": "44510b05cc499fd46386dc6ed866a03c20224b438990b8c4a8d15cc28afed7ed",
+    "scripts/audit_mizar_s1_raw_audio.py": "a41f7eed20d2efa23f0ac42dccd0e496efe062a7f4f6a063f879427035b79a51"
+  },
+  "delivery_checks": {
+    "bash_scripts": 1,
+    "readme_bash_blocks": 4,
+    "sync_files": 38,
+    "sync_missing": [],
+    "sync_ignored": [],
+    "whitespace": "PASS"
+  },
+  "previous_runs": [
+    {
+      "latest": {
+        "status": "PASS_LOCAL_CPU",
+        "tests": 22,
+        "skipped": 0,
+        "seconds": 32.27198019999196,
+        "failures": []
+      },
+      "scope": "real synthetic sealed S2 plus all S1 strong/weak/direct/CoT views, exact duplicate provenance, full original metadata preserved, independent native HF QATextDataset parity with official full vocabulary in a separate process, path stat without audio content reads, conflicts/missing/overlength/EOS/count failures block publication, atomic publish/lock/readonly reuse, tamper/resealed wrong map rejected, actual verify/check-args CLI without ML imports; real Bash uses explicit conda/python fixtures",
+      "forbidden_modules_in_preparation_test_process": [],
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "production_assets": "REMOTE_ONLY_NOT_RUN",
+      "audio_decode": "NOT_CHECKED_BY_DESIGN",
+      "model_weights": "NOT_LOADED",
+      "gpu_submission": "NOT_RUN",
+      "python310_syntax_files": 8,
+      "tested_source_identity": {
+        "mizar_s3_data_prepare/__init__.py": "e531464364bf43499664a820bd0ff34f150c77779e9cf574b00223e9329694a1",
+        "mizar_s3_data_prepare/__main__.py": "3501b915d00063b9b16f3c817f977a21a5e47d51f540d3ecd7ef6a890c920eac",
+        "mizar_s3_data_prepare/audio.py": "e732098c82733cc9dbea7a32fe5deb451e5e6e906b0a75c0de103d4e8ea710c3",
+        "mizar_s3_data_prepare/io_utils.py": "36a8409aebe0ba3f3b5c97f4da89d45293b3a8ebba2550bf1ab05b38772b11bf",
+        "mizar_s3_data_prepare/mapping.py": "e330c00db4926d1161cf90e4053a5fc7bd4f77f9d55cb8a69816a4e659e68ee1",
+        "mizar_s3_data_prepare/prepare.py": "571c964f56d1fba03e8f5bd33308ca5c5d32974daf9c3a4d63749f416c92544c",
+        "prepare_samsone_ac_avqa_data.sh": "189d71f1319e6a19ee4ac11c008e15a01304f5753f025d1df1d7679530c58313",
+        "samsone_ac_avqa_data_prepare/__init__.py": "636660a8fc8e7dfc62c447161a022c645bbb2beed580194650aa639e865ac489",
+        "samsone_ac_avqa_data_prepare/__main__.py": "c52be391268332882ac2988f455abba95c2c6979a3a233bf4fc728d61de1c6fe",
+        "samsone_ac_avqa_data_prepare/prepare.py": "fca9d24967c95e9cd2a5c8e0ae88f4f818b8ebacfb347ef03a28971c3a24b51a",
+        "samsone_ac_avqa_data_prepare/schema.py": "0f782ab6204c03e0dd38f79e80f0b82198425249959b135beaf34a8e7baf1b35",
+        "samsone_ac_avqa_data_prepare/text.py": "b24ed84c76eea8b6d1dd326ddbebab8759e18b30831d2d02c27628603bedb5b5",
+        "samsone_ac_avqa_data_prepare/verify.py": "6e511f4a2adff09d1a47ef6079564db872d752c64c7f8d5fff31991116c0d5d7",
+        "samsone_s2_data_prepare/__init__.py": "3c2a972778a59625c21c7896259472e5c734686f1dfbe7e5f2743fa636b5cb81",
+        "samsone_s2_data_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+        "samsone_s2_data_prepare/audio.py": "1c93e5a05938626ce8ddca634c567894298f2888014052670243990578ee93c0",
+        "samsone_s2_data_prepare/mapping.py": "f09da11a37ad3aef482afe3a982a502080b2111d555130085b8cff0716778fa7",
+        "samsone_s2_data_prepare/prepare.py": "465ec793ba426f2ed3d92bf09ed40519aa95c7b8f9cb1e5bf9ecd529afd88cb7",
+        "samsone_s2_data_prepare/schema.py": "44510b05cc499fd46386dc6ed866a03c20224b438990b8c4a8d15cc28afed7ed",
+        "scripts/audit_mizar_s1_raw_audio.py": "a41f7eed20d2efa23f0ac42dccd0e496efe062a7f4f6a063f879427035b79a51"
+      },
+      "delivery_checks": {
+        "bash_scripts": 1,
+        "readme_bash_blocks": 4,
+        "sync_files": 38,
+        "sync_missing": [],
+        "sync_ignored": [],
+        "whitespace": "PASS"
+      }
+    }
+  ],
+  "final_delivery_checks": {
+    "checked_on": "2026-11-30",
+    "scope": "Static checks after documentation/sync update; full 24-test result unchanged, not rerun",
+    "python310_syntax_files": 8,
+    "bash_scripts": 1,
+    "readme_bash_blocks": 4,
+    "sync_files": 39,
+    "sync_missing": [],
+    "sync_ignored": [],
+    "whitespace": "PASS",
+    "tested_source_identity_matches_current": true,
+    "existing_training_evaluation_analysis_and_s2_code_unchanged": true,
+    "rm_history": {
+      "prior_bytes": 784791,
+      "prior_sha256": "64080eb1b90ea6c89f671b2f995b15ec03b91c65260e726b6e989a32bd442b96",
+      "preserved_suffix_sha256": "64080eb1b90ea6c89f671b2f995b15ec03b91c65260e726b6e989a32bd442b96",
+      "prior_bytes_preserved": true
+    }
+  },
+  "development_validation_notes": [
+    {
+      "scope": "initial sandbox attempt",
+      "result": "blocked by Windows temporary-directory permissions before merge tests ran"
+    },
+    {
+      "scope": "first outside-sandbox attempt",
+      "result": "20 fixture errors due to same source/destination history.tsv; real tokenizer test passed; fixture path corrected"
+    },
+    {
+      "scope": "subsequent complete suite",
+      "result": "21/21 passed before independent HF parity and additional source/diagnostic checks"
+    }
+  ]
+}
