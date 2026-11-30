@@ -34,32 +34,32 @@ def main():
     import torch, transformers, soundfile
     started = time.monotonic()
     suite = unittest.TestSuite()
-    for name in ("test_samsone_s2_l23_26x3_concat_gate", "test_samsone_s2_l23_26x3_concat_gate_recurrence",
+    for name in ("test_samsone_s2_l9_12x3_concat_gate", "test_samsone_s2_l9_12x3_concat_gate_recurrence",
                  "test_samsone_s2_full_finetune", "test_samsone_stage1"):
         suite.addTests(unittest.defaultTestLoader.loadTestsFromName(name))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
-    package = ROOT / "code/RSmol/samsone_s2_l23_26x3_concat_gate"
-    files = [*package.glob("*.py"), ROOT / "tests/test_samsone_s2_l23_26x3_concat_gate.py",
-             ROOT / "tests/test_samsone_s2_l23_26x3_concat_gate_recurrence.py",
-             ROOT / "tests/samsone_s2_l23_26x3_concat_gate_cpu_worker.py", Path(__file__)]
+    package = ROOT / "code/RSmol/samsone_s2_l9_12x3_concat_gate"
+    files = [*package.glob("*.py"), ROOT / "tests/test_samsone_s2_l9_12x3_concat_gate.py",
+             ROOT / "tests/test_samsone_s2_l9_12x3_concat_gate_recurrence.py",
+             ROOT / "tests/samsone_s2_l9_12x3_concat_gate_cpu_worker.py", Path(__file__)]
     for file in files:
         ast.parse(file.read_text(encoding="utf-8"), feature_version=(3, 10))
     bash = "C:/Program Files/Git/bin/bash.exe" if os.name == "nt" else "bash"
-    for file in (ROOT / "code/RSmol/run_samsone_s2_l23_26x3_concat_gate_3090.sh", package / "run.sh"):
+    for file in (ROOT / "code/RSmol/run_samsone_s2_l9_12x3_concat_gate_3090.sh", package / "run.sh"):
         subprocess.run([bash, "-n", str(file)], check=True)
     report = {"latest": {"status": "PASS_LOCAL_CPU" if result.wasSuccessful() and not result.skipped else "FAILED",
         "tests": result.testsRun, "skipped": len(result.skipped), "seconds": time.monotonic()-started,
         "failures": [{"test": str(t), "traceback": value} for t, value in result.errors + result.failures]},
         "versions": {"python": sys.version, "torch": str(torch.__version__), "transformers": transformers.__version__,
                      "torchaudio": torchaudio.__version__, "soundfile": soundfile.__version__},
-        "scope": "isolated FP32 L23-26 x3 only; explicit zero-based22..25 schedule/LR membership and formerL11-14 now other group; native mask/RoPE,30 physical/38 calls,shared concat channel gate all three passes,width576 short decoder fixture,eager/SDPA independent oracle,15 retained output gradients,native AudioLM/projector/loss/full tokenizer and real SoundFile; complete production LR positions;2-rank real CPU Gloo trainer/two epochs/tail empty rank/interrupt/resume with final models and AdamW moments bitwise equal; parent L11-14 checkpoint rejected despite same tensor inventory; original full-finetune16 and stage1 21 unchanged regressions. Tiny encoder/features and Bash vc/conda are explicit fixtures; production assets/CUDA not tested",
+        "scope": "isolated FP32 L9-12 x3 only; explicit zero-based8..11 schedule/LR membership with exact named optimizer group membership; native mask/RoPE,30 physical/38 calls,shared concat channel gate all three passes,width576 short decoder fixture,eager/SDPA independent oracle,15 retained output gradients,native AudioLM/projector/loss/full tokenizer and real SoundFile; complete production LR positions;2-rank real CPU Gloo trainer/two epochs/tail empty rank/interrupt/resume with final models and AdamW moments bitwise equal; parent L11-14 checkpoint rejected despite same tensor inventory; original full-finetune16 and stage1 21 unchanged regressions. Tiny encoder/features and Bash vc/conda are explicit fixtures; production assets/CUDA not tested",
         "test_only_audio_extension_adapter": True, "python310_syntax_files": len(files), "bash_scripts": 2,
         "production_checkpoint": "REMOTE_ONLY_NOT_RUN", "cuda": "NOT_RUN", "remote_submission": "NOT_RUN"}
-    from samsone_s2_l23_26x3_concat_gate.contract import RECIPE, code_identity
+    from samsone_s2_l9_12x3_concat_gate.contract import RECIPE, code_identity
     report.update(recipe=RECIPE, tested_code_identity=code_identity())
     if args.reference_s2:
         from mizar_s3_data_prepare.io_utils import iter_rows, sha256_file
-        from samsone_s2_l23_26x3_concat_gate.data import encode_record, text_dataset
+        from samsone_s2_l9_12x3_concat_gate.data import encode_record, text_dataset
         from test_samsone_stage1 import TensorTests
         TensorTests.setUpClass()
         tokenizer = TensorTests().upstream_tokenizer()
@@ -83,14 +83,14 @@ def main():
     if missing or ignored.returncode not in (0, 1) or ignored.stdout.strip():
         raise ValueError(f"sync list missing/ignored: {missing}, {ignored.stdout}, {ignored.stderr}")
     whitespace = [str(p) for p in [*files, package / "README.md", package / "run.sh",
-                   ROOT / "code/RSmol/run_samsone_s2_l23_26x3_concat_gate_3090.sh"]
+                   ROOT / "code/RSmol/run_samsone_s2_l9_12x3_concat_gate_3090.sh"]
                   if any(line.rstrip() != line for line in p.read_text(encoding="utf-8").splitlines())]
     if whitespace:
         raise ValueError(f"trailing whitespace: {whitespace}")
     subprocess.run(["git", "diff", "--check"], cwd=ROOT, check=True)
     report["delivery_checks"] = {"sync_files": len(sync_files), "sync_missing": missing,
                                  "sync_ignored": [], "whitespace": "PASS"}
-    path = ROOT / "audit_reports/samsone_s2_l23_26x3_concat_gate_validation.json"
+    path = ROOT / "audit_reports/samsone_s2_l9_12x3_concat_gate_validation.json"
     if path.exists():
         old = json.loads(path.read_text(encoding="utf-8"))
         report["previous_runs"] = old.get("previous_runs", []) + [{k: v for k, v in old.items() if k != "previous_runs"}]

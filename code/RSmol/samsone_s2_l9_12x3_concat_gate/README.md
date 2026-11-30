@@ -1,22 +1,22 @@
-# Samsone S2：L23～26共享三轮、共享逐通道拼接门控
+# Samsone S2：L9～12共享三轮、共享逐通道拼接门控
 
-本地 Windows 修改代码，经 GitHub 同步到远程 Linux。生产权重、S2音频和训练输出留在远程。本路线直接复制隔离自 `samsone_s2_l11_14x3_concat_gate`，仅修改循环范围及隔离身份，原路线及 Samsone 推理/评测/分析、S2准备、Mizar实现保持。`parent_sources.json` 保存本次复制时22份直接母本文件的LF归一化摘要。
+本地 Windows 修改代码，经 GitHub 同步到远程 Linux。生产权重、S2音频和训练输出留在远程。本路线由原L18～L21训练实现原地改名并修改范围，原始母本为 `samsone_s2_l11_14x3_concat_gate`，仅修改循环范围及隔离身份，其他训练、S2准备和Mizar实现保持。`parent_sources.json` 保留最初复制时22份母本文件的LF归一化摘要，并记录本次原地范围变更。
 
 ## 模型与训练合同
 
 完整严格加载原 `/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_134m_model_bf16.ckpt`，逐值转FP32。加载完才安装循环decoder及新门控；原30层模块、权重名、Parameter对象、embedding/head绑定保持，不重新post_init或随机初始化原权重。适配本地/远程原生 Transformers 4.54.1 的Llama mask/RoPE接口。
 
 ```text
-L1～L22 → [共享 L23～L26 → 共享门控融合] × 3 → L27～L30 → 原 final norm/head
+L1～L8 → [共享 L9～L12 → 共享门控融合] × 3 → L13～L30 → 原 final norm/head
 ```
 
-30个独立物理层、38次block调用。第一轮输入为L22输出；每轮完整四层块产生candidate，再拼接 `[candidate, previous]` 经共享 `Linear(1152,576)` 和sigmoid得到 `[B,L,576]` 门控，计算 `g*candidate + (1-g)*previous`。三轮包括第一轮均融合，W=0、b=-2，初值sigmoid(-2)=0.119202922；新增664128参数。门控覆盖音频、SEP、题面、答案及padding位置；原真实causal/padding mask保持。三轮完整BPTT，不detach、不新增归一化/轮次偏置/音频重注入，原final norm仅最后一次。每次forward重建循环状态。
+30个独立物理层、38次block调用。第一轮输入为L8输出；每轮完整四层块产生candidate，再拼接 `[candidate, previous]` 经共享 `Linear(1152,576)` 和sigmoid得到 `[B,L,576]` 门控，计算 `g*candidate + (1-g)*previous`。三轮包括第一轮均融合，W=0、b=-2，初值sigmoid(-2)=0.119202922；新增664128参数。门控覆盖音频、SEP、题面、答案及padding位置；原真实causal/padding mask保持。三轮完整BPTT，不detach、不新增归一化/轮次偏置/音频重注入，原final norm仅最后一次。每次forward重建循环状态。
 
 冻结Whisper/pooler且始终eval；冻结独立SEP、文本embedding及其绑定的lm_head。不拆绑定、不扩词表。训练完整projector、全部30层decoder、final norm及共享门控，包括前导/后缀层；前导层保留向projector的反向图。
 
 | 参数组 | max LR | min LR |
 |---|---:|---:|
-| loop：原L23～L26全部参数 | 4e-5 | 2e-6 |
+| loop：原L9～L12全部参数 | 4e-5 | 2e-6 |
 | gate：共享门控weight/bias | 8e-5 | 4e-6 |
 | other：projector、其余26层、final norm | 2e-5 | 1e-6 |
 
@@ -39,18 +39,18 @@ AdamW三组共享betas(.9,.999)、eps1e-8、weight_decay.01及原生其余默认
 
 N以远程seal为准，steps_per_epoch=ceil(N/128)，total_steps=2×ceil(N/128)。用户已回传272824条时对应2132/4264步、214warmup、每轮尾56条，保存1066/2132/3198/4264。代码动态计算，最终 `formal/checkpoints/model--step-4264.ckpt`（实际N不同则步数动态变化）。
 
-后台将去重原音频字节复制到作业独占 `/dev/shm/samsone_s2_ft_l23_26x3_concat_gate_<token>`；容量覆盖全库+32GiB并检查cgroup。共享音频立即训练，完整复制后八rank在同一optimizer边界切本地。退出先stop/reap producer再按owner/token清理，恢复重新stage。早期failure报告自行创建父目录，诊断写入错误不覆盖原始异常。
+后台将去重原音频字节复制到作业独占 `/dev/shm/samsone_s2_ft_l9_12x3_concat_gate_<token>`；容量覆盖全库+32GiB并检查cgroup。共享音频立即训练，完整复制后八rank在同一optimizer边界切本地。退出先stop/reap producer再按owner/token清理，恢复重新stage。早期failure报告自行创建父目录，诊断写入错误不覆盖原始异常。
 
 ## GitHub同步及正式提交
 
 本地由用户提交推送（清单包含本路线及实际共享依赖）：
 
-同时提交L18～L21和L23～L26两个版本时，可将下面`git add`的清单改为`code/RSmol/samsone_s2_late_ranges_sync_files.txt`；该合并清单包含两套独立实现、共享依赖和交叉验证。
+同时提交本次L9～L12和L16～L19两个原地改名版本时，使用下面的合并Git路径清单；其中包含旧文件删除，配合git add -A记录重命名。各路线sync_files.txt仅列当前存在的运行依赖。
 
 ```powershell
-git add --pathspec-from-file=code/RSmol/samsone_s2_l23_26x3_concat_gate/sync_files.txt
+git add -A --pathspec-from-file=code/RSmol/samsone_s2_ranges_git_paths.txt
 git diff --cached --stat
-git commit -m "Add Samsone S2 L23-26 recurrent shared channel gate training"
+git commit -m "Retarget Samsone S2 recurrence to L9-12 and L16-19"
 git push
 ```
 
@@ -59,29 +59,29 @@ git push
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
 git pull --ff-only
-bash code/RSmol/run_samsone_s2_l23_26x3_concat_gate_3090.sh --check-args
+bash code/RSmol/run_samsone_s2_l9_12x3_concat_gate_3090.sh --check-args
 ```
 
 可选仅做完整CPU预检，不申请GPU：
 
 ```bash
-bash code/RSmol/run_samsone_s2_l23_26x3_concat_gate_3090.sh --preflight-only
+bash code/RSmol/run_samsone_s2_l9_12x3_concat_gate_3090.sh --preflight-only
 ```
 
 正式提交（内部先完整CPU预检，成功后单次vc申请8×3090，不增加独立smoke作业）：
 
 ```bash
-bash code/RSmol/run_samsone_s2_l23_26x3_concat_gate_3090.sh
+bash code/RSmol/run_samsone_s2_l9_12x3_concat_gate_3090.sh
 ```
 
-默认输出 `/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone134m_s2_l23_26x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1/formal_<timestamp>/formal/`；日志与admission在 `code/RSmol/log/samsone_s2_l23_26x3_concat_gate/`。支持与母本一致的data/checkpoint/text-model/whisper/output/index-cache/worker参数覆盖。GPU作业每来源一条实际音频探针核对38层/3gate轨迹、native labels/SEP/EOS、prefix logits和未来答案因果隔离，保留RNG。最终training_report PASS、完整两轮覆盖及最终checkpoint重载才表示训练完成。
+默认输出 `/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone134m_s2_l9_12x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1/formal_<timestamp>/formal/`；日志与admission在 `code/RSmol/log/samsone_s2_l9_12x3_concat_gate/`。支持与母本一致的data/checkpoint/text-model/whisper/output/index-cache/worker参数覆盖。GPU作业每来源一条实际音频探针核对38层/3gate轨迹、native labels/SEP/EOS、prefix logits和未来答案因果隔离，保留RNG。最终training_report PASS、完整两轮覆盖及最终checkpoint重载才表示训练完成。
 
 ## 完整恢复与模型加载
 
 本路线checkpoint schema2，保存完整audio_lm.*含gate两项、三组具名optimizer清单/FP32 moments、三组scheduler位置、epoch/update游标、各rank Python/NumPy/CPU/CUDA RNG和数据/index/初始化/代码/环境身份。原生34k词表和embedding三别名逐值核对，冻结漂移/组错配/缺gate/缺moments/RNG/错游标拒绝。全payload保持weights_only可读取。
 
 ```bash
-bash code/RSmol/run_samsone_s2_l23_26x3_concat_gate_3090.sh   --resume-checkpoint /absolute/original_outer_root/formal/checkpoints/model--step-STEP.ckpt
+bash code/RSmol/run_samsone_s2_l9_12x3_concat_gate_3090.sh   --resume-checkpoint /absolute/original_outer_root/formal/checkpoints/model--step-STEP.ckpt
 ```
 
 自动推导原outer root，备份并回退checkpoint之后的metrics；坏完整行拒绝。只接受本本路线同代码/数据/资产/环境/配方的最新完整未完成checkpoint。fresh要求新的空输出；不使用旧单遍或Mizar训练状态。默认初始化仍是原发布Samsone权重，不自行选择其他已训练checkpoint。
@@ -91,14 +91,16 @@ bash code/RSmol/run_samsone_s2_l23_26x3_concat_gate_3090.sh   --resume-checkpoin
 ## 本地验收与边界
 
 ```powershell
-.\.hrm_test_runtime\Scripts\python.exe -B tests/validate_samsone_s2_l23_26x3_concat_gate.py --dependency-dir .hrm_test_runtime/Lib/site-packages --dependency-dir .hrm_test_runtime/audio_packages
+.\.hrm_test_runtime\Scripts\python.exe -B tests/validate_samsone_s2_l9_12x3_concat_gate.py --dependency-dir .hrm_test_runtime/Lib/site-packages --dependency-dir .hrm_test_runtime/audio_packages
 ```
 
 验证使用真实FP32小30层Llama/原生projector/完整词表/原生loss，eager/SDPA独立递推对照、真实门控/任务梯度、全部三组LR和生产预算、两进程CPU Gloo实际trainer连续/中断恢复逐值对照，并包含原训练和stage1回归。小模型训练的音频encoder/features和Bash vc/conda接口为明确夹具；原stage1另覆盖真实音频前端。已有Torch/torchaudio本地ABI适配仅测试进程，不改生产环境。
 
-报告 `audit_reports/samsone_s2_l23_26x3_concat_gate_validation.json` 记录实际结果及失败历史。本地CPU结果不表示生产checkpoint/CUDA/NCCL/3090显存吞吐或训练收敛PASS。38次block及门控增加计算与激活内存，不自动降batch或更换精度。
+报告 `audit_reports/samsone_s2_l9_12x3_concat_gate_validation.json` 记录实际结果及失败历史。本地CPU结果不表示生产checkpoint/CUDA/NCCL/3090显存吞吐或训练收敛PASS。38次block及门控增加计算与激活内存，不自动降batch或更换精度。
 
 
-2026-11-30本版本完整CPU验收64/64通过、0跳过（本路线27+原单遍16+stage1 21）。真实两进程Gloo完成两轮、尾批空rank及中断恢复，最终模型和AdamW状态与连续训练逐值相同。另有`audit_reports/samsone_s2_late_ranges_validation.json`记录三路线交叉验证3/3通过：初始全部tensor逐值相同，实际高LR参数仅随循环范围迁移，六种跨路线完整checkpoint恢复及六种伪造route/contract恢复均拒绝，13份生产文件逐一反向归一化后与L11～L14母本相同。
+本版本固定L9～L12（零基8～11），从旧L18～L21原地改名调整；完整验收以本版本新报告为准。旧范围的报告与checkpoint不作为本版本训练状态。本次仅交付训练和完整恢复。
 
-当前版本范围固定为L23～L26（零基22～25）；母本L11～L14源码及其22份登记文件摘要保持。报告中的`latest`保留完整测试结果，`final_delivery_checks`单列文档/清单更新后的最终静态核验，未将文档更新表述为重跑训练回归。生产权重、CUDA/NCCL及3090正式训练仍未运行。
+2026-11-30本版本完整CPU验收64/64通过、0跳过（本路线27+原单遍16+stage1 21）。真实两进程Gloo执行完整生产trainer两轮/尾批空rank/step1中断恢复，最终模型及AdamW状态与连续训练逐值相同。三轮共享门控、原生mask/RoPE、完整词表/loss、576维短decoder/gate、15处循环及gate输出梯度、冻结保持与全部三组LR位置通过。
+
+独立交叉报告audit_reports/samsone_s2_retargeted_ranges_validation.json最终3/3通过：与L11～L14母本初始tensor逐值相同，实际高LR具名参数严格随范围迁移，六种跨路线完整恢复和六种伪造route/contract恢复均拒绝。13份生产文件撤销范围和命名差异后同母本完全一致；每版原始22份母本登记文件未改。报告latest保留完整测试结果，final_delivery_checks单列随后文档/清单静态复核，不声称重跑完整测试。

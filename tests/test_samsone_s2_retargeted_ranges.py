@@ -6,10 +6,10 @@ import unittest
 
 import torch
 
-from test_samsone_s2_l18_21x3_concat_gate import TrainingTests
+from test_samsone_s2_l9_12x3_concat_gate import TrainingTests
 
 
-RANGES = ((11, 14), (18, 21), (23, 26))
+RANGES = ((11, 14), (9, 12), (16, 19))
 
 
 def namespace(start, end):
@@ -22,8 +22,8 @@ class CrossRangeTests(unittest.TestCase):
         self.fixture.setUp()
         self.addCleanup(self.fixture.doCleanups)
         model, self.batch = self.fixture.batch()
-        self.models = {(18, 21): model}
-        for span in ((11, 14), (23, 26)):
+        self.models = {(9, 12): model}
+        for span in ((11, 14), (16, 19)):
             module = importlib.import_module("test_" + namespace(*span))
             self.models[span] = module.tiny_bundle(self.fixture.token_dir)[0]
         self.contracts = {span: importlib.import_module(namespace(*span) + ".contract") for span in RANGES}

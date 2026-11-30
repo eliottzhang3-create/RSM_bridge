@@ -9,9 +9,9 @@ import torch
 from transformers import LlamaConfig, LlamaForCausalLM
 from transformers.models.llama.modeling_llama import create_causal_mask
 
-from samsone_s2_l23_26x3_concat_gate import checkpoint, contract, model, preflight
-from samsone_s2_l23_26x3_concat_gate.recurrent import SharedChannelGate, install
-from test_samsone_s2_l23_26x3_concat_gate import TrainingTests, tiny_bundle
+from samsone_s2_l9_12x3_concat_gate import checkpoint, contract, model, preflight
+from samsone_s2_l9_12x3_concat_gate.recurrent import SharedChannelGate, install
+from test_samsone_s2_l9_12x3_concat_gate import TrainingTests, tiny_bundle
 
 
 class RecurrenceTests(unittest.TestCase):
@@ -19,19 +19,19 @@ class RecurrenceTests(unittest.TestCase):
     def setUpClass(cls):
         torch.set_num_threads(1)
 
-    def test_exact_l23_26_schedule_and_three_calls_per_core_layer(self):
-        expected = tuple(range(22)) + tuple(range(22, 26))*3 + tuple(range(26, 30))
+    def test_exact_l9_12_schedule_and_three_calls_per_core_layer(self):
+        expected = tuple(range(8)) + tuple(range(8, 12))*3 + tuple(range(12, 30))
         self.assertEqual(contract.SCHEDULE, expected)
-        self.assertEqual(contract.RECIPE["recurrence"]["layers_one_based"], [23, 24, 25, 26])
+        self.assertEqual(contract.RECIPE["recurrence"]["layers_one_based"], [9, 10, 11, 12])
         self.assertEqual(len(expected), 38)
         for physical in range(30):
-            self.assertEqual(expected.count(physical), 3 if 22 <= physical <= 25 else 1)
+            self.assertEqual(expected.count(physical), 3 if 8 <= physical <= 11 else 1)
 
-    def test_l23_26_high_lr_membership_excludes_former_l11_14(self):
+    def test_l9_12_high_lr_membership_matches_exact_scope(self):
         for physical in range(30):
             for suffix in ("self_attn.q_proj.weight", "mlp.gate_proj.weight", "input_layernorm.weight"):
                 name = f"audio_lm.text_model.model.model.layers.{physical}.{suffix}"
-                self.assertEqual(model.parameter_group(name), "loop" if physical in (22, 23, 24, 25) else "other")
+                self.assertEqual(model.parameter_group(name), "loop" if physical in (8, 9, 10, 11) else "other")
         self.assertEqual(model.parameter_group("audio_lm.text_model.model.model.shared_gate.linear.weight"), "gate")
         self.assertEqual(model.parameter_group("audio_lm.projector.linear.weight"), "other")
 
@@ -109,13 +109,13 @@ class RecurrenceTests(unittest.TestCase):
                             position_ids=positions.unsqueeze(0), past_key_value=None,
                             cache_position=positions, position_embeddings=rotary)
                     return value
-                h = layers(range(22), h)
+                h = layers(range(8), h)
                 for _ in range(3):
-                    old, candidate = h, layers(range(22, 26), h)
+                    old, candidate = h, layers(range(8, 12), h)
                     g = torch.sigmoid(torch.nn.functional.linear(torch.cat((candidate, old), -1),
                         gate.linear.weight, gate.linear.bias))
                     h = g*candidate+(1-g)*old
-                h = layers(range(26, 30), h)
+                h = layers(range(12, 30), h)
                 expected = native.lm_head(native.model.norm(h))
             for handle in handles: handle.remove()
             self.assertTrue(torch.equal(actual, expected), implementation)
@@ -198,7 +198,7 @@ def grouped_gradients(self):
         output.retain_grad()
         retained.append(output)
     core = wrapped.audio_lm.text_model.model.model
-    for layer in core.layers[22:26]:
+    for layer in core.layers[8:12]:
         handles.append(layer.register_forward_hook(capture))
     handles.append(core.shared_gate.register_forward_hook(capture))
     try:

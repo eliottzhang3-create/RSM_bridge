@@ -1,3 +1,25 @@
+## 2026-11-30：原地改名L18～21→L9～12、L23～26→L16～19，四层三循环训练
+
+用户最新明确不再复制隔离，而是在现有run_samsone_s2_l18_21x3_concat_gate_3090.sh和run_samsone_s2_l23_26x3_concat_gate_3090.sh对应实现上修改范围并改名，随后补充只处理新训练版本、不维护旧评测器。本条覆盖此前新增副本计划。已依次原地移动并修改为code/RSmol/samsone_s2_l9_12x3_concat_gate/、samsone_s2_l16_19x3_concat_gate/，入口分别run_samsone_s2_l9_12x3_concat_gate_3090.sh、run_samsone_s2_l16_19x3_concat_gate_3090.sh；对应tests、CPU worker、validator同步改名。旧两套训练包/入口整体移走，无旧范围兼容训练包。新命名保持同其它训练版本隔离；L11～14三循环、L11～22两循环、原单遍、S2准备及Mizar代码未改。
+
+L9～12执行L1..8→[共享L9..12+共享门控]×3→L13..30，零基8..11；L16～19执行L1..15→[共享L16..19+共享门控]×3→L20..30，零基15..18。各30物理层/38次block/3次gate，第一轮和最后一轮均融合，保存该轮完整四层块输入previous，与本轮candidate按[candidate,previous]计算token/channel门控；W=0/b=-2、初值0.119202922、同一个Linear(1152,576)三轮共享、新增664128参数。原Parameter对象/权重/embedding-head绑定、native mask/RoPE、完整BPTT不detach、final norm一次保持。
+
+高LR组严格跟随各自四个新循环层max4e-5/min2e-6，gate8e-5/4e-6，其余可训练参数2e-5/1e-6；实际optimizer具名清单核对，新L9～12与原L11～14有重叠时仅按新范围归组。冻结Whisper/pooler且始终eval、SEP、文本embedding及绑定head，训练projector/全部30层decoder/final norm/gate。其它训练配方逐字段同母本：原完整strict发布Samsone134M初始化后逐值FP32并安装结构、2epochs/seed1234、8×3090/micro4/GA4/GBS128、pdgpu-3090/64CPU/256G/1node、原镜像/mellow_c8204d8、AdamW(.9,.999)/eps1e-8/WD.01含bias、ceil5%同步warmup/cosine、无AMP/TF32/GradScaler/裁剪/KV/重计算及原生序列/音频/loss。
+
+原models/Samsone/samsone_134m_model_bf16.ckpt和已发布data/Mizar/s2_samsone_paths_filtered_v2保持，权重/数据/输出仍在远程Linux，经GitHub中转本地Windows核心代码。只读seal/metadata/stat核验，不重建manifest或全库解码；原跨挂载bytes/mtime、同节点复制防替换、后台shared-first原字节staging及退出owner清理继承。新output分别samsone134m_s2_l9_12x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1和l16_19对应目录，index/log/tmpfs/route身份也同步改名；不会默认沿用旧训练输出或旧checkpoint状态。实际N依seal动态计算，272824行时仍2132步/epoch、4264总步、214warmup、尾56及1066/2132/3198/4264保存点。
+
+两版各64/64完整CPU验收通过、0skip（各自27+原单遍16+stage1 21）。真实width16/30物理层/native AudioLM/projector/完整34111词表/loss、eager/SDPA独立递推、576维短decoder/gate、正确38次轨迹与三轮门控、15个循环/gate输出有限非零梯度、全部30层/projector/final norm/gate任务梯度、冻结保持、padding/答案prefix/未来因果隔离、三组全程LR/实际optimizer入组通过。各自真实两CPU Gloo进程执行完整生产trainer两轮/尾批空rank/step1中断恢复，最终模型与AdamW状态同连续训练逐值相同。音频encoder/features及vc/conda为明确夹具，stage1另测真实Whisper前端；Torch2.15CPU/Transformers4.54.1及既有torchaudio ABI适配仅测试进程，无安装/联网。
+
+最终仅训练范围交叉验收tests/validate_samsone_s2_retargeted_ranges.py为3/3通过：L11～14母本与两个新范围初始tensor逐值相同，实际四层高LR具名清单分别正确；各自真实AdamW任务更新并形成完整checkpoint后，六种跨路线恢复和六种伪造route/contract恢复均拒绝，后者由具名optimizer清单阻断。13份生产文件逐一撤销范围/命名差异后同原母本一致；每版parent_sources保留原22份母本摘要并验证未改，新增in_place_range_change记录旧来源/新范围。code/RSmol/samsone_s2_range_change.json记录两组对应关系、原来源摘要和47个移走旧路径；旧范围audit报告保留历史，不冒充新范围结果。新两版及交叉报告分别audit_reports/samsone_s2_l9_12x3_concat_gate_validation.json、samsone_s2_l16_19x3_concat_gate_validation.json、samsone_s2_retargeted_ranges_validation.json。
+
+按用户补充，最初为旧评测考虑的元数据/说明/兼容文件改动已全部撤回，评测实现文件保持原样，本轮不维护旧评测引用或交付评测兼容。初步交叉检查曾运行4项，收窄到训练范围后最终重跑3项；报告保留前次历史，latest仅代表最终训练3项。不将旧评测依赖仍可用作为本轮交付结论。
+
+两版各15份、合计32份Python3.10语法通过，4份Bash脚本与README合计8块Bash命令通过；各路线当前存在同步清单133项，合并samsone_s2_ranges_sync_files.txt为162项。samsone_s2_ranges_git_paths.txt为209项=162项现存路径+47项已登记tracked删除，逐项核对同git ls-files --deleted集合精确相等、Git未忽略/空白通过；该Git清单配合git add -A才能同步旧路径移除和改名。报告latest保留实际完整测试，final_delivery_checks另列文档/清单静态复核，代码身份始终同验收版本。RM仅前插，旧全部字节及历史段落保留并核验SHA。
+
+本地用户执行git add -A --pathspec-from-file=code/RSmol/samsone_s2_ranges_git_paths.txt，检查git diff --cached --stat后自行commit/push。远程从/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM执行git pull --ff-only，再分别bash code/RSmol/run_samsone_s2_l9_12x3_concat_gate_3090.sh和bash code/RSmol/run_samsone_s2_l16_19x3_concat_gate_3090.sh；每条内部完整CPU预检后单次vc提交8×3090。首次不用resume，默认各自新时间戳输出；可先--check-args或--preflight-only。恢复仅接受同新路线、同原outer root的完整checkpoint。
+
+未自动commit/push、访问远程生产权重/音频/训练输出或提交GPU。CPU结果不等于生产checkpoint/CUDA/NCCL/3090显存吞吐或训练收敛PASS。本轮仅交付两个新范围正式训练及完整恢复。以下原RM全部字节保留。
+
 ## 2026-11-30：隔离交付Samsone S2 L18～21／L23～26最终step4264的MMAU/MMAR四项评测
 
 按用户批准计划从已交付samsone_s2_eval复制隔离code/RSmol/samsone_s2_late_eval/与run_samsone_s2_late_eval_4090.sh，只注册l18_21x3、l23_26x3。分别精确绑定samsone134m_s2_l18_21x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1/formal_20261130_131111322100526和samsone134m_s2_l23_26x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1/formal_20261130_110904301092954，各取formal/checkpoints/model--step-4264.ckpt，各MMAU1000/MMAR1000共四项。不扫描latest、不重提前一批full/L11～14。此前评测器、两训练路线、其它训练/分析/S2准备/原Samsone及Mizar文件保持；parent_sources登记35份母本/训练源码并逐项确认未变。

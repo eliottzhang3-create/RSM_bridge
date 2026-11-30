@@ -31,17 +31,17 @@ def main():
     import torch
     torch.set_num_threads(1)
     started = time.monotonic()
-    suite = unittest.defaultTestLoader.loadTestsFromName("test_samsone_s2_late_ranges")
+    suite = unittest.defaultTestLoader.loadTestsFromName("test_samsone_s2_retargeted_ranges")
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     report = {"latest": {"status": "PASS_LOCAL_CPU" if result.wasSuccessful() and not result.skipped else "FAILED",
         "tests": result.testsRun, "skipped": len(result.skipped), "seconds": time.monotonic()-started,
         "failures": [{"test": str(t), "traceback": value} for t, value in result.errors + result.failures]},
-        "scope": "three real width16 native AudioLM/projector/30-physical/38-logical models with full34111 vocabulary and explicit tiny audio encoder/features; initial tensor values exactly equal; actual layer membership of high-LR optimizer groups differs only by scope; each model executes one real AdamW task update and creates its full checkpoint; all six cross-route restores and six forged route/contract restores reject; all thirteen production files per new route match parent after reversing only approved scope/naming edits",
+        "scope": "three real width16 native AudioLM/projector/30-physical/38-logical models with full34111 vocabulary and explicit tiny audio encoder/features; initial tensor values exactly equal; actual layer membership of high-LR optimizer groups differs only by scope; each model executes one real AdamW task update and creates its full checkpoint; all six cross-route restores and six forged route/contract restores reject; all thirteen production files per retargeted route match parent after reversing only scope/naming edits",
         "test_only_audio_extension_adapter": True, "production_weights": "NOT_READ", "cuda": "NOT_RUN",
         "remote_submission": "NOT_RUN", "torch": str(torch.__version__)}
-    for name in ("test_samsone_s2_late_ranges.py", "validate_samsone_s2_late_ranges.py"):
+    for name in ("test_samsone_s2_retargeted_ranges.py", "validate_samsone_s2_retargeted_ranges.py"):
         ast.parse((ROOT / "tests" / name).read_text(encoding="utf-8"), feature_version=(3, 10))
-    path = ROOT / "audit_reports/samsone_s2_late_ranges_validation.json"
+    path = ROOT / "audit_reports/samsone_s2_retargeted_ranges_validation.json"
     if path.exists():
         old = json.loads(path.read_text(encoding="utf-8"))
         report["previous_runs"] = old.get("previous_runs", []) + [{k: v for k, v in old.items() if k != "previous_runs"}]

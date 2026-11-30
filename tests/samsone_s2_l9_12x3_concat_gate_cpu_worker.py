@@ -16,8 +16,8 @@ with patch("importlib.util.find_spec", lambda name, *a, **kw: None if name == "t
 import json
 import torch
 import torch.distributed as dist
-from test_samsone_s2_l18_21x3_concat_gate import tiny_bundle
-from samsone_s2_l18_21x3_concat_gate.train import execute
+from test_samsone_s2_l9_12x3_concat_gate import tiny_bundle
+from samsone_s2_l9_12x3_concat_gate.train import execute
 from samsone_s2_data_prepare.audio import AudioAuditor
 
 if __name__ == "__main__":

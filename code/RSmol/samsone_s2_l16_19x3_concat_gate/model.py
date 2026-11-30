@@ -20,7 +20,7 @@ def parameter_group(name):
         return "frozen"
     if ".shared_gate." in name:
         return "gate"
-    if ".model.layers." in name and int(name.split(".model.layers.")[1].split(".")[0]) in range(22, 26):
+    if ".model.layers." in name and int(name.split(".model.layers.")[1].split(".")[0]) in range(15, 19):
         return "loop"
     return "other"
 
@@ -93,7 +93,7 @@ def build(args, device):
     from samsone_stage1.runtime import construct
     instance, audit = construct(args, device="cpu", dtype="float32")
     model = TrainingModel(instance.model).to(device)
-    audit = {**audit, "recurrence": "L23-26 x3, shared concat channel gate on all three passes",
+    audit = {**audit, "recurrence": "L16-19 x3, shared concat channel gate on all three passes",
              "logical_layers": 38, "gate_parameters": 664128, "trainability": model.audit()}
     return model, instance, audit
 

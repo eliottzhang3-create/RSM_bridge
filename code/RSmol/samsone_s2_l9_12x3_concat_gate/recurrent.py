@@ -1,4 +1,4 @@
-"""Native Llama mask/RoPE/blocks with three shared L18-21 gated passes.
+"""Native Llama mask/RoPE/blocks with three shared L9-12 gated passes.
 
 The ordinary modules are adopted AFTER the full Samsone strict load. No
 post_init, duplicated physical layers, global monkey-patch or new base weights.
@@ -70,13 +70,13 @@ class RecurrentDecoder(LlamaModel):
         trace, gates = [], []
         previous = None
         for physical in SCHEDULE:
-            if physical == 17:
+            if physical == 8:
                 previous = hidden
             hidden = self.layers[physical](hidden, attention_mask=causal_mask,
                 position_ids=position_ids, past_key_value=None, cache_position=cache_position,
                 position_embeddings=position_embeddings, **kwargs)
             trace.append(physical)
-            if physical == 20:
+            if physical == 11:
                 hidden = self.shared_gate(hidden, previous)
                 gates.append(len(gates) + 1)
                 previous = None

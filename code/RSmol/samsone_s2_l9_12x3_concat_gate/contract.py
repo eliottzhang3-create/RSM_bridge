@@ -9,7 +9,7 @@ from mizar_s3_data_prepare.io_utils import digest, identity, sha256_file, write_
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = Path(__file__).resolve().parent
 BASE = "/hpc_stor03/sjtu_home/jinwei.zhang"
-ROUTE = "samsone134m_s2_l18_21x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1"
+ROUTE = "samsone134m_s2_l9_12x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1"
 DEFAULT_DATA = BASE + "/data/Mizar/s2_samsone_paths_filtered_v2"
 DEFAULT_CHECKPOINT = BASE + "/models/Samsone/samsone_134m_model_bf16.ckpt"
 DEFAULT_TEXT = BASE + "/models/SmolLM2"
@@ -20,7 +20,7 @@ MAX_LR, MIN_LR, WARMUP_RATIO = 2e-5, 1e-6, .05
 LR_GROUPS = {"loop": {"max_lr": 4e-5, "min_lr": 2e-6},
              "gate": {"max_lr": 8e-5, "min_lr": 4e-6},
              "other": {"max_lr": MAX_LR, "min_lr": MIN_LR}}
-SCHEDULE = tuple(range(17)) + tuple(range(17, 21)) * 3 + tuple(range(21, 30))
+SCHEDULE = tuple(range(8)) + tuple(range(8, 12)) * 3 + tuple(range(12, 30))
 MAX_TOKENS = 500
 RECIPE = {
     "route": ROUTE, "epochs": EPOCHS, "seed": SEED,
@@ -30,7 +30,7 @@ RECIPE = {
     "trainable": ["projector.*", "text_model.* except shared embedding/head weight"], "frozen_eval": ["audio_encoder.*"],
     "embedding_trainable": False, "tied_output_head_trainable": False,
     "sep_trainable": False, "physical_layers": 30, "projector_dropout": .5,
-    "recurrence": {"layers_one_based": [18, 19, 20, 21], "passes": 3,
+    "recurrence": {"layers_one_based": [9, 10, 11, 12], "passes": 3,
         "schedule_zero_based": list(SCHEDULE), "logical_layers": 38,
         "gate": "sigmoid(Linear(cat(candidate, previous), dim=-1)); g*candidate+(1-g)*previous",
         "gate_shared": True, "gate_calls": 3, "gate_first_pass": True,
@@ -87,7 +87,7 @@ def cursor(step, g):
 
 def code_identity():
     paths = [*PACKAGE.rglob("*.py"), PACKAGE / "native_template.json", PACKAGE / "native_sources.json",
-             ROOT / "run_samsone_s2_l18_21x3_concat_gate_3090.sh", PACKAGE / "run.sh"]
+             ROOT / "run_samsone_s2_l9_12x3_concat_gate_3090.sh", PACKAGE / "run.sh"]
     paths += [ROOT / "samsone_stage1" / name for name in
               ("runtime.py", "common.py", "audio.py", "__init__.py", "prune_map.json", "upstream_manifest.json")]
     paths += list((ROOT / "samsone_stage1/vendor").rglob("*.py"))

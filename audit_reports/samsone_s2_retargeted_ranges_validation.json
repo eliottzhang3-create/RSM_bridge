@@ -1,0 +1,57 @@
+{
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 3,
+    "skipped": 0,
+    "seconds": 16.83395319999545,
+    "failures": []
+  },
+  "scope": "three real width16 native AudioLM/projector/30-physical/38-logical models with full34111 vocabulary and explicit tiny audio encoder/features; initial tensor values exactly equal; actual layer membership of high-LR optimizer groups differs only by scope; each model executes one real AdamW task update and creates its full checkpoint; all six cross-route restores and six forged route/contract restores reject; all thirteen production files per retargeted route match parent after reversing only scope/naming edits",
+  "test_only_audio_extension_adapter": true,
+  "production_weights": "NOT_READ",
+  "cuda": "NOT_RUN",
+  "remote_submission": "NOT_RUN",
+  "torch": "2.15.0+cpu",
+  "previous_runs": [
+    {
+      "latest": {
+        "status": "PASS_LOCAL_CPU",
+        "tests": 4,
+        "skipped": 0,
+        "seconds": 12.965614900000219,
+        "failures": []
+      },
+      "scope": "three real width16 native AudioLM/projector/30-physical/38-logical models with full34111 vocabulary and explicit tiny audio encoder/features; initial tensor values exactly equal; actual layer membership of high-LR optimizer groups differs only by scope; each model executes one real AdamW task update and creates its full checkpoint; all six cross-route restores and six forged route/contract restores reject; all thirteen production files per retargeted route match parent after reversing only scope/naming edits; historical late evaluation byte-identical definitions and source identities preserved",
+      "test_only_audio_extension_adapter": true,
+      "production_weights": "NOT_READ",
+      "cuda": "NOT_RUN",
+      "remote_submission": "NOT_RUN",
+      "torch": "2.15.0+cpu"
+    }
+  ],
+  "final_delivery_checks": {
+    "checked_on": "2026-11-30",
+    "scope": "Final training-only cross-range result is latest 3/3; prior preliminary run retained as history",
+    "combined_live_sync_files": 162,
+    "combined_git_add_paths": 209,
+    "tracked_rename_deletions": 47,
+    "sync_missing": [],
+    "sync_ignored": [],
+    "new_python310_syntax_files": 32,
+    "bash_scripts": 4,
+    "readme_bash_blocks": 8,
+    "whitespace": "PASS",
+    "tested_code_identities": {
+      "samsone_s2_l9_12x3_concat_gate": "a11d45592a6b32944a17e80538cec769fab4259c7248fa1b3184e98a0e5c4d80",
+      "samsone_s2_l16_19x3_concat_gate": "b22d22a132a864ef046468a3fbbeec254e80f84a37d58305c9a25916c42e6842"
+    },
+    "evaluation_files_unchanged": true,
+    "old_training_packages_and_entrypoints_removed": true,
+    "rm_history": {
+      "prior_bytes": 755351,
+      "prior_sha256": "107f727b460ca7cbcca6bbfaa9ed68c02dd04e8752845b6cf73eace0a19b3ada",
+      "preserved_suffix_sha256": "107f727b460ca7cbcca6bbfaa9ed68c02dd04e8752845b6cf73eace0a19b3ada",
+      "prior_bytes_preserved": true
+    }
+  }
+}

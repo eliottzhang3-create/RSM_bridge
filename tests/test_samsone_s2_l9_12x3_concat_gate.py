@@ -20,7 +20,7 @@ sys.path[:0] = [str(ROOT / "code/RSmol"), str(ROOT / "tests")]
 from samsone_stage1 import common
 common.vendor()
 import torch
-from samsone_s2_l18_21x3_concat_gate import checkpoint, contract, data, model, preflight, staging, train
+from samsone_s2_l9_12x3_concat_gate import checkpoint, contract, data, model, preflight, staging, train
 from samsone_s2_data_prepare.audio import AudioAuditor
 import test_samsone_stage1 as stage_tests
 import test_samsone_s2_data_prepare as prepare_tests
@@ -407,7 +407,7 @@ class TrainingTests(unittest.TestCase):
                     log = self.folder / f"worker_{time_id()}_{rank}.log"
                     stream = log.open("wb")
                     streams.append((stream, log))
-                    command = [sys.executable, "-B", str(ROOT / "tests/samsone_s2_l18_21x3_concat_gate_cpu_worker.py"), str(path)]
+                    command = [sys.executable, "-B", str(ROOT / "tests/samsone_s2_l9_12x3_concat_gate_cpu_worker.py"), str(path)]
                     if stop is not None: command.append(str(stop))
                     processes.append(subprocess.Popen(command, env={**env, "RANK": str(rank), "LOCAL_RANK": str(rank)}, stdout=stream, stderr=subprocess.STDOUT))
                 for process, (_, log) in zip(processes, streams):
@@ -444,11 +444,13 @@ class TrainingTests(unittest.TestCase):
 
     def test_real_bash_preview_single_submission_and_preflight_failure(self):
         bash = "C:/Program Files/Git/bin/bash.exe" if os.name == "nt" else "bash"
-        wrapper = ROOT / "code/RSmol/run_samsone_s2_l18_21x3_concat_gate_3090.sh"
+        wrapper = ROOT / "code/RSmol/run_samsone_s2_l9_12x3_concat_gate_3090.sh"
         preview = subprocess.run([bash, str(wrapper), "--check-args"], capture_output=True, text=True)
         self.assertEqual(preview.returncode, 0, preview.stderr)
         self.assertIn("FP32 no_autocast", preview.stdout)
         self.assertIn("gpus=8", preview.stdout)
+        self.assertIn("L9-12x3_shared_concat_channel_gate_w0_b-2 gate_all3passes", preview.stdout)
+        self.assertIn("samsone134m_s2_l9_12x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1", preview.stdout)
         conda = self.folder / "conda with spaces/etc/profile.d/conda.sh"
         conda.parent.mkdir(parents=True)
         conda.write_text('conda() { test "$1" = activate && test "$2" = mellow_c8204d8; }\n', encoding="utf-8", newline="\n")
@@ -498,7 +500,7 @@ class TrainingTests(unittest.TestCase):
         self.assertEqual(result.returncode, 7, result.stderr)
         calls = capture.read_text().splitlines()
         self.assertIn("--nproc_per_node=8", calls)
-        self.assertIn("samsone_s2_l18_21x3_concat_gate.train", calls)
+        self.assertIn("samsone_s2_l9_12x3_concat_gate.train", calls)
         self.assertIn("--cleanup", calls)
         self.assertIn("--token", calls)
 
