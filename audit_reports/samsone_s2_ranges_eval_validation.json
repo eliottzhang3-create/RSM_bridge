@@ -1,0 +1,53 @@
+{
+  "validation_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 56,
+      "skipped": 0,
+      "seconds": 299.59381090000534,
+      "scope": "full_with_previous42",
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 56,
+    "skipped": 0,
+    "seconds": 299.59381090000534,
+    "scope": "full_with_previous42",
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "fixtures": "Real FP32 width16 native30 Llama/projector/38-execution trained nonconstant gate, original public API, real audio decode and full checkpoint serialization. Tiny encoder/features/model tokenizer; full1000 metadata/model admission are explicit fixtures. Original official scoring subprocesses execute unchanged. Both current ranges are tested independently against their respective unchanged training decoder, with gate positions12/16/20 or19/23/27 and native576 short sequences. This run includes the previous42 regressions; obsolete late training packages are not imported.",
+  "test_only_audio_extension_adapter": true,
+  "syntax_python310_files": 11,
+  "final_delivery_checks": {
+    "python310_files": 11,
+    "syntax": "PASS",
+    "bash_scripts": 2,
+    "readme_bash_blocks": 4,
+    "bash_syntax": "PASS_OUTSIDE_SANDBOX",
+    "sync_files": 141,
+    "missing": [],
+    "ignored": [],
+    "trailing_whitespace": [],
+    "existing_sources": 35,
+    "existing_sources_changed": [],
+    "rm_history_preserved": true,
+    "rm_old_bytes": 767724,
+    "rm_old_sha256": "04f9a88f3261b4cbd888e53032e33a673d6fce08645d665c331ecd32933bd219"
+  },
+  "registered_models": [
+    "l9_12x3",
+    "l16_19x3"
+  ]
+}

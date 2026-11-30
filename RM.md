@@ -1,3 +1,24 @@
+## 2026-11-30：交付Samsone S2 L9～12／L16～19指定step4264的MMAU／MMAR四项评测
+
+用户要求先调研清楚后直接实现，已核对当前两训练路线并新增独立code/RSmol/samsone_s2_ranges_eval/及run_samsone_s2_ranges_eval_4090.sh。复制隔离自已有晚层评测器，注册l9_12x3与l16_19x3，分别精确绑定samsone134m_s2_l9_12x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1/formal_20261130_161621627269866和samsone134m_s2_l16_19x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1/formal_20261130_161646501062335，各取formal/checkpoints/model--step-4264.ckpt，各跑MMAU1000/MMAR1000，共四项，不扫描latest。既有两训练路线、两循环/前批评测器、原Samsone/分析/S2准备/Mizar文件保持；parent_sources登记35份母本/训练/测试源码并确认未变。新运行时只导入当前L9～12/L16～19训练结构，不依赖已移走的L18～21/L23～26训练包。
+
+L1..8→[共享L9..12+共享gate]×3→L13..30，或L1..15→[共享L16..19+共享gate]×3→L20..30，均30物理/38block/3gate，第一轮和最后一轮都门控。四层每层三次、其他层一次；按训练[candidate,previous]及g*candidate+(1-g)*previous融合，保留同一个已训练664128参数gate。对应gate位置分别为第12/16/20或19/23/27次block后，final norm仅一次。评测缓存按注册core/schedule选择38逻辑KV槽，同层三轮权重共享、缓存独立，不改物理layer_idx/Parameter/训练decoder；逐forward核验38层、3gate及实际位置、一norm、38槽等长。首题同真实prefix/prefill+两步缓存与该路线原训练decoder完整无cache重算对照，logits rtol/atol1e-4、argmax精确一致；另保留观察/无观察公开生成token/text/prefix对照，正式EOS停止不变。
+
+原发布Samsone完整strict构造初始化参考→对应训练recurrent.install→strict覆盖完整训练checkpoint。schema2/route/step4264/cursor[2,0]/FP32和对应四层范围/三轮/38schedule/共享gate合同共同检查；两个模型state名称形状相同，错范围或伪造route但范围不匹配拒绝。完整tensor keys/shape/dtype/finite及恢复后逐值相同，冻结encoder/SEP/embedding与初始化相同，embedding/head三别名和Parameter绑定保持；保留训练后的projector/全部LM/norm/gate，不重置gate或post_init。只恢复模型，不创建恢复optimizer/scheduler/RNG，不读S2全库或设训练源码SHA门槛，训练code/contract摘要只记录。
+
+继续使用原samsone_eval FP32协议及数据/音频/评分/journal：FP32参数前向、batch1/eval/noAMP/TF32off/seed1234，SoundFile各声道16k后mono/首30秒或补零480000/原Whisper50audio和两SEP，原完整问题选项规范化后精确追加 answer: ，不添加题面EOT或prompt256/PAD17。原公开Samsone→AudioLM→HF generate greedy/单beam/cache/max100/首EOS0、原decode/strip及生成原文官方evaluation.py保持，不改用BF16/字母likelihood。MMAU原parquet物理1000序/官方ID/WAV优先bytes回退，MMAR原metadata1000序/空槽与编号保持，GT仅元数据、空答计原1000分母，任何异常停并续跑，不跳题补抽。
+
+提交前和GPU节点只读核对原成功Samsone FP32评测的run_config/input_catalog/evaluation_report：PASS/1000、同协议/原初始化checkpoint/metadata/scorer、逐题ID顺序题面选项及实际音频bytes摘要。默认samsone134m_eval_fp32_v1/float32/{mmau,mmar}，支持--reference-root；挂载audio_path别名可不同但内容一致，差异具体列文件/字段/题号，旧结果不改写，不要求新projector输出与原模型相同。
+
+新入口all只提交本次四项，可all --model l9_12x3或l16_19x3各两项，mmau/mmar加单模型各一项；--check-args无资产/Torch导入、--preflight-only实际CPU检查不提交。每模型一次CPU完整严格加载预检，再逐任务数据/旧结果对齐与vc提交，模型或任务失败继续其它项。每项pdgpu-4090/1GPU/8CPU/32G/1node、原镜像与mellow_c8204d8，无自动装依赖。新输出根samsone134m_s2_ranges_eval_fp32_step4264_v1按model/注册run/step-4264/benchmark隔离，log/samsone_s2_ranges_eval独立。保留raw/progress/predictions/scorer/report、fsync、进程锁、partial先备份及完整坏行/进度/身份冲突拒绝；相同命令补缺失题、1000完成仅重评分，不混写旧结果。
+
+最终56/56完整CPU回归通过无skip：本次两范围14项加原stage1 21/原full eval8/前批S2 eval13共42项。新两路线真实FP32 width16/30层Llama/projector/非恒定已训练gate，eager/SDPA三种prefix长度各六步cache与各自原训练完整重算、38槽/正确gate位置/物理执行计数/Parameter对象与值保持、576维9heads/3KVheads/664128 gate短序列、真实checkpoint序列化和strict完整恢复通过。错route/伪造route但错范围/坏步数/缺gate/dtype/nan/frozen/alias拒绝，原生公开EOS与100上限、无题面EOT、观察对照通过。
+四项完整1000合成cohort实际调用原官方scorer，原序/MMAR空槽/250空答仍全1000分母、完成后重跑零生成，两模型分别13+987恢复/partial备份/旧音频差异拒绝，CPU每模型一次/独立失败/一vc失败继续和真实Bash入口/参数引用/help通过。小encoder/features/模型tokenizer及全量cohort/model准入为明确夹具，原stage1另测真实音频/Whisper/全词表；不登记生产checkpoint/CUDA PASS。Torch2.15CPU/Transformers4.54.1，既有torchaudio未用native扩展适配仅测试进程；沙箱拒读已有SoundFile后获准沙箱外离线验证，无安装联网。本轮直接完整验收一次56项，未重复单独适配套件。
+
+11份Python3.10语法、2新Bash入口/README4块Bash命令、141项同步清单存在/Git未忽略/空白检查完成。报告audit_reports/samsone_s2_ranges_eval_validation.json保留实际结果，文档同步复核单列final_delivery_checks。README给全四项/每模型两项/单项/预览/CPU预检/参考路径和输出续跑命令。RM仅前插，旧全部字节保留并核验。未修改原训练或先前评测包。
+
+本地Windows改核心代码经GitHub中转，生产资产在远程Linux；未自动commit/push、读取远程生产checkpoint/音频或提交GPU。用户同步后在远程仓库根执行bash code/RSmol/run_samsone_s2_ranges_eval_4090.sh all；真实checkpoint/CUDA/4090和benchmark分数仍由远程作业内确认，本地CPU夹具通过不等于生产PASS。以下旧RM完整保留。
+
 ## 2026-11-30：交付Samsone S2 L11～22两循环step4264的MMAU／MMAR评测
 
 按用户批准计划新增独立code/RSmol/samsone_s2_l11_22x2_eval/和run_samsone_s2_l11_22x2_eval_4090.sh，从现有晚层评测代码复制隔离，只依赖当前samsone_s2_l11_22x2_concat_gate训练结构，不导入已移走的L18～21/L23～26包，不维护或修改旧晚层评测。固定checkpoint为outputs/RSmol/samsone134m_s2_l11_22x2_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1/formal_20261130_145348165513732/formal/checkpoints/model--step-4264.ckpt。默认模型l11_22x2，all只提交MMAU1000和MMAR1000两项，不扫描latest。此前训练/评测/分析/S2准备/Mizar实现保持；parent_sources登记31份母本/训练/原评测源码并核验未变。
