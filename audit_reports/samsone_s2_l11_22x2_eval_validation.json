@@ -1,0 +1,58 @@
+{
+  "validation_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 14,
+      "skipped": 0,
+      "seconds": 73.06996259999869,
+      "scope": "adaptation_only",
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 56,
+      "skipped": 0,
+      "seconds": 212.07683859999815,
+      "scope": "full_with_previous42",
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 56,
+    "skipped": 0,
+    "seconds": 212.07683859999815,
+    "scope": "full_with_previous42",
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "fixtures": "Real FP32 width16 native30 Llama/projector/42 executions/two nonconstant learned gate calls, original public API, actual audio decoding and checkpoint serialization. Production576/heads9/KV3 gate short sequences with reduced FFN/vocab. Tiny encoder/features/model tokenizer; full1000 metadata/model admission are explicit fixtures; unchanged original official scorer subprocesses execute.",
+  "old_late_eval": "Not maintained or executed: its original training packages were moved by a separate user-requested task. This evaluation imports only the current L11-22 two-pass training package.",
+  "test_only_audio_extension_adapter": true,
+  "syntax_python310_files": 11,
+  "final_delivery_checks": {
+    "python310_files": 11,
+    "syntax": "PASS",
+    "bash_scripts": 2,
+    "readme_bash_blocks": 3,
+    "bash_syntax": "PASS_OUTSIDE_SANDBOX",
+    "sync_files": 128,
+    "missing": [],
+    "ignored": [],
+    "trailing_whitespace": [],
+    "original_sources": 31,
+    "original_sources_changed": [],
+    "rm_history_preserved": true,
+    "rm_old_bytes": 761697,
+    "rm_old_sha256": "ec046dc434708eb7c64088030732dfe6996383cf497d7cb8aed5a9e6f8487605"
+  }
+}
