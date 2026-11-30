@@ -1,3 +1,23 @@
+## 2026-11-30：交付Samsone末输入位置角距离／双向Kneedle，ReasonAQA完整5000与MMAU1000／8×5090
+
+按用户确认计划新增隔离code/RSmol/samsone_angular/与run_samsone_angular_reasonaqa5000_8gpu_5090.sh、run_samsone_angular_mmau1000_8gpu_5090.sh，既有四类分析、S2训练/评测与原Mizar保持。默认原始完整samsone_134m_model_bf16.ckpt，不接S2循环权重；完整strict原生构造/BF16参数前向/noAMP/TF32off/eval/seed1234，SoundFile各声道16k后mono/开头30秒或补零480000、Whisper50audio/两学习SEP/动态文本/原规范化及精确 answer: 后缀，无题末EOT/PAD17/prompt256。
+
+读取此前samsone_tracing_{reasonaqa,mmau}_native_bf16_8gpu3090_v1的完整native manifest，逐记录原样复制并重核完整tokenizer/每题prompt与候选ID/音频摘要；ReasonAQA全部5000，不用筛选500；MMAU完整1000/原331感知230语义439推理。无clean正确/静音错误筛选，无静音前向或自由生成；保留原字母/yesno完整34111词表FP32 logsoftmax与FP64 exp决策做次要答对/答错分组。原source/音频/结果只读，新manifest与输出隔离。
+
+30个实际block输入hook+末block输出hook，采集最后有效输入token的31原始BF16边界h0..h30，h30在最终norm前；逐rank核对只读capture不改完整logits、cache prefill/no-cache精确相等、重复抓取、h0=embedding、h30=final norm实际输入，hooks异常也清理。每题一次clean前向，少量rank首题对照另计；保存BF16逐题张量并精确转FP32合并，非全token/非池化/非生成token。
+
+CPU FP64逐题arccos(clip cosine[-1,1])/pi后等题权平均，零范数/非有限拒绝、不加epsilon；完整31×31与n1..15、L2norm/相对增量辅助，所有跨度来自同一前向。固定kneed v0.8.5公开BSD源码及许可证/原始适配SHA，仅把SciPy导入替换为受限NumPy order1/clip极值和原节点线性插值；其余拟合/变换/阈值/online源码逐字节保留，不安装kneed/SciPy。主Kneedle S1/convex/decreasing/degree2/polynomial/online，记录全部knees/拟合/差分/阈值/R²/形状警示；先正向A1..A30，再反向A30..A(e+1)用距末端坐标，显式映射encoder/core/decoder。None/端点/重叠/空core不强迫，几何有效与形状支持分列，不当融合结束或最佳循环结论。
+
+默认2000次按整题曲线bootstrap，n1..15点态CI并每次双向重定位；保留失败/None频率和有效条件分位数。预定S.5/1/2、无多项式、去L1、正向L1..15/20/25敏感性；总体与三来源/三题组及答对/答错次要组分别统计。输出CSV/NPZ/逐题journal、boundaries.json与bootstrap边界、8类PNG+SVG；缺绘图库明确PASS_NUMERIC_PLOTS_UNAVAILABLE，数值保留。数值成功允许无可信拐点。
+
+两项各pdgpu-5090/8GPU/64CPU/256G/1node，原镜像和mellow_c8204d8，8rank分题/绑定先于Torch/5090名与八独立UUID核验。默认输出samsone_angular_reasonaqa5000_native_bf16_8gpu5090_v1及samsone_angular_mmau1000_native_bf16_8gpu5090_v1，统计analysis_b2000_seed1234，队列日志code/RSmol/log/samsone_angular，模型逐题torchrun.log。支持check-args无资产/无提交、preflight-only、prepare、CPU analyze及plot。按题状态先atomic持久化再sealed日志；partial尾先备份、坏完整行/错身份/重复/错分片/缓存和进度冲突拒绝；相同命令补剩余，raw_complete完整后跳过模型提取。CPU分析只需合并输出，不读权重或音频；新bootstrap参数使用独立统计目录。
+
+最终15/15本地CPU验收无skip：真实BF16小30层Llama eager/SDPA原生prefix/逐层输入输出/final norm/Parameter与值保持/异常hooks清理、真实完整官方tokenizer与合成5000/1000完整清单、角度定义与等题权/零范数/整题bootstrap、上游源码逆向重建/NumPy兼容层/双向层号/失败频率、真实Bash两入口和prepare/analyze/plot帮助、提交预检失败不vc、torchrun失败及错身份不覆盖、坏行/partial/坏cache/进度。八个全新CPU进程执行生产worker真实Gloo/1000提取/完整续跑零新前向/CPU合并分析通过；另13题中断只补7题。CUDA与模型数据为明确夹具，不登记生产PASS。
+
+另明确合成24题跑默认2000bootstrap，8类实际PNG+SVG及联系图检查通过；audit_reports/samsone_angular_plot_validation.json记录。首轮13项中静态函数测试夹具绑定错误修复后13/13，再新增恢复/失败检查及最终实现15/15通过，audit_reports保留历史。3个Bash入口、README5段Bash、20份Python3.10语法、132项同步清单存在/未忽略、49份母本摘要保持检查完成。沙箱阻止读取已有依赖/联网/Bash signal pipe后获准沙箱外离线验收与固定源码下载，无安装依赖；原分析/训练未改。
+
+本地Windows经GitHub中转；未自动commit/push、读取远程生产权重音频或提交GPU。交付README/同步清单与两个提交命令，生产5090/CUDA和真实曲线待用户同步后作业验证。以下原RM全部字节保留。
+
 ## 2026-11-30：交付Samsone S2 L9～12／L16～19指定step4264的MMAU／MMAR四项评测
 
 用户要求先调研清楚后直接实现，已核对当前两训练路线并新增独立code/RSmol/samsone_s2_ranges_eval/及run_samsone_s2_ranges_eval_4090.sh。复制隔离自已有晚层评测器，注册l9_12x3与l16_19x3，分别精确绑定samsone134m_s2_l9_12x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1/formal_20261130_161621627269866和samsone134m_s2_l16_19x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1/formal_20261130_161646501062335，各取formal/checkpoints/model--step-4264.ckpt，各跑MMAU1000/MMAR1000，共四项，不扫描latest。既有两训练路线、两循环/前批评测器、原Samsone/分析/S2准备/Mizar文件保持；parent_sources登记35份母本/训练/测试源码并确认未变。新运行时只导入当前L9～12/L16～19训练结构，不依赖已移走的L18～21/L23～26训练包。

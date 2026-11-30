@@ -1,0 +1,57 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 13,
+      "skipped": 0,
+      "seconds": 43.08454779999738,
+      "failures": [
+        {
+          "test": "test_real_tokenizer_full5000_and1000_source_preserved_no_filter_no_old_eot (test_samsone_angular.InputsTests.test_real_tokenizer_full5000_and1000_source_preserved_no_filter_no_old_eot)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_angular.py\", line 181, in test_real_tokenizer_full5000_and1000_source_preserved_no_filter_no_old_eot\n    folder=Path(temp);source=self.full_native(task);path=folder/'source.json';storage.write_json(path,source);original=path.read_bytes()\n                             ~~~~~~~~~~~~~~~~^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_angular.py\", line 172, in full_native\n    r=native_inputs.convert(source,row['index'],task,self.tokenizer,self.mapping,self.normalize);r['audio_source_sha256']='fixture_audio';records.append(r)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_analysis\\inputs.py\", line 50, in convert\n    normalized=normalize(base)+' answer: '\n               ~~~~~~~~~^^^^^^\nTypeError: SamsoneModel._normalise_prompt() takes 1 positional argument but 2 were given\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 13,
+      "skipped": 0,
+      "seconds": 55.65688019999652,
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 15,
+      "skipped": 0,
+      "seconds": 50.78039179999905,
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 15,
+    "skipped": 0,
+    "seconds": 50.78039179999905,
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.5",
+    "transformers": "4.54.1"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda5090": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "syntax_python310_files": 19,
+  "fixture_scope": "Real CPU BF16 tiny30-layer Llama eager/SDPA/public native prefix; full official tokenizer; synthetic full1000/5000 cohorts. Eight new CPU processes run production worker and real Gloo with explicit model/CUDA fixture, including forward-free resume. Test-only torchaudio extension adapter. No weights/data downloaded or jobs submitted.",
+  "delivery_checks": {
+    "status": "PASS",
+    "parent_files_unchanged": 49,
+    "sync_files": 132,
+    "missing": [],
+    "ignored": [],
+    "bash_readme_blocks": 5,
+    "python310_files": 20
+  }
+}
