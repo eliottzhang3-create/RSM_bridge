@@ -1,0 +1,24 @@
+{
+  "source": "samsone_s2_full_finetune",
+  "files": {
+    "code/RSmol/samsone_s2_full_finetune/checkpoint.py": "f99ecca00c78731a332235977697b82bb457c91f36760fb9640709d85759419f",
+    "code/RSmol/samsone_s2_full_finetune/contract.py": "01cf2fe715556fd2b7b6dd1e218c643507a4f4a5d4818c910fd1cfd8daa37632",
+    "code/RSmol/samsone_s2_full_finetune/data.py": "597df7a713eed956a2276f5f30326562e55e11bd53e7fe154f8eaf8c2093586f",
+    "code/RSmol/samsone_s2_full_finetune/model.py": "87410e3742641cb346c4a51b2045e87e8a304305c7ce356aafae4bcaf16577aa",
+    "code/RSmol/samsone_s2_full_finetune/native_preprocessing.py": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+    "code/RSmol/samsone_s2_full_finetune/native_sources.json": "03bea49e121df5f4e45aa5a37f2f0df3dcfe24772369ce5b3b61c31ab2507326",
+    "code/RSmol/samsone_s2_full_finetune/native_template.json": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+    "code/RSmol/samsone_s2_full_finetune/native_text.py": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+    "code/RSmol/samsone_s2_full_finetune/preflight.py": "382a94c92975a331c7bb2ff4acacba566fd8fc397ba8537e81e1454c4a71a503",
+    "code/RSmol/samsone_s2_full_finetune/README.md": "441c73253f52b2ea66b499cc21250b16e2d9befd6901bcdd972554bcdf1e3575",
+    "code/RSmol/samsone_s2_full_finetune/run.sh": "23ba052a1c95974b9c50fce993d9410d0430dfa1710b7214d0d94c6c7628ebf0",
+    "code/RSmol/samsone_s2_full_finetune/staging.py": "c0e01fb552b54b35c90e3b95ece6c4abdb133c237b1b5dd83ad6f0d307ce7974",
+    "code/RSmol/samsone_s2_full_finetune/sync_files.txt": "5febd4d3c8a7b466040372cb05815f1f49e58162e42d202a7c91bcb89bd64722",
+    "code/RSmol/samsone_s2_full_finetune/train.py": "0fa76a8670dbf48cb1a3fb53d1b6e278bbb24e09241ccc64654bd50c37144821",
+    "code/RSmol/samsone_s2_full_finetune/__init__.py": "eae59cec12acbd01a0ac1a9e7937272ea767b62b351e61b3db9558621015fce5",
+    "code/RSmol/run_samsone_s2_full_finetune_3090.sh": "f967501eff2c9e8a456a7e927e7aad7e33d37d385736bf228eb52c7ade2b9e9a",
+    "tests/test_samsone_s2_full_finetune.py": "d130c27a1ef3a76d88ccbe1823ccf3050fb32759784604a71c4cb9e305d47b65",
+    "tests/samsone_s2_full_finetune_cpu_worker.py": "ece2be598911ebf78daacd38a4b1d3c9da91915e5c5f4e5f5a0645a4979f549d",
+    "tests/validate_samsone_s2_full_finetune.py": "36b3c79a03e38fbcad1f4cb9e75663088e43898bf0b3ef7ccabde9a6b5eb898b"
+  }
+}

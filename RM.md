@@ -1,3 +1,15 @@
+## 2026-11-30：Samsone S2隔离L11～14三循环、三轮共享concat逐通道门控与分组LR
+
+按用户批准计划新增独立code/RSmol/samsone_s2_l11_14x3_concat_gate/及run_samsone_s2_l11_14x3_concat_gate_3090.sh。原samsone_s2_full_finetune、Samsone推理/评测/分析、S2准备和Mizar实现保持；19份母本源码/入口/测试摘要登记parent_sources.json并核验。代码本地Windows修改，经GitHub中转，生产权重/数据/输出在远程Linux。
+完整strict加载原Samsone134M全部权重并逐值转FP32后才安装循环decoder，保留原30层模块/Parameter/权重名和embedding-head绑定，不post_init覆盖。执行L1..10→[L11..14+门控]×3→L15..30，30物理/38次block。三轮共享同一Linear(1152,576)，按[candidate,previous]拼接，g=sigmoid(Wcat+b)，h=g*candidate+(1-g)*previous；W=0/b=-2，初值0.119202922，新增664128参数。第一轮也门控、所有序列位置逐token逐通道；完整BPTT不detach，无额外RMSNorm/轮次偏置/音频重注入，native causal/padding/RoPE保持，final norm仅最后一次。
+冻结Whisper/pooler始终eval、SEP及共享embedding/head；projector、全部30层decoder/final norm和gate训练，前导/后缀保留任务梯度。三组AdamW LR：L11..14 max4e-5/min2e-6，gate8e-5/4e-6，其余2e-5/1e-6；所有可训练参数含gate bias沿用WD.01、betas(.9,.999)/eps1e-8。各唯一Parameter仅入组一次；同步ceil5% min→max warmup/cosine到末次真实更新min，跨epoch不重启，metrics/checkpoint按三组记录及校验。
+其余保持母本FP32参数/前向/梯度/moments、无AMP/TF32/GradScaler/裁剪/重计算/KV、projector dropout.5、2epochs/seed1234、8GPU×micro4×GA4=GBS128、pdgpu-3090/64CPU/256G/1node、原镜像与mellow_c8204d8。原生Samsone AudioLM.forward/动态序列/真实mask/完整answer+EOS/500上限/34111映射及native HF shifted CE保持；SoundFile/逐声道16k/native mono/首30s或右补零保持。
+只读复用已发布S2 v2 manifest，不重建或增加逐音频解码审计；跨挂载bytes/mtime核验和同节点复制防替换修复继承。后台原字节复制、shared-first、完整后optimizer边界八rank切本地、stop-reap-owner清理及早期failure建目录保留。新output/index/log/tmpfs身份隔离；原始272824条是用户已回传数据事实，对应2132步/epoch、4264总步、214warmup、尾56、保存1066/2132/3198/4264，实际仍由seal动态计算。
+本路线schema2完整checkpoint含gate两项、三组具名optimizer/moments与scheduler、八rank RNG和epoch/update游标/代码数据资产环境身份。拒绝旧单遍/Mizar/错组/缺gate/冻结漂移/坏moments等完整恢复；本新路线中断后沿原outer root恢复。旧单遍Samsone loader不能直接评测新38层模型，需后续按本路线安装结构后strict加载，不允许丢弃gate。本轮只交付训练及完整恢复，不改既有评测器。
+最终62/62 CPU回归通过无skip：新路线25+原单遍16+原stage1 21。真实width16/完整34111词表/native AudioLM/projector/loss、eager/SDPA独立递推、576维decoder/gate短序列夹具、15个循环/门控中间输出有限非零梯度、全30层/projector/gate/final norm梯度、冻结保持、首/第二答案prefix及未来因果隔离、全部生产LR位置/4264预算和保存点通过。真实两CPU Gloo进程跑完整trainer两轮/尾批空rank/step1中断恢复，最终模型及AdamW状态与连续训练逐值相同，三组metrics正确。音频encoder/features和Bash vc/conda为明确夹具；stage1另测真实Whisper前端。Torch2.15CPU/Transformers4.54.1及既有torchaudio未用native扩展适配仅测试进程，不改生产环境。
+首轮61/61通过；补强后62/62通过，历史记录保留audit_reports/samsone_s2_l11_14x3_concat_gate_validation.json。沙箱拒读已有SoundFile及Git Bash signal pipe后获准沙箱外离线验证，未安装依赖。15份Python3.10语法、两Bash入口/README命令及110项Git同步清单核验通过。README给Git同步、CPU预览/预检、正式提交、恢复和输出命令。RM仅前插，旧全部字节保留。
+用户经GitHub同步后，从/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM执行bash code/RSmol/run_samsone_s2_l11_14x3_concat_gate_3090.sh；首次不传resume，默认新时间戳目录，内部CPU预检后单次提交8×3090，无独立smoke。未自动commit/push、访问远程资产或提交GPU；生产权重、CUDA/NCCL、3090显存吞吐和正式训练收敛仍待远程验证，不登记GPU PASS。
+
 ## 2026-11-30：修复Samsone S2 GPU准入的跨挂载stat误判及早期failure报告目录缺失
 
 用户回传8卡正式作业在GPU-node admission退出：S2 verify_dataset对/mnt/cloudstorfs/sjtu_home/jinwei.zhang/data/AVQA/VGG10000/--EquRwM9IQ_8.wav报retained audio identity changed，随后写formal/failure_rank0.json时父目录未建又FileNotFoundError。发生于模型加载/optimizer更新之前，没有训练checkpoint。旧错误没有expected/actual，不能凭这段日志确认是device/inode还是大小/mtime差异，更不能当作音频损坏或已完成训练的证据。
