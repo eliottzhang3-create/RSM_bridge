@@ -98,7 +98,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
             if rank == 0:
                 if code_identity() != contract["code"]:
                     raise ValueError("training code changed after admission")
-                from samsone_s2_data_prepare.prepare import verify_dataset
+                from samsone_ac_avqa_training_data import verify_dataset
                 data = verify_dataset(config["data_dir"])
                 index = verify_index(config["index_dir"])
                 if data["seal_sha256"] != contract["dataset_seal"] or index["seal_sha256"] != contract["index_seal"]:

@@ -1,113 +1,73 @@
-# Samsone134M → S2：FP32 projector + 30层LM，冻结embedding，2 epochs
+# Samsone AudioMCQ完整集合 + AVQA：30层单遍全量微调，2 epochs
 
-独立入口 `code/RSmol/run_samsone_s2_full_finetune_3090.sh`。本地 Windows 修改代码，经 GitHub 同步到远程 Linux；生产数据、权重和训练输出留在远程。参考 Mizar S3 全量微调的提交、后台原音频复制、完整状态保存和恢复方式，模型与序列采用 Samsone 原生实现。现有 Mizar、Samsone 推理/评测/分析、S2 准备代码不变。
+2026-12-01更新：沿用入口 `code/RSmol/run_samsone_s2_full_finetune_3090.sh`，默认数据切换到已发布的 `ac_full_avqa_merged_v1`，训练2 epochs；原模型、冻结策略、优化器及资源配置保持。本地Windows仅改核心代码，经GitHub同步到远程Linux；生产权重、音频和输出留在远程。
 
-## 固定训练配置
+## 训练实现
 
-| 项目 | 配置 |
-|---|---|
-| 初始化 | `/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_134m_model_bf16.ckpt` 完整严格加载，再以FP32训练 |
-| 冻结 | Whisper音频编码器和pooling始终eval；独立学习SEP、文本embedding及其绑定的输出head权重固定初始化值 |
-| 训练 | 完整projector、文本模型30层及final norm；保持原生embedding/head权重绑定 |
-| 原生模型 | Whisper-tiny → 50×384 → NonLinearProjector(384,576)，dropout=0.5 → 原30层LM/34111词表 |
-| 精度 | 参数/前向/梯度/AdamW moments均FP32；无autocast/BF16/FP16/TF32/GradScaler |
-| 优化器 | AdamW，所有可训练参数统一LR和weight_decay=0.01；betas=(0.9,0.999)，eps=1e-8，amsgrad=false，maximize=false；其余开关为原生默认 |
-| LR | max=2e-5，min=1e-6；前ceil(总更新×5%)线性warmup，从min到max；之后cosine，最后实际更新使用min |
-| epochs | 2，每轮全manifest确定性打乱，seed1234；尾批保留，无重复补齐/丢弃/重采样 |
-| batch | 8 GPU × microbatch4 × GA4 = GBS128；不足完整批时使用实际GA/活跃rank |
-| 其他 | 无梯度裁剪/GradNormTracker、无KV cache、无gradient checkpointing |
-| 资源 | pdgpu-3090 / 8 GPU / 64 CPU / 256G / 1 node；已有mellow_c8204d8和原镜像 |
+原生30层文本模型单遍执行，final norm/head保持原生实现。
 
-原checkpoint文件名含bf16不代表本次使用BF16训练。加载时逐值验证其BF16→FP32转换，训练中强制FP32。按用户最新补充冻结文本embedding，与原生冻结配置一致。embedding与输出head共享同一参数，因此两者均冻结，不拆开权重绑定；这份参数不进入AdamW，包含所有state_dict别名的冻结指纹在保存/恢复时检查。SEP是独立参数，按“只训练projector和文本模型”的要求冻结。
+完整strict加载 `/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_134m_model_bf16.ckpt` 后逐值转FP32；循环路线加载完成后才安装共享gate。不重置原权重，保持34111词表及embedding/head绑定。
 
-## 数据与原生序列
+冻结Whisper/pooler且始终eval，冻结独立SEP、文本embedding及绑定head。训练完整projector、全部30层decoder和final norm。projector dropout0.5、seed1234保持。
 
-默认数据目录：`/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_paths_filtered_v2`。
+所有参与训练的参数共用max2e-5/min1e-6。 AdamW betas(.9,.999)、eps1e-8、weight_decay.01，所有可训练参数含bias均衰减。前ceil(总更新×5%)从min线性warmup到max，其后cosine，最后实际更新用min；不在epoch边界重启LR。
 
-只接受已发布的v2 `manifest.json`、原 `train.json` 和按sample_key的 `audio_path_map.json`。CPU预检验证完整seal/产物/映射/文件stat，构建只读、带seal的token与音频路径索引；不逐文件打开/解码音频。不使用原Mizar固定来源数量或S3池大小。远程S2是否生成完成须由预检确认；不存在/未完成就报错，不回退其他数据集。
+参数、前向、梯度及AdamW moments均FP32，无AMP/TF32/GradScaler/梯度裁剪/KV cache/gradient checkpointing。2epochs，8GPU×micro4×GA4=GBS128；pdgpu-3090/64CPU/256G/1node，原镜像和mellow_c8204d8。确定性整库shuffle、保留尾批，不重复补齐或丢弃，按实际GA/活跃rank归约。
 
-监督来自保留的原S2 input/完整answer，metadata不改写。运行时使用复制的原生QATextDataset和原生文本预处理（lowercase、原生空白/ASCII/重复符号规则），空system prompt，精确 ` answer: `。题面与 `answer + <|endoftext|>` 分别tokenize后拼接，再映射34111词表；完整答案保留字母、括号和选项正文，不用分析实验的裸字母目标。
+## 数据接入
 
-直接调用未修改的 `samsone_stage1/vendor/samsone/models/multimodal/audio_lm.py` 原生训练forward：
+默认 `/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/ac_full_avqa_merged_v1`。使用共享 `samsone_ac_avqa_training_data.py` 适配已发布的混合格式；复用原合并manifest完整校验器，验证seal、所有产物摘要、provenance/duplicates、逐条map/TSV及音频stat。不重建manifest、不重新去重/筛选，不要求历史S1/S2输入目录仍可读，不做全库音频解码。
+
+读取 `train.jsonl` / `audio_path_map.jsonl`，只使用封存的 `resolved_path`；S1完整直接回答与CoT回答、全部过滤S2 input/answer均保留。原native预处理、精确 ` answer: `、完整answer+EOS及34111词表映射保持。索引逐条对照 `text_audit` 的prompt/answer长度与token ID摘要，漂移直接拒绝；500-token总上限保持，超长拒绝、不截断。索引保留来源stage/view并按来源/stage/view选实际音频探针。
 
 ```text
-[learned SEP][audio50][learned SEP][prompt + " answer: "][complete answer][EOS]
- 0            1..50    51           52..
+[learned SEP][audio50][learned SEP][normalized prompt + " answer: "][complete answer][EOS]
 ```
 
-按原生训练动态右padding、真实attention mask；音频/SEP/题面/padding的labels=-100，仅完整answer和最后EOS监督。EOS和PAD虽均为0，但通过位置mask区分，EOS不会被忽略。原生HF shifted CE按每microbatch有效答案token求均值，再按实际microbatch及活跃rank求均值，与参考trainer一致。尾部空rank只用零loss上下文参与DDP，不消耗或统计训练行。
+直接调用原native AudioLM.forward，动态右padding/真实causal和padding mask，只有完整answer+EOS参与shifted CE，音频/SEP/题面/padding labels=-100，EOS/PAD0按位置区分。坏音频按sample_key/行号/实际路径全rank报错，不跳过、不替换。按需SoundFile FP32→各声道16k→native mono/首30秒或右补零480000→Whisper。
 
-上限500包含音频和两个SEP；索引阶段超过上限或词表缺失直接报错，禁止静默截断。native_sources.json记录原生文本源文件及唯一namespace import适配；数值序列拼接不重写。
+用户回传MERGED_MANIFEST_PASS：789456条、duplicates203892、audio_decode=NOT_CHECKED。对应每epoch6168次更新，两轮12336，warmup617，每轮尾80条；保存3084/6168/9252/12336，最终 `formal/checkpoints/model--step-12336.ckpt`。实际N始终取seal动态计算，不硬编码此行数。
 
-音频按sample_key查真实单原录音；AVQA旧chunk1/2仅作溯源。训练按需SoundFile FP32解码→逐声道16k重采样→原生mono→首30秒或右补零480000→原生Whisper特征。不恢复逐文件解码审计，不生成预处理音频或encoder特征缓存。坏音频记录sample_key/行号/实际路径并全rank失败，不跳过、不随机替换。
+保留shared-first后台原字节staging，全库按真实路径去重复制，tmpfs/cgroup须覆盖唯一音频字节+32GiB预留；全部复制完成后各rank在同一optimizer边界切换。跨节点bytes/mtime校验、同节点复制防替换及owner清理保持。新tmpfs前缀为 `/dev/shm/samsone_s2_ft_ac_full_avqa_<token>`。
 
-设最终N条，steps_per_epoch=ceil(N/128)，total_steps=2×ceil(N/128)，warmup_steps=ceil(total_steps×0.05)。预检打印实际N、尾批、更新数及保存位置，索引记录各来源计数；跨epoch不重启LR。
+## 同步和正式提交
 
-2026-11-30用户回传远程 `S2_DATASET_PASS`：保留272,824，排除17,128，decode_status=NOT_CHECKED、audio_content_read=false。保留来源：AVQA26,509、AudioCaps49,486、Clotho1,991、CompA-R48,045、LP-MusicCaps-MTT7,871、MusicCaps631、SpeechCraft113,975、TACOS24,316。此集合对应每epoch2,132步、两轮4,264步、warmup214步，每轮最后56条；保存step1066/2132/3198/4264，最终文件为 `model--step-4264.ckpt`。代码仍从实际seal动态计算，不把回传数写成额外准入门槛。
-
-## 同步与正式提交
-
-本地由用户提交推送：
+两条路线的sync_files.txt包含同一份合并交付清单，执行其中一个即可：
 
 ```powershell
 git add --pathspec-from-file=code/RSmol/samsone_s2_full_finetune/sync_files.txt
 git diff --cached --stat
-git commit -m "Add FP32 Samsone S2 finetuning with frozen text embeddings"
+git commit -m "Train Samsone full and L11-25 gated models on merged AudioMCQ AVQA"
 git push
 ```
 
-远程仓库根目录运行。参数预览不读取权重/数据，不激活conda，不提交GPU：
+远程仓库根执行：
 
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
 git pull --ff-only
-bash code/RSmol/run_samsone_s2_full_finetune_3090.sh --check-args
-```
-
-只执行完整CPU预检（metadata/index、完整初始化权重严格加载、tokenizer/模型配置、恢复状态）：
-
-```bash
-bash code/RSmol/run_samsone_s2_full_finetune_3090.sh --preflight-only
-```
-
-正式训练，内部先CPU预检，成功后只提交一次8卡作业：
-
-```bash
 bash code/RSmol/run_samsone_s2_full_finetune_3090.sh
 ```
 
-指定独立输出和数据目录：
+每个入口内部先CPU完整预检，成功后单次vc提交8×3090，无单独smoke作业。参数预览和仅预检：
 
 ```bash
-bash code/RSmol/run_samsone_s2_full_finetune_3090.sh \
-  --data-dir /hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_paths_filtered_v2 \
-  --output-dir /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone_s2_fp32_run1
+bash code/RSmol/run_samsone_s2_full_finetune_3090.sh --check-args
+bash code/RSmol/run_samsone_s2_full_finetune_3090.sh --preflight-only
 ```
 
-支持 `--checkpoint`、`--text-model-dir`、`--whisper-dir`、`--index-cache-root`、`--stage-workers`、`--loader-workers`。Whisper默认随代码的官方配置，不需要额外基础权重。GPU模型值全部来自完整Samsone checkpoint。Miniconda覆盖沿用 `RSMOL_CONDA_BASE` / `MELLOW_CONDA_BASE`，不自动安装或联网下载依赖。
+默认输出 `/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone134m_ac_full_avqa_full_projector_lm_frozen_embed_fp32_2epochs_gbs128_v1/formal_<timestamp>/formal/`，索引cache在同route根下，日志/admission在 `code/RSmol/log/samsone_s2_full_finetune_ac_full_avqa/`。支持原data/checkpoint/text-model/whisper/output/index-cache/worker覆盖参数。
 
-2026-11-30 GPU-node admission修复：旧代码把封存音频的device/inode当作跨节点身份，CloudStor不同挂载可能误报retained audio identity changed。现沿用Mizar S3原字节复制的大小/mtime检查方式，已发布音频在CPU/GPU核验及复制前后均要求存在、普通非空、bytes和mtime_ns一致；device/inode只保留溯源。复制前后同一节点仍比较完整stat，防止复制时文件被替换。大小/mtime真有差异会打印具体字段及expected/actual，不增加音频内容hash或解码审计。既有v2 manifest无需重建；更新代码后运行常规入口，会按新代码身份生成索引并使用默认新时间戳输出。本次报错发生在模型加载/optimizer更新之前，不使用--resume-checkpoint重提，不复用失败输出目录。
+## 保存和恢复
 
-与已跑通Mizar S3入口一致，在torchrun之前创建formal目录；rank的早期失败报告也会自行创建父目录。如果输出I/O连诊断都无法写入，仅在stderr补充写入错误并重新抛出原训练异常，避免二次FileNotFoundError覆盖根因。
-
-## 保存、恢复、输出
-
-默认输出：`/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone134m_s2_full_projector_lm_frozen_embed_fp32_2epochs_gbs128_v1/formal_<timestamp>/formal/`。
-
-保存总更新进度25%、50%、75%、100%的完整checkpoint（相当于约0.5/1/1.5/2epochs），保留最新4份。文件名 `checkpoints/model--step-<实际step>.ckpt`，不硬编码旧1066。包含原生audio_lm.*完整模型、具名优化器清单/AdamW moments、scheduler位置、epoch/update游标、各rank Python/NumPy/CPU/CUDA RNG、数据/index/初始化/配置/环境/本路线代码身份。全checkpoint也可由现有Samsone weights_only加载器读取，不混入不安全的NumPy对象。
-
-中断后从最新完整checkpoint恢复，自动使用原outer root：
+首次从原发布Samsone初始化，不传resume；输出/索引/route均与旧S2训练隔离，旧S2数据、索引及checkpoint不兼容本次数据合同。保持原完整模型/optimizer/scheduler/RNG/游标/数据及源码身份保存与恢复，不更改checkpoint schema。
 
 ```bash
 bash code/RSmol/run_samsone_s2_full_finetune_3090.sh \
   --resume-checkpoint /absolute/original_outer_root/formal/checkpoints/model--step-STEP.ckpt
 ```
 
-拒绝不同配方/数据/初始化/源码/环境、非FP32、错游标、缺moments/RNG、别名冲突、冻结参数改变，以及有更新完整checkpoint的旧恢复点。恢复前备份并截回checkpoint之后的metrics；坏完整行拒绝，未写完末行可回退。正式输出锁避免并发，fresh要求新空目录。SHA用于本次训练与续训配对，不设置Samsone旧训练源码准入门槛。
-
-作业内按唯一真实路径后台复制原始字节到本作业 `/dev/shm/samsone_s2_ft_*`，容量须覆盖全部唯一原音频并预留32GiB，受tmpfs和cgroup共同限制。复制期间立即用共享源文件训练；全文件复制成功后各rank在同一optimizer边界切换本地文件。只复制原始字节，不解码审计。退出回收producer并只清理本作业所有权匹配目录。
-
-主要输出：admission JSON与GPU日志在 `code/RSmol/log/samsone_s2_full_finetune/`；formal目录含config_audit、attempt配置、trainable_params、首轮梯度审计、逐步metrics、每epoch/rank覆盖报告、checkpoints和最终training_report。GPU作业内先执行每个保留来源的一条真实音频原生labels/SEP/EOS、30层轨迹、训练/推理prefix和未来答案因果隔离探针，不新增单独smoke作业。只有最终 `training_report.json` 的PASS及完整两轮覆盖/最终checkpoint重载通过才表示训练完成；READY_FOR_GPU或Submitted不表示训练成功。
+只接受当前新数据路线同代码/配方/数据/资产/环境的最新完整未完成checkpoint，自动推导原outer root。fresh要求新空目录。只维护本次训练与恢复；旧评测器不在本次修改范围。
 
 ## 本地验收
 
@@ -115,12 +75,8 @@ bash code/RSmol/run_samsone_s2_full_finetune_3090.sh \
 .\.hrm_test_runtime\Scripts\python.exe -B tests/validate_samsone_s2_full_finetune.py --dependency-dir .hrm_test_runtime/Lib/site-packages --dependency-dir .hrm_test_runtime/audio_packages
 ```
 
-真实FP32原生30层小Llama/projector/完整34111词表、原生序列/loss/梯度、真实SoundFile/重采样、sealed S2索引、尾批采样、完整checkpoint与双进程CPU Gloo生产训练循环/中断恢复。音频encoder和特征在小模型训练测试中为明确夹具，原有stage1真实前端/加载等回归也执行。Windows双进程直接设置rank env绕开当地Torch elastic缺libuv；生产Linux torchrun保持原样。本地既有Torch/torchaudio ABI适配仅存在于显式测试进程，生产无适配。
+验收含真实sealed混合manifest、完整S1/S2/CoT原生token核验、旧格式/坏映射/分词漂移/超长拒绝、真实30层小Llama/projector/完整34111词表/loss/梯度及两进程CPU Gloo完整两轮与step1中断恢复逐值对照。循环路线另验60次block/3gate、独立eager/SDPA递推、48处循环和gate输出梯度以及三组LR。小audio encoder/features及Bash vc/conda接口为明确夹具；原stage1另验证真实音频前端。
 
-报告 `audit_reports/samsone_s2_full_finetune_validation.json` 保留失败历史。本地验收不证明远程生产checkpoint、CUDA/NCCL、3090显存/吞吐或训练收敛已通过。训练不创建新验证集，不自动运行评测；完成checkpoint可另接现有Samsone评测。
+实际结果见 `audit_reports/samsone_s2_full_finetune_validation.json`。变更边界与原核心文件摘要见 `audit_reports/samsone_ac_full_avqa_training_changes.json`。CPU通过不代表远程生产checkpoint/CUDA/NCCL/3090显存、吞吐或收敛通过；不自动修改batch、精度或资源。
 
-当前和历史验收结果分别记录于报告，冻结embedding补充后的验收同时检查共享head无梯度、未进入optimizer且权重不变，并拒绝恢复时embedding/head被改动。两个真实Gloo进程运行完整生产训练循环，9条两轮/8+1尾批及空rank、step1中断后恢复，对照最终模型与AdamW状态。全量本地参考S2按实际原生文本处理及词表/EOS/长度检查。远程manifest的272,824条为用户回传发布结果；本地未读取该生产集合或执行GPU训练。
-
-冻结embedding后的最终34/34项CPU回归通过，无skip；含本路线13项和原stage1的21项。完整参考S2的289,952条原生文本序列最长219tokens。13份Python3.10语法、2个入口与README五块Bash语法、87项同步清单检查通过。
-
-跨挂载修复后37/37项训练回归通过（本路线16项+原stage1的21项），另外35/35项stat-only数据回归通过，无skip。双进程完整训练/step1中断恢复夹具在每节点注入不同device/inode，实际执行生产准入与最终核验且恢复后模型/AdamW逐值相同；复制过程同节点文件替换拒绝、早期报告建目录、诊断写入失败不覆盖原异常均通过。Windows测试日志解码及mock恢复环境的中间夹具故障已修正并保留记录。远程此次报错在GPU准入、模型加载和更新前，不是远程训练PASS；仍需用户同步后重提确认。
+2026-12-01最终合并CPU验收74/74、0跳过：循环路线29项、单遍路线16项、原stage1 21项及新混合数据接入8项。单遍报告的45项为同次执行中单遍16+stage1 21+接入8的实际子集，未另行重复验收。两路线均在9条含S1/S2/CoT数据、8+1尾批和空rank条件下完成生产trainer两轮，step1中断恢复后最终模型与AdamW状态和连续训练逐值相同。首轮两处旧输出名/旧LR步数断言已修正，历史失败保留于报告。

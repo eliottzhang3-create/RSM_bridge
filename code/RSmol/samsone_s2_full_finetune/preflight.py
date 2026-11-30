@@ -49,7 +49,7 @@ def prepare(args):
     offline()
     if args.stage_workers <= 0 or args.loader_workers <= 0:
         raise ValueError("worker counts must be positive")
-    print("[samsone-ft] verifying sealed S2 and indexing native text; no audio audit decoding", flush=True)
+    print("[samsone-ft] verifying sealed merged AudioMCQ/AVQA and indexing native text; no audio audit decoding", flush=True)
     index_dir = build_index(args.data_dir, args.text_model_dir, args.index_cache_root)
     index = verify_index(index_dir)
     print("[samsone-ft] strict complete Samsone FP32 load on CPU", flush=True)

@@ -1,4 +1,4 @@
-"""Sealed S2 sample-key index and native text/audio batching; no audit decoding."""
+"""Sealed merged AudioMCQ/AVQA sample-key index and native text/audio batching; no audit decoding."""
 from __future__ import annotations
 
 import json
@@ -9,7 +9,7 @@ import struct
 import tempfile
 
 from mizar_s3_data_prepare.io_utils import canonical, digest, iter_rows, publish, sha256_file, sync
-from samsone_s2_data_prepare.prepare import resolve_audio, verify_dataset
+from samsone_ac_avqa_training_data import FORMAT, training_rows, verify_dataset, verify_text_audit
 from .contract import MAX_TOKENS, PACKAGE, code_identity, load_sealed, seal_json
 from .native_preprocessing import (TextPreprocessorPipeline, ToLowerCase, RemoveExcessiveWhitespace,
                                    RemoveNonLatin, RemoveRepeatedSpecialChars)
@@ -54,7 +54,8 @@ def encode_record(row, dataset):
 def verify_index(root, binding=None):
     root = Path(root)
     seal = load_sealed(root / "index.json")
-    if seal.get("status") != "PASS" or (binding is not None and seal["binding"] != binding):
+    if (seal.get("status") != "PASS" or seal.get("binding", {}).get("training_data_format") != FORMAT
+            or (binding is not None and seal["binding"] != binding)):
         raise ValueError("index belongs to different data/tokenizer/code")
     if set(seal["files"]) != {"records.jsonl", "offsets.u64"}:
         raise ValueError("wrong index inventory")
@@ -73,7 +74,7 @@ def build_index(data_dir, text_dir, cache_root):
     data = verify_dataset(data_dir)  # verifies artifact contents and stat, never decodes.
     tokenizer = native_tokenizer(text_dir)
     text_files = {p.name: file_sha(p) for p in sorted(Path(text_dir).glob("*.json"))}
-    binding = {"dataset_seal": data["seal_sha256"], "dataset_dir": str(data_dir),
+    binding = {"training_data_format": FORMAT, "dataset_seal": data["seal_sha256"], "dataset_dir": str(data_dir),
                "tokenizer_files": text_files, "code": code_identity()}
     cache = Path(cache_root).resolve()
     cache.mkdir(parents=True, exist_ok=True)
@@ -87,19 +88,20 @@ def build_index(data_dir, text_dir, cache_root):
     try:
         os.close(fd)
         stage = Path(tempfile.mkdtemp(prefix=target.name + ".building-", dir=cache))
-        mapping = json.loads((data_dir / "audio_path_map.json").read_text(encoding="utf-8"))
         stamps = {x["resolved_path"]: x["stat"] for x in iter_rows(data_dir / "audio_audit.jsonl")}
         text = text_dataset(tokenizer)
         count, maximum, sources, probes = 0, 0, {}, {}
         with (stage / "records.jsonl").open("wb") as records, (stage / "offsets.u64").open("wb") as offsets:
-            for row in iter_rows(data_dir / "train.json"):
+            for row in training_rows(data_dir):
                 item = encode_record(row, text)
-                path = str(resolve_audio(row, mapping))
-                item.update(row_index=count, path=path, stat=stamps[path])
+                verify_text_audit(row, item)
+                path = row["resolved_path"]
+                item.update(row_index=count, path=path, stat=stamps[path],
+                            source_stage=row["origin"]["stage"], view=row["view"])
                 offsets.write(struct.pack("<Q", records.tell()))
                 records.write((canonical(item) + "\n").encode("utf-8"))
                 sources[row["source_dataset"]] = sources.get(row["source_dataset"], 0) + 1
-                probes.setdefault(row["source_dataset"], count)
+                probes.setdefault(row["source_dataset"] + ":" + row["origin"]["stage"] + ":" + row["view"], count)
                 maximum = max(maximum, 52 + len(item["post"]))
                 count += 1
                 if count % 10000 == 0:
@@ -108,7 +110,7 @@ def build_index(data_dir, text_dir, cache_root):
             sync(records)
             sync(offsets)
         if count != data["rows"]:
-            raise ValueError("index did not cover the sealed S2 rows")
+            raise ValueError("index did not cover the sealed merged rows")
         if verify_dataset(data_dir)["seal_sha256"] != data["seal_sha256"] or code_identity() != binding["code"]:
             raise ValueError("dataset/code changed while indexing")
         if {p.name: file_sha(p) for p in sorted(Path(text_dir).glob("*.json"))} != text_files:

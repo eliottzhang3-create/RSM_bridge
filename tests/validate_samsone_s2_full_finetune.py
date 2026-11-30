@@ -34,7 +34,7 @@ def main():
     import torch, transformers, soundfile
     started = time.monotonic()
     suite = unittest.TestSuite()
-    for name in ("test_samsone_s2_full_finetune", "test_samsone_stage1"):
+    for name in ("test_samsone_s2_full_finetune", "test_samsone_stage1", "test_samsone_ac_avqa_training"):
         suite.addTests(unittest.defaultTestLoader.loadTestsFromName(name))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     package = ROOT / "code/RSmol/samsone_s2_full_finetune"
@@ -50,7 +50,7 @@ def main():
         "failures": [{"test": str(t), "traceback": value} for t, value in result.errors + result.failures]},
         "versions": {"python": sys.version, "torch": str(torch.__version__), "transformers": transformers.__version__,
                      "torchaudio": torchaudio.__version__, "soundfile": soundfile.__version__},
-        "scope": "native FP32 width16 30-layer Llama/projector/loss, full official tokenizer, real SoundFile/resampling, exact no-padding sampling, real 2-rank CPU Gloo production train/interrupt/resume with per-node device/inode differences at admission and final verification; portable raw-copy stat plus same-node replacement rejection; early failure report and diagnostic-I/O-error preservation. Tiny audio encoder/features and CLI failure injection are explicit fixtures; Bash vc/conda/python interfaces explicit fixtures; unchanged stage1 regressions included",
+        "scope": "native FP32 width16 30-layer Llama/projector/loss, full official tokenizer, real SoundFile/resampling, exact no-padding sampling, real 2-rank CPU Gloo production train/interrupt/resume with per-node device/inode differences at admission and final verification; portable raw-copy stat plus same-node replacement rejection; early failure report and diagnostic-I/O-error preservation. Tiny audio encoder/features and CLI failure injection are explicit fixtures; Bash vc/conda/python interfaces explicit fixtures; unchanged stage1 regressions included; merged sealed publication, original resolved paths and full S1/S2/CoT token audits tested in both routes",
         "test_only_audio_extension_adapter": True, "python310_syntax_files": len(files), "bash_scripts": 2,
         "production_checkpoint": "REMOTE_ONLY_NOT_RUN", "cuda": "NOT_RUN", "remote_submission": "NOT_RUN"}
     from samsone_s2_full_finetune.contract import RECIPE, code_identity

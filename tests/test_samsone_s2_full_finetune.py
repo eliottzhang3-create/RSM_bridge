@@ -24,6 +24,7 @@ from samsone_s2_full_finetune import checkpoint, contract, data, model, prefligh
 from samsone_s2_data_prepare.audio import AudioAuditor
 import test_samsone_stage1 as stage_tests
 import test_samsone_s2_data_prepare as prepare_tests
+from samsone_ac_avqa_training_fixture import training_fixture
 
 
 def tokenizer_files(folder):
@@ -87,15 +88,7 @@ class TrainingTests(unittest.TestCase):
         self.tokenizer = tokenizer_files(self.token_dir)
 
     def fixture(self, rows=9):
-        f = prepare_tests.Fixture(self.folder)
-        originals = copy.deepcopy(f.rows[:2])
-        f.rows = []
-        for i in range(rows):
-            row = copy.deepcopy(originals[i % 2])
-            row["id"] = row["sample_key"] = f"question_{i}"
-            f.rows.append(row)
-        f.save()
-        f.run()
+        f = training_fixture(self.folder, rows)
         index = data.build_index(f.output, self.token_dir, self.folder / "cache")
         return f, index
 
@@ -118,13 +111,13 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(current, expected)
 
     def test_lr_endpoints_two_epochs_and_exact_production_shards(self):
-        g = contract.geometry(272797)
-        self.assertEqual(g["total_steps"], 2 * ((272797 + 127) // 128))
+        g = contract.geometry(789456)
+        self.assertEqual(g["total_steps"], 12336)
         self.assertEqual(contract.lr_at(0, g), 1e-6)
         self.assertEqual(contract.lr_at(g["warmup_steps"]-1, g), 2e-5)
         self.assertEqual(contract.lr_at(g["total_steps"]-1, g), 1e-6)
         self.assertEqual(contract.cursor(g["steps_per_epoch"], g), (1, 0))
-        for count in (1, 7, 8, 31, 32, 33, 127, 128, 129, 272797):
+        for count in (1, 7, 8, 31, 32, 33, 127, 128, 129, 789456):
             g = contract.geometry(count)
             order = train.epoch_order(count, 0)
             rows = [x for u in range(g["steps_per_epoch"]) for r in range(8)
@@ -258,7 +251,7 @@ class TrainingTests(unittest.TestCase):
         self.addCleanup(records.close)
         wrapped, instance, _ = tiny_bundle(self.token_dir)
         f.mcqwav.write_bytes(b"nonempty corrupt file")
-        with self.assertRaisesRegex(RuntimeError, "sample_key=question_0"):
+        with self.assertRaisesRegex(RuntimeError, "sample_key=s2:mcq"):
             data.AudioDataset(records, instance)[0]
 
     def test_staging_raw_copy_switch_input_and_ownership(self):
@@ -347,7 +340,7 @@ class TrainingTests(unittest.TestCase):
     def test_main_keeps_admission_error_when_failure_report_write_also_fails(self):
         from contextlib import ExitStack, redirect_stderr
         config = {"output_root": str(self.folder / "early-failure"),
-                  "contract": {"geometry": contract.geometry(272824)}}
+                  "contract": {"geometry": contract.geometry(789456)}}
         original = ValueError("original GPU admission file stat mismatch")
         captured = io.StringIO()
         with ExitStack() as stack:
@@ -443,6 +436,9 @@ class TrainingTests(unittest.TestCase):
         self.assertEqual(preview.returncode, 0, preview.stderr)
         self.assertIn("FP32 no_autocast", preview.stdout)
         self.assertIn("gpus=8", preview.stdout)
+        self.assertIn("data/Mizar/ac_full_avqa_merged_v1", preview.stdout)
+        self.assertIn("samsone134m_ac_full_avqa_", preview.stdout)
+        self.assertIn("epochs2", preview.stdout)
         conda = self.folder / "conda with spaces/etc/profile.d/conda.sh"
         conda.parent.mkdir(parents=True)
         conda.write_text('conda() { test "$1" = activate && test "$2" = mellow_c8204d8; }\n', encoding="utf-8", newline="\n")

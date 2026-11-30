@@ -5,12 +5,13 @@ import math
 from pathlib import Path
 
 from mizar_s3_data_prepare.io_utils import digest, identity, sha256_file, write_json
+from samsone_ac_avqa_training_data import FORMAT
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = Path(__file__).resolve().parent
 BASE = "/hpc_stor03/sjtu_home/jinwei.zhang"
-ROUTE = "samsone134m_s2_full_projector_lm_frozen_embed_fp32_2epochs_gbs128_v1"
-DEFAULT_DATA = BASE + "/data/Mizar/s2_samsone_paths_filtered_v2"
+ROUTE = "samsone134m_ac_full_avqa_full_projector_lm_frozen_embed_fp32_2epochs_gbs128_v1"
+DEFAULT_DATA = BASE + "/data/Mizar/ac_full_avqa_merged_v1"
 DEFAULT_CHECKPOINT = BASE + "/models/Samsone/samsone_134m_model_bf16.ckpt"
 DEFAULT_TEXT = BASE + "/models/SmolLM2"
 DEFAULT_OUTPUT = BASE + "/outputs/RSmol/" + ROUTE
@@ -19,7 +20,7 @@ GLOBAL_BATCH = WORLD_SIZE * MICRO_BATCH * ACCUMULATION
 MAX_LR, MIN_LR, WARMUP_RATIO = 2e-5, 1e-6, .05
 MAX_TOKENS = 500
 RECIPE = {
-    "route": ROUTE, "epochs": EPOCHS, "seed": SEED,
+    "route": ROUTE, "training_data_format": FORMAT, "epochs": EPOCHS, "seed": SEED,
     "world_size": WORLD_SIZE, "microbatch": MICRO_BATCH, "accumulation": ACCUMULATION,
     "dtype": "float32", "autocast": False, "tf32": False, "grad_scaler": False,
     "gradient_clipping": None, "use_cache": False, "gradient_checkpointing": False,
@@ -76,6 +77,8 @@ def code_identity():
               ("runtime.py", "common.py", "audio.py", "__init__.py", "prune_map.json", "upstream_manifest.json")]
     paths += list((ROOT / "samsone_stage1/vendor").rglob("*.py"))
     paths += list((ROOT / "samsone_stage1/assets/whisper-tiny").glob("*.json"))
+    paths += [ROOT / "samsone_ac_avqa_training_data.py"]
+    paths += list((ROOT / "samsone_ac_avqa_data_prepare").glob("*.py"))
     paths += list((ROOT / "samsone_s2_data_prepare").glob("*.py"))
     paths += list((ROOT / "mizar_s3_data_prepare").glob("*.py"))
     paths += [ROOT / "scripts/audit_mizar_s1_raw_audio.py"]

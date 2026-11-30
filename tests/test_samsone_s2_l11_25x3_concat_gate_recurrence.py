@@ -60,12 +60,12 @@ class RecurrenceTests(unittest.TestCase):
         for physical in range(30):
             self.assertEqual(trace.count(physical), 3 if 10 <= physical < 25 else 1)
 
-    def test_production_sources_only_differ_in_range_and_namespace(self):
+    def test_model_sources_only_differ_in_range_and_namespace(self):
         root = Path(__file__).resolve().parents[1]
         parent = root / "code/RSmol/samsone_s2_l11_14x3_concat_gate"
-        paths = [*contract.PACKAGE.glob("*.py"), contract.PACKAGE / "run.sh",
-                 root / "code/RSmol/run_samsone_s2_l11_25x3_concat_gate_3090.sh"]
-        self.assertEqual(len(paths), 13)
+        paths = [contract.PACKAGE / name for name in ("__init__.py", "model.py", "recurrent.py",
+                 "native_text.py", "native_preprocessing.py", "checkpoint.py", "staging.py")]
+        self.assertEqual(len(paths), 7)
         for path in paths:
             source = parent / path.name if path.parent == contract.PACKAGE else root / "code/RSmol/run_samsone_s2_l11_14x3_concat_gate_3090.sh"
             value = path.read_text(encoding="utf-8").replace("l11_25x3", "l11_14x3").replace("l11-25x3", "l11x3")
@@ -197,17 +197,17 @@ class RecurrenceTests(unittest.TestCase):
         self.assertEqual(lm.model.last_gate_trace, (1, 2, 3))
 
     def test_all_group_lr_positions_production_budget(self):
-        g = contract.geometry(272824)
-        self.assertEqual((g["steps_per_epoch"], g["total_steps"], g["warmup_steps"], g["last_update_rows"]), (2132, 4264, 214, 56))
-        self.assertEqual(g["checkpoint_steps"], [1066, 2132, 3198, 4264])
+        g = contract.geometry(789456)
+        self.assertEqual((g["steps_per_epoch"], g["total_steps"], g["warmup_steps"], g["last_update_rows"]), (6168, 12336, 617, 80))
+        self.assertEqual(g["checkpoint_steps"], [3084, 6168, 9252, 12336])
         for step in range(g["total_steps"]):
             lr = contract.lrs_at(step, g)
             self.assertEqual(lr["loop"], 2*lr["other"])
             self.assertEqual(lr["gate"], 4*lr["other"])
         for name, limits in contract.LR_GROUPS.items():
             self.assertEqual(contract.lr_at(0, g, name), limits["min_lr"])
-            self.assertEqual(contract.lr_at(213, g, name), limits["max_lr"])
-            self.assertEqual(contract.lr_at(4263, g, name), limits["min_lr"])
+            self.assertEqual(contract.lr_at(g["warmup_steps"] - 1, g, name), limits["max_lr"])
+            self.assertEqual(contract.lr_at(g["total_steps"] - 1, g, name), limits["min_lr"])
 
 
 class GroupedTrainingTests(TrainingTests):
