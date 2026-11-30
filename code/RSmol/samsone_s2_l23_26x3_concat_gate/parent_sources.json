@@ -1,0 +1,27 @@
+{
+  "source": "samsone_s2_l11_14x3_concat_gate",
+  "files": {
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/checkpoint.py": "b387a6e51fa5807cb5779d943f4256c5bd230ea0803f13a534364f0e44ab5951",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/contract.py": "41dd7527e596ef1e242ab65cb39ceb8d59f02108dd90e13bdbc03d757c2d0036",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/data.py": "597df7a713eed956a2276f5f30326562e55e11bd53e7fe154f8eaf8c2093586f",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/model.py": "a7c5455154569b0e12cf21197612c4485ac3dfd793e4143fd410e389e7dc6a20",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/native_preprocessing.py": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/native_sources.json": "03bea49e121df5f4e45aa5a37f2f0df3dcfe24772369ce5b3b61c31ab2507326",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/native_template.json": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/native_text.py": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/parent_sources.json": "33f78ef26d4e416c23c4cfd62bf8781c1d2399356c377ab4a6d4ad4ea31564b5",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/preflight.py": "d20a048e317d997048c268616182b81ae9ce2663fe40f04ee328903319b7ff2f",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/README.md": "40c6d5643ec2cb4bff038e01688601b2ef51bdff0dc5ad59e7e0e56d6f241661",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/recurrent.py": "7593e430f3101358a84a402763f8c3a0b5fc0456537759cf4f9a8d3aa9ad0d40",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/run.sh": "7f0d379f46f6f10ebbd92c15cfb4df034eba14a2ba5a7c99617a5a2bda22607f",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/staging.py": "c0e01fb552b54b35c90e3b95ece6c4abdb133c237b1b5dd83ad6f0d307ce7974",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/sync_files.txt": "a350a0fa44ac24088966b787cd9c2b2da7294e1949cc0e2cd1ce59609e2f1513",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/train.py": "2eee08651f25771dc3fc799120a664dbc87d77efbb7688b4dc6c32cb66c14e6d",
+    "code/RSmol/samsone_s2_l11_14x3_concat_gate/__init__.py": "eae59cec12acbd01a0ac1a9e7937272ea767b62b351e61b3db9558621015fce5",
+    "code/RSmol/run_samsone_s2_l11_14x3_concat_gate_3090.sh": "6d5349c80a6a9d5eb47d2b669d0565d6a9421be27dc79019869062cbe18776c2",
+    "tests/test_samsone_s2_l11_14x3_concat_gate.py": "eb2570f056082b585302943b039585df397e0688b940f59efbd3b6a4e44dd205",
+    "tests/test_samsone_s2_l11_14x3_concat_gate_recurrence.py": "386cd6301fd75f63f67951551ac3a0f94fae66a1c7dc73234d54da91a93c64f0",
+    "tests/samsone_s2_l11_14x3_concat_gate_cpu_worker.py": "66f9f9f40da12829cfaf40ff3b94ca8edeb60cecf9616ffba96fb252e3c0fa5c",
+    "tests/validate_samsone_s2_l11_14x3_concat_gate.py": "d4924bcf8187d9989262ce315ff8f0a1cd58c71fdd04c8eae469dd02b340ad54"
+  }
+}

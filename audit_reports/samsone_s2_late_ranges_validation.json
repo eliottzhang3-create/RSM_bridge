@@ -1,0 +1,36 @@
+{
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 3,
+    "skipped": 0,
+    "seconds": 21.522547000000486,
+    "failures": []
+  },
+  "scope": "three real width16 native AudioLM/projector/30-physical/38-logical models with full34111 vocabulary and explicit tiny audio encoder/features; initial tensor values exactly equal; actual layer membership of high-LR optimizer groups differs only by scope; each model executes one real AdamW task update and creates its full checkpoint; all six cross-route restores and six forged route/contract restores reject; all thirteen production files per new route match parent after reversing only approved scope/naming edits",
+  "test_only_audio_extension_adapter": true,
+  "production_weights": "NOT_READ",
+  "cuda": "NOT_RUN",
+  "remote_submission": "NOT_RUN",
+  "torch": "2.15.0+cpu",
+  "final_delivery_checks": {
+    "checked_on": "2026-11-30",
+    "scope": "Static delivery checks only; original 3-test suite result unchanged, not rerun",
+    "combined_sync_files": 160,
+    "sync_missing": [],
+    "sync_ignored": [],
+    "new_python310_syntax_files": 32,
+    "bash_scripts": 4,
+    "readme_bash_blocks": 8,
+    "whitespace": "PASS",
+    "current_code_identities_match_full_suite_reports": {
+      "l18_21x3_concat_gate": "fc13e94f6005b28d6bc9fd936fe1016a8b63b92636fa1ea431e9f3cd08beb71c",
+      "l23_26x3_concat_gate": "dcf9e08e25605916272559fcccca1e466a4cdd6ab88ba3c350fd80037d4372fc"
+    },
+    "rm_history": {
+      "prior_bytes": 733670,
+      "prior_sha256": "3b7e6eb26360f16e38847ae6ae020836c65588f07b56fddbe68f31f39f886479",
+      "preserved_suffix_sha256": "3b7e6eb26360f16e38847ae6ae020836c65588f07b56fddbe68f31f39f886479",
+      "preserved_prior_bytes": true
+    }
+  }
+}
