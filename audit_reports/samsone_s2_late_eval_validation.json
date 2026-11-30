@@ -1,0 +1,61 @@
+{
+  "validation_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 14,
+      "skipped": 0,
+      "seconds": 137.8336655000021,
+      "scope": "adaptation_only",
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 56,
+      "skipped": 0,
+      "seconds": 266.00685850000445,
+      "scope": "full_with_previous42",
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 56,
+    "skipped": 0,
+    "seconds": 266.00685850000445,
+    "scope": "full_with_previous42",
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "fixtures": "Real FP32 width16 native30 Llama/projector/38-execution trained nonconstant gate, original public API, real audio decode and full checkpoint serialization. Tiny encoder/features/model tokenizer; full1000 metadata/model admission are explicit fixtures. Original official scoring subprocesses execute unchanged. Both late ranges tested independently against their own unchanged training decoder; native576 gate/heads short-sequence fixtures; previous42 regressions included in final56.",
+  "test_only_audio_extension_adapter": true,
+  "syntax_python310_files": 11,
+  "final_delivery_checks": {
+    "python310_files": 11,
+    "syntax": "PASS",
+    "bash_scripts": 2,
+    "readme_bash_blocks": 4,
+    "bash_syntax": "PASS_OUTSIDE_SANDBOX",
+    "sync_files": 114,
+    "missing": [],
+    "ignored": [],
+    "trailing_whitespace": [],
+    "mother_and_training_files": 35,
+    "mother_and_training_files_changed": [],
+    "rm_history_preserved": true,
+    "rm_old_bytes": 749466,
+    "rm_old_sha256": "beb18b993825a2d5536afb54ce0cda8f0c3428daac1139935b0cef0be3171903"
+  },
+  "late_routes": [
+    "l18_21x3",
+    "l23_26x3"
+  ]
+}
