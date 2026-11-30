@@ -1,3 +1,22 @@
+## 2026-11-30：交付两个指定Samsone S2 step4264的MMAU/MMAR四项可比评测
+
+按用户批准计划新增隔离code/RSmol/samsone_s2_eval/与run_samsone_s2_eval_4090.sh。精确绑定full单遍formal_20261130_094043356544866及L11～14三循环concat_gate formal_20261130_105534326247596，各取formal/checkpoints/model--step-4264.ckpt，分别MMAU1000/MMAR1000共四项。不扫描latest，不包含另外两个晚层模型。既有Samsone第一阶段/完整评测/分析、两训练路线和Mizar代码保持；本地Windows修改，经GitHub同步，生产资产留远程Linux。
+
+沿用原samsone_eval数据/音频/官方评分/逐题journal，FP32/eval/noAMP/TF32off/seed1234/batch1、SoundFile逐声道16k后mono/首30秒或补零480000/原Whisper/50audio和两学习SEP、原生完整题面规范化后精确追加 answer: ，不加题面EOT、不固定prompt256/PAD17。原HF generate greedy/单beam/cache/max100/首EOS0、原decode skip_special_tokens/strip及原文交官方evaluation.py保持，不使用分析的字母likelihood或BF16。MMAU物理parquet顺序/原ID WAV优先bytes回退；MMAR metadata原序/空槽保持；全1000分母、空回答不丢，异常停并续跑。
+
+模型只恢复完整state_dict，不调用训练checkpoint.validate，不创建恢复optimizer/scheduler/RNG，不读S2全库、不设训练源码SHA准入。先原发布Samsone完整strict构造作冻结参考，循环先安装对应训练结构，再逐tensor核对训练checkpoint完整names/shape/FP32/finite/绑定别名/frozen原值并strict覆盖，恢复后逐值相同；step4264/cursor[2,0]/schema1或2/route及架构核对。保留全部训练过的projector、30层LM、norm、gate，不重新初始化gate/post_init。训练code/contract摘要仅记录。
+
+循环新增仅评测实例的CachedRecurrentDecoder，复用训练RecurrentDecoder全部Parameter和已训练门控，不改训练文件/全局类。每次attention的CacheSlot view映射物理层到38个逻辑执行位置，三轮共享四层权重但分别KV，不改物理layer_idx。38次block、3次共享concat gate（含第一轮）、原mask/RoPE、最后norm一次，每forward核对38槽等长。单遍generate直接委托原stage1 runtime；循环保持原Samsone公开音频/序列/HF生成，仅适配缓存和38步观察。每循环任务第一题同prefix/prefill+两步续写与原训练decoder无cache完整重算对照，logits rtol/atol1e-4、argmax精确一致；首题另有观察/无观察公开生成对照，正式EOS停机不变。
+
+提交前及GPU节点只读核对原成功FP32评测的run_config/input_catalog/evaluation_report：PASS/1000、同原协议、原初始化checkpoint、metadata/scorer与逐题ID/原序/选项/题面/实际音频bytes摘要。默认outputs/RSmol/samsone134m_eval_fp32_v1/float32/{mmau,mmar}，可--reference-root定位旧实际结果；缺失或不一致给具体字段/题号并停止，不静默跳过，不改写旧产物。允许audio_path跨挂载别名但内容相同；不要求新训练模型projector输出等于原模型。
+
+统一入口all默认四项，可all --model full或l11_14x3各两项，也可mmau/mmar加单模型。每模型CPU完整加载预检一次，分别数据/旧结果对齐后单项vc submit；模型/任务失败继续其它项。资源沿原pdgpu-4090/1GPU/8CPU/32G/1node、原镜像与mellow_c8204d8，不自动装环境。--check-args无资产读取/模型导入，--preflight-only不提交。输出新根samsone134m_s2_eval_fp32_step4264_v1，按model/注册run/step-4264/benchmark隔离；原journal的fsync/partial备份/完整坏行与身份进度冲突拒绝/进程锁保持。原数据/评分路径和参考根支持明确覆盖。
+
+最终42/42 CPU回归通过无skip：原stage1 21+原full eval8+新增13。新真实width16/30层Llama/projector、非恒定训练gate的eager/SDPA三种prefix长度各六步缓存与训练完整重算对照、所有38槽长度/物理层ID/参数对象与数值保持、真实576维9heads/3KVheads/664128参数门控短序列、真实checkpoint序列化/strict恢复/错route-step-gate-dtype-shape-nan-frozen-alias拒绝、原生公开生成EOS及100上限通过。四项全1000合成cohort实际执行原官方评分子进程，原序/空答分母/1000完成后零再生成、13+987续跑/partial备份、旧结果协议/音频/评分/初始化差异拒绝、每模型一次预检/失败独立及真实Bash入口均通过。
+音频encoder/features/模型tokenizer和全量任务model/metadata准入为明确夹具；原stage1另覆盖真实音频/Whisper及完整tokenizer。Torch2.15CPU/Transformers4.54.1，既有torchaudio未用native扩展适配仅测试进程。首轮25项含意外重复收集旧测试，help提前导入Torch/子进程依赖路径及MMAU顺序测试断言问题后修正；随后13/13适配、42/42完整回归通过，全部报告历史保留audit_reports/samsone_s2_eval_validation.json。沙箱拒读已有SoundFile/Bash信号管道后获准沙箱外离线验证，无安装/联网。
+
+README交付全四项/分模型/单项/预览/CPU预检/参考根/输出续跑命令。11份Python3.10语法、2入口和README4块Bash语法、89项同步清单存在/Git未忽略/空白检查通过。RM仅前插，旧字节全部保留并核验。未自动commit/push、读取远程checkpoint/数据或提交GPU；生产权重/CUDA/4090数值与真实分数仍待用户同步提交确认，不以CPU夹具PASS登记生产PASS。以下原RM完整保留。
+
 ## 2026-11-30：依次隔离复制Samsone S2 L18～21与L23～26三循环训练
 
 按用户批准计划，先从已交付L11～14母本直接复制隔离L18～21，完整验收后再从同一母本直接复制隔离L23～26；没有从第一个新版本再派生第二个。新增code/RSmol/samsone_s2_l18_21x3_concat_gate/与samsone_s2_l23_26x3_concat_gate/、各自run_samsone_s2_l*_3090.sh及独立测试。每版parent_sources.json保存22份直接母本文件LF归一化SHA并逐项确认未变；原L11～14、原单遍训练、S2准备、Samsone推理评测及Mizar代码保持。仍是本地Windows核心代码修改、GitHub中转、远程Linux权重/数据/输出。

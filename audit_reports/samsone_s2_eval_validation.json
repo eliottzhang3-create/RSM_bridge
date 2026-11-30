@@ -1,0 +1,73 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 25,
+      "skipped": 0,
+      "seconds": 129.55958040000405,
+      "scope": "adaptation_only",
+      "failures": [
+        {
+          "test": "test_real_bash_public_modes_preview_and_quoted_paths (test_samsone_s2_eval.EntryTests.test_real_bash_public_modes_preview_and_quoted_paths)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_s2_eval.py\", line 311, in test_real_bash_public_modes_preview_and_quoted_paths\n    self.assertEqual(r.returncode,0,r.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_s2_eval\\benchmark.py\", line 9, in <module>\n    from . import arguments, runtime, comparison, registry\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_s2_eval\\runtime.py\", line 5, in <module>\n    import torch\nModuleNotFoundError: No module named 'torch'\n\n"
+        },
+        {
+          "test": "test_four_full1000_original_scorers_reference_parity_and_completed_resume (test_samsone_s2_eval.Pipeline.test_four_full1000_original_scorers_reference_parity_and_completed_resume)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_s2_eval.py\", line 235, in test_four_full1000_original_scorers_reference_parity_and_completed_resume\n    self.assertTrue(result['comparison']['prompt_order_audio_content_equal'])\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'red blue' != ''\n- red blue\n\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 13,
+      "skipped": 0,
+      "seconds": 112.78343860000314,
+      "scope": "adaptation_only",
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 42,
+      "skipped": 0,
+      "seconds": 168.5909832000034,
+      "scope": "full_with_original29",
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 42,
+    "skipped": 0,
+    "seconds": 168.5909832000034,
+    "scope": "full_with_original29",
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "fixtures": "Real FP32 width16 native30 Llama/projector/38-execution trained nonconstant gate, original public API, real audio decode and full checkpoint serialization. Tiny encoder/features/model tokenizer; full1000 metadata/model admission are explicit fixtures. Original official scoring subprocesses execute unchanged.",
+  "test_only_audio_extension_adapter": true,
+  "syntax_python310_files": 11,
+  "final_delivery_checks": {
+    "python310_files": 11,
+    "syntax": "PASS",
+    "bash_scripts": 2,
+    "readme_bash_blocks": 4,
+    "bash_syntax": "PASS_OUTSIDE_SANDBOX",
+    "sync_files": 89,
+    "missing": [],
+    "ignored": [],
+    "trailing_whitespace": [],
+    "existing_training_and_eval_changes": false,
+    "rm_history_preserved": true,
+    "rm_old_bytes": 738676,
+    "rm_old_sha256": "63ed57f05f011e21e48bf2adf6a3ca292270a3f9dbb19859a3cd56628d17f540"
+  }
+}
