@@ -1,3 +1,11 @@
+## 2026-12-01：AudioMCQ 审计 v2 过滤答案不匹配记录；定位克隆环境尚未升级
+
+用户回传远程原始数据审计571118行、56个错误，确认全部为answer无法唯一匹配原选项，并明确允许直接过滤。现仅将这一类改为可追溯FILTERED，不修改原始JSONL、不猜测答案；其它字段均检查通过后才执行过滤，避免掩盖坏标签/结构。支持零匹配或多匹配，保留strip-only判定。index仍记录每个物理行，过滤行另写filtered_rows.jsonl并在issues.jsonl记录原位置/原行SHA/问题/答案/选项/匹配数；报告区分rows、eligible_rows、filtered_rows、invalid_rows及来源计数。仅VALID进入20条reservoir与推理，过滤产物和政策纳入成功seal。AUDIT_FORMAT升为v2；旧失败现场不覆盖，远程新目录source_audit_v2重审，verify和submit同时传该目录。如确仅这56条，应eligible571062/filtered56/invalid0，但尚未远程执行v2，不能当作新验收结果。
+
+用户在audiomcq_qwen35_pilot中仍ImportError；随后pip show确认实际transformers为4.54.1，位置确在新环境内。因此克隆已完成而升级未成功，不归因为CUDA或权重问题，也不猜测pip具体失败原因。指导用户直接在已克隆环境中固定当前torch==2.11.0+cu128、补装transformers==5.3.0及必要依赖、复核真实模型类及CPU env检查；无需重新clone，不修改mellow_c8204d8。README增加已克隆但仍旧版的处理说明。本地没有安装包、克隆环境、访问远程或提交GPU。
+
+已有runtime离线CPU回归33/33、0skip；新增56条答案不匹配过滤/原始bytes不变/20条选择排除过滤行/已过滤记录禁止读入推理/过滤文件篡改拒绝，以及多选项匹配过滤/其它schema错误不被掩盖。原格式恢复/tokenizer/Bash/单卡资源等31项保持通过。报告audit_reports/audiomcq_cot3_validation.json保留历史运行；prompt、60-token规则、推理与其它训练路线保持。RM仅前插，旧全部字节保留校验。
+
 ## 2026-12-01：AudioMCQ 三步过程监督的 CPU 审计与 Qwen3.5 单卡 20 条试跑
 
 按用户批准新增独立 code/RSmol/audiomcq_cot3/，CPU 入口 audit_audiomcq_cot3.sh，单卡入口 run_audiomcq_cot3_pilot_3090.sh／5090.sh。保持本地 Windows 修改核心代码、GitHub 中转、远程 Linux 保存数据/权重/输出的流程。未改动既有训练、评测或数据准备实现，未实际暂存/commit/push、克隆环境、安装依赖或提交 GPU。

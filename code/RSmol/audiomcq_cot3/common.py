@@ -16,7 +16,7 @@ MODEL = REMOTE / 'models/Qwen4B'
 TOKENIZER = REMOTE / 'models/SmolLM2'
 SOURCES = ('AudioCaps', 'Clotho', 'CompA-R', 'LP-MusicCaps-MTT', 'MusicCaps', 'SpeechCraft', 'TACOS')
 STAGES = ('question_analysis', 'audio_description_1', 'audio_description_2')
-AUDIT_FORMAT = 'audiomcq_cot3_source_audit_v1'
+AUDIT_FORMAT = 'audiomcq_cot3_source_audit_v2'
 PILOT_FORMAT = 'audiomcq_cot3_qwen35_pilot20_v1'
 
 

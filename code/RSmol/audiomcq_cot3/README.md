@@ -26,14 +26,17 @@ bash code/RSmol/audiomcq_cot3/run.sh verify
 
 从 `/hpc_stor03/sjtu_home/jinwei.zhang/data/AudioMCQ/datasets` 流式扫描七个 `AudioMCQ_<source>.jsonl`。检查真实 JSON 转义、重复键、字段、四选项、答案唯一匹配、source 和 strong/weak 标签。原始 ID 支持字符串或整数，保留类型。同一个 recording 的不同问题正常保留；完全重复 QA/CoT 报 warning，也保留。
 
-每个物理行都有 index：source、行号、原始字节偏移/长度、原始行 SHA256、状态。错误逐行写 `issues.jsonl`，全文件继续扫描；有错误不发布成功 `manifest.json`，不提交 GPU。坏目录保留，修复源文件后换 `--audit-dir`。同一成功审计再次执行会验证后只读复用；源文件、产物或工具源码漂移则拒绝复用。
+按用户确认的 v2 规则，仅当其它字段均有效、`answer.strip()` 对原始选项的匹配数不是 1 时过滤该行（零匹配或多匹配）；不猜测纠正答案。原 JSONL 保持不变，该行仍保留在 index，状态 `FILTERED`，原因和匹配数同时记入 `filtered_rows.jsonl` 和 `issues.jsonl`，不参加抽样或推理。其它格式/字段错误仍使审计失败，不能被答案过滤掩盖。报告区分原始 `rows`、可用 `eligible_rows`、`filtered_rows`、`invalid_rows`，按来源保存对应计数。
+
+每个物理行都有 index：source、行号、原始字节偏移/长度、原始行 SHA256、状态。错误逐行写 `issues.jsonl`，全文件继续扫描；有未获准过滤的错误不发布成功 `manifest.json`，不提交 GPU。原失败目录保留；更新 v2 后使用新 `--audit-dir .../source_audit_v2` 重跑，并在后续 verify/submit 传相同目录。旧 v1 成功审计也需新目录重建。同一成功审计再次执行会验证后只读复用；源文件、产物或工具源码漂移则拒绝复用。
 
 默认输出 `/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/audiomcq_cot3_v1/source_audit/`：
 
 | 文件 | 内容 |
 |---|---|
 | `audit_report.json` | 实际行数、来源/题型/音频贡献统计、CoT 字符长度直方图、错误/重复计数 |
-| `issues.jsonl` | 每条错误或重复 warning 及源行定位 |
+| `issues.jsonl` | 每条错误、获准过滤或重复 warning 及源行定位 |
+| `filtered_rows.jsonl` | 已过滤的答案不匹配/不唯一记录，原行身份、问题/答案/选项和匹配数 |
 | `index.jsonl` | 所有物理行的追溯索引 |
 | `pilot_selection.json` | 固定 seed1234 分来源 reservoir 抽样：前六来源各 3，TACOS 2，共 20，按原始全局顺序运行 |
 | `manifest.json` | 最后发布的成功封存，绑定源码、输入和产物摘要 |
@@ -58,6 +61,8 @@ bash code/RSmol/audiomcq_cot3/run.sh env
 ```
 
 `clone_env.sh` 再检查既有环境，若已适用直接退出；否则 conda clone 到**新环境**，固定现有 torch，安装 `transformers==5.3.0` 及其解析依赖，再功能检查。不修改源训练环境，不自动升级 torch/CUDA 或安装可选卷积/FLA/FlashAttention。包安装需要远程能访问对应包源。若当前 torch/CUDA 无法运行目标 GPU，单卡 pilot 会具体报错；本脚本不猜测更换 CUDA wheel。
+
+若新环境已创建但模型类仍无法导入，先用 `python -m pip show transformers` 查看新环境实际版本。仍为4.54.1表示适配安装尚未成功；不必重新clone。在 `audiomcq_qwen35_pilot` 中保存 `torch==当前版本` 的临时constraints文件，执行 `python -m pip install --upgrade --constraint <该文件> 'transformers==5.3.0'`，再跑env功能检查。保留pip原始失败信息，不用`--no-deps`、不自动卸载训练包，也不要仅凭conda提示符认定安装完成。
 
 默认 base：`/hpc_stor03/sjtu_home/jinwei.zhang/env/miniconda3`；可设 `RSMOL_CONDA_BASE`。选择环境可设 `AUDIOMCQ_COT3_ENV`（优先）或已有 `SAMSONE_CONDA_ENV`。fallback 可传 `--source`、`--destination`（新 conda 名）、`--report-dir`、`--model-dir`、`--tokenizer-dir`。适配失败保留独立环境和报告；再次尝试应选新名字/报告目录，不能直接重写旧适配现场。
 

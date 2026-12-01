@@ -121,10 +121,54 @@ class AuditTests(Area):
         report = self.prepare()
         self.assertEqual(report['status'], 'AUDIT_FAILED')
         self.assertEqual(report['rows'], 38)
-        self.assertEqual(report['issues']['errors'], 3)
+        self.assertEqual(report['issues']['errors'], 2)
+        self.assertEqual(report['filtered_rows'], 1)
+        self.assertEqual(report['eligible_rows'], 35)
+        self.assertEqual(report['invalid_rows'], 2)
         self.assertEqual(len((self.folder / 'index.jsonl').read_text().splitlines()), 38)
         self.assertFalse((self.folder / 'manifest.json').exists())
         with self.assertRaises(FileNotFoundError): self.prepare()
+
+    def test_fifty_six_answer_mismatches_filtered_original_bytes_preserved(self):
+        path = self.data / 'AudioMCQ_AudioCaps.jsonl'
+        with path.open('ab') as stream:
+            for number in range(56):
+                stream.write(json.dumps(dict(row('AudioCaps', number + 100), answer='unmatched answer')).encode() + b'\n')
+        before = {p.name: c.file_sha(p) for p in self.data.iterdir()}
+        manifest = self.prepare()
+        self.assertEqual(manifest['status'], 'AUDIT_PASS')
+        self.assertEqual((manifest['rows'], manifest['eligible_rows'], manifest['filtered_rows'], manifest['invalid_rows']),
+                         (91, 35, 56, 0))
+        report = c.read_json(self.folder / 'audit_report.json')
+        self.assertEqual(report['issues']['errors'], 0)
+        self.assertEqual(report['issues']['filtered_answer_choice_mismatch'], 56)
+        records = [c.parse_json(line) for line in (self.folder / 'index.jsonl').read_text(encoding='utf-8').splitlines()]
+        filtered = [c.parse_json(line) for line in (self.folder / 'filtered_rows.jsonl').read_text(encoding='utf-8').splitlines()]
+        self.assertEqual(len(filtered), 56)
+        self.assertEqual(sum(r['status'] == 'FILTERED' for r in records), 56)
+        self.assertTrue(all(r['answer_match_count'] == 0 for r in filtered))
+        self.assertTrue(all(r['filter_reason'] == 'answer_choice_not_unique' for r in filtered))
+        _, entries = audit.verify(self.folder, self.data)
+        self.assertEqual(len(entries), 20)
+        self.assertTrue(all(e['status'] == 'VALID' for e in entries))
+        self.assertTrue(all(e['sample_key'] not in {x['sample_key'] for x in filtered} for e in entries))
+        with self.assertRaisesRegex(ValueError, 'only eligible'): audit.read_record(self.data, filtered[0])
+        self.assertEqual(before, {p.name: c.file_sha(p) for p in self.data.iterdir()})
+        audit.prepare(self.data, self.area / 'second', progress_every=0)
+        self.assertEqual(entries, c.read_json(self.area / 'second/pilot_selection.json'))
+        (self.folder / 'filtered_rows.jsonl').write_bytes(b'')
+        with self.assertRaisesRegex(ValueError, 'artifact content changed'): audit.verify(self.folder, self.data)
+
+    def test_ambiguous_answer_filtered_but_other_schema_errors_are_not_masked(self):
+        path = self.data / 'AudioMCQ_Clotho.jsonl'
+        ambiguous = dict(row(), choices=['Pages turning with a sigh'] * 2 + ['Music', 'Typing'])
+        with path.open('ab') as stream: stream.write(audit.json_line(ambiguous).encode())
+        self.assertEqual(self.prepare()['status'], 'AUDIT_PASS')
+        filtered = c.parse_json((self.folder / 'filtered_rows.jsonl').read_text(encoding='utf-8'))
+        self.assertEqual(filtered['answer_match_count'], 2)
+        invalid = dict(ambiguous, audio_contribution='strong')
+        with self.assertRaisesRegex(ValueError, 'conflicting') as caught: audit.validate(invalid, 'Clotho')
+        self.assertNotIsInstance(caught.exception, audit.AnswerChoiceMismatch)
 
     def test_source_and_artifact_tamper_rejected(self):
         self.prepare()
