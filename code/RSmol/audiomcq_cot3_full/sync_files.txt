@@ -24,6 +24,7 @@ code/RSmol/audiomcq_cot3_full/README.md
 code/RSmol/audiomcq_cot3_full/__init__.py
 code/RSmol/audiomcq_cot3_full/__main__.py
 code/RSmol/audiomcq_cot3_full/common.py
+code/RSmol/audiomcq_cot3_full/git_add_paths.txt
 code/RSmol/audiomcq_cot3_full/launch.py
 code/RSmol/audiomcq_cot3_full/merge.py
 code/RSmol/audiomcq_cot3_full/parent_sources.json
@@ -34,7 +35,7 @@ code/RSmol/audiomcq_cot3_full/submit.py
 code/RSmol/audiomcq_cot3_full/sync_files.txt
 code/RSmol/audiomcq_cot3_full/worker.py
 code/RSmol/audit_audiomcq_cot3.sh
-code/RSmol/run_audiomcq_cot3_full_8x5090.sh
+code/RSmol/run_audiomcq_cot3_full_8x3090.sh
 code/RSmol/run_audiomcq_cot3_pilot_3090.sh
 code/RSmol/run_audiomcq_cot3_pilot_5090.sh
 code/RSmol/samsone_s2_full_finetune/__init__.py

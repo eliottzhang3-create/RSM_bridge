@@ -15,7 +15,7 @@ from audiomcq_cot3 import audit, common as base
 
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parent
-OUTPUT = base.REMOTE / 'outputs/RSmol/audiomcq_cot3_full_8x5090_v1'
+OUTPUT = base.REMOTE / 'outputs/RSmol/audiomcq_cot3_full_8x3090_v1'
 FORMAT = 'audiomcq_cot3_full_v1'
 WORLD = 8
 FINAL_FILES = ('manifest.jsonl', 'results.jsonl', 'failed.jsonl', 'review_sample.jsonl',

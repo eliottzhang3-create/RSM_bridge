@@ -345,7 +345,9 @@ class SubmitTests(FullArea):
             result = submit.run(args)
         import shlex
         cmd = result['command']
-        self.assertEqual([cmd[cmd.index(k) + 1] for k in ('-p', '-g', '-c', '-m', '-n')], ['pdgpu-5090', '8', '64', '256G', '1'])
+        self.assertEqual([cmd[cmd.index(k) + 1] for k in ('-p', '-g', '-c', '-m', '-n')], ['pdgpu-3090', '8', '64', '256G', '1'])
+        self.assertEqual(args.batch_size, 8)
+        self.assertEqual(c.OUTPUT.name, 'audiomcq_cot3_full_8x3090_v1')
         self.assertIn(str(args.run_dir), shlex.split(cmd[-1]))
 
     def test_cpu_failure_or_preflight_never_submits_and_env_is_forwarded(self):
@@ -411,7 +413,7 @@ class EntrypointTests(Area):
     def test_python310_bash_syntax_and_cli_preview(self):
         for p in [*c.PACKAGE.glob('*.py'), Path(__file__), Path(__file__).with_name('validate_audiomcq_cot3_full.py')]:
             ast.parse(p.read_text(encoding='utf-8'), feature_version=(3, 10))
-        for p in (c.PACKAGE / 'run.sh', c.ROOT / 'run_audiomcq_cot3_full_8x5090.sh'):
+        for p in (c.PACKAGE / 'run.sh', c.ROOT / 'run_audiomcq_cot3_full_8x3090.sh'):
             self.assertNotIn(b'\r', p.read_bytes())
             done = subprocess.run([str(BASH), '-n', str(p)], capture_output=True, text=True)
             self.assertEqual(done.returncode, 0, done.stderr)

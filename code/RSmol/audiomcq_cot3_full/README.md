@@ -1,17 +1,19 @@
-# AudioMCQ 全量三步 CoT：8×5090
+# AudioMCQ 全量三步 CoT：8×3090
 
 已实现CPU准备、八份单卡BF16模型并行生成、原子batch恢复、全量合并和失败样本独立补跑。Windows本地修改核心代码，通过GitHub同步到远程Linux；数据、权重、tokenizer和输出全部留在远程。不改变现有训练/评测实现，不安装环境依赖。
 
-默认值：8×5090/1node/64CPU/256G、原镜像、`audiomcq_qwen35_pilot`；每卡batch8、BF16/SDPA/greedy/单beam/cache/关闭thinking、seed1234。完整模板输入最多4096 Qwen tokens，输出最多1024；每条内容至多2次，每步正文最多60 Samsone tokens直接截断。prompt和三字段输入与已验证的单卡版本一致。
+默认值：8×3090/1node/64CPU/256G、原镜像、`audiomcq_qwen35_pilot`；每卡batch8、BF16/SDPA/greedy/单beam/cache/关闭thinking、seed1234。完整模板输入最多4096 Qwen tokens，输出最多1024；每条内容至多2次，每步正文最多60 Samsone tokens直接截断。prompt和三字段输入与已验证的单卡版本一致。
 
 ## 同步代码
 
 本地审阅后自行commit/push，本工具不会自动执行：
 
 ```powershell
-git add --pathspec-from-file=code/RSmol/audiomcq_cot3_full/sync_files.txt
+git add --pathspec-from-file=code/RSmol/audiomcq_cot3_full/git_add_paths.txt
 git diff --cached --stat
 ```
+
+`git_add_paths.txt`同时包含旧`run_audiomcq_cot3_full_8x5090.sh`的删除路径，便于将入口改名完整同步；`sync_files.txt`只列当前存在的交付文件。当前正式队列和默认输出根均已切换3090，首次使用新的3090运行目录。
 
 远程仓库：
 
@@ -19,7 +21,7 @@ git diff --cached --stat
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
 git pull --ff-only
 export AUDIOMCQ_COT3_ENV=audiomcq_qwen35_pilot
-RUN_DIR=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/audiomcq_cot3_full_8x5090_v1/run_001
+RUN_DIR=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/audiomcq_cot3_full_8x3090_v1/run_001
 ```
 
 `run_001`须是本轮新的输出目录。也可不传`--run-dir`，提交器自动创建UTC时间命名的目录，并在输出和submission报告中告知路径；恢复时必须显式传回原目录。
@@ -29,22 +31,22 @@ RUN_DIR=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/audiomcq_cot3_full_8x50
 以下命令可直接正式运行，内部先完成CPU准备再单次vc提交八卡：
 
 ```bash
-bash code/RSmol/run_audiomcq_cot3_full_8x5090.sh --run-dir "$RUN_DIR"
+bash code/RSmol/run_audiomcq_cot3_full_8x3090.sh --run-dir "$RUN_DIR"
 ```
 
 如需先检查CPU结果，再提交同一个目录：
 
 ```bash
 # 完整CPU准备，不提交GPU
-bash code/RSmol/run_audiomcq_cot3_full_8x5090.sh --run-dir "$RUN_DIR" --preflight-only
+bash code/RSmol/run_audiomcq_cot3_full_8x3090.sh --run-dir "$RUN_DIR" --preflight-only
 # 上一步成功后正式提交；只读验证并复用准备结果
-bash code/RSmol/run_audiomcq_cot3_full_8x5090.sh --run-dir "$RUN_DIR"
+bash code/RSmol/run_audiomcq_cot3_full_8x3090.sh --run-dir "$RUN_DIR"
 ```
 
 纯参数预览，不读资产、不提交：
 
 ```bash
-bash code/RSmol/run_audiomcq_cot3_full_8x5090.sh --check-args
+bash code/RSmol/run_audiomcq_cot3_full_8x3090.sh --check-args
 ```
 
 CPU准备默认在`$RUN_DIR/source_audit`重新审计七份原始metadata，答案无法strip后唯一匹配原四选项的行记FILTERED；其它字段/JSON错误仍失败。有效条数来自实际封存；若原始571118且仅过滤56，则处理571062条。所有strong/weak保留，不去重，不划train/dev/test，不读取或stat音频。审计失败不会提交GPU。
@@ -91,7 +93,7 @@ CPU准备默认在`$RUN_DIR/source_audit`重新审计七份原始metadata，答�
 先确认旧GPU作业已经停止，再用相同目录及原自定义参数重提同一命令：
 
 ```bash
-bash code/RSmol/run_audiomcq_cot3_full_8x5090.sh --run-dir "$RUN_DIR"
+bash code/RSmol/run_audiomcq_cot3_full_8x3090.sh --run-dir "$RUN_DIR"
 ```
 
 每个名义batch先写临时文件、fsync、原子rename，Linux额外同步目录；恢复检查完整batch摘要、样本源行、prompt和最终分词，仅补缺失batch。未提交的`.tmp`保留，不当作成功记录。完整损坏/未知batch、进度超前或身份变化拒绝继续。正常异常释放锁；强制kill可能遗留`launch.lock`或`rank_XX/worker.lock`目录，确认原进程全部退出后才能人工处理，不能在同一run并发启动。
@@ -110,8 +112,8 @@ bash code/RSmol/audiomcq_cot3_full/run.sh verify --run-dir "$RUN_DIR"
 旧run必须已完成并封存且FAILED非空；新run保留原数据集身份，只对失败key生成。合并时原成功记录逐条原样复用，原run和历史回复保持，新run发布完整全库结果。失败仍可继续用新的repair目录下一轮补跑。
 
 ```bash
-REPAIR_DIR=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/audiomcq_cot3_full_8x5090_v1/repair_001
-bash code/RSmol/run_audiomcq_cot3_full_8x5090.sh \
+REPAIR_DIR=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/audiomcq_cot3_full_8x3090_v1/repair_001
+bash code/RSmol/run_audiomcq_cot3_full_8x3090.sh \
   --run-dir "$REPAIR_DIR" --repair-from "$RUN_DIR"
 ```
 

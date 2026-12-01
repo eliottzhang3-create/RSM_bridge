@@ -1,6 +1,6 @@
-# AudioMCQ 全量三步 CoT：8×5090 生成方案（已确认并实现）
+# AudioMCQ 全量三步 CoT：8×3090 生成方案（已确认并实现）
 
-本文件保留讨论阶段的方案；用户确认后已实现独立`audiomcq_cot3_full`及`run_audiomcq_cot3_full_8x5090.sh`，具体运行命令、恢复和补跑以[全量README](../audiomcq_cot3_full/README.md)为准。全量代码仍在本地 Windows 修改，经 GitHub 同步，生产 JSONL、权重和输出留在远程 Linux。没有自动提交GPU作业。
+本文件保留讨论阶段的方案；用户确认后已实现独立`audiomcq_cot3_full`及`run_audiomcq_cot3_full_8x3090.sh`，具体运行命令、恢复和补跑以[全量README](../audiomcq_cot3_full/README.md)为准。全量代码仍在本地 Windows 修改，经 GitHub 同步，生产 JSONL、权重和输出留在远程 Linux。没有自动提交GPU作业。
 
 ## 数据范围与路径
 
@@ -14,7 +14,7 @@
 
 | 项目 | 建议固定值 |
 |---|---|
-| 调度 | 单次vc：pdgpu-5090，1 node，8 GPU，64 CPU，256G内存，原容器镜像 |
+| 调度 | 单次vc：pdgpu-3090，1 node，8 GPU，64 CPU，256G内存，原容器镜像 |
 | 多卡方式 | 8个独立进程；每卡完整模型副本，各负责固定数据分片，无梯度同步或跨卡模型切分 |
 | 推理后端 | 沿用Transformers/SDPA，无额外vLLM服务或新内核安装 |
 | 精度 | BF16，eval/inference_mode，TF32关闭，不量化 |
@@ -57,7 +57,7 @@ OOM属于batch资源问题，拆batch重试不占两次内容尝试；单条仍O
 
 ## 输出与完成条件
 
-建议新根目录 `/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/audiomcq_cot3_full_8x5090_v1/<run_id>/`，不覆盖pilot。包含run_config、CPU准备报告、过滤清单、rank_00..07的batch结果/原始回复/进度/性能信息，以及最终合并产物。
+建议新根目录 `/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/audiomcq_cot3_full_8x3090_v1/<run_id>/`，不覆盖pilot。包含run_config、CPU准备报告、过滤清单、rank_00..07的batch结果/原始回复/进度/性能信息，以及最终合并产物。
 
 | 产物 | 内容 |
 |---|---|

@@ -1,3 +1,13 @@
+## 2026-12-02：AudioMCQ 全量生成正式切换8×3090
+
+按用户要求将全量入口从run_audiomcq_cot3_full_8x5090.sh重命名为run_audiomcq_cot3_full_8x3090.sh，提交队列切为pdgpu-3090，默认输出根改为outputs/RSmol/audiomcq_cot3_full_8x3090_v1。仍单次vc提交8GPU/64CPU/256G/1node、原容器和audiomcq_qwen35_pilot；每卡batch8、BF16/SDPA、greedy/cache/关闭thinking、内容最多2次、输入4096/输出1024 Qwen tokens和每步60 native tokens不变，OOM自动拆4→2→1保持。旧单卡3090/5090试跑入口保持。
+
+全量runtime/worker/CPU准备/合并/launcher/参数入口/环境脚本七份文件与本次修改前字节SHA完全相同；prompt和原审计/分词依赖15项LF摘要仍相符，只改全量提交queue、输出root、外层入口名称及文档/资源断言。README与方案更新3090；新增git_add_paths.txt同时包含全部48个现存交付文件及旧5090全量入口删除路径，共49项，确保本地暂存后GitHub/远程能完整同步改名，sync_files只列现存文件。
+
+本地完整离线CPU59/59、0skip，含8×3090/64CPU/256G/1node资源与新入口、原始模板/native分词、完整生成/恢复/失败补跑/封存/脚本回归。报告audit_reports/audiomcq_cot3_full_validation.json保留历史；GPU/调度仍为明确接口夹具，未声称真实3090显存吞吐通过。RM仅前插、旧全部字节保留SHA核验。未实际暂存/commit/push、安装环境或提交GPU。
+
+本地git add --pathspec-from-file=code/RSmol/audiomcq_cot3_full/git_add_paths.txt，审阅后commit/push；远程RSLAM git pull --ff-only，export AUDIOMCQ_COT3_ENV=audiomcq_qwen35_pilot，bash code/RSmol/run_audiomcq_cot3_full_8x3090.sh --run-dir /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/audiomcq_cot3_full_8x3090_v1/run_001。该命令先CPU准备再单次提交八卡；使用新的3090运行目录，恢复仍须相同源码/配置与原目录身份。
+
 ## 本轮交付：AudioMCQ 三步 CoT 全量8×5090生成、原子batch恢复与失败补跑
 
 按用户确认方案新增独立code/RSmol/audiomcq_cot3_full/和run_audiomcq_cot3_full_8x5090.sh。保持本地Windows改核心代码、GitHub中转、远程Linux存权重/数据/输出；未实际暂存/commit/push、安装依赖、修改远程环境或提交GPU。复用现有audiomcq_cot3的CPU审计/过滤、prompt、Samsone native文本规则及已跑通单卡模型加载；本轮不改这些运行逻辑。只将原单卡测试按通配符统计五个入口改为显式检查原五个入口，避免新增全量入口使计数断言误报；现有训练和评测代码不变。

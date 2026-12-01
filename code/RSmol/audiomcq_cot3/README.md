@@ -2,7 +2,7 @@
 
 独立数据准备工具，不接入现有训练路线。Windows 本地只改代码，经 GitHub 同步到 Linux；原始 metadata、模型、tokenizer 和生成结果留在远程。以下命令在远程仓库 `/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM` 执行。
 
-本目录提供审计和固定20条pilot；用户确认的八卡全量生成已在独立[全量工具](../audiomcq_cot3_full/README.md)实现，入口为`run_audiomcq_cot3_full_8x5090.sh`。`pilot_selection.json` 保存原始行引用；试跑按字节偏移读取原 JSONL，临时组装三字段输入，不额外生产一份只有 CoT 的 manifest。
+本目录提供审计和固定20条pilot；用户确认的八卡全量生成已在独立[全量工具](../audiomcq_cot3_full/README.md)实现，入口为`run_audiomcq_cot3_full_8x3090.sh`。`pilot_selection.json` 保存原始行引用；试跑按字节偏移读取原 JSONL，临时组装三字段输入，不额外生产一份只有 CoT 的 manifest。
 
 ## 转换合同
 

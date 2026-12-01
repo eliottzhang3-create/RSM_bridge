@@ -1,4 +1,4 @@
-"""CPU preparation before exactly one 8x5090 vc submission."""
+"""CPU preparation before exactly one 8x3090 vc submission."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -14,7 +14,7 @@ def command(args, tag):
     name = 'ac-cot3-full-' + b.digest([tag, str(args.run_dir)])[:12]
     compute = shlex.join(['bash', 'audiomcq_cot3_full/run.sh', 'launch', '--run-dir', str(args.run_dir),
                           '--startup-timeout', str(args.startup_timeout)])
-    return ['vc', 'submit', '-p', 'pdgpu-5090', '-i', 'docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1',
+    return ['vc', 'submit', '-p', 'pdgpu-3090', '-i', 'docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1',
             '-c', '64', '-m', '256G', '-g', '8', '-n', '1', '-j', name, '-d', str(c.ROOT),
             'JOB=1:1', str(c.ROOT / 'log/audiomcq_cot3_full' / (name + '.JOB.log')), '--cmd', compute]
 

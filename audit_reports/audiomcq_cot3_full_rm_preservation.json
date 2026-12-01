@@ -1,6 +1,14 @@
 {
-  "old_bytes": 828255,
-  "old_sha256": "d0f188e238e0194f17ad81bb9720eab52e007fc2c9f6e811e5d938ada3ccfde5",
-  "prefix_bytes": 7364,
-  "history_preserved": true
+  "old_bytes": 835619,
+  "old_sha256": "c5bd36c3695102e662a896cbb30ea6caf1cd4718531bf95643475e20a47b52f1",
+  "prefix_bytes": 1940,
+  "history_preserved": true,
+  "previous_preservations": [
+    {
+      "old_bytes": 828255,
+      "old_sha256": "d0f188e238e0194f17ad81bb9720eab52e007fc2c9f6e811e5d938ada3ccfde5",
+      "prefix_bytes": 7364,
+      "history_preserved": true
+    }
+  ]
 }
