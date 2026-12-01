@@ -9,9 +9,9 @@ import torch
 from transformers import LlamaConfig, LlamaForCausalLM
 from transformers.models.llama.modeling_llama import create_causal_mask
 
-from samsone_s2_l11_22x2_concat_gate import checkpoint, contract, model, preflight
-from samsone_s2_l11_22x2_concat_gate.recurrent import SharedChannelGate, install
-from test_samsone_s2_l11_22x2_concat_gate import TrainingTests, tiny_bundle
+from samsone_s2_l11_22x3_concat_gate import checkpoint, contract, model, preflight
+from samsone_s2_l11_22x3_concat_gate.recurrent import SharedChannelGate, install
+from test_samsone_s2_l11_22x3_concat_gate import TrainingTests, tiny_bundle
 
 
 class RecurrenceTests(unittest.TestCase):
@@ -36,56 +36,37 @@ class RecurrenceTests(unittest.TestCase):
         for name, expected in value["files"].items():
             self.assertEqual(hashlib.sha256((root / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest(), expected, name)
 
-    def test_exact_twelve_layer_two_pass_schedule(self):
-        expected = tuple(range(10)) + tuple(range(10, 22)) * 2 + tuple(range(22, 30))
+    def test_exact_twelve_layer_three_pass_schedule(self):
+        expected = tuple(range(10)) + tuple(range(10, 22)) * 3 + tuple(range(22, 30))
         self.assertEqual(contract.SCHEDULE, expected)
-        self.assertEqual(len(expected), 42)
+        self.assertEqual(len(expected), 54)
         self.assertEqual(contract.RECIPE["recurrence"]["layers_one_based"], list(range(11, 23)))
-        self.assertEqual(contract.RECIPE["recurrence"]["passes"], 2)
-        self.assertEqual(contract.RECIPE["recurrence"]["gate_calls"], 2)
-        self.assertEqual(contract.RECIPE["recurrence"]["logical_layers"], 42)
+        self.assertEqual(contract.RECIPE["recurrence"]["passes"], 3)
+        self.assertEqual(contract.RECIPE["recurrence"]["gate_calls"], 3)
+        self.assertEqual(contract.RECIPE["recurrence"]["logical_layers"], 54)
         lm, _ = self.decoder()
         with torch.no_grad():
             lm(input_ids=torch.tensor([[1, 2, 3]]))
         trace = lm.model.last_layer_trace
         self.assertEqual(trace, expected)
-        self.assertEqual(lm.model.last_gate_trace, (1, 2))
+        self.assertEqual(lm.model.last_gate_trace, (1, 2, 3))
         for layer in range(30):
-            self.assertEqual(trace.count(layer), 2 if 10 <= layer < 22 else 1)
+            self.assertEqual(trace.count(layer), 3 if 10 <= layer < 22 else 1)
 
-    def test_production_sources_only_differ_in_range_passes_and_namespace(self):
+    def test_production_matches_validated_merged_route_except_range_namespace(self):
         root = Path(__file__).resolve().parents[1]
-        parent = root / "code/RSmol/samsone_s2_l11_14x3_concat_gate"
+        parent = root / "code/RSmol/samsone_s2_l11_25x3_concat_gate"
         paths = [*contract.PACKAGE.glob("*.py"), contract.PACKAGE / "run.sh",
-                 root / "code/RSmol/run_samsone_s2_l11_22x2_concat_gate_3090.sh"]
+                 root / "code/RSmol/run_samsone_s2_l11_22x3_concat_gate_3090.sh"]
         self.assertEqual(len(paths), 13)
         for path in paths:
-            source = parent / path.name if path.parent == contract.PACKAGE else root / "code/RSmol/run_samsone_s2_l11_14x3_concat_gate_3090.sh"
-            value = path.read_text(encoding="utf-8").replace("l11_22x2", "l11_14x3").replace("l11-22x2", "l11x3")
-            edits = {
-                "contract.py": (
-                    ("tuple(range(10)) + tuple(range(10, 22)) * 2 + tuple(range(22, 30))",
-                     "tuple(range(10)) + tuple(range(10, 14)) * 3 + tuple(range(14, 30))"),
-                    ('"layers_one_based": list(range(11, 23)), "passes": 2',
-                     '"layers_one_based": [11, 12, 13, 14], "passes": 3'),
-                    ('"logical_layers": 42', '"logical_layers": 38'),
-                    ('"gate_calls": 2', '"gate_calls": 3')),
-                "recurrent.py": (
-                    ("two shared L11-22 gated passes", "three shared L11-14 gated passes"),
-                    ("physical == 21:", "physical == 13:"),
-                    ("self.last_gate_trace != (1, 2)", "self.last_gate_trace != (1, 2, 3)")),
-                "model.py": (
-                    ("in range(10, 22)", "in range(10, 14)"),
-                    ("L11-22 x2, shared concat channel gate on both passes", "L11-14 x3, shared concat channel gate on all three passes"),
-                    ('"logical_layers": 42', '"logical_layers": 38'),
-                    ("lm.model.last_gate_trace != (1, 2)", "lm.model.last_gate_trace != (1, 2, 3)"),
-                    ("recurrent 42-layer/two-gate trajectory differs", "recurrent 38-layer/three-gate trajectory differs")),
-                "run_samsone_s2_l11_22x2_concat_gate_3090.sh": (
-                    ("L11-22x2_shared", "L11-14x3_shared"),
-                    ("gate_all2passes", "gate_all3passes")),
-            }
-            for before, after in edits.get(path.name, ()):
-                self.assertIn(before, value)
+            source = parent / path.name if path.parent == contract.PACKAGE else root / "code/RSmol/run_samsone_s2_l11_25x3_concat_gate_3090.sh"
+            value = path.read_text(encoding="utf-8")
+            for before, after in (("l11_22x3", "l11_25x3"), ("l11-22x3", "l11-25x3"),
+                    ("L11-22", "L11-25"), ("range(10, 22)", "range(10, 25)"),
+                    ("range(22, 30)", "range(25, 30)"), ("range(11, 23)", "range(11, 26)"),
+                    ("physical == 21:", "physical == 24:"), ('"logical_layers": 54', '"logical_layers": 60'),
+                    ("recurrent 54-layer/three-gate", "recurrent 60-layer/three-gate")):
                 value = value.replace(before, after)
             self.assertEqual(value, source.read_text(encoding="utf-8"), str(path))
         for name in ("native_sources.json", "native_template.json"):
@@ -121,7 +102,7 @@ class RecurrenceTests(unittest.TestCase):
         self.assertEqual([x.self_attn.layer_idx for x in lm.model.layers], list(range(30)))
         with self.assertRaises(ValueError): install(lm)
 
-    def test_eager_sdpa_both_gates_match_independent_recurrence(self):
+    def test_eager_sdpa_all_three_gates_match_independent_recurrence(self):
         for implementation in ("eager", "sdpa"):
             lm, native = self.decoder(implementation)
             gate = lm.model.shared_gate
@@ -138,7 +119,7 @@ class RecurrenceTests(unittest.TestCase):
             for i, layer in enumerate(lm.model.layers):
                 handles.append(layer.register_forward_pre_hook(lambda _m, _a, i=i: observed.append(i)))
             handles += [lm.model.norm.register_forward_hook(lambda *a: norm_calls.append(1)),
-                        gate.register_forward_hook(lambda *a: gate_calls.append(1))]
+                        gate.register_forward_hook(lambda *a: gate_calls.append(len(observed)))]
             with torch.no_grad():
                 actual = lm(inputs_embeds=x, attention_mask=validity).logits
                 h = x
@@ -149,7 +130,7 @@ class RecurrenceTests(unittest.TestCase):
                             cache_position=positions, position_embeddings=rotary)
                     return value
                 h = layers(range(10), h)
-                for _ in range(2):
+                for _ in range(3):
                     old, candidate = h, layers(range(10, 22), h)
                     g = torch.sigmoid(torch.nn.functional.linear(torch.cat((candidate, old), -1),
                         gate.linear.weight, gate.linear.bias))
@@ -159,7 +140,7 @@ class RecurrenceTests(unittest.TestCase):
             for handle in handles: handle.remove()
             self.assertTrue(torch.equal(actual, expected), implementation)
             self.assertEqual(observed, list(contract.SCHEDULE))
-            self.assertEqual(len(gate_calls), 2)
+            self.assertEqual(gate_calls, [22, 34, 46])
             self.assertEqual(len(norm_calls), 1)
             with torch.no_grad():
                 self.assertTrue(torch.equal(actual, lm(inputs_embeds=x, attention_mask=validity).logits))
@@ -193,20 +174,20 @@ class RecurrenceTests(unittest.TestCase):
             self.assertTrue(bool(torch.isfinite(output).all()))
             self.assertFalse(torch.equal(output, native(inputs_embeds=x, attention_mask=torch.ones(1, 4)).logits))
         self.assertEqual(lm.model.last_layer_trace, contract.SCHEDULE)
-        self.assertEqual(lm.model.last_gate_trace, (1, 2))
+        self.assertEqual(lm.model.last_gate_trace, (1, 2, 3))
 
     def test_all_group_lr_positions_production_budget(self):
-        g = contract.geometry(272824)
-        self.assertEqual((g["steps_per_epoch"], g["total_steps"], g["warmup_steps"], g["last_update_rows"]), (2132, 4264, 214, 56))
-        self.assertEqual(g["checkpoint_steps"], [1066, 2132, 3198, 4264])
+        g = contract.geometry(789456)
+        self.assertEqual((g["steps_per_epoch"], g["total_steps"], g["warmup_steps"], g["last_update_rows"]), (6168, 12336, 617, 80))
+        self.assertEqual(g["checkpoint_steps"], [3084, 6168, 9252, 12336])
         for step in range(g["total_steps"]):
             lr = contract.lrs_at(step, g)
             self.assertEqual(lr["loop"], 2*lr["other"])
             self.assertEqual(lr["gate"], 4*lr["other"])
         for name, limits in contract.LR_GROUPS.items():
             self.assertEqual(contract.lr_at(0, g, name), limits["min_lr"])
-            self.assertEqual(contract.lr_at(213, g, name), limits["max_lr"])
-            self.assertEqual(contract.lr_at(4263, g, name), limits["min_lr"])
+            self.assertEqual(contract.lr_at(g["warmup_steps"]-1, g, name), limits["max_lr"])
+            self.assertEqual(contract.lr_at(g["total_steps"]-1, g, name), limits["min_lr"])
 
 
 class GroupedTrainingTests(TrainingTests):
@@ -244,7 +225,7 @@ def grouped_gradients(self):
     handles.append(core.shared_gate.register_forward_hook(capture))
     try:
         wrapped(batch).backward()
-        self.assertEqual(len(retained), 26)  # 24 core-block outputs + two gate outputs.
+        self.assertEqual(len(retained), 39)  # 36 core-block outputs + three gate outputs.
         self.assertTrue(all(value.grad is not None and bool(torch.isfinite(value.grad).all())
                             and float(value.grad.norm()) > 0 for value in retained))
     finally:

@@ -34,32 +34,38 @@ def main():
     import torch, transformers, soundfile
     started = time.monotonic()
     suite = unittest.TestSuite()
-    for name in ("test_samsone_s2_l11_22x2_concat_gate", "test_samsone_s2_l11_22x2_concat_gate_recurrence",
-                 "test_samsone_s2_full_finetune", "test_samsone_stage1"):
-        suite.addTests(unittest.defaultTestLoader.loadTestsFromName(name))
+    suite_counts = {}
+    for name in ("test_samsone_s2_l11_22x3_concat_gate", "test_samsone_s2_l11_22x3_concat_gate_recurrence",
+                 "test_samsone_s2_full_finetune", "test_samsone_stage1", "test_samsone_s2_l11_22x3_training_data",
+                 "test_samsone_s2_l11_25x3_concat_gate_recurrence.GroupedTrainingTests.test_full_checkpoint_isolation_from_other_recurrent_routes"):
+        loaded = unittest.defaultTestLoader.loadTestsFromName(name)
+        suite_counts[name] = loaded.countTestCases()
+        suite.addTests(loaded)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
-    package = ROOT / "code/RSmol/samsone_s2_l11_22x2_concat_gate"
-    files = [*package.glob("*.py"), ROOT / "tests/test_samsone_s2_l11_22x2_concat_gate.py",
-             ROOT / "tests/test_samsone_s2_l11_22x2_concat_gate_recurrence.py",
-             ROOT / "tests/samsone_s2_l11_22x2_concat_gate_cpu_worker.py", Path(__file__)]
+    package = ROOT / "code/RSmol/samsone_s2_l11_22x3_concat_gate"
+    files = [*package.glob("*.py"), ROOT / "tests/test_samsone_s2_l11_22x3_concat_gate.py",
+             ROOT / "tests/test_samsone_s2_l11_22x3_concat_gate_recurrence.py",
+             ROOT / "tests/samsone_s2_l11_22x3_concat_gate_cpu_worker.py", Path(__file__),
+             ROOT / "tests/test_samsone_s2_l11_22x3_training_data.py",
+             ROOT / "code/RSmol/samsone_ac_avqa_training_data.py"]
     for file in files:
         ast.parse(file.read_text(encoding="utf-8"), feature_version=(3, 10))
     bash = "C:/Program Files/Git/bin/bash.exe" if os.name == "nt" else "bash"
-    for file in (ROOT / "code/RSmol/run_samsone_s2_l11_22x2_concat_gate_3090.sh", package / "run.sh"):
+    for file in (ROOT / "code/RSmol/run_samsone_s2_l11_22x3_concat_gate_3090.sh", package / "run.sh"):
         subprocess.run([bash, "-n", str(file)], check=True)
     report = {"latest": {"status": "PASS_LOCAL_CPU" if result.wasSuccessful() and not result.skipped else "FAILED",
         "tests": result.testsRun, "skipped": len(result.skipped), "seconds": time.monotonic()-started,
         "failures": [{"test": str(t), "traceback": value} for t, value in result.errors + result.failures]},
         "versions": {"python": sys.version, "torch": str(torch.__version__), "transformers": transformers.__version__,
                      "torchaudio": torchaudio.__version__, "soundfile": soundfile.__version__},
-        "scope": "isolated FP32 L11-22 x2 recurrence: native mask/RoPE, 30 physical/42 block calls, shared concat channel gate on both passes, width576 decoder/gate and independent eager/SDPA oracle, 26 retained output gradients, native AudioLM/projector/loss/full tokenizer and real SoundFile/resampling; all production LR positions and three unique groups; actual 2-rank CPU Gloo production train/interrupt/resume with all three LR journals and per-node device/inode differences; final models and AdamW moments bitwise equal. Tiny audio encoder/features and CLI failure injection are explicit fixtures; Bash vc/conda/python interfaces explicit fixtures; unchanged original full-finetune16 and stage1 21 regressions included",
+        "scope": "modified original FP32 L11-22 x3 recurrence: native mask/RoPE, 30 physical/54 block calls, gate after calls 22/34/46, shared concat channel gate on all three passes, width576 decoder/gate and independent eager/SDPA oracle, 39 retained output gradients, native AudioLM/projector/loss/full tokenizer and real SoundFile/resampling; all production LR positions and three unique groups; actual 2-rank CPU Gloo production train/interrupt/resume with all three LR journals and per-node device/inode differences; final models and AdamW moments bitwise equal. Tiny audio encoder/features and CLI failure injection are explicit fixtures; Bash vc/conda/python interfaces explicit fixtures; merged native data fixture includes original S1/S2/direct/CoT targets; bad mapping/token drift/overlength/old dataset/index/checkpoint rejected; original two-pass recipe preserved except data identity and three-pass schedule. Existing full-finetune16, stage1 21 and the L11-25 cross-route checkpoint regression included",
         "test_only_audio_extension_adapter": True, "python310_syntax_files": len(files), "bash_scripts": 2,
         "production_checkpoint": "REMOTE_ONLY_NOT_RUN", "cuda": "NOT_RUN", "remote_submission": "NOT_RUN"}
-    from samsone_s2_l11_22x2_concat_gate.contract import RECIPE, code_identity
-    report.update(recipe=RECIPE, tested_code_identity=code_identity())
+    from samsone_s2_l11_22x3_concat_gate.contract import RECIPE, code_identity
+    report.update(recipe=RECIPE, tested_code_identity=code_identity(), suite_counts=suite_counts)
     if args.reference_s2:
         from mizar_s3_data_prepare.io_utils import iter_rows, sha256_file
-        from samsone_s2_l11_22x2_concat_gate.data import encode_record, text_dataset
+        from samsone_s2_l11_22x3_concat_gate.data import encode_record, text_dataset
         from test_samsone_stage1 import TensorTests
         TensorTests.setUpClass()
         tokenizer = TensorTests().upstream_tokenizer()
@@ -83,14 +89,14 @@ def main():
     if missing or ignored.returncode not in (0, 1) or ignored.stdout.strip():
         raise ValueError(f"sync list missing/ignored: {missing}, {ignored.stdout}, {ignored.stderr}")
     whitespace = [str(p) for p in [*files, package / "README.md", package / "run.sh",
-                   ROOT / "code/RSmol/run_samsone_s2_l11_22x2_concat_gate_3090.sh"]
+                   ROOT / "code/RSmol/run_samsone_s2_l11_22x3_concat_gate_3090.sh"]
                   if any(line.rstrip() != line for line in p.read_text(encoding="utf-8").splitlines())]
     if whitespace:
         raise ValueError(f"trailing whitespace: {whitespace}")
     subprocess.run(["git", "diff", "--check"], cwd=ROOT, check=True)
     report["delivery_checks"] = {"sync_files": len(sync_files), "sync_missing": missing,
                                  "sync_ignored": [], "whitespace": "PASS"}
-    path = ROOT / "audit_reports/samsone_s2_l11_22x2_concat_gate_validation.json"
+    path = ROOT / "audit_reports/samsone_s2_l11_22x3_concat_gate_validation.json"
     if path.exists():
         old = json.loads(path.read_text(encoding="utf-8"))
         report["previous_runs"] = old.get("previous_runs", []) + [{k: v for k, v in old.items() if k != "previous_runs"}]

@@ -93,8 +93,8 @@ def build(args, device):
     from samsone_stage1.runtime import construct
     instance, audit = construct(args, device="cpu", dtype="float32")
     model = TrainingModel(instance.model).to(device)
-    audit = {**audit, "recurrence": "L11-22 x2, shared concat channel gate on both passes",
-             "logical_layers": 42, "gate_parameters": 664128, "trainability": model.audit()}
+    audit = {**audit, "recurrence": "L11-22 x3, shared concat channel gate on all three passes",
+             "logical_layers": 54, "gate_parameters": 664128, "trainability": model.audit()}
     return model, instance, audit
 
 
@@ -156,9 +156,9 @@ def source_probe(model, batch):
     finally:
         for handle in handles:
             handle.remove()
-    if (trace != list(SCHEDULE) or lm.model.last_gate_trace != (1, 2)
+    if (trace != list(SCHEDULE) or lm.model.last_gate_trace != (1, 2, 3)
             or lm.model.last_final_norm_calls != 1):
-        raise ValueError("recurrent 42-layer/two-gate trajectory differs")
+        raise ValueError("recurrent 54-layer/three-gate trajectory differs")
     labels, embeddings, mask = (captured[k] for k in ("labels", "inputs_embeds", "attention_mask"))
     for i in range(labels.shape[0]):
         length = int(mask[i].sum())

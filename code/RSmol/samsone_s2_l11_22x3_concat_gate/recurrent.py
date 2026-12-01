@@ -1,4 +1,4 @@
-"""Native Llama mask/RoPE/blocks with two shared L11-22 gated passes.
+"""Native Llama mask/RoPE/blocks with three shared L11-22 gated passes.
 
 The ordinary modules are adopted AFTER the full Samsone strict load. No
 post_init, duplicated physical layers, global monkey-patch or new base weights.
@@ -83,7 +83,7 @@ class RecurrentDecoder(LlamaModel):
         hidden = self.norm(hidden)
         self.last_layer_trace, self.last_gate_trace = tuple(trace), tuple(gates)
         self.last_final_norm_calls = 1
-        if self.last_layer_trace != SCHEDULE or self.last_gate_trace != (1, 2):
+        if self.last_layer_trace != SCHEDULE or self.last_gate_trace != (1, 2, 3):
             raise RuntimeError("recurrent execution trace differs")
         return BaseModelOutputWithPast(last_hidden_state=hidden, past_key_values=None)
 

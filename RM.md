@@ -1,3 +1,29 @@
+## 2026-12-01：原L11～22两循环直接改为三循环，接入完整AudioMCQ＋过滤AVQA
+
+按用户批准计划直接修改原实现并重命名，原code/RSmol/samsone_s2_l11_22x2_concat_gate/、run_samsone_s2_l11_22x2_concat_gate_3090.sh及四份训练测试/worker/validator迁移为l11_22x3；没有额外保留第二份同范围训练实现。原x2验收报告保留为历史。新正式入口code/RSmol/run_samsone_s2_l11_22x3_concat_gate_3090.sh。仍在本地Windows修改核心代码，通过GitHub中转；权重、音频和训练输出在远程Linux。其它训练路线生产代码、合并数据准备和共享adapter均未修改；只随重命名更新L11～25跨路线测试的导入及单遍/L11～25同步清单的路径与依赖引用。旧评测器不在本次维护范围。
+
+模型执行L1..10→[共享L11..22十二层完整块+共享gate]×3→L23..30，零基循环10..21，30个物理层/54次block/3次gate，gate精确在第22/34/46次block后，final norm一次。十二层各执行三次、其余18层一次。每轮拼接[candidate,previous]，融合本轮完整块候选输出与本轮块输入；三轮共用Linear(1152,576)，W0/b-2/初值0.119202922，含第一轮和最后一轮。完整BPTT/no detach，原causal/padding/RoPE、Parameter对象及embedding/head绑定保持；不添加norm、轮次偏置或音频重注入。
+
+默认/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/ac_full_avqa_merged_v1，接入此前完整验收的samsone_ac_avqa_training_data.py及合并数据verify。CPU构建索引、GPU准入和最终数据核验均切换新合同；逐行读train.jsonl/audio_path_map.jsonl，仅用sealed resolved_path，完整seal/文件摘要/provenance/duplicates/map/TSV/stat核验，不重新合并/筛选/去重。保留S1弱音频/直接回答/完整CoT及全部过滤S2原input/answer；不猜原S1路径、不使用旧chunk、不要求历史准备输入目录继续存在。
+
+保持Samsone原生[SEP][audio50][SEP][问题及选项+精确 answer: ][完整答案][EOS]，原native预处理与34111映射、动态右padding、原生shifted CE及只有完整answer/EOS监督不变。索引逐条对照text_audit长度和prompt/answer token ID摘要；总长500含52audio/SEP，超长/漂移拒绝、不截断。按来源/stage/view做保留RNG的真实音频探针。准备/准入仍stat-only、NOT_CHECKED，无全库音频内容读取或解码；训练按需SoundFile各声道16k→mono/首30s或补480000→Whisper。坏音频带sample_key/行/路径全rank失败，不跳过或替换。
+
+仍从原models/Samsone/samsone_134m_model_bf16.ckpt完整strict加载、逐值转FP32后安装gate，冻结Whisper/pooler并eval、SEP、文本embedding及绑定head；训练projector/全部30层decoder/final norm/gate。L11～22十二层max4e-5/min2e-6，gate8e-5/4e-6，projector/其余18层/final norm2e-5/1e-6；共享参数只进入AdamW一次。原betas(.9,.999)/eps1e-8/WD.01含bias、ceil5%warmup/cosine、seed1234、projector dropout.5及FP32/noAMP/TF32/裁剪/KV/重计算保持。8×3090/micro4/GA4/GBS128、pdgpu-3090/64CPU/256G/1node、原镜像和mellow_c8204d8保持。循环三次不改变2epochs和optimizer推进频率。
+
+使用用户回传789456行时每epoch6168步、两轮12336、warmup617、尾80，保存3084/6168/9252/12336，最终model--step-12336.ckpt；实际N仍从seal动态算。保持确定性整库shuffle/尾批无补齐无丢弃/实际GA与活跃rank归约，以及shared-first后台去重原字节staging、唯一音频+32GiB/cgroup容量门槛、全量复制完成后optimizer边界同步切本地、owner清理与跨挂载bytes/mtime核验。
+
+新route/output/index根samsone134m_ac_full_avqa_l11_22x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1，默认formal_<timestamp>/formal；日志log/samsone_s2_l11_22x3_concat_gate_ac_full_avqa，tmpfs前缀samsone_s2_ft_ac_full_avqa_l11_22x3_concat_gate_。首次从原Samsone初始化不传resume，旧两循环/旧S2 checkpoint及旧索引拒绝。仍使用schema2完整模型/具名optimizer/moments/scheduler/cursor/各rank RNG/代码与数据身份恢复，新源码身份包括共享adapter和合并数据校验依赖。
+
+最终完整CPU75/75、0skip：本路线29、单遍16、原stage1 21、新混合数据8、L11～25跨路线checkpoint隔离回归1。真实FP32小30层Llama/native AudioLM/projector/34111完整词表/loss，eager/SDPA独立三轮递推、54次block/精确三gate位置/原Parameter与原值保持、576维短decoder/gate、36个循环层输出+3gate共39处有限非零中间梯度、全部30层/projector/final norm/gate梯度、冻结及native prefix/因果/padding隔离通过。三组全部实际生产LR位置和十二层具名高LR清单通过。真实两进程CPU Gloo生产trainer跑含S1/S2/CoT的9条两轮、8+1尾批及空rank、step1中断恢复，最终模型和AdamW状态与连续训练逐值相同；单遍回归也执行真实双进程恢复。
+
+新索引与既有L11～25合并索引逐条完全相同，stat-only/映射/完整CoT token和labels、损坏映射/分词漂移/超长/旧数据旧索引拒绝通过。新checkpoint实际AdamW更新和落盘weights_only重载成功校验后，旧两循环/旧数据合同恢复拒绝，并拒绝只更换route的旧合同；其它范围路线真实AdamW checkpoint互相恢复及伪造route/contract后具名optimizer分组拒绝仍通过。初轮75项一处错误文案断言route|contract与实际identity mismatch不符，修正测试并加入有效当前checkpoint正向恢复后完整复验75项通过；生产代码未为测试变更。历史失败保留。
+
+8份旧实现核心文件重命名后LF摘要保持，optimizer构造/采样/execute仅校验器import适配外AST保持，参数分组/冻结指纹/梯度审计/SharedChannelGate和install函数AST保持，原recipe除route/数据格式/三轮次数及schedule外全部字段相同。13份生产文件撤销层范围与命名差异后与已验证的L11～25合并路线完全相同；其它42份生产文件摘要保持，原L11～14历史母本22份摘要保持。基线和变更检查在audit_reports/samsone_s2_l11_22x3_training_changes.json，完整结果在audit_reports/samsone_s2_l11_22x3_concat_gate_validation.json。小encoder/features、vc/conda及历史checkpoint合同为明确夹具，不冒充远程资产结果。
+
+当前实现和测试17份Python3.10、两个Bash入口及README三块Bash命令通过。sync_files.txt为176项现有文件；git_add_paths.txt同时列出22个已删除旧路径，共198项，真实git add --dry-run预演可正确暂存新增/修改/重命名删除。沙箱拒读已有torchaudio及Git index.lock后获准沙箱外离线验收与dry-run；没有安装依赖、联网或实际暂存/commit/push。RM仅前插，以下原全部797490字节完整保留并核验SHA。
+
+本地用户执行git add --pathspec-from-file=code/RSmol/samsone_s2_l11_22x3_concat_gate/git_add_paths.txt、检查git diff --cached --stat后自行commit/push。远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM执行git pull --ff-only，再bash code/RSmol/run_samsone_s2_l11_22x3_concat_gate_3090.sh；内部完整CPU预检成功后单次vc提交8×3090，无独立smoke作业。原check-args/preflight-only/路径覆盖/完整恢复选项保持。未访问远程生产权重数据或提交GPU；本地CPU通过不代表生产checkpoint/CUDA/NCCL/3090显存吞吐或收敛PASS。
+
 ## 2026-12-01：两条Samsone正式训练接入完整AudioMCQ＋过滤AVQA，均2 epochs
 
 用户回传MERGED_MANIFEST_PASS：output=/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/ac_full_avqa_merged_v1，rows789456、duplicates203892、audio_decode=NOT_CHECKED、training_adapter=REQUIRED。本次直接修改现有run_samsone_s2_l11_25x3_concat_gate_3090.sh及run_samsone_s2_full_finetune_3090.sh。用户写的code/RSLAM/code/RSmol后者路径在本地不存在，已对应到现有code/RSmol入口；远程仓库仍为/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM。本地Windows仅改核心代码，通过GitHub中转；生产数据/权重/输出留在远程。

@@ -5,12 +5,13 @@ import math
 from pathlib import Path
 
 from mizar_s3_data_prepare.io_utils import digest, identity, sha256_file, write_json
+from samsone_ac_avqa_training_data import FORMAT
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = Path(__file__).resolve().parent
 BASE = "/hpc_stor03/sjtu_home/jinwei.zhang"
-ROUTE = "samsone134m_s2_l11_22x2_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1"
-DEFAULT_DATA = BASE + "/data/Mizar/s2_samsone_paths_filtered_v2"
+ROUTE = "samsone134m_ac_full_avqa_l11_22x3_concat_gate_frozen_embed_fp32_2epochs_gbs128_v1"
+DEFAULT_DATA = BASE + "/data/Mizar/ac_full_avqa_merged_v1"
 DEFAULT_CHECKPOINT = BASE + "/models/Samsone/samsone_134m_model_bf16.ckpt"
 DEFAULT_TEXT = BASE + "/models/SmolLM2"
 DEFAULT_OUTPUT = BASE + "/outputs/RSmol/" + ROUTE
@@ -20,20 +21,20 @@ MAX_LR, MIN_LR, WARMUP_RATIO = 2e-5, 1e-6, .05
 LR_GROUPS = {"loop": {"max_lr": 4e-5, "min_lr": 2e-6},
              "gate": {"max_lr": 8e-5, "min_lr": 4e-6},
              "other": {"max_lr": MAX_LR, "min_lr": MIN_LR}}
-SCHEDULE = tuple(range(10)) + tuple(range(10, 22)) * 2 + tuple(range(22, 30))
+SCHEDULE = tuple(range(10)) + tuple(range(10, 22)) * 3 + tuple(range(22, 30))
 MAX_TOKENS = 500
 RECIPE = {
-    "route": ROUTE, "epochs": EPOCHS, "seed": SEED,
+    "route": ROUTE, "training_data_format": FORMAT, "epochs": EPOCHS, "seed": SEED,
     "world_size": WORLD_SIZE, "microbatch": MICRO_BATCH, "accumulation": ACCUMULATION,
     "dtype": "float32", "autocast": False, "tf32": False, "grad_scaler": False,
     "gradient_clipping": None, "use_cache": False, "gradient_checkpointing": False,
     "trainable": ["projector.*", "text_model.* except shared embedding/head weight"], "frozen_eval": ["audio_encoder.*"],
     "embedding_trainable": False, "tied_output_head_trainable": False,
     "sep_trainable": False, "physical_layers": 30, "projector_dropout": .5,
-    "recurrence": {"layers_one_based": list(range(11, 23)), "passes": 2,
-        "schedule_zero_based": list(SCHEDULE), "logical_layers": 42,
+    "recurrence": {"layers_one_based": list(range(11, 23)), "passes": 3,
+        "schedule_zero_based": list(SCHEDULE), "logical_layers": 54,
         "gate": "sigmoid(Linear(cat(candidate, previous), dim=-1)); g*candidate+(1-g)*previous",
-        "gate_shared": True, "gate_calls": 2, "gate_first_pass": True,
+        "gate_shared": True, "gate_calls": 3, "gate_first_pass": True,
         "gate_weight_init": 0., "gate_bias_init": -2., "gate_output": "token_and_channel",
         "gate_scope": "all sequence positions", "detach": False, "final_norm_calls": 1},
     "adamw": {"max_lr": MAX_LR, "min_lr": MIN_LR, "betas": [.9, .999], "eps": 1e-8,
@@ -87,11 +88,13 @@ def cursor(step, g):
 
 def code_identity():
     paths = [*PACKAGE.rglob("*.py"), PACKAGE / "native_template.json", PACKAGE / "native_sources.json",
-             ROOT / "run_samsone_s2_l11_22x2_concat_gate_3090.sh", PACKAGE / "run.sh"]
+             ROOT / "run_samsone_s2_l11_22x3_concat_gate_3090.sh", PACKAGE / "run.sh"]
     paths += [ROOT / "samsone_stage1" / name for name in
               ("runtime.py", "common.py", "audio.py", "__init__.py", "prune_map.json", "upstream_manifest.json")]
     paths += list((ROOT / "samsone_stage1/vendor").rglob("*.py"))
     paths += list((ROOT / "samsone_stage1/assets/whisper-tiny").glob("*.json"))
+    paths += [ROOT / "samsone_ac_avqa_training_data.py"]
+    paths += list((ROOT / "samsone_ac_avqa_data_prepare").glob("*.py"))
     paths += list((ROOT / "samsone_s2_data_prepare").glob("*.py"))
     paths += list((ROOT / "mizar_s3_data_prepare").glob("*.py"))
     paths += [ROOT / "scripts/audit_mizar_s1_raw_audio.py"]

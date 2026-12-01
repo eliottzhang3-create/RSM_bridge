@@ -306,7 +306,7 @@ def recurrent_checkpoint_isolation(self):
     import importlib
     wrapped, batch = self.batch()
     routes = [(wrapped, contract, preflight, checkpoint, model)]
-    for namespace in ("samsone_s2_l11_14x3_concat_gate", "samsone_s2_l11_22x2_concat_gate"):
+    for namespace in ("samsone_s2_l11_14x3_concat_gate", "samsone_s2_l11_22x3_concat_gate"):
         fixture = importlib.import_module("test_" + namespace)
         other = fixture.tiny_bundle(self.token_dir)[0]
         self.assertEqual(set(wrapped.state_dict()), set(other.state_dict()))
