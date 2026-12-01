@@ -1,0 +1,29 @@
+{
+  "source": "user-downloaded C:/Xlance/assets/LoopRes-main; revision not asserted",
+  "repository": "https://github.com/NUS-HPC-AI-Lab/LoopRes",
+  "paper": "https://arxiv.org/pdf/2611.31094",
+  "license": "MIT",
+  "files": {
+    "kernels.py": "f2bf5e8fe825b5def1c60c61961c758bb7ccb3b7719ae06d63ab7ed972a12a3a",
+    "LICENSE": "658bc53d6edfcccfc4acf6121fa92583a19e7a1e1e443213661c0c0556cd96d9",
+    "loopres.yaml": "6d4c00089c23c09c49f2fddf27349319feea67636c8f098a4be2e2b3b691024a",
+    "model.py": "418b18d73741a097b194727a9bb4308efa712ee3ed088c4281645564dbc11ed5",
+    "pyproject.toml": "73a213e15bc745306aba58b6785e236c3766ef245abc19a6c86a51130bfb208c",
+    "train.py": "3fdab98574539f1450362ff29d0d45cd2caa94e038def73a40dcd3175d9a42b1"
+  },
+  "adaptations": [
+    "Qwen3 to native Llama4.54.1 inputs_embeds/masks",
+    "FP32 PyTorch read; no Triton requirement",
+    "single LR3e-5 to3e-6",
+    "retain Samsone AdamW(.9,.999), WD.01 on ALL tensors, 5pct warmup, no clip, FP32"
+  ],
+  "raw_local_source_sha256": {
+    "kernels.py": "f2bf5e8fe825b5def1c60c61961c758bb7ccb3b7719ae06d63ab7ed972a12a3a",
+    "LICENSE": "658bc53d6edfcccfc4acf6121fa92583a19e7a1e1e443213661c0c0556cd96d9",
+    "loopres.yaml": "6d4c00089c23c09c49f2fddf27349319feea67636c8f098a4be2e2b3b691024a",
+    "model.py": "418b18d73741a097b194727a9bb4308efa712ee3ed088c4281645564dbc11ed5",
+    "pyproject.toml": "73a213e15bc745306aba58b6785e236c3766ef245abc19a6c86a51130bfb208c",
+    "train.py": "3fdab98574539f1450362ff29d0d45cd2caa94e038def73a40dcd3175d9a42b1"
+  },
+  "hash_normalization": "files uses SHA256 after CRLF to LF; raw_local_source_sha256 preserves downloaded bytes"
+}

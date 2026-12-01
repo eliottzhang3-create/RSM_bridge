@@ -1,0 +1,29 @@
+{
+  "source": "samsone_s2_l11_22x3_concat_gate",
+  "normalization": "CRLF to LF",
+  "files": {
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/__init__.py": "eae59cec12acbd01a0ac1a9e7937272ea767b62b351e61b3db9558621015fce5",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/checkpoint.py": "b387a6e51fa5807cb5779d943f4256c5bd230ea0803f13a534364f0e44ab5951",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/contract.py": "543e77ddd27e0f478d955258619cdaa8b9c8b8de73a180455b10f5bd728ca318",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/data.py": "55d463c7c547824490aedad847b0590be360ce3b730075c948dae9b11d8b2aa7",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/git_add_paths.txt": "184b0818ca81b98fad54adf9a16c1e5413fd7759ea1f80d96a29b71eac660062",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/model.py": "ad987807da0d93ae2a8ef8997d7cd21d698dc37a29eb01eb0ea94cf56931b7da",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/native_preprocessing.py": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/native_sources.json": "03bea49e121df5f4e45aa5a37f2f0df3dcfe24772369ce5b3b61c31ab2507326",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/native_template.json": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/native_text.py": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/parent_sources.json": "58d5dc58d5cb25a36bcb757ad987d63de85173963eeb24243e29c214bb65b60c",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/preflight.py": "5604599aa1b182d0a0e7a8743684cd251f815db3505e4c72a84ef1de91335550",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/README.md": "6dc83a51c4e581f9ad75ae2d033c3e0534c1f1aab28db05ad1a176b54e21ae4b",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/recurrent.py": "3a2fefc26e5071e2c4c54e9c304de0958124a7f5e47e3ada85d308d566ebdac4",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/run.sh": "1e1937c3e3869035ab888beae847665050c4d8fcaf83a616a51881b809669b6d",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/staging.py": "c0e01fb552b54b35c90e3b95ece6c4abdb133c237b1b5dd83ad6f0d307ce7974",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/sync_files.txt": "54c1216f64c0d1344037e67f96a62814ec88c4eda3f7dddb81ccd4e21f9131e5",
+    "code/RSmol/samsone_s2_l11_22x3_concat_gate/train.py": "481162a42ba3872ed5ae25f2b78e38376b26544caea3a16c57fcd897d9e43893",
+    "code/RSmol/run_samsone_s2_l11_22x3_concat_gate_3090.sh": "03a721a234335bed5e64ddc258afd3d35be788c63160317bd34e7a7b56cfc4bb",
+    "tests/test_samsone_s2_l11_22x3_concat_gate.py": "648d86ed1f4a30110d027f4ca719f7c457422964ee57e74bcb46b631a1f4ed2f",
+    "tests/test_samsone_s2_l11_22x3_concat_gate_recurrence.py": "b1055943deaea1839ef649badcef6a60d8bd2b9b152c84749ead50bdf95faa42",
+    "tests/samsone_s2_l11_22x3_concat_gate_cpu_worker.py": "8ec93fa179bf8ad5d7ebfe2b2d2f250818e573eaabcf497c5b692a1a3f2ef749",
+    "tests/test_samsone_s2_l11_22x3_training_data.py": "2fcd03d6a1b57b5f4ce6f0e18297e185ecc98a3a3750382319c4388a9229549e"
+  }
+}

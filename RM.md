@@ -1,3 +1,25 @@
+## 2026-12-01：隔离交付 Samsone L11～22×3 LoopRes 训练，单学习率3e-5→3e-6
+
+按用户确认方案从当前samsone_s2_l11_22x3_concat_gate复制隔离为code/RSmol/samsone_s2_l11_22x3_loopres/，新增入口run_samsone_s2_l11_22x3_loopres_3090.sh。原训练包、入口、测试及其它生产路线保持；parent_sources.json保存23份当前母本文件的LF摘要，最终逐份相符。仍为本地Windows改核心代码、GitHub中转、远程Linux权重/数据/输出。未自动暂存、commit、push、访问远程资产或提交GPU。
+
+采用用户下载C:/Xlance/assets/LoopRes-main的官方架构：L1..10一次→[共享L11..16 / L17..22两个均匀六层block]×3→LoopRes readout→L23..30一次→原final norm/head。30个物理层、54次Transformer调用、72次子层read加1次readout，彻底去掉旧concat gate。B=2、W=1；每个block从U=None开始，attention/MLP输出累加到U，完成block输出就是U。子层读P、上一轮两个block、本轮已完成block以及当前U（存在时）；P为L10输出始终可读。各轮block入口依次(P)/(P,B1.1)/(P,B1.1,B1.2)/(P,B1.1,B1.2,B2.1)/(P,B2.1,B2.2)/(P,B2.1,B2.2,B3.1)。最终读(P,B2.1,B2.2,B3.1,B3.2)，最大5源。第三轮不直接读取第一轮，完整BPTT仍回传全部三轮，不detach；W限制直接源集合，不保证总训练激活显存恒定。
+
+score=q_content·RMSNorm(value)+q_loop·static_key，逐token对源轴softmax后混合原始value。每物理core层四种query各轮独立、两read norm在三轮共享；P/block/U各静态key独立；readout独立query/content query/norm。query零、key N(0,1)、新norm scale1/原epsilon。新增184×hidden=105984参数。首步key/read norm任务梯度为零，第一轮首block首attention只有P，其两query任务梯度恒零均符合公式；所有可训练梯度必须存在且有限，不要求每个向量任务梯度非零。完整strict加载原Samsone后安装结构，逐值/Parameter对象/embedding-head绑定保持，无post_init重置。
+
+官方Qwen3/旧HF适配为当前原生Llama/Transformers4.54.1 inputs_embeds、causal/padding mask与RoPE，不改物理layer_idx。read采用与官方CPU分支逐值相同的原生PyTorch FP32公式，只stack源logits而非完整源张量；未调用官方Triton kernel。reference/保留官方model/kernels/train/config/LICENSE/pyproject，生产不导入；upstream_sources.json记录本地来源、原始及LF摘要和适配差异，不声称未知源码revision。
+
+所有可训练参数单AdamW组all：峰值3e-5/min3e-6，ceil5%从min warmup到max，之后cosine、最后实际更新min；显式返回warmup峰值配置，避免浮点末位误差。其它母本保持：betas(.9,.999)/eps1e-8/WD.01且query/key/norm/bias全部衰减（不采用官方向量WD0）、无梯度裁剪。参数/前向/梯度/moments全FP32、无AMP/TF32/GradScaler/cache/checkpointing。冻结Whisper/pooler始终eval、SEP、embedding/绑定head；训练projector/全部30层/final norm/LoopRes。projector dropout.5/seed1234、2epochs/8GPU×micro4×GA4=GBS128、pdgpu-3090/64CPU/256G/1node、原镜像/mellow_c8204d8保持。
+
+数据/索引/完整两轮trainer/staging和原生文本预处理从母本保留，仅改命名空间和trainer日志读取的单LR组名。默认data/Mizar/ac_full_avqa_merged_v1，完整seal/map/text_audit/stat，不重新筛选去重或全库音频解码；保留S1/S2直接回答和CoT完整answer+EOS、SoundFile16k/mono/首30秒或480000补零、50audio+两SEP、动态文本/总上限500且不截断、原answer-only CE归约。实际N取seal；已报告789456对应6168步/epoch、12336总步、617warmup、每轮尾80、保存3084/6168/9252/12336。原shared-first后台原字节staging、容量/owner/统一边界切换及失败清理保持。
+
+新route为samsone134m_ac_full_avqa_l11_22x3_loopres_frozen_embed_fp32_2epochs_gbs128_v1；output/index/log/tmpfs独立。完整checkpoint schema3，保留全模型/AdamW/scheduler/每rank RNG/游标/代码与数据资产环境合同。仅本路线同合同最新完整未完成checkpoint从原outer root恢复；旧concat-gate或其它结构不能full-resume，伪造route/schema/合同仍因inventory拒绝。新权重后续评测需对应LoopRes结构，本次交付训练及恢复。
+
+完整本地CPU73/73通过、0skip：本路线16、LoopRes独立测试12、混合数据8、原stage1 21、未改母本训练16。覆盖官方CPU read逐值和独立FP64每输入梯度、非零query的eager/SDPA全递推及多长度/padding、全部73信息源/6block/54层/一次final norm、109处中间输出有限非零梯度、初始化零梯度及后续key学习、576维9:3 GQA短前向和105984计数、全部生产LR游标/单组及向量WD、有效AdamW更新后两路线完整落盘weights_only验证及跨路线/损坏拒绝。真实两进程CPU Gloo运行生产trainer两轮/8+1尾批与空rank，step1中断恢复后模型全部值与AdamW moments和连续训练逐值相同。真实官方完整tokenizer/音频前端；训练微型encoder/features、命令接口和mount-local stat为明确夹具。首次完整73项仅两处严格LR峰值相等断言因浮点末位失败，修正后全量复验通过，失败历史保留。Python3.10语法20份、Bash两入口、README三段Bash、208项同步文件存在且未忽略、whitespace均通过。
+
+报告audit_reports/samsone_s2_l11_22x3_loopres_validation.json，README含实现/信息源表/全部命令；sync_files.txt包含新增文件及现有依赖，无权重数据环境临时文件。CPU使用现有本地测试环境，沙箱拒读音频依赖后获准离线沙箱外验证，未安装依赖。CPU PASS不代表生产checkpoint/CUDA/NCCL/3090显存、吞吐或收敛PASS；PyTorch read的远程性能尚待实际作业。RM仅前插，下方历史字节完整保留并核验。
+
+本地git add --pathspec-from-file=code/RSmol/samsone_s2_l11_22x3_loopres/sync_files.txt，审阅后commit/push。远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM先git pull --ff-only，再bash code/RSmol/run_samsone_s2_l11_22x3_loopres_3090.sh。支持--check-args/--preflight-only；正式先CPU预检再单次vc提交8×3090。--resume-checkpoint指定本路线原outer_root/formal/checkpoints/model--step-STEP.ckpt自动推导原outer root。
+
 ## 2026-12-01：交付完整AudioMCQ＋过滤AVQA三个step12336 checkpoint的六项MMAU／MMAR评测
 
 按用户批准计划新增独立code/RSmol/samsone_ac_full_avqa_eval/和run_samsone_ac_full_avqa_eval_4090.sh，从既有ranges evaluator复制隔离并复用单遍分支，保持现有训练和历史评测代码。绑定三个明确checkpoint：L11～25三轮formal_20261201_085427850546290、L11～22三轮formal_20261201_092517276599273、单遍formal_20261201_105252303734358，均formal/checkpoints/model--step-12336.ckpt；不扫描latest。all对应三模型各MMAU1000/MMAR1000，共六项。
