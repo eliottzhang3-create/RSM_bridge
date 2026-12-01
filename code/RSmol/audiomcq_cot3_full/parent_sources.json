@@ -1,0 +1,65 @@
+{
+  "policy": "read-only base audit/pilot/prompt/runtime dependencies; LF-normalized hashes for Git portability",
+  "files": [
+    {
+      "path": "code/RSmol/audiomcq_cot3/audit.py",
+      "sha256_lf": "b39f4b650ca4aa69951a7a25b1d151119f44ad16a966e156e3db0f2c72442797"
+    },
+    {
+      "path": "code/RSmol/audiomcq_cot3/clone_env.sh",
+      "sha256_lf": "46d6a4eee6d0214df70e66ebee4272b81be263747a8387af10cbe1e0944c4895"
+    },
+    {
+      "path": "code/RSmol/audiomcq_cot3/common.py",
+      "sha256_lf": "fb77902ddeaed2830394744bf25183767a172601420e8691b1192695edb1cc88"
+    },
+    {
+      "path": "code/RSmol/audiomcq_cot3/environment.py",
+      "sha256_lf": "349c689c5143575f6e059093f00eb0744a3252c7696f715ce07c79c45c18a5d0"
+    },
+    {
+      "path": "code/RSmol/audiomcq_cot3/pilot.py",
+      "sha256_lf": "31be385018b44b123f0b8af809c60f1ea3f460e083cca16adde8275238d61e94"
+    },
+    {
+      "path": "code/RSmol/audiomcq_cot3/prompt.py",
+      "sha256_lf": "5f3a3d2377326c3c79b864903c63b897a690f502592f76ccbb7fc0d773d8e177"
+    },
+    {
+      "path": "code/RSmol/audiomcq_cot3/prompt.txt",
+      "sha256_lf": "f1bdb492ac9c9e4acd519744254b381b0743eb3f3625f5e1b7687f10e5125850"
+    },
+    {
+      "path": "code/RSmol/audiomcq_cot3/run.sh",
+      "sha256_lf": "491cae68332e29a46b63e585eb5ed7704cfe5df0710e0371a795b9032d6e9106"
+    },
+    {
+      "path": "code/RSmol/audiomcq_cot3/runtime.py",
+      "sha256_lf": "fdb887da9a1440fa612b7d72df6c5a5c7d1472a14d86ed36c3f4e047b4d1c8da"
+    },
+    {
+      "path": "code/RSmol/audiomcq_cot3/samsone_text.py",
+      "sha256_lf": "81058dc83eaa5a42c7c0aa3c67e1265a15f330e4fce4f688e0470aa425dbe7b9"
+    },
+    {
+      "path": "code/RSmol/audiomcq_cot3/submit.py",
+      "sha256_lf": "cd73d5d7c2987c8388652e295c40dfcae30e3b7a1cb53101f0b2cfbe978715b5"
+    },
+    {
+      "path": "code/RSmol/audiomcq_cot3/__init__.py",
+      "sha256_lf": "1b545edf9117d0f75e35dcaecea318b3a5c5142aa8fe82295efd90feff48e677"
+    },
+    {
+      "path": "code/RSmol/audiomcq_cot3/__main__.py",
+      "sha256_lf": "2db6e7235b79fc6a994caee44acf7cde0dc9618a65e54d8a1cd8d5d7d17b1f18"
+    },
+    {
+      "path": "code/RSmol/samsone_stage1/prune_map.json",
+      "sha256_lf": "da3f79b19aec1dc82b2f4688e9f7da1830c1031f0ff7da63cf97bddfa5eae4a8"
+    },
+    {
+      "path": "code/RSmol/samsone_stage1/upstream_manifest.json",
+      "sha256_lf": "a156f8acbab31d6da621b5c9c986ba24204c0dc716fd5e6e76dd92e0112a9829"
+    }
+  ]
+}

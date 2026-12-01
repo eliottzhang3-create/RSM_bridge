@@ -9,17 +9,18 @@ import traceback
 from . import audit, common as c, environment, prompt
 from .samsone_text import SamsoneText
 
+REMOVED_SENTENCE_POLICY = 'informational string only; no source suffix or step-text matching'
+
 
 def parse_result(text, cot):
+    # `cot` stays in the call signature for existing callers. The removed-sentence
+    # field is informational: punctuation, wording and placement are not gates.
     result = c.parse_json(text)
     if not isinstance(result, dict) or set(result) != {'removed_final_sentence', 'steps'}:
         raise ValueError('output must have exactly removed_final_sentence and steps')
     removed = result['removed_final_sentence']
     if not isinstance(removed, str):
         raise ValueError('removed_final_sentence must be a string')
-    if removed:
-        if not cot.rstrip().endswith(removed) or not cot.rstrip()[:-len(removed)].strip():
-            raise ValueError('removed_final_sentence must be an exact proper suffix of the original CoT')
     steps = result['steps']
     if not isinstance(steps, list) or len(steps) != 3:
         raise ValueError('exactly three steps are required')
@@ -27,8 +28,6 @@ def parse_result(text, cot):
         if (not isinstance(step, dict) or set(step) != {'stage', 'text'} or step['stage'] != stage or
                 not isinstance(step['text'], str) or not step['text'].strip()):
             raise ValueError('invalid or empty step: ' + stage)
-        if removed and removed in step['text']:
-            raise ValueError('the removed final sentence was copied into a step')
     return result
 
 
@@ -104,6 +103,7 @@ def summarize(folder, records, entries, tokenizer):
                   rows_requested=20, rows_recorded=len(records), counts=dict(counts),
                   truncated_steps_by_stage=dict(truncation), audio_content_read=False,
                   semantic_fidelity='MANUAL_REVIEW_REQUIRED', step_limit=60,
+                  removed_final_sentence_policy=REMOVED_SENTENCE_POLICY,
                   token_policy='native Samsone normalized body, no EOS/header; first sixty IDs, no rewrite retry',
                   generation_attempts=sum(len(r['attempts']) for r in records),
                   retried_rows=sum(len(r['attempts']) > 1 for r in records),
@@ -146,6 +146,7 @@ def run(args, generator_factory=None, environment_report=None, tokenizer=None):
     inventory = environment.model_inventory(args.model_dir)
     tokenizer = tokenizer or SamsoneText(args.tokenizer_dir)
     contract = dict(format=c.PILOT_FORMAT, audit_sha256=manifest['sha256'], selection=entries,
+                    removed_final_sentence_policy=REMOVED_SENTENCE_POLICY,
                     source_identity=c.source_identity(), model_inventory=inventory,
                     tokenizer_identity=tokenizer.identity,
                     dependencies={x['component']: x.get('version') for x in current['checks']},

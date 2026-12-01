@@ -262,16 +262,25 @@ class TextTests(unittest.TestCase):
         self.assertNotIn('target-model tokens', str(messages))
         self.assertIn(COT, c.parse_json(raw)['unstructured_cot'])
 
-    def test_strict_json_stages_exact_final_suffix_earlier_answer_kept(self):
+    def test_strict_json_stages_earlier_answer_kept_removed_sentence_informational(self):
         good = output()
         parsed = pilot.parse_result(json.dumps(good), COT)
         self.assertIn('correct answer', parsed['steps'][2]['text'])
-        for bad in (dict(good, removed_final_sentence='fabricated final sentence'), dict(good, extra='answer'),
-                    dict(good, steps=good['steps'][:2]), dict(good, removed_final_sentence=COT)):
+        for bad in (dict(good, removed_final_sentence=None), dict(good, extra='answer'),
+                    dict(good, steps=good['steps'][:2])):
             with self.assertRaises(ValueError): pilot.parse_result(json.dumps(bad), COT)
         with self.assertRaises(ValueError): pilot.parse_result('```json\n' + json.dumps(good) + '\n```', COT)
         no_removal = dict(good, removed_final_sentence='')
         self.assertEqual(pilot.parse_result(json.dumps(no_removal), COT)['removed_final_sentence'], '')
+
+    def test_quote_punctuation_difference_and_step_overlap_do_not_trigger_retry(self):
+        source = 'A beeping tone begins at 3.9s. Therefore, the correct answer is "3.9s."'
+        good = output()
+        for removed in ('Therefore, the correct answer is "3.9s".', source, 'Unmatched informational text'):
+            value = dict(good, removed_final_sentence=removed)
+            self.assertEqual(pilot.parse_result(json.dumps(value), source), value)
+        same_step = dict(good, removed_final_sentence=good['steps'][2]['text'])
+        self.assertEqual(pilot.parse_result(json.dumps(same_step), source), same_step)
 
 
 class FakeGenerator:
@@ -328,6 +337,22 @@ class PilotTests(Area):
         self.assertEqual(first['attempts'][0]['generation']['text'], 'invalid JSON')
         self.assertIn('validation_error', first['attempts'][0])
         self.assertEqual(self.run_pilot(FakeGenerator())['status'], 'PILOT_PASS')
+
+    def test_informational_removed_sentence_never_causes_generation_retry(self):
+        class PunctuationGenerator(FakeGenerator):
+            def generate(self, messages):
+                result = super().generate(messages)
+                value = c.parse_json(result['text'])
+                value['removed_final_sentence'] = 'Therefore, the correct answer is "3.9s".'
+                result['text'] = json.dumps(value)
+                return result
+        generator = PunctuationGenerator()
+        report = self.run_pilot(generator)
+        self.assertEqual(report['status'], 'PILOT_PASS')
+        self.assertEqual(generator.calls, 20)
+        self.assertEqual(report['generation_attempts'], 20)
+        self.assertEqual(report['retried_rows'], 0)
+        self.assertEqual(report['removed_final_sentence_policy'], pilot.REMOVED_SENTENCE_POLICY)
 
     def test_validation_failures_still_have_exactly_twenty_rows(self):
         gen = FakeGenerator(always_bad=True)
@@ -509,7 +534,8 @@ class BashTests(Area):
     def test_python310_and_all_bash_syntax(self):
         for path in [*c.PACKAGE.glob('*.py'), Path(__file__), ROOT / 'tests/validate_audiomcq_cot3.py']:
             ast.parse(path.read_text(encoding='utf-8'), feature_version=(3, 10))
-        scripts = [*c.PACKAGE.glob('*.sh'), *c.ROOT.glob('*audiomcq*.sh')]
+        scripts = [*c.PACKAGE.glob('*.sh'), *[c.ROOT / name for name in (
+            'audit_audiomcq_cot3.sh', 'run_audiomcq_cot3_pilot_3090.sh', 'run_audiomcq_cot3_pilot_5090.sh')]]
         self.assertEqual(len(scripts), 5)
         for path in scripts:
             self.assertNotIn(b'\r', path.read_bytes(), str(path))

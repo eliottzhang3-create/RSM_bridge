@@ -2,7 +2,7 @@
 
 独立数据准备工具，不接入现有训练路线。Windows 本地只改代码，经 GitHub 同步到 Linux；原始 metadata、模型、tokenizer 和生成结果留在远程。以下命令在远程仓库 `/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM` 执行。
 
-本次只交付审计和固定 20 条 pilot，没有全量生成入口。`pilot_selection.json` 保存原始行引用；试跑按字节偏移读取原 JSONL，临时组装三字段输入，不额外生产一份只有 CoT 的 manifest。
+本目录提供审计和固定20条pilot；用户确认的八卡全量生成已在独立[全量工具](../audiomcq_cot3_full/README.md)实现，入口为`run_audiomcq_cot3_full_8x5090.sh`。`pilot_selection.json` 保存原始行引用；试跑按字节偏移读取原 JSONL，临时组装三字段输入，不额外生产一份只有 CoT 的 manifest。
 
 ## 转换合同
 
@@ -12,7 +12,7 @@
 - prompt 在 `prompt.txt`，输入和输出 schema 由 `prompt.py` 拼接。已经删除 “and aim to fit within 60 target-model tokens”，不要求 Qwen 估计 Samsone token 数。
 - 程序在生成后依原生顺序 lowercase、处理 4+ 空白、去非 ASCII、合并 3+ `-`/`#`，使用完整 SmolLM2 base tokenizer 和原生 34111 prune map。每步正文直接保留前 60 IDs，不含 stage 名/EOS；不因超长请求模型重写。
 - 保存原始生成文本、规范化完整文本、截断前后长度、截断标志、完整原始 metadata、base 和 Samsone token IDs。最终 `text` 是保留 IDs 的 decode；后续监督应使用保存的 `token_ids`。`decoded_text_roundtrip_exact` 诊断 decode 后重分词是否相同。
-- 三步非空/JSON/stage/移除原文后缀/词表映射/EOS 由程序验证；语义忠实度及末句是否完整需要人工查看 preview。未用正则粗暴删除所有答案表述。
+- 三步非空/JSON/stage/词表映射/EOS 由程序验证。`removed_final_sentence` 保留为字符串型参考字段，不校验与原文的后缀匹配，也不使用它检查步骤中的文本；引号/句号位置不同不会失败。prompt仍优先要求原样返回，但这不是程序准入条件。语义忠实度及末句是否完整需要人工查看 preview。未用正则粗暴删除所有答案表述。
 
 ## 1. CPU-only 审计
 

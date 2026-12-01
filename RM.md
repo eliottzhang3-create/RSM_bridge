@@ -1,3 +1,39 @@
+## 本轮交付：AudioMCQ 三步 CoT 全量8×5090生成、原子batch恢复与失败补跑
+
+按用户确认方案新增独立code/RSmol/audiomcq_cot3_full/和run_audiomcq_cot3_full_8x5090.sh。保持本地Windows改核心代码、GitHub中转、远程Linux存权重/数据/输出；未实际暂存/commit/push、安装依赖、修改远程环境或提交GPU。复用现有audiomcq_cot3的CPU审计/过滤、prompt、Samsone native文本规则及已跑通单卡模型加载；本轮不改这些运行逻辑。只将原单卡测试按通配符统计五个入口改为显式检查原五个入口，避免新增全量入口使计数断言误报；现有训练和评测代码不变。
+
+正式入口内部先CPU准入再单次vc提交pdgpu-5090/8GPU/64CPU/256G/1node、原镜像和audiomcq_qwen35_pilot；精确环境prefix传入compute，不传CPU预检的空CUDA mask。父进程验证八个scheduler可见设备，八个子进程分别只看其中一个GPU，不DDP或跨卡拆模型。每卡完整Qwen3.5-4B/BF16/SDPA/eval/inference_mode，关闭thinking、greedy/单beam/cache、seed1234、TF32off、不量化，不新增vLLM或可选内核依赖。
+
+CPU准备默认在新run/source_audit扫描七个原始JSONL；仅过滤答案strip后无法唯一匹配原选项的记录，strong/weak全保留、重复保留，不划train-test。无坏字段时预期571118-56=571062，实际从成功seal读取。Qwen只接收原question/原序choices/完整unstructured_cot，answer和structured_cot等仅作为原metadata保存，不读或stat音频。使用本地正式Qwen tokenizer/chat模板逐条计完整输入长度，默认4096，超限写input_overflow并在申请GPU前停止，不截原CoT。CPU准备冻结源码/prompt/数据审计/配置与模型分片stat/tokenizer/依赖/解码身份；八份tasks只存原始行引用、行SHA、eligible_index和Qwen输入长度，不额外生成CoT-only输入库。
+
+按eligible_index%8固定分片，各卡256条窗口按长度分组，每卡batch8；输出上限1024 Qwen tokens。批量使用左padding及attention_mask，从共同输入宽度后切取生成部分，逐条首EOS终止并忽略后续PAD；不使用整批最后token判断早结束样本。每条内容至多2次，JSON/三步固定stage/非空/EOS/native映射失败时携错误再请求完整JSON；仍失败记FAILED并继续，原始回复/生成token IDs/耗时/错误都保留。removed_final_sentence仅为字符串参考，不做原文或步骤文字匹配；现有prompt原文保持，无60目标token要求。三步仍问题分析+两部分音频描述，仅删除最后一句得出答案的话，早先答案相关描述允许保留。
+
+每步先完整执行原native lowercase/空白/ASCII/重复符号规范化、完整base词表及34111映射，再直接保留前60正文IDs，不含stage/EOS，不为缩短重试；保存完整生成/规范化文本、截断前后计数、丢弃数、base/native IDs、最终decode及回环诊断。OOM按batch拆4→2→1，不消耗内容重试；单条仍OOM/CUDA异常/源身份或输入长度不一致等系统错误停止。八卡同作业内各先至多16条正式样本，rank0额外至多16条batch1对照，记录BF16批量差异供review，不要求逐token相同；各卡就绪后同作业自动继续，不另提smoke。个体内容失败不拦截整库。
+
+每个名义batch写临时文件、flush/fsync、原子rename，Linux同步目录，逐batch不可变且checksum封存；OOM微batch合并成一个名义batch结果再提交。各rank独立文件，无并发写同文件；恢复检查任务/原metadata/每次prompt/原始回复校验和最终分词，仅补缺失batch。未提交tmp保留，完整损坏/未知batch/进度超前/身份变化拒绝。正常父进程SIGTERM触发Python栈展开释放worker锁，系统故障终止同作业其它进程；SIGKILL或被卡住超时强杀仍可能留锁，先确认进程退出再人工处理。已完整封存的run再次提交只CPU验证，不调用vc或加载模型。
+
+磁盘SQLite索引完成原顺序合并、全库唯一性/覆盖/metadata和native token校验，不把全库回复同时放内存，不对每个合并batch做SQLite commit以免共享盘事务开销。结果目录audiomcq_cot3_full_8x5090_v1/<run_id>/含manifest.jsonl（OK、原metadata+cot_steps）、results.jsonl（完整有效分母）、failed.jsonl、每rank原始不可变batch及任务/日志/进度、200条review/preview、来源题型/截断/重试/显存/吞吐报告和最终manifest.seal。raw_catalog绑定所有当前run原始batch的长度/SHA；verify验证这些文件及全部repair祖先链。eligible=OK+FAILED，全部成功为FULL_PASS，完整处理但少量内容失败为COMPLETED_WITH_FAILURES，均明确报告并正常退出；语义质量始终MANUAL_REVIEW_REQUIRED。
+
+补跑通过--repair-from旧已封存run，在新run只生成FAILED，成功记录逐行字节保持、原回复与原run不覆盖；新run合并出完整全库结果，可再次repair并校验整个祖先链。无任务rank不加载模型，入口仍统一八卡。raw_reference指向原run，因此保留全部parent目录。旧pilot20不覆盖、不混入新身份。权重只核对配置/tokenizer摘要及分片size/mtime，未声称全内容SHA；吞吐明确为当前launcher调用（含启动对照/恢复检查、不含CPU准备与合并），内容尝试数不包含额外batch1诊断生成。
+
+完整离线CPU验收最终59/59、0skip：原单卡35项+全量24项，实际使用官方Qwen2TokenizerFast/完整Qwen3.5 chat_template和Samsone49152/34111资产；真实CPU审计/全模板长度/八份任务/原序完整覆盖/封存/200条review/数据错误过滤，完整35条全流程、168条首batch中断后只补13条、失败隔离/仅失败补跑/原成功行逐字节复用、原始batch后改动及祖先raw漂移拒绝、半成tmp保留/进度超前/重复未知batch/源漂移拒绝通过。真实Bash入口/空格参数/CPU隐藏GPU与launch保留/无site-packages参数预览，Python3.10 AST、七份Bash与README命令语法通过。GPU模型/CUDA/vc/conda为明确接口夹具，测试不冒充生产Qwen forward或八卡显存吞吐；已有本地Qwen权重仅stat，未加载。
+
+首轮54项仅旧脚本通配符固定计数5与新增后6不符，改为原五入口显式清单后后续完整57/58/59项通过，历史失败保留在audit_reports/audiomcq_cot3_full_validation.json。沙箱外使用既有runtime获准离线验收，不联网/装包。parent_sources记录15份既有运行依赖的LF摘要并核对不变；全量sync_files列47个交付路径，含共享依赖/测试/报告/文档、不含数据/权重/环境。RM仅前插，原全部历史字节保留及SHA核验，报告audiomcq_cot3_full_rm_preservation.json。
+
+用户本地git add --pathspec-from-file=code/RSmol/audiomcq_cot3_full/sync_files.txt后审阅commit/push；远程RSLAM git pull --ff-only、export AUDIOMCQ_COT3_ENV=audiomcq_qwen35_pilot，bash code/RSmol/run_audiomcq_cot3_full_8x5090.sh --run-dir <新输出目录>。可先--preflight-only后同目录正式提交；恢复使用相同目录和原参数。CPU合并/验证为bash code/RSmol/audiomcq_cot3_full/run.sh merge|verify --run-dir ...；补跑新目录传--repair-from旧目录。README给全部命令与产物/恢复边界。尚未执行远程真实全量生成或GPU准入。
+
+## 2026-12-01：删句参考字段不再做文本匹配校验；拟定8×5090全量生成计划
+
+用户核对唯一失败样本，原句结尾为correct answer is "3.9s."，模型removed_final_sentence为correct answer is "3.9s".，只是句号/引号位置变化，明确要求删掉该字段校检。已删除原文精确proper-suffix匹配及由removed字段对步骤文本做子串重复检查；字段保留为字符串参考，不参与文本一致性门槛。JSON字段/三步固定stage/非空/正常EOS/Samsone native映射和60正文token规则保持，prompt原文保持。运行配置/汇总报告明确记录informational string only policy。原始CoT不是依据removed做字符串replace，因此此放宽不改变原数据，也不误删内容。
+
+已有runtime离线CPU最终35/35、0skip：新增句号引号差异/非后缀/与步骤重叠均接受、非字符串仍拒绝，以及20条真实pilot编排使用参考删句差异时20次生成、零额外重试。原审计v2过滤/tokenizer/恢复/Bash及单卡接口验证保持。报告audit_reports/audiomcq_cot3_validation.json保留历史。用户已回传真实远程20条处理19OK/1FAILED/21尝试，失败是上述精确匹配；本地未执行GPU，不把旧结果原地改成PASS。由于原全包源码绑定身份，本次代码变更后旧审计/pilot不能混用，新正式代码冻结后一次新审计；旧结果保留。
+
+新增FULL_GENERATION_PLAN.md待用户确认，尚未实现八卡或提交作业。建议同一vc作业8×5090/64CPU/256G/1node、既有audiomcq_qwen35_pilot与容器；8独立进程各一完整BF16 Qwen3.5-4B副本，沿用Transformers/SDPA/greedy/关闭thinking/KV cache。每卡初始batch8，OOM拆4→2→1，单条仍OOM或系统异常停止并保留进度；内容至多2次。输入4096/output1024为Qwen tokens，三步各60为生成后native Samsone tokens，不要求Qwen估算。完整模板输入先CPU计数，超长不截源文、明确报告。批量左padding/mask、共同prompt宽度切分、每条首EOS后PAD忽略，不能沿用batch1检查最后token的逻辑。
+
+计划全量处理审计VALID（预期571062，实际从seal读取），strong/weak全部、不去重/不划train-test；eligible_index%8固定分片、按原序最终合并，256条窗口长度分组。正式作业内每卡先16条真实batch准入（合计128、纳入正式结果），第一批另作batch1对照，工程检查通过同作业继续，无另一次GPU提交；批量数值差异不承诺逐token等同。每batch原子提交/fsync、每rank独立文件，恢复只补缺失、覆盖和唯一性校验；FAILED独立repair轮次为待实现能力。所有原始metadata+新增cot_steps、长度/原文/映射ID，raw回复与重试单独归档；输出新audiomcq_cot3_full_8x5090_v1/<run_id>/，manifest只含OK，results完整分母，failed隔离、固定200条preview、覆盖/性能/截断/来源统计和最终seal。全量完成需eligible=OK+FAILED，全部成功与部分失败完成分开表示。耗时待实际吞吐，不拿20条数量推测速度。plan全文包含当前system/user/schema原样快照和详细设置供用户核对，sync_files已加该文档。
+
+本轮仅已授权校验放宽、测试及文档，未新增全量可运行入口，未安装依赖/修改环境/commit/push或提交GPU。RM仅前插，以下历史完整字节保留核验。
+
 ## 2026-12-01：AudioMCQ 审计 v2 过滤答案不匹配记录；定位克隆环境尚未升级
 
 用户回传远程原始数据审计571118行、56个错误，确认全部为answer无法唯一匹配原选项，并明确允许直接过滤。现仅将这一类改为可追溯FILTERED，不修改原始JSONL、不猜测答案；其它字段均检查通过后才执行过滤，避免掩盖坏标签/结构。支持零匹配或多匹配，保留strip-only判定。index仍记录每个物理行，过滤行另写filtered_rows.jsonl并在issues.jsonl记录原位置/原行SHA/问题/答案/选项/匹配数；报告区分rows、eligible_rows、filtered_rows、invalid_rows及来源计数。仅VALID进入20条reservoir与推理，过滤产物和政策纳入成功seal。AUDIT_FORMAT升为v2；旧失败现场不覆盖，远程新目录source_audit_v2重审，verify和submit同时传该目录。如确仅这56条，应eligible571062/filtered56/invalid0，但尚未远程执行v2，不能当作新验收结果。

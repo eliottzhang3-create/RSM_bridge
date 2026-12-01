@@ -1,6 +1,7 @@
 RM.md
 audit_reports/audiomcq_cot3_rm_preservation.json
 audit_reports/audiomcq_cot3_validation.json
+code/RSmol/audiomcq_cot3/FULL_GENERATION_PLAN.md
 code/RSmol/audiomcq_cot3/README.md
 code/RSmol/audiomcq_cot3/__init__.py
 code/RSmol/audiomcq_cot3/__main__.py
