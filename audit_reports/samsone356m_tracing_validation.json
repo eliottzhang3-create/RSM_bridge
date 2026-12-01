@@ -1,0 +1,112 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 44,
+      "skipped": 0,
+      "seconds": 246.45141720000538,
+      "failures": [
+        {
+          "test": "test_real_eight_process_gloo_worker_tracing_empty_ranks_and_resume (test_samsone356m_tracing.Infrastructure.test_real_eight_process_gloo_worker_tracing_empty_ranks_and_resume)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_tracing.py\", line 287, in test_real_eight_process_gloo_worker_tracing_empty_ranks_and_resume\n    status=process.wait(timeout=120)\n  File \"C:\\Program Files\\Python313\\Lib\\subprocess.py\", line 1280, in wait\n    return self._wait(timeout=timeout)\n           ~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\subprocess.py\", line 1609, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\.hrm_test_runtime\\\\Scripts\\\\python.exe', '-B', 'C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\tests\\\\samsone356m_tracing_cpu_worker.py', '--method', 'tracing', '--task', 'mmau', '--checkpoint', 'C:\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\models\\\\Samsone\\\\samsone_356m_model_bf16.ckpt', '--text-model-dir', 'C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\code\\\\RSmol\\\\samsone356m_tracing\\\\assets\\\\smollm2-360m', '--whisper-dir', 'C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\code\\\\RSmol\\\\samsone_stage1\\\\assets\\\\whisper-tiny', '--source-manifest', 'C:\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\data\\\\mizar_mmau1000_letters_eot_v1\\\\manifest.json', '--manifest', 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmp1pmpj0sx\\\\manifest.json', '--output-dir', 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmp1pmpj0sx\\\\output', '--stage', 'all']' timed out after 120 seconds\n"
+        },
+        {
+          "test": "test_same_original1000_records_new_manifest_and_old_schema_refused (test_samsone356m_tracing.AssetsAndCohorts.test_same_original1000_records_new_manifest_and_old_schema_refused)",
+          "traceback": "ValueError: content hash mismatch: manifest_sha256\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_tracing.py\", line 169, in test_same_original1000_records_new_manifest_and_old_schema_refused\n    with self.assertRaisesRegex(ValueError,'protocol'):inputs.validate(bad)\n         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"protocol\" does not match \"content hash mismatch: manifest_sha256\"\n"
+        }
+      ],
+      "changed_parent_sources": []
+    },
+    {
+      "status": "FAILED",
+      "tests": 2,
+      "skipped": 0,
+      "seconds": 146.3812642999983,
+      "scope": [
+        "test_samsone356m_tracing.Infrastructure.test_real_eight_process_gloo_worker_tracing_empty_ranks_and_resume",
+        "test_samsone356m_tracing.AssetsAndCohorts.test_same_original1000_records_new_manifest_and_old_schema_refused"
+      ],
+      "failures": [
+        {
+          "test": "test_real_eight_process_gloo_worker_tracing_empty_ranks_and_resume (test_samsone356m_tracing.Infrastructure.test_real_eight_process_gloo_worker_tracing_empty_ranks_and_resume)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_tracing.py\", line 294, in test_real_eight_process_gloo_worker_tracing_empty_ranks_and_resume\n    for invocation in range(3):\n                           ^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\subprocess.py\", line 1280, in wait\n    return self._wait(timeout=timeout)\n           ~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\subprocess.py\", line 1609, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\.hrm_test_runtime\\\\Scripts\\\\python.exe', '-B', 'C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\tests\\\\samsone356m_tracing_cpu_worker.py', '--method', 'tracing', '--task', 'mmau', '--checkpoint', 'C:\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\models\\\\Samsone\\\\samsone_356m_model_bf16.ckpt', '--text-model-dir', 'C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\code\\\\RSmol\\\\samsone356m_tracing\\\\assets\\\\smollm2-360m', '--whisper-dir', 'C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\code\\\\RSmol\\\\samsone_stage1\\\\assets\\\\whisper-tiny', '--source-manifest', 'C:\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\data\\\\mizar_mmau1000_letters_eot_v1\\\\manifest.json', '--manifest', 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmpnot26xlh\\\\manifest.json', '--output-dir', 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmpnot26xlh\\\\output', '--stage', 'all']' timed out after 120 seconds\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_tracing.py\", line 298, in test_real_eight_process_gloo_worker_tracing_empty_ranks_and_resume\n    try:\n    \nAssertionError: Gloo fixture timeout; logs copied to .cache/samsone356m_gloo_debug\n"
+        }
+      ],
+      "changed_parent_sources": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 45,
+      "skipped": 0,
+      "seconds": 101.63635519999661,
+      "scope": [
+        "full_acceptance"
+      ],
+      "failures": [],
+      "changed_parent_sources": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 45,
+    "skipped": 0,
+    "seconds": 101.63635519999661,
+    "scope": [
+      "full_acceptance"
+    ],
+    "failures": [],
+    "changed_parent_sources": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0",
+    "matplotlib": "3.11.2"
+  },
+  "syntax_python310_files": 17,
+  "parent_sources_verified": 83,
+  "tested_source_identity": {
+    "code/RSmol/samsone356m_tracing/arguments.py": "2c0bc777d888cfd76a4d00bef5a1d76217786ad601c890db2704dac13d684438",
+    "code/RSmol/samsone356m_tracing/cache.py": "4898ff2e0e05cae3b1ea025b6af98b53387eecdf652ff0034ff2d9bca0eaae28",
+    "code/RSmol/samsone356m_tracing/config.py": "5eb0a386d127bcd7df29a5b439a0ba3b7f7fc09b595258210a1edbbf845f6d83",
+    "code/RSmol/samsone356m_tracing/device.py": "bb0a57d0535d05a0451d46b012c7616dfdb3fd43e564bed7c7a175c93ed543bf",
+    "code/RSmol/samsone356m_tracing/evaluate.py": "4052acfe809678d31d836742a7b720222822d4a180e05fdad3f2c8c033b593f9",
+    "code/RSmol/samsone356m_tracing/inputs.py": "10441aaa0e71d63e1f8b617db7b304e90c6d64d6729cb998dc431dbce97639b4",
+    "code/RSmol/samsone356m_tracing/model.py": "45c80ec61707e34904634faed249656a43f55b8a659710fbba1226a7880b8bf5",
+    "code/RSmol/samsone356m_tracing/plot.py": "4e135eff8e9305d353b390eddcf72fbc0286216998bfb4e3d5a9a7a2a1567e3b",
+    "code/RSmol/samsone356m_tracing/results.py": "d9f6b05008d85f53da676b834872c7c2ededecf2b4a3b8821fc2389acb290495",
+    "code/RSmol/samsone356m_tracing/runtime.py": "6ade12f032c5b56159eea3c79e0a7233e5ec82ac1cbe07d85b022f177bd39bb1",
+    "code/RSmol/samsone356m_tracing/storage.py": "b2c39c3e9b9e32d5566efe890b447d8d77ba1e8d1e3e73dcf30d3f23e3e7ec9e",
+    "code/RSmol/samsone356m_tracing/submit.py": "0e5dc59e7a3b5e688ee3c9593dbcfebbc1ed87c158e1e752fde7e397fca74e54",
+    "code/RSmol/samsone356m_tracing/worker.py": "821536994a51154c4b66c2293afa8dc4fd828d67a52ebb2bdda9787b20dbf618",
+    "code/RSmol/samsone356m_tracing/__init__.py": "22adfb3f74b8b34c799a2e25dad16bb2f5431ff8de69ea7bc3090c3425089bd7",
+    "tests/test_samsone356m_tracing.py": "972da3ffcf7d082806612d7ccd58e8765bbcfbe42a0e9675ee98a8782ee5d5d5",
+    "tests/samsone356m_tracing_cpu_worker.py": "036362cb18b16e1aef5b5ac967adf0e64e32384037b64133ce1b9ad5bd0a9adf",
+    "tests/validate_samsone356m_tracing.py": "8db02b015bce2daa0a48d18ae5b831eb82a5182a998514a66e68eb9a02dcb200"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_LOADED",
+  "cuda": "NOT_RUN",
+  "vc": "INTERFACE_FIXTURE_ONLY",
+  "fixtures": "Real BF16 32-layer small Llama eager/SDPA with native AudioLM/projector/public prefix; independent patch hooks; real 960-wide GQA 15:5 short decoder and complete 32-layer production config on meta. Tiny encoder/features/tokenizer only in numerical model fixtures. Real official full tokenizer and frontend regressions. Eight fresh CPU Gloo processes execute production tracing with explicit model/CUDA fixtures, injected interruption and resume. No production checkpoint or CUDA forward.",
+  "test_only_audio_extension_adapter": true,
+  "final_delivery_checks": {
+    "status": "PASS",
+    "bash_files": 4,
+    "readme_bash_blocks": 4,
+    "sync_files": 133,
+    "no_ignored_files": true,
+    "original_sources_verified": 83,
+    "source_identity_matches_test": true,
+    "upstream_asset_bytes_and_git_blobs_verified": true,
+    "rm_preservation": {
+      "status": "PASS",
+      "old_bytes": 837559,
+      "old_sha256": "2b19b778ea71ad3a6495ead8666f684ef96af8bba240133041a25130c43a9e45",
+      "prefix_bytes": 5711,
+      "suffix_preserved": true
+    },
+    "whitespace": "PASS"
+  }
+}

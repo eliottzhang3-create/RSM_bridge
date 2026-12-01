@@ -1,3 +1,21 @@
+## 2026-12-02：隔离交付 Samsone-356M 32层文本基座的三项静音恢复 tracing
+
+按用户确认计划从samsone_analysis复制隔离新增code/RSmol/samsone356m_tracing/，三个入口run_samsone356m_{mmar_tracing,mmau_tracing,reasonaqa_tracing500}_8gpu_3090.sh。仅tracing，无训练/CKA/跳层/结构改造；原134M训练/评测/分析及83份母本运行文件LF摘要保持。仍本地Windows修改核心代码、GitHub中转，生产checkpoint/数据/输出在远程Linux；未实际暂存/commit/push、安装依赖、加载远程权重或提交GPU。
+
+默认完整models/Samsone/samsone_356m_model_bf16.ckpt，32层/hidden960/MLP2560/15:5 GQA、原RoPE/epsilon/tied head；完整Whisper-tiny/pooler、384→960→960 projector与学习SEP按完整库存strict恢复，先CPU逐值FP32核验后全模型BF16驻留和前向，eval/inference_mode/无AMP/TF32off/seed1234。随代码交付SmolLM2-360M官方配置值与完整tokenizer，不需基础360M权重；两个分词文件原始Git blob ID与官方360M目录一致，配置仅JSON排版归一化。upstream_assets记录来源与SHA，CPU检查完整BPE/normalizer/pre-tokenizer/49152词表/特殊ID/34111映射，拒绝仅shape相同但激活/attention/RoPE/cache不同配置。沿用现有mellow_c8204d8、SoundFile/torchaudio16k→mono/首30s或补零480000、Whisper50audio/两SEP/动态文本、原生规范化与精确answer cue，无题面EOT/PAD17/prompt256。
+
+只复用原Mizar MMAU1000/MMAR1000及ReasonAQA原固定5000 prepared pool的原题面/选项/GT/音频引用，356M重新分词和筛选，不使用134M筛选分数或状态。MCQ裸小写字母，yes/no保持；完整34111词表FP32 log_softmax后FP64 exp，空槽null/原序并列规则、原未映射GT全分母保持。MMAU三组331/230/439，MMAR四层43/404/412/141。clean正确、静音错误且Pclean>Psilence才合格；MMAU/MMAR用全部合格题，零题NO_QUALIFYING。ReasonAQA完整5000扫描，seed1234全局打乱顺序前500合格题后按原池排序；不足500保留证据并非零退出INSUFFICIENT_QUALIFYING。两模型入选子集可不同，不把条件子集当完整benchmark准确率。
+
+静音零波形正常经同一frontend/encoder/projector，仅替换50audio；每题保存[32,T_i,960]原始BF16 post-block全文本状态，final norm前、不池化。每层1..32独立从同静音prefix重跑全部32层，只替换该层文本输出，audio/SEP保持corrupted路径，不累计/跳层/生成。检查capture和重复状态、cache/no-cache prefill、layer0静音和layer32全词表raw logits等于clean；每个入选题再查末层。patch形状必须覆盖全部文本位置且BF16/finite。逐题RR不加epsilon/clip，等题权mean/分位数/2000bootstrap95%CI/原分组/负值与>1计数/gap敏感性保持；N×32矩阵和完整1..32图轴。T256时每题15MiB，500约7.32GiB/1000约14.65GiB；Reason筛选缓存全部合格题，可能多于500，实际容量依T与N。
+
+每项单次vc提交pdgpu-3090/8GPU/64CPU/256G/1node，原镜像/原环境；CPU环境、配置分词和原题池准入后提交，GPU节点完整strict加载。八进程各看一张继承GPU并各加载完整模型，Gloo同步阶段/结果而非训练DDP；同作业内controls通过继续，无独立GPU smoke。manifest/output/log/cache/run identity独立为samsone356m_tracing_*_native_bf16_32layers_8gpu3090_v1。保留逐题fsync/原子tensor/SHA/锁/partial备份/坏完整行与重复错分片/进度超前拒绝；同命令仅补缺失screening和patch，仍加载模型执行必要controls。--stage select后同目录默认命令继续；--check-args不读资产/模型或提交。README给全部提交/路径覆盖/续跑/绘图与同步命令。
+
+本地完整CPU验收45/45通过、0skip：原stage1及full eval回归、本路线32层真实BF16小Llama eager/SDPA逐层独立hook参考、参数与层号保持、末层对照、真实960维15:5 GQA/projector短前向、32层生产配置meta库存、真实完整小模型strict序列化/绑定损坏拒绝、真实完整tokenizer及BPE变化拒绝、原1000题manifest只读复用、Reason500全局顺序/不足及零合格、unclipped RR/32层CSV和实际6份PNG+SVG、缓存/partial/进度/损坏和三个真实Bash入口通过。实际八个CPU进程Gloo执行生产worker的1000筛选、3题×32层patch、空rank，第8层前注入中断后父launcher终止其余rank，恢复跳过已完成前7层，完整再跑零新增patch。模型/CUDA为明确编排夹具，小encoder/features/tokenizer为数值夹具；原stage1另测真实音频前端，不冒充生产checkpoint/CUDA PASS。
+
+早期完整44项一处负例重封时仍带旧manifest seal导致预期错误文字不符，修正测试；中断测试的Windows直接rank-env launcher未像生产torchrun结束其它rank而等待，补齐测试父进程failure handling后完整复验通过，历史保留audit_reports/samsone356m_tracing_validation.json。tokenizer原始merges与运行库序列化表示有差异，改为两份真实AutoTokenizer backend的同库规范化比较，保留完整BPE检查。沙箱拒读已有torchaudio后获准沙箱外离线CPU验收，无依赖安装/网络。原始RM全部字节完整保留并核验。
+
+用户本地git add --pathspec-from-file=code/RSmol/samsone356m_tracing/sync_files.txt后审阅commit/push；远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM先git pull --ff-only，再分别bash code/RSmol/run_samsone356m_mmar_tracing_8gpu_3090.sh、run_samsone356m_mmau_tracing_8gpu_3090.sh、run_samsone356m_reasonaqa_tracing500_8gpu_3090.sh（后两条同code/RSmol路径）。生产356M checkpoint/CUDA BF16/3090显存吞吐和真实曲线仍由远程analysis_report确认。
+
 ## 2026-12-02：AudioMCQ 全量生成正式切换8×3090
 
 按用户要求将全量入口从run_audiomcq_cot3_full_8x5090.sh重命名为run_audiomcq_cot3_full_8x3090.sh，提交队列切为pdgpu-3090，默认输出根改为outputs/RSmol/audiomcq_cot3_full_8x3090_v1。仍单次vc提交8GPU/64CPU/256G/1node、原容器和audiomcq_qwen35_pilot；每卡batch8、BF16/SDPA、greedy/cache/关闭thinking、内容最多2次、输入4096/输出1024 Qwen tokens和每步60 native tokens不变，OOM自动拆4→2→1保持。旧单卡3090/5090试跑入口保持。
