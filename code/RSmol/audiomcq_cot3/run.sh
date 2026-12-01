@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MODE="${1:-}"
+case "$MODE" in audit|verify|env|pilot|submit) ;; *) echo 'Expected audit/verify/env/pilot/submit' >&2; exit 2 ;; esac
+shift
+RSMOL_CONDA_BASE="${RSMOL_CONDA_BASE:-${MELLOW_CONDA_BASE:-/hpc_stor03/sjtu_home/jinwei.zhang/env/miniconda3}}"
+source "$RSMOL_CONDA_BASE/etc/profile.d/conda.sh"
+conda activate "${AUDIOMCQ_COT3_ENV:-${SAMSONE_CONDA_ENV:-mellow_c8204d8}}"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONIOENCODING=utf-8
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 CUBLAS_WORKSPACE_CONFIG=:4096:8
+if [[ "$MODE" != pilot ]]; then export CUDA_VISIBLE_DEVICES=''; fi
+cd "$(dirname "$SCRIPT_DIR")"
+exec python -u -B -m audiomcq_cot3 "$MODE" "$@"

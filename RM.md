@@ -1,3 +1,23 @@
+## 2026-12-01：AudioMCQ 三步过程监督的 CPU 审计与 Qwen3.5 单卡 20 条试跑
+
+按用户批准新增独立 code/RSmol/audiomcq_cot3/，CPU 入口 audit_audiomcq_cot3.sh，单卡入口 run_audiomcq_cot3_pilot_3090.sh／5090.sh。保持本地 Windows 修改核心代码、GitHub 中转、远程 Linux 保存数据/权重/输出的流程。未改动既有训练、评测或数据准备实现，未实际暂存/commit/push、克隆环境、安装依赖或提交 GPU。
+
+源为远程 data/AudioMCQ/datasets 下七份 AudioMCQ_<source>.jsonl。标准库 CPU-only 流式审计显式隐藏 CUDA，不导入 ML 库、不加载权重、不读取或 stat 音频。检查真实 JSON/字段/四选项/答案唯一匹配/source/strong-weak；逐物理行保留原始偏移、长度、SHA 和状态，坏行完整报告，不默默跳过。相同 recording 的不同问题有效，完全重复 QA/CoT 报警但保留。有效审计最后发布封存 manifest；失败保留现场、不发布成功身份。固定 seed1234 分来源 reservoir 抽取前六来源各3、TACOS2，共20条并按原始全局顺序运行。pilot_selection 仅存原始行引用，按偏移取原 JSONL；不另建仅含 CoT 的输入库。
+
+Qwen 仅接收 question、原序 choices、完整 unstructured_cot，不使用 structured_cot 或 answer。prompt 保持最小改写和原句优先，仅去掉最后一句得出答案的句子，更早出现的答案表述可保留。三步固定 question_analysis、audio_description_1、audio_description_2；后两步只是音频描述两部分，短描述拆分、长描述融合，不添加新音频事实。已删除 and aim to fit within 60 target-model tokens。程序端执行原生 lowercase/4+空白/ASCII/重复横线井号规范化，以完整 base tokenizer 和34111映射计正文token，直接保留每步前60 IDs，不含stage或EOS，不因超长让Qwen重写。保存原始生成、规范化全文、原始metadata、截断前后长度/标志、base与Samsone IDs及decode回环诊断。程序只校验结构/原文后缀/词表等，语义忠实度与是否完整删除末句仍须看preview人工检查。
+
+默认先激活 mellow_c8204d8、既有 miniconda3 和原镜像；环境检查验证 Qwen3.5-4B 条件生成架构、分片存在/stat、真实类导入、AutoConfig/Tokenizer和关闭thinking模板、Samsone完整词表。CPU_READY不表示权重加载或CUDA通过。既有环境不兼容时不安装包、不提交GPU；独立clone_env.sh才会再检查并克隆至新audiomcq_qwen35_pilot环境，约束原torch，适配transformers==5.3.0并再查功能，不修改源训练环境。不自动升级torch/CUDA或编译可选内核。原资产缺失优先报artifact，不能靠复制环境解决。
+
+试跑经CPU准入后单次vc提交1GPU/8CPU/32G/1node；两入口选其一。Qwen路径 models/Qwen4B；Samsone tokenizer路径 models/SmolLM2。BF16/SDPA/batch1/greedy/单beam/cache/关闭thinking；默认Qwen输入4096、输出1024，原始CoT超输入上限报错不截。每条默认至多2次，仅JSON/结构/映射/EOS不合格时重试，长于60直接截断不重试。生成异常停止保留现场；重试仍失败则记FAILED并完成其余选择，最终manifest仍20行。逐条fsync/校验封存/输出互斥锁，原文、prompt、模型stat、tokenizer、源码、依赖和解码身份绑定；支持7+13恢复，半行先备份、完整损坏/重复/进度超前/身份变化拒绝。20条完整重跑不加载模型；FAILED保留，需要改变参数或重试失败样本时换输出目录。
+
+默认输出 outputs/RSmol/audiomcq_cot3_v1/{source_audit,pilot20}，后者含raw_generations.jsonl、pilot_manifest.jsonl、preview.md、pilot_report.json及环境/模型身份报告。PILOT_PASS仅为20条程序验证通过，始终标记MANUAL_REVIEW_REQUIRED。权重身份采用size/mtime，不声称全内容哈希。source审计核对实际数据数目，不套用旧训练view或官方参考数。
+
+本地已有runtime离线CPU验收31/31、0skip，真实执行标准库七来源审计、UTF-8/CRLF原始行定位、损坏/冲突/重复诊断、选择稳定/只读复用/资产漂移拒绝、完整官方49152 tokenizer与34111 map及原native规范化对照、精确60/61边界、截断不重试、20条成功与失败保留、格式修复原始输出、7+13与partial恢复、完成后零生成、journal/身份/进度/原metadata冲突拒绝。真实Bash入口及空格参数、CPU隐藏CUDA/单卡可见性、已有环境适用不克隆、不适用仅改新环境、源环境保护、两队列单卡资源和只提交一次通过。Python3.10 AST、五份脚本及README Bash语法通过。Qwen生成/CUDA/model/conda/pip/vc为明确接口夹具，不冒充真实推理；本地Qwen4B仅确认config/文件清单与stat，未加载权重。初次沙箱临时目录拒读后获准离线验收；首轮零计数字段与测试UTF-8读取两处问题修复，历史记录保留。验收报告 audit_reports/audiomcq_cot3_validation.json。
+
+README含全部命令/语义/产物/恢复与边界；parent_sources.json记录六份既有参考源码和分词依赖摘要、官方参考链接、本地Qwen清单；sync_files.txt给代码/文档/测试/报告同步清单，不含权重、数据或环境。RM仅前插，原全部历史字节保留并核验。
+
+用户同步后在远程 /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM 执行 bash code/RSmol/audit_audiomcq_cot3.sh，再 bash code/RSmol/audiomcq_cot3/run.sh env，通过后 bash code/RSmol/run_audiomcq_cot3_pilot_3090.sh（或5090）。若env明确环境不兼容，再运行 bash code/RSmol/audiomcq_cot3/clone_env.sh，并 export AUDIOMCQ_COT3_ENV=audiomcq_qwen35_pilot 后复查/提交。尚未审计远程真实JSONL或验证生产Qwen/CUDA/3090/5090吞吐与显存。
+
 ## 2026-12-01：隔离交付 Samsone L11～22×3 LoopRes 训练，单学习率3e-5→3e-6
 
 按用户确认方案从当前samsone_s2_l11_22x3_concat_gate复制隔离为code/RSmol/samsone_s2_l11_22x3_loopres/，新增入口run_samsone_s2_l11_22x3_loopres_3090.sh。原训练包、入口、测试及其它生产路线保持；parent_sources.json保存23份当前母本文件的LF摘要，最终逐份相符。仍为本地Windows改核心代码、GitHub中转、远程Linux权重/数据/输出。未自动暂存、commit、push、访问远程资产或提交GPU。

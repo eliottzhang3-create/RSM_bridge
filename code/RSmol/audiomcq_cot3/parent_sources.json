@@ -1,0 +1,58 @@
+{
+  "format": "audiomcq_cot3_parent_sources_v1",
+  "policy": "read-only existing references; only prune_map/upstream_manifest are runtime file dependencies",
+  "parents": [
+    {
+      "path": "code/RSmol/samsone_stage1/prune_map.json",
+      "sha256": "da3f79b19aec1dc82b2f4688e9f7da1830c1031f0ff7da63cf97bddfa5eae4a8"
+    },
+    {
+      "path": "code/RSmol/samsone_stage1/upstream_manifest.json",
+      "sha256": "a156f8acbab31d6da621b5c9c986ba24204c0dc716fd5e6e76dd92e0112a9829"
+    },
+    {
+      "path": "code/RSmol/samsone_ac_avqa_data_prepare/text.py",
+      "sha256": "b24ed84c76eea8b6d1dd326ddbebab8759e18b30831d2d02c27628603bedb5b5"
+    },
+    {
+      "path": "code/RSmol/samsone_ac_avqa_data_prepare/schema.py",
+      "sha256": "0f782ab6204c03e0dd38f79e80f0b82198425249959b135beaf34a8e7baf1b35"
+    },
+    {
+      "path": "code/RSmol/samsone_s2_full_finetune/native_preprocessing.py",
+      "sha256": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829"
+    },
+    {
+      "path": "code/RSmol/samsone_s2_full_finetune/native_text.py",
+      "sha256": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0"
+    }
+  ],
+  "official_references": [
+    "https://huggingface.co/Qwen/Qwen3.5-4B",
+    "https://huggingface.co/docs/transformers/v5.3.0/model_doc/qwen3_5",
+    "https://pypi.org/pypi/transformers/5.3.0/json",
+    "https://huggingface.co/datasets/inclusionAI/AudioMCQ/blob/main/README.md"
+  ],
+  "local_qwen_inventory": {
+    "assets": {
+      "config.json": "ddc63e1c717afa86c865bb5e01313d89d72bb53b97ad4a8a03ba8510c0621670",
+      "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+      "model.safetensors.index.json": "cf3f798ee02ba45f9622aa8892a47369ab667d0afbf154ee7c2212de42e6302d",
+      "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715"
+    },
+    "weight_shard_stat": {
+      "model.safetensors-00001-of-00002.safetensors": {
+        "bytes": 5329398688,
+        "mtime_ns": 1796108292508643200
+      },
+      "model.safetensors-00002-of-00002.safetensors": {
+        "bytes": 3990429408,
+        "mtime_ns": 1796108260686992100
+      }
+    },
+    "weight_identity_policy": "size/mtime_ns; weight contents are not hashed by CPU preflight",
+    "architecture": "Qwen3_5ForConditionalGeneration"
+  },
+  "local_qwen_weights_loaded": false
+}

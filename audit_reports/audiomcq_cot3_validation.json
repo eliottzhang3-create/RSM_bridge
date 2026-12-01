@@ -1,0 +1,113 @@
+{
+  "status": "LOCAL_CPU_PASS",
+  "timestamp_utc": "2026-12-01T13:24:33.363059+00:00",
+  "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "tests": 31,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 14.304336000001058,
+  "source_identity": "efcc5c3b214b3ae1ea124da2abe085516f899cc4053d06a1ab01be712701ff17",
+  "output": "test_all_sources_offsets_order_determinism_readonly_reuse (test_audiomcq_cot3.AuditTests.test_all_sources_offsets_order_determinism_readonly_reuse) ... ok\ntest_bad_json_missing_cot_answer_conflict_all_reported_without_publication (test_audiomcq_cot3.AuditTests.test_bad_json_missing_cot_answer_conflict_all_reported_without_publication) ... ok\ntest_exact_duplicates_retained_but_shared_recording_questions_valid (test_audiomcq_cot3.AuditTests.test_exact_duplicates_retained_but_shared_recording_questions_valid) ... ok\ntest_missing_source_no_output_and_changed_seed_refused (test_audiomcq_cot3.AuditTests.test_missing_source_no_output_and_changed_seed_refused) ... ok\ntest_schema_and_json_strictness_preserve_opaque_ids (test_audiomcq_cot3.AuditTests.test_schema_and_json_strictness_preserve_opaque_ids) ... ok\ntest_source_and_artifact_tamper_rejected (test_audiomcq_cot3.AuditTests.test_source_and_artifact_tamper_rejected) ... ok\ntest_stdlib_cpu_cli_runs_without_ml_packages_or_audio (test_audiomcq_cot3.AuditTests.test_stdlib_cpu_cli_runs_without_ml_packages_or_audio) ... ok\ntest_clone_adapts_only_new_env_with_torch_pinned_interface_fixture (test_audiomcq_cot3.BashTests.test_clone_adapts_only_new_env_with_torch_pinned_interface_fixture) ... ok\ntest_clone_existing_cpu_ready_performs_no_install_or_clone (test_audiomcq_cot3.BashTests.test_clone_existing_cpu_ready_performs_no_install_or_clone) ... ok\ntest_clone_protected_source_destination_refused (test_audiomcq_cot3.BashTests.test_clone_protected_source_destination_refused) ... ok\ntest_python310_and_all_bash_syntax (test_audiomcq_cot3.BashTests.test_python310_and_all_bash_syntax) ... ok\ntest_real_bash_entry_arguments_cpu_hidden_gpu_preserved (test_audiomcq_cot3.BashTests.test_real_bash_entry_arguments_cpu_hidden_gpu_preserved) ... ok\ntest_incompatible_import_diagnosed_without_installer (test_audiomcq_cot3.EnvironmentSubmitTests.test_incompatible_import_diagnosed_without_installer) ... ok\ntest_model_inventory_stat_only_and_missing_artifact_distinct (test_audiomcq_cot3.EnvironmentSubmitTests.test_model_inventory_stat_only_and_missing_artifact_distinct) ... ok\ntest_no_vc_when_source_env_failure_or_preflight_only (test_audiomcq_cot3.EnvironmentSubmitTests.test_no_vc_when_source_env_failure_or_preflight_only) ... ok\ntest_one_submission_forwards_selected_environment_path (test_audiomcq_cot3.EnvironmentSubmitTests.test_one_submission_forwards_selected_environment_path) ... ok\ntest_single_gpu_both_queues_and_space_arguments (test_audiomcq_cot3.EnvironmentSubmitTests.test_single_gpu_both_queues_and_space_arguments) ... ok\ntest_bad_environment_before_any_generator_or_pilot_output (test_audiomcq_cot3.PilotTests.test_bad_environment_before_any_generator_or_pilot_output) ... ok\ntest_changed_identity_progress_and_original_metadata_rejected (test_audiomcq_cot3.PilotTests.test_changed_identity_progress_and_original_metadata_rejected) ... ok\ntest_duplicate_and_corrupt_complete_journal_rows_refused (test_audiomcq_cot3.PilotTests.test_duplicate_and_corrupt_complete_journal_rows_refused) ... ok\ntest_invalid_json_repair_raw_attempts_saved (test_audiomcq_cot3.PilotTests.test_invalid_json_repair_raw_attempts_saved) ... ok\ntest_seven_plus_thirteen_resume_partial_tail_backup (test_audiomcq_cot3.PilotTests.test_seven_plus_thirteen_resume_partial_tail_backup) ... ok\ntest_twenty_complete_reuse_never_loads_model_and_long_steps_never_retry (test_audiomcq_cot3.PilotTests.test_twenty_complete_reuse_never_loads_model_and_long_steps_never_retry) ... ok\ntest_validation_failures_still_have_exactly_twenty_rows (test_audiomcq_cot3.PilotTests.test_validation_failures_still_have_exactly_twenty_rows) ... ok\ntest_multi_gpu_or_no_bf16_refused_before_model_loading (test_audiomcq_cot3.RuntimeInterfaceTests.test_multi_gpu_or_no_bf16_refused_before_model_loading) ... ok\ntest_real_wrapper_calls_bf16_sdpa_greedy_non_thinking_cache (test_audiomcq_cot3.RuntimeInterfaceTests.test_real_wrapper_calls_bf16_sdpa_greedy_non_thinking_cache) ... ok\ntest_empty_eos_and_unmapped_even_after_retained_prefix_rejected (test_audiomcq_cot3.TextTests.test_empty_eos_and_unmapped_even_after_retained_prefix_rejected) ... ok\ntest_exact_60_prefix_native_mapping_no_eos_or_header (test_audiomcq_cot3.TextTests.test_exact_60_prefix_native_mapping_no_eos_or_header) ... ok\ntest_native_normalization_parity (test_audiomcq_cot3.TextTests.test_native_normalization_parity) ... ok\ntest_prompt_only_three_fields_no_target_token_instruction (test_audiomcq_cot3.TextTests.test_prompt_only_three_fields_no_target_token_instruction) ... ok\ntest_strict_json_stages_exact_final_suffix_earlier_answer_kept (test_audiomcq_cot3.TextTests.test_strict_json_stages_exact_final_suffix_earlier_answer_kept) ... ok\n\n----------------------------------------------------------------------\nRan 31 tests in 14.213s\n\nOK\n",
+  "test_sources": {
+    "validate_audiomcq_cot3.py": "749d46fc9e4a8a7b68311751dc0b3886887c4d7ad4bb022e9fff7464d87ba9c8",
+    "test_audiomcq_cot3.py": "d93bf5a23821c9f31739a30817441fc6453f7aee31cba6beb4b484c585b95906"
+  },
+  "actual_checks": [
+    "stdlib audit/verify in Python -S without ML libraries",
+    "seven-source synthetic JSONL streaming, offsets, SHA, schema, diagnostics and stable selection",
+    "complete official 49152 base tokenizer and 34111 Samsone map",
+    "normalization parity with existing native preprocessing; exact first-60 body IDs",
+    "production pilot orchestration with injected generations: 20 rows, validation retry, failures, 7+13 resume",
+    "journal corruption/identity/progress/source-metadata checks and completed-run zero generation",
+    "real Bash entrypoints/quoting/CPU CUDA hiding and single-GPU vc command resources",
+    "Python 3.10 AST and five Bash syntax checks"
+  ],
+  "fixture_boundaries": [
+    "Qwen generations and torch/model/CUDA interface are fixtures; no Qwen forward executed",
+    "small model inventory is a filename/stat fixture, not a loadable checkpoint",
+    "conda/python installer/vc are fixtures; no environment cloned or package installed",
+    "seven-source metadata fixture is not the remote AudioMCQ dataset"
+  ],
+  "production_metadata_audit": "NOT_RUN_REMOTE_ASSETS",
+  "production_qwen_gpu": "NOT_RUN",
+  "remote_submissions": 0,
+  "packages_installed": false,
+  "initial_attempts": [
+    {
+      "status": "SANDBOX_PERMISSION_FAILURE",
+      "detail": "WinError 5 inside newly created TemporaryDirectory"
+    },
+    {
+      "status": "TEST_FAILURE",
+      "tests": 30,
+      "failures": 1,
+      "errors": 1,
+      "detail": "Fixed missing zero error counter in report and UTF-8 journal read in test"
+    }
+  ],
+  "previous_runs": [
+    {
+      "status": "LOCAL_CPU_PASS",
+      "timestamp_utc": "2026-12-01T13:21:15.269764+00:00",
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 15.74016699999629,
+      "source_identity": "48b00999c37c49f5cb0f26bf34f94e9d0da0e14d254aeb531311dcee4076f271",
+      "output": "test_all_sources_offsets_order_determinism_readonly_reuse (test_audiomcq_cot3.AuditTests.test_all_sources_offsets_order_determinism_readonly_reuse) ... ok\ntest_bad_json_missing_cot_answer_conflict_all_reported_without_publication (test_audiomcq_cot3.AuditTests.test_bad_json_missing_cot_answer_conflict_all_reported_without_publication) ... ok\ntest_exact_duplicates_retained_but_shared_recording_questions_valid (test_audiomcq_cot3.AuditTests.test_exact_duplicates_retained_but_shared_recording_questions_valid) ... ok\ntest_missing_source_no_output_and_changed_seed_refused (test_audiomcq_cot3.AuditTests.test_missing_source_no_output_and_changed_seed_refused) ... ok\ntest_schema_and_json_strictness_preserve_opaque_ids (test_audiomcq_cot3.AuditTests.test_schema_and_json_strictness_preserve_opaque_ids) ... ok\ntest_source_and_artifact_tamper_rejected (test_audiomcq_cot3.AuditTests.test_source_and_artifact_tamper_rejected) ... ok\ntest_stdlib_cpu_cli_runs_without_ml_packages_or_audio (test_audiomcq_cot3.AuditTests.test_stdlib_cpu_cli_runs_without_ml_packages_or_audio) ... ok\ntest_clone_adapts_only_new_env_with_torch_pinned_interface_fixture (test_audiomcq_cot3.BashTests.test_clone_adapts_only_new_env_with_torch_pinned_interface_fixture) ... ok\ntest_clone_existing_cpu_ready_performs_no_install_or_clone (test_audiomcq_cot3.BashTests.test_clone_existing_cpu_ready_performs_no_install_or_clone) ... ok\ntest_clone_protected_source_destination_refused (test_audiomcq_cot3.BashTests.test_clone_protected_source_destination_refused) ... ok\ntest_python310_and_all_bash_syntax (test_audiomcq_cot3.BashTests.test_python310_and_all_bash_syntax) ... ok\ntest_real_bash_entry_arguments_cpu_hidden_gpu_preserved (test_audiomcq_cot3.BashTests.test_real_bash_entry_arguments_cpu_hidden_gpu_preserved) ... ok\ntest_incompatible_import_diagnosed_without_installer (test_audiomcq_cot3.EnvironmentSubmitTests.test_incompatible_import_diagnosed_without_installer) ... ok\ntest_model_inventory_stat_only_and_missing_artifact_distinct (test_audiomcq_cot3.EnvironmentSubmitTests.test_model_inventory_stat_only_and_missing_artifact_distinct) ... ok\ntest_no_vc_when_source_env_failure_or_preflight_only (test_audiomcq_cot3.EnvironmentSubmitTests.test_no_vc_when_source_env_failure_or_preflight_only) ... ok\ntest_one_submission_forwards_selected_environment_path (test_audiomcq_cot3.EnvironmentSubmitTests.test_one_submission_forwards_selected_environment_path) ... ok\ntest_single_gpu_both_queues_and_space_arguments (test_audiomcq_cot3.EnvironmentSubmitTests.test_single_gpu_both_queues_and_space_arguments) ... ok\ntest_bad_environment_before_any_generator_or_pilot_output (test_audiomcq_cot3.PilotTests.test_bad_environment_before_any_generator_or_pilot_output) ... ok\ntest_changed_identity_progress_and_original_metadata_rejected (test_audiomcq_cot3.PilotTests.test_changed_identity_progress_and_original_metadata_rejected) ... ok\ntest_duplicate_and_corrupt_complete_journal_rows_refused (test_audiomcq_cot3.PilotTests.test_duplicate_and_corrupt_complete_journal_rows_refused) ... ok\ntest_invalid_json_repair_raw_attempts_saved (test_audiomcq_cot3.PilotTests.test_invalid_json_repair_raw_attempts_saved) ... ok\ntest_seven_plus_thirteen_resume_partial_tail_backup (test_audiomcq_cot3.PilotTests.test_seven_plus_thirteen_resume_partial_tail_backup) ... ok\ntest_twenty_complete_reuse_never_loads_model_and_long_steps_never_retry (test_audiomcq_cot3.PilotTests.test_twenty_complete_reuse_never_loads_model_and_long_steps_never_retry) ... ok\ntest_validation_failures_still_have_exactly_twenty_rows (test_audiomcq_cot3.PilotTests.test_validation_failures_still_have_exactly_twenty_rows) ... ok\ntest_multi_gpu_or_no_bf16_refused_before_model_loading (test_audiomcq_cot3.RuntimeInterfaceTests.test_multi_gpu_or_no_bf16_refused_before_model_loading) ... ok\ntest_real_wrapper_calls_bf16_sdpa_greedy_non_thinking_cache (test_audiomcq_cot3.RuntimeInterfaceTests.test_real_wrapper_calls_bf16_sdpa_greedy_non_thinking_cache) ... ok\ntest_empty_eos_and_unmapped_even_after_retained_prefix_rejected (test_audiomcq_cot3.TextTests.test_empty_eos_and_unmapped_even_after_retained_prefix_rejected) ... ok\ntest_exact_60_prefix_native_mapping_no_eos_or_header (test_audiomcq_cot3.TextTests.test_exact_60_prefix_native_mapping_no_eos_or_header) ... ok\ntest_native_normalization_parity (test_audiomcq_cot3.TextTests.test_native_normalization_parity) ... ok\ntest_prompt_only_three_fields_no_target_token_instruction (test_audiomcq_cot3.TextTests.test_prompt_only_three_fields_no_target_token_instruction) ... ok\ntest_strict_json_stages_exact_final_suffix_earlier_answer_kept (test_audiomcq_cot3.TextTests.test_strict_json_stages_exact_final_suffix_earlier_answer_kept) ... ok\n\n----------------------------------------------------------------------\nRan 31 tests in 15.647s\n\nOK\n",
+      "test_sources": {
+        "validate_audiomcq_cot3.py": "749d46fc9e4a8a7b68311751dc0b3886887c4d7ad4bb022e9fff7464d87ba9c8",
+        "test_audiomcq_cot3.py": "4045e7dd792d3348e81c42dbcc7ffcbbcf5de31d02f48a9ed82b0e524e9e96e7"
+      },
+      "actual_checks": [
+        "stdlib audit/verify in Python -S without ML libraries",
+        "seven-source synthetic JSONL streaming, offsets, SHA, schema, diagnostics and stable selection",
+        "complete official 49152 base tokenizer and 34111 Samsone map",
+        "normalization parity with existing native preprocessing; exact first-60 body IDs",
+        "production pilot orchestration with injected generations: 20 rows, validation retry, failures, 7+13 resume",
+        "journal corruption/identity/progress/source-metadata checks and completed-run zero generation",
+        "real Bash entrypoints/quoting/CPU CUDA hiding and single-GPU vc command resources",
+        "Python 3.10 AST and five Bash syntax checks"
+      ],
+      "fixture_boundaries": [
+        "Qwen generations and torch/model/CUDA interface are fixtures; no Qwen forward executed",
+        "small model inventory is a filename/stat fixture, not a loadable checkpoint",
+        "conda/python installer/vc are fixtures; no environment cloned or package installed",
+        "seven-source metadata fixture is not the remote AudioMCQ dataset"
+      ],
+      "production_metadata_audit": "NOT_RUN_REMOTE_ASSETS",
+      "production_qwen_gpu": "NOT_RUN",
+      "remote_submissions": 0,
+      "packages_installed": false,
+      "initial_attempts": [
+        {
+          "status": "SANDBOX_PERMISSION_FAILURE",
+          "detail": "WinError 5 inside newly created TemporaryDirectory"
+        },
+        {
+          "status": "TEST_FAILURE",
+          "tests": 30,
+          "failures": 1,
+          "errors": 1,
+          "detail": "Fixed missing zero error counter in report and UTF-8 journal read in test"
+        }
+      ]
+    }
+  ],
+  "delivery_checks": {
+    "sync_files": 28,
+    "all_paths_exist": true,
+    "none_ignored": true,
+    "existing_tracked_changes": [
+      "RM.md"
+    ],
+    "read_only_parent_sources_unchanged": 6,
+    "rm_history_preserved": true,
+    "git_diff_check": "PASS"
+  }
+}
