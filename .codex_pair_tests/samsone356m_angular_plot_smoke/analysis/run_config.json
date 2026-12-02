@@ -1,0 +1,23 @@
+{
+  "raw_sha256": "96176cee4db9245ac03b89393c68c2805d48b83c63019bfa9780641d71a5f16a",
+  "bootstrap_repeats": 2000,
+  "seed": 1234,
+  "algorithm": "vendored_kneed_0.8.5_numpy_scipy_compat",
+  "kneedle_parameters": {
+    "curve": "convex",
+    "direction": "decreasing",
+    "interp_method": "polynomial",
+    "polynomial_degree": 2,
+    "online": true,
+    "S": 1.0
+  },
+  "implementation": {
+    "metrics.py": "61626414cf180ed0658ea48efc21f3d0d9ddc4b411e54ad0734e3e981f33b767",
+    "knees.py": "9cd2452929db8399ace5fe98d7958873b03c1dd389060c936261b2c2679e3d38",
+    "results.py": "4110ee7c465133eb8c8adcc3a44ca0b86dc9677a1e0680d5b76d18fc43349751",
+    "vendor/__init__.py": "be2eb7cedd0ba3267f14b6f57a0e0292f06c2c608c7180aa4eed61ba53caee6e",
+    "vendor/knee_locator.py": "fdc69ccfc1fad2f40817ecf03255563cf1b3860e69e5151463bc8a558cae1199",
+    "vendor/numpy_compat.py": "4d731117feb8ab2b1b83b88644d124ca3caa561c798b06c5eb0430afa5c4ddfa"
+  },
+  "sha256": "00536229257b67bae5a544fa6d574e71f626bf89d206363610f4c76d5c6d1dfe"
+}

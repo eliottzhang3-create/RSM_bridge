@@ -1,0 +1,12 @@
+{
+  "status": "RAW_COMPLETE",
+  "run_sha256": "5e8618fd8cd28aa7ba17600855e11724fbd438cbc369a1c3ba7a5197c7ffb8cb",
+  "task": "reasonaqa",
+  "n": 24,
+  "files": {
+    "row_map.json": "9d2cf615d1a8b78a2f8475c65cf1450fc0bb187d6a0c16e3760ba1a306c2df99",
+    "decisions.jsonl": "8c1131769e0c8e9af6318cbf146d6841c888d4daef79fe5054a21fb72398afb3",
+    "last_token_states.npz": "c591e16c058b2afe8137cde7bf9042c66c45920644d9ed0e4960cd58b257e6ed"
+  },
+  "sha256": "96176cee4db9245ac03b89393c68c2805d48b83c63019bfa9780641d71a5f16a"
+}

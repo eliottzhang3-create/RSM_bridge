@@ -1,0 +1,290 @@
+[
+  {
+    "index": 0,
+    "key": "SYNTHETIC:0",
+    "group": "audiocaps_mcq",
+    "category": "audiocaps_mcq",
+    "gold_index": 0,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture0"
+  },
+  {
+    "index": 1,
+    "key": "SYNTHETIC:1",
+    "group": "clotho_mcq",
+    "category": "clotho_mcq",
+    "gold_index": 1,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture1"
+  },
+  {
+    "index": 2,
+    "key": "SYNTHETIC:2",
+    "group": "clotho_aqa_yesno",
+    "category": "clotho_aqa_yesno",
+    "gold_index": 0,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture2"
+  },
+  {
+    "index": 3,
+    "key": "SYNTHETIC:3",
+    "group": "audiocaps_mcq",
+    "category": "audiocaps_mcq",
+    "gold_index": 1,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture3"
+  },
+  {
+    "index": 4,
+    "key": "SYNTHETIC:4",
+    "group": "clotho_mcq",
+    "category": "clotho_mcq",
+    "gold_index": 0,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture4"
+  },
+  {
+    "index": 5,
+    "key": "SYNTHETIC:5",
+    "group": "clotho_aqa_yesno",
+    "category": "clotho_aqa_yesno",
+    "gold_index": 1,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture5"
+  },
+  {
+    "index": 6,
+    "key": "SYNTHETIC:6",
+    "group": "audiocaps_mcq",
+    "category": "audiocaps_mcq",
+    "gold_index": 0,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture6"
+  },
+  {
+    "index": 7,
+    "key": "SYNTHETIC:7",
+    "group": "clotho_mcq",
+    "category": "clotho_mcq",
+    "gold_index": 1,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture7"
+  },
+  {
+    "index": 8,
+    "key": "SYNTHETIC:8",
+    "group": "clotho_aqa_yesno",
+    "category": "clotho_aqa_yesno",
+    "gold_index": 0,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture8"
+  },
+  {
+    "index": 9,
+    "key": "SYNTHETIC:9",
+    "group": "audiocaps_mcq",
+    "category": "audiocaps_mcq",
+    "gold_index": 1,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture9"
+  },
+  {
+    "index": 10,
+    "key": "SYNTHETIC:10",
+    "group": "clotho_mcq",
+    "category": "clotho_mcq",
+    "gold_index": 0,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture10"
+  },
+  {
+    "index": 11,
+    "key": "SYNTHETIC:11",
+    "group": "clotho_aqa_yesno",
+    "category": "clotho_aqa_yesno",
+    "gold_index": 1,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture11"
+  },
+  {
+    "index": 12,
+    "key": "SYNTHETIC:12",
+    "group": "audiocaps_mcq",
+    "category": "audiocaps_mcq",
+    "gold_index": 0,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture12"
+  },
+  {
+    "index": 13,
+    "key": "SYNTHETIC:13",
+    "group": "clotho_mcq",
+    "category": "clotho_mcq",
+    "gold_index": 1,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture13"
+  },
+  {
+    "index": 14,
+    "key": "SYNTHETIC:14",
+    "group": "clotho_aqa_yesno",
+    "category": "clotho_aqa_yesno",
+    "gold_index": 0,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture14"
+  },
+  {
+    "index": 15,
+    "key": "SYNTHETIC:15",
+    "group": "audiocaps_mcq",
+    "category": "audiocaps_mcq",
+    "gold_index": 1,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture15"
+  },
+  {
+    "index": 16,
+    "key": "SYNTHETIC:16",
+    "group": "clotho_mcq",
+    "category": "clotho_mcq",
+    "gold_index": 0,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture16"
+  },
+  {
+    "index": 17,
+    "key": "SYNTHETIC:17",
+    "group": "clotho_aqa_yesno",
+    "category": "clotho_aqa_yesno",
+    "gold_index": 1,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture17"
+  },
+  {
+    "index": 18,
+    "key": "SYNTHETIC:18",
+    "group": "audiocaps_mcq",
+    "category": "audiocaps_mcq",
+    "gold_index": 0,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture18"
+  },
+  {
+    "index": 19,
+    "key": "SYNTHETIC:19",
+    "group": "clotho_mcq",
+    "category": "clotho_mcq",
+    "gold_index": 1,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture19"
+  },
+  {
+    "index": 20,
+    "key": "SYNTHETIC:20",
+    "group": "clotho_aqa_yesno",
+    "category": "clotho_aqa_yesno",
+    "gold_index": 0,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture20"
+  },
+  {
+    "index": 21,
+    "key": "SYNTHETIC:21",
+    "group": "audiocaps_mcq",
+    "category": "audiocaps_mcq",
+    "gold_index": 1,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture21"
+  },
+  {
+    "index": 22,
+    "key": "SYNTHETIC:22",
+    "group": "clotho_mcq",
+    "category": "clotho_mcq",
+    "gold_index": 0,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture22"
+  },
+  {
+    "index": 23,
+    "key": "SYNTHETIC:23",
+    "group": "clotho_aqa_yesno",
+    "category": "clotho_aqa_yesno",
+    "gold_index": 1,
+    "choice_valid_mask": [
+      true,
+      true
+    ],
+    "record_sha256": "fixture23"
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "status": "PASS_SYNTHETIC_VISUAL_QA",
+  "bootstrap_repeats": 2000,
+  "plots": {
+    "status": "PASS",
+    "files": [
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\adjacent_all.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\adjacent_all.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\adjacent_groups.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\adjacent_groups.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\span_curves.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\span_curves.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\boundary_distance_matrix.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\boundary_distance_matrix.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\kneedle_diagnostics.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\kneedle_diagnostics.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\bootstrap_boundaries.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\bootstrap_boundaries.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\norm_and_relative_update.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\norm_and_relative_update.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\correct_incorrect_secondary.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\correct_incorrect_secondary.svg"
+    ],
+    "interpretation": "Knees are exploratory stage-boundary candidates, not verified fusion boundaries or optimal recurrent cores."
+  },
+  "contact_sheet": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\contact_sheet.png",
+  "visually_checked": true,
+  "source_sha256": "599646f463045e1a0875a6c76ccaec7915e5be1176781cb47e7c13e80cf467a4"
+}

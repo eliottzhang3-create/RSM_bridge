@@ -1,0 +1,26 @@
+{
+  "status": "PASS_LOCAL_STATIC_AND_PRESERVATION",
+  "protected_parent_files": 142,
+  "changed_parent_files": [],
+  "byte_identical_to_successful356m_tracing": [
+    "model.py",
+    "device.py",
+    "assets/smollm2-360m/config.json",
+    "assets/smollm2-360m/tokenizer.json",
+    "assets/smollm2-360m/tokenizer_config.json",
+    "upstream_assets.json"
+  ],
+  "python310_syntax_files": 24,
+  "bash_scripts": 2,
+  "readme_bash_blocks": 3,
+  "sync_files": 192,
+  "sync_missing": [],
+  "sync_ignored": [],
+  "trailing_whitespace": [],
+  "rm_history": {
+    "prior_sha256": "26ed5c946199e205bd9fd1ca84c6eed7796d6d92441db2bb0fd1b0fa6d7fd1db",
+    "preserved_sha256": "26ed5c946199e205bd9fd1ca84c6eed7796d6d92441db2bb0fd1b0fa6d7fd1db",
+    "prefix_bytes": 5051,
+    "all_prior_bytes_preserved": true
+  }
+}

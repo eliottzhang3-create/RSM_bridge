@@ -1,0 +1,21 @@
+{
+  "package": "kneed",
+  "version": "0.8.5",
+  "license": "BSD-3-Clause",
+  "files": [
+    {
+      "url": "https://raw.githubusercontent.com/arvkevi/kneed/v0.8.5/kneed/knee_locator.py",
+      "path": "knee_locator.py",
+      "upstream_sha256": "f8044b3a4aa4aa64626b3d68a73787cadda85c4e214505e76235abc222179d80",
+      "adapted_sha256": "fdc69ccfc1fad2f40817ecf03255563cf1b3860e69e5151463bc8a558cae1199",
+      "change": "replace only SciPy imports with restricted NumPy-compatible interpolation/extrema"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/arvkevi/kneed/v0.8.5/LICENSE",
+      "path": "LICENSE.kneed",
+      "upstream_sha256": "262b008491cfbdd69f323a2d1e712344665c63b741c54f8adc496e01fc502b78",
+      "adapted_sha256": "262b008491cfbdd69f323a2d1e712344665c63b741c54f8adc496e01fc502b78",
+      "change": "unchanged"
+    }
+  ]
+}

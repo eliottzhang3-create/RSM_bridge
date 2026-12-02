@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "schema": "samsone356m_last_token_angular_native_bf16_v1",
+  "task": "reasonaqa",
+  "n": 24,
+  "baseline_correct": 12,
+  "baseline_accuracy": 0.5,
+  "forward": "full32_clean_native_BF16_no_generation",
+  "raw_sha256": "96176cee4db9245ac03b89393c68c2805d48b83c63019bfa9780641d71a5f16a",
+  "analysis_sha256": "00536229257b67bae5a544fa6d574e71f626bf89d206363610f4c76d5c6d1dfe",
+  "bootstrap_repeats": 2000,
+  "bootstrap_seed": 1234,
+  "kneedle_source": {
+    "package": "kneed",
+    "version": "0.8.5",
+    "license": "BSD-3-Clause",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/arvkevi/kneed/v0.8.5/kneed/knee_locator.py",
+        "path": "knee_locator.py",
+        "upstream_sha256": "f8044b3a4aa4aa64626b3d68a73787cadda85c4e214505e76235abc222179d80",
+        "adapted_sha256": "fdc69ccfc1fad2f40817ecf03255563cf1b3860e69e5151463bc8a558cae1199",
+        "change": "replace only SciPy imports with restricted NumPy-compatible interpolation/extrema"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/arvkevi/kneed/v0.8.5/LICENSE",
+        "path": "LICENSE.kneed",
+        "upstream_sha256": "262b008491cfbdd69f323a2d1e712344665c63b741c54f8adc496e01fc502b78",
+        "adapted_sha256": "262b008491cfbdd69f323a2d1e712344665c63b741c54f8adc496e01fc502b78",
+        "change": "unchanged"
+      }
+    ]
+  },
+  "skipped_groups": [],
+  "plots": {
+    "status": "PASS",
+    "files": [
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\adjacent_all.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\adjacent_all.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\adjacent_groups.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\adjacent_groups.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\span_curves.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\span_curves.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\boundary_distance_matrix.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\boundary_distance_matrix.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\kneedle_diagnostics.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\kneedle_diagnostics.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\bootstrap_boundaries.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\bootstrap_boundaries.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\norm_and_relative_update.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\norm_and_relative_update.svg",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\correct_incorrect_secondary.png",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.codex_pair_tests\\samsone356m_angular_plot_smoke\\analysis\\plots\\correct_incorrect_secondary.svg"
+    ],
+    "interpretation": "Knees are exploratory stage-boundary candidates, not verified fusion boundaries or optimal recurrent cores."
+  },
+  "boundary_interpretation": "exploratory_representation_update_candidates_not_confirmed_fusion_or_optimal_loop",
+  "primary_ranges": {
+    "status": "CANDIDATE",
+    "encoder": [
+      1,
+      13
+    ],
+    "encoder_end": 13,
+    "decoder_length": 9,
+    "decoder": [
+      24,
+      32
+    ],
+    "core": [
+      14,
+      23
+    ],
+    "core_length": 10,
+    "interpretation": "representation_update_stage_candidate;not_optimal_loop_or_audio_fusion_proof"
+  },
+  "boundary_valid_fraction": 1.0
+}

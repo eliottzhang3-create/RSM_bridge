@@ -1,0 +1,85 @@
+{
+  "validation_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 10,
+      "skipped": 0,
+      "seconds": 17.25848599999881,
+      "scope": [
+        "test_samsone356m_angular.NumericTests",
+        "test_samsone356m_angular.NativeCaptureTests",
+        "test_samsone356m_angular.InputsTests",
+        "test_samsone356m_angular.InfrastructureTests.test_preview_resource_source_and_quoted_paths_no_assets",
+        "test_samsone356m_angular.InfrastructureTests.test_submit_preflight_failure_and_preflight_only_never_vc"
+      ],
+      "failures": [],
+      "changed_parent_sources": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 20,
+      "skipped": 0,
+      "seconds": 207.86274859999685,
+      "scope": [
+        "test_samsone356m_angular"
+      ],
+      "failures": [],
+      "changed_parent_sources": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 20,
+    "skipped": 0,
+    "seconds": 207.86274859999685,
+    "scope": [
+      "test_samsone356m_angular"
+    ],
+    "failures": [],
+    "changed_parent_sources": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0",
+    "matplotlib": "3.11.2"
+  },
+  "syntax_python310_files": 20,
+  "parent_sources_verified": 142,
+  "tested_source_identity": {
+    "code/RSmol/samsone356m_angular/arguments.py": "4c90fa3979074fc892cdb3fe002c3317c1867b2c4d1b28f75152405f1a334797",
+    "code/RSmol/samsone356m_angular/config.py": "93faa3c2ba2d1960c229b8126ed95b6769c138d374d221ce2ead45364d99eca5",
+    "code/RSmol/samsone356m_angular/device.py": "b9b8b4af05cd2169c8f9e8ed14fb018e481ea09af011eac7c8a60bedecb1cbee",
+    "code/RSmol/samsone356m_angular/evaluate.py": "67a08f235b068e5fc5950ae03740aee817188ff4c6477dd13abfd361a7f47e2b",
+    "code/RSmol/samsone356m_angular/inputs.py": "4e0e98ea9d931069a04128600277d3b566814e3dd9190e037f9bb261f1e12bc3",
+    "code/RSmol/samsone356m_angular/knees.py": "9cd2452929db8399ace5fe98d7958873b03c1dd389060c936261b2c2679e3d38",
+    "code/RSmol/samsone356m_angular/metrics.py": "61626414cf180ed0658ea48efc21f3d0d9ddc4b411e54ad0734e3e981f33b767",
+    "code/RSmol/samsone356m_angular/model.py": "45c80ec61707e34904634faed249656a43f55b8a659710fbba1226a7880b8bf5",
+    "code/RSmol/samsone356m_angular/native_config.py": "3ae03d9280f17ee807c75678411ebde0d356fd91042da0733f4af86a53e37c5f",
+    "code/RSmol/samsone356m_angular/native_inputs.py": "9f75f91106301705f24fdf23fe95dffeb823654c7705a1d720fdab636f40a78c",
+    "code/RSmol/samsone356m_angular/plot.py": "91eabc7d55307960b753672a0ccd614eeeba65e3ad7912817579b118fe016b80",
+    "code/RSmol/samsone356m_angular/results.py": "4110ee7c465133eb8c8adcc3a44ca0b86dc9677a1e0680d5b76d18fc43349751",
+    "code/RSmol/samsone356m_angular/runtime.py": "66ec9546396b0a1067cb44dcd0be821110c13338b926293d0f336a033662fac0",
+    "code/RSmol/samsone356m_angular/storage.py": "aa3f8a24204954edfc89c991ed0d867db7e4e107befd5084d83c38c989ef96b5",
+    "code/RSmol/samsone356m_angular/submit.py": "249e80a850df02289277e3aa9664234d2fd021bb496c6f314399e2e7a2c074e0",
+    "code/RSmol/samsone356m_angular/worker.py": "6a747691cdcd0cb65ed24c0e4b4a4fadcdea36c1c34e18e8a43aec4af5f8e5cf",
+    "code/RSmol/samsone356m_angular/__init__.py": "6777cc98329439cca05c5c1df8fb38314db6f559d91f3130c6076b9317aac9c8",
+    "tests/test_samsone356m_angular.py": "72ed5e3c6d5a5ae7517af03646358bcdbfd03fb0e0629fac36c480b8aa077de1",
+    "tests/samsone356m_angular_cpu_worker.py": "685ff345f2eb3002b19169d46bea286a275434cfe2fe31a2eb9c95cbca18bff8",
+    "tests/validate_samsone356m_angular.py": "b54e3ebf136ec7fed517a978a4606677287d601d1161499155afa1e7d2b416d5"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_LOADED",
+  "cuda": "NOT_RUN",
+  "vc": "INTERFACE_FIXTURE_ONLY",
+  "fixtures": "Real CPU BF16 small32-layer Llama eager/SDPA, native public AudioLM prefix with explicit tiny features/encoder/tokenizer fixtures, raw33 boundaries and final norm/logits/parameter preservation. Real960-wide 15:5 GQA short2-layer capture and original production32x960 config on meta. Full official360M tokenizer, complete BPE/config rejection, full5000 native manifest checks. Four fresh CPU Gloo processes execute production angular worker for synthetic5000 questions twice, with explicit model/CUDA properties; separate13+7 interruption/resume. No production checkpoint/CUDA.",
+  "test_only_audio_extension_adapter": true,
+  "incremental_plot_check": {
+    "status": "PASS_SYNTHETIC_VISUAL_QA",
+    "bootstrap_repeats": 2000,
+    "plots": 16,
+    "plot_sha256": "599646f463045e1a0875a6c76ccaec7915e5be1176781cb47e7c13e80cf467a4",
+    "contact_sheet_visually_checked": true
+  }
+}

@@ -1,3 +1,21 @@
+## 2026-12-02：交付Samsone356M ReasonAQA5000 angular实验（4×3090）
+
+按用户批准计划从samsone_angular复制隔离新增code/RSmol/samsone356m_angular/及run_samsone356m_angular_reasonaqa5000_4gpu_3090.sh。仅ReasonAQA固定原5000题全部，无答对/静音筛选、无训练/删层/循环/自由生成。原134M angular、356M tracing及共享路线142份母本LF摘要保持。仍本地Windows改核心代码、GitHub中转，生产权重/数据/输出在远程Linux；未自动暂存/commit/push、访问远程生产资产或提交GPU。
+
+model.py、device.py、完整官方360M配置/分词资产及upstream_assets共6项与已成功356M四卡tracing逐字节相同。默认models/Samsone/samsone_356m_model_bf16.ckpt，strict完整恢复Whisper/projector/学习SEP/32层960维/MLP2560/15:5 GQA/RoPE100000/原eps及tied embedding-head/34111词表。CPU加载逐tensor核对后BF16驻留/前向，batch1/eval/inference_mode/noAMP/TF32off/seed1234。原SoundFile各声道16k后mono、首30秒或补480000、50audio两SEP动态文本、原生规范化精确answer cue，无题面EOT/固定256/PAD17；完整词表FP32 logsoftmax/FP64 exp决策只作答对错辅助分组。
+
+默认只读复用data/samsone356m_tracing_reasonaqa_native_bf16_32layers_4gpu3090_v1/manifest.json完整5000池。若默认缺失，隔离CPU准备器从原data/reasonaqa/mizar_tracing_pool5000_letters_eot_v1/manifest.json生成同一native完整清单，使用原tracing资产路径保持tokenizer_path身份，后续tracing可复用；不要求先运行GPU tracing。自定义缺失源明确拒绝，不换源。已有清单不重写，angular另存独立manifest；全量重核完整BPE/配置/prompt及candidate IDs、音频SHA与原序，不读取selection.json或采用入选500。
+
+采集每题末有效输入token的h0..h32共33个原始边界；h0实际L1输入，hb原始Lb输出，h32与final norm实际输入逐值核对。各rank首题capture前后完整logits、cache/no-cache prefill、重复状态及首尾controls；正式每题一次clean LM前向。每题原始BF16原子缓存，合并精确转FP32（5000×33×960未压缩约604MiB）；CPU FP64逐题acos(clipped cosine)/pi后等题权mean，零范数/非finite拒绝。完整33×33距离矩阵、32相邻更新、span1..16曲线、norm及相对更新。原kneed0.8.5 BSD3及受限NumPy兼容层保持，二次/convex/decreasing/S1/online，前向32点和反向A32..A(e+1)，core为L(e+1)..L(32-d)，保留None/端点/空core/形状警告；敏感性及2000次整题bootstrap含失败比例/条件分位数保持，不冒充机制或最优循环区间。
+
+资源pdgpu-3090/4GPU/32CPU/128G/1node、原镜像和mellow_c8204d8；torchrun4、导入Torch前四卡绑定、UUID/collective/分片/合并均按四份，每卡1250题。输出samsone356m_angular_reasonaqa5000_native_bf16_4gpu3090_v1，独立schema/身份/日志；逐题sealed journal/fsync、partial尾行备份、坏完整行/缓存/错分片/重复/进度/身份拒绝，同参数原目录补缺恢复，raw_complete后跳过提取。独立analyze/plot可仅用合并结果在CPU重算，无权重/音频/GPU依赖；更改bootstrap自动隔离统计子目录。
+
+本实验本地完整CPU20/20通过、0skip，约208秒：真实小32层BF16 Llama eager/SDPA与原生prefix、33状态/final norm/完整logits/cache/重复/Parameter保持及异常hooks清理；960维15:5短两层实际capture、原完整32×960生产配置meta库存；完整官方360M分词、错135配置/同shape错计算/同词表错BPE拒绝；完整5000 native重核、缺默认源CPU准备/自定义缺失拒绝。四个全新CPU Gloo进程运行生产worker合成5000题完整提取、再跑不新增采集、完整原序合并/分组/CPU重放，另13题中断后只补7题；partial/坏行/缓存/进度/身份和不属于本输出拒绝、真实Bash入口及空格参数通过。模型/CUDA属性和小音频features/encoder/tokenizer为明确夹具，不登记生产权重或3090 PASS。
+
+另用合成24题默认2000次bootstrap，八类共16份真实PNG/SVG导出并检查联系图；末端图轴明确L32，矩阵刻度无重叠。报告audit_reports/samsone356m_angular_validation.json、samsone356m_angular_plot_validation.json与samsone356m_angular_preservation.json。24份Python3.10语法、2个Bash入口及README3块Bash、192项同步文件存在/Git未忽略/空白检查通过。沙箱阻止PIL读取和Bash信号管道后获准沙箱外离线验收，无安装联网。RM仅前插，下面历史完整字节保留并核验SHA。
+
+本地git add --pathspec-from-file=code/RSmol/samsone356m_angular/sync_files.txt，审阅后自行commit/push。远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM中git pull --ff-only，再bash code/RSmol/run_samsone356m_angular_reasonaqa5000_4gpu_3090.sh。支持--check-args无资产预览及--preflight-only CPU准备不提交；常规入口先CPU检查再单次vc。提交不代表实验完成，真实checkpoint/CUDA/显存吞吐和实测曲线以远程完整5000覆盖及analysis_report为准。
+
 ## 2026-12-02：交付原发布Samsone356M的MMAU／MMAR FP32完整评测
 
 按用户批准计划新增独立code/RSmol/samsone356m_eval/和run_samsone356m_eval_3090.sh，默认models/Samsone/samsone_356m_model_bf16.ckpt，MMAU1000/MMAR1000两项，mmau/mmar单项或all。模型构造model.py与已跑通samsone356m_tracing/model.py逐字节相同，官方360M配置/完整tokenizer复制随新包交付并逐字节相同，upstream_assets保留来源与摘要；无基础360M权重下载。原134M训练/完整eval/已成功356M四卡tracing保持不改。
