@@ -1,3 +1,25 @@
+## 2026-12-02：交付原发布Samsone356M的MMAU／MMAR FP32完整评测
+
+按用户批准计划新增独立code/RSmol/samsone356m_eval/和run_samsone356m_eval_3090.sh，默认models/Samsone/samsone_356m_model_bf16.ckpt，MMAU1000/MMAR1000两项，mmau/mmar单项或all。模型构造model.py与已跑通samsone356m_tracing/model.py逐字节相同，官方360M配置/完整tokenizer复制随新包交付并逐字节相同，upstream_assets保留来源与摘要；无基础360M权重下载。原134M训练/完整eval/已成功356M四卡tracing保持不改。
+
+完整32层SmolLM2-360M，hidden960/MLP2560/15:5 GQA，原RoPE100000/epsilon/tied embedding-head/34111裁剪词表；Whisper-tiny/pooler、384→960→960 projector、学习SEP完整strict恢复。核对配置全部计算字段、完整BPE/normalizer/pre-tokenizer/49152词表及特殊ID/34111映射、全部tensor keys/shape/浮点dtype/finite/三绑定别名及加载逐值相同。checkpoint虽名BF16，完整参数逐值转FP32驻留及前向，batch1/eval/inference_mode/noAMP/TF32off/seed1234，不恢复optimizer或训练状态。
+
+沿用原完整eval的samsone_eval.data/scoring/storage，协议仅model从Samsone134M变Samsone356M。SoundFile FP32→各声道16k→mono/首30秒或补480000→Whisper50audio＋两SEP；原题目原序选项经原生规范化后精确answer cue，无题面EOT/prompt256/PAD17。原公开Samsone356M→AudioLM→HF generate greedy/单beam/原生KV/max100新tokens/首EOS0/原decode skip_special_tokens及strip，生成原文交原官方evaluation.py，不抽取字母/替换正文/额外清洗。MMAU原parquet物理1000序/官方ID/WAV优先bytes回退，MMAR metadata原1000序/空槽，空答保留完整分母；错误停并续跑，不筛tracing子集、不跳题补抽。
+
+将原134M只读生成观察复制隔离为32层版本，逐forward检查完整32层/FP32 logits/32等长KV/finite，每题正常一次音频编码。首题真实native音频prefix执行prefill＋两步增量，对照同权重原生LlamaModel完整无cache重算，logits atol/rtol1e-4与argmax相同才继续；探针EOS后续写仅验证缓存，不改变正式EOS停止。首题观察/无观察公开调用token IDs/text/prompt IDs/prefix完全一致；不修改模型结构、Parameter或physical layer_idx。
+
+提交前及GPU节点只读核对原成功samsone134m_eval_fp32_v1/float32/{mmau,mmar}下run_config/input_catalog/evaluation_report：原PASS/1000/FP32协议、metadata/scorer SHA和逐题ID/顺序/问题选项/prompt/实际音频内容。跨模型明确允许checkpoint/模型配置不同，不要求356M checkpoint等于134M或prefix数值相同；原checkpoint SHA仅记录。356M自己的checkpoint/配置与输出身份完整绑定。缺失或不一致具体报文件/字段/题号，支持reference-root，不跳过比较或改写旧结果。
+
+每项pdgpu-3090/1GPU/8CPU/32G/1node、原镜像和mellow_c8204d8；all先CPU完整模型预检一次，再逐任务输入比较/独立vc提交，单任务失败不阻断另一项，CPU失败零提交。支持check-args无资产无Torch、preflight-only无GPU、模型配置/数据/scorer/参考/输出路径覆盖。新根samsone356m_eval_fp32_v1/float32/{mmau,mmar}，log/samsone356m_eval独立；原run_config/input_catalog/raw/progress/predictions/official_evaluation/evaluation_report保存，fsync/锁/partial备份/完整坏行身份进度冲突拒绝/同命令补缺续跑/完成1000仅重评分保持。
+
+最终完整本地CPU43/43通过、0skip，约134秒：新356M适配14＋原stage1/full eval29。真实FP32小32层Llama eager/SDPA、3/17/55prefix各六步cache对完整重算、原公开EOS/100token/无EOT/观察一致/Parameter值与层编号保持/hooks清理，真实960宽15:5 GQA/projector短序列缓存对照；正式32×960/MLP2560配置meta库存、完整官方360M分词及同shape错计算/BPE变更拒绝；真实完整小32层BF16 checkpoint序列化到FP32逐值strict加载及缺失/shape/nan/dtype/alias/额外state拒绝通过。
+
+两项各完整1000合成cohort实际原官方scorer，原序/MMAR空槽/250空答仍完整分母、完整重跑零生成、两项各13+987恢复/partial备份、原音频差异拒绝；跨模型不同checkpoint通过，错protocol/metadata/scorer/题面顺序/音频/缺参考拒绝，模型CPU一次/失败零vc/单vc失败继续/CPU-only不vc及真实Bash入口/help/空格引用通过。小encoder/features/model tokenizer、合成1000题及模型准入为明确夹具，meta库存不分配生产权重；原stage1另测真实音频/完整分词，不登记生产checkpoint/CUDA PASS。
+
+首轮43项仅一个提交编排测试comparison模拟未设返回值导致MagicMock无法JSON序列化；补齐测试返回值后完整复验43项通过，生产代码未为失败修改，audit_reports/samsone356m_eval_validation.json保留历史。10份Python3.10语法、两个Bash入口和README三块Bash命令、117项同步文件存在/Git未忽略/空白、新进程两项预览无Torch检查通过。69份旧tracing/原stage1/eval运行文件LF摘要保持，model.py及360M配置分词资产与已跑通tracing逐字节相同。沙箱拒读SoundFile及Bash信号管道后获准沙箱外离线验收，无安装/联网。
+
+本地Windows改核心代码、GitHub中转、远程Linux权重数据结果；未自动暂存/commit/push、读取远程生产checkpoint/音频或提交GPU。README和sync_files给同步及两个提交命令，用户同步后在远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM执行bash code/RSmol/run_samsone356m_eval_3090.sh mmau及同入口mmar，也可all。生产FP32/CUDA/3090/真实分数仍由远程预检和作业内确认。RM仅前插，下方旧全部字节保留并核验SHA。
+
 ## 2026-12-02：Samsone-356M 三项 tracing 改为每任务4×3090
 
 按用户要求直接修改现有隔离samsone356m_tracing路线，三个入口改名为run_samsone356m_{mmar_tracing,mmau_tracing,reasonaqa_tracing500}_4gpu_3090.sh，移除原三个356M的8gpu入口；134M原8gpu入口保持。单项资源现为pdgpu-3090/4GPU/32CPU/128G/1node，原镜像和mellow_c8204d8不变。config.WORLD=4统一用于torchrun四进程、导入Torch前GPU绑定、四UUID一致性检查、collective收集、screening及selected分片和最终合并；不是仅修改vc的GPU数。MMAR/MMAU各rank250题、Reason原5000池各1250题，入选500各rank125题；样本选择仍按同seed1234全局顺序，不因rank数改变选择口径。

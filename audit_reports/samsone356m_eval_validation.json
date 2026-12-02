@@ -1,0 +1,61 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 43,
+      "skipped": 0,
+      "seconds": 127.52348609999899,
+      "scope": "full_with_original29",
+      "failures": [
+        {
+          "test": "test_cpu_once_failure_zero_vc_and_independent_task_failure (test_samsone356m_eval.EntryTests.test_cpu_once_failure_zero_vc_and_independent_task_failure)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_eval.py\", line 281, in test_cpu_once_failure_zero_vc_and_independent_task_failure\n    status=submit.main(['all','--report',str(Path(temp)/'report.json'),*(['--preflight-only'] if scenario=='cpu_only' else [])])\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_eval\\submit.py\", line 94, in main\n    common.write_json(path, report)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\common.py\", line 38, in write_json\n    json.dump(value, stream, ensure_ascii=False, indent=2, allow_nan=False)\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\json\\__init__.py\", line 179, in dump\n    for chunk in iterable:\n                 ^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\json\\encoder.py\", line 433, in _iterencode\n    yield from _iterencode_dict(o, _current_indent_level)\n  File \"C:\\Program Files\\Python313\\Lib\\json\\encoder.py\", line 407, in _iterencode_dict\n    yield from chunks\n  File \"C:\\Program Files\\Python313\\Lib\\json\\encoder.py\", line 326, in _iterencode_list\n    yield from chunks\n  File \"C:\\Program Files\\Python313\\Lib\\json\\encoder.py\", line 407, in _iterencode_dict\n    yield from chunks\n  File \"C:\\Program Files\\Python313\\Lib\\json\\encoder.py\", line 440, in _iterencode\n    o = _default(o)\n  File \"C:\\Program Files\\Python313\\Lib\\json\\encoder.py\", line 180, in default\n    raise TypeError(f'Object of type {o.__class__.__name__} '\n                    f'is not JSON serializable')\nTypeError: Object of type MagicMock is not JSON serializable\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 43,
+      "skipped": 0,
+      "seconds": 134.1348732999977,
+      "scope": "full_with_original29",
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 43,
+    "skipped": 0,
+    "seconds": 134.1348732999977,
+    "scope": "full_with_original29",
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "fixtures": "Real FP32 width16 native32 Llama/projector/KV generation, original public API, real audio decode and full checkpoint serialization. Tiny encoder/features/model tokenizer; full1000 metadata/model admission are explicit fixtures. Original official scoring subprocesses execute unchanged.",
+  "test_only_audio_extension_adapter": true,
+  "syntax_python310_files": 10,
+  "rm_preservation": {
+    "old_bytes": 857171,
+    "old_sha256": "23d1ebb1f5d77ffd9d2b8b24d39de18df8ac1b3550779e323eb83e0beb93f0af",
+    "old_bytes_preserved": true
+  },
+  "final_delivery_checks": {
+    "syntax_python310_files": 10,
+    "bash_entrypoints": 2,
+    "readme_bash_blocks": 3,
+    "sync_files_all_exist_not_ignored": 117,
+    "parent_LF_sha256_unchanged": 69,
+    "model_and_360m_assets_byte_equal_to_tracing": true,
+    "fresh_process_asset_free_two_jobs_no_torch": true,
+    "trailing_whitespace": false
+  }
+}
