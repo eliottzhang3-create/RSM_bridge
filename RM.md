@@ -1,3 +1,15 @@
+## 2026-12-02：新增独立AudioMCQ全量4×4090版本，原8×3090保持
+
+按用户要求从当前全量实现复制隔离为code/RSmol/audiomcq_cot3_full_4x4090/，新增run_audiomcq_cot3_full_4x4090.sh；pdgpu-4090/4GPU/32CPU/128G/1node、原容器和audiomcq_qwen35_pilot。独立模块/format/source身份/日志与输出根audiomcq_cot3_full_4x4090_v1，WORLD=4，eligible_index%4分片、四个worker/rank00..03、四卡startup协调和合并/恢复/repair全部按四份工作；不仅修改调度-g。使用新run目录，八卡未完成batch不能当作四卡恢复数据。原8卡3090包和外层入口15个文件与本次修改前字节SHA完全相同，其它训练/评测不变。
+
+每卡batch8（合计最多32条）、BF16/SDPA/eval/greedy/单beam/cache/关闭thinking/seed1234/TF32off；原问题、原序选项、完整unstructured_cot三字段输入和prompt保持，只有最后一句得出答案的话移除、更早答案相关信息允许保留。removed_final_sentence仅字符串参考，不做原文/标点或步骤文字匹配。输入4096/输出1024 Qwen tokens、每条最多2次内容尝试、Samsone native规范化及34111映射后各步前60正文IDs保持；超长直接截断不请求改写，OOM拆4→2→1。四卡保留原子batch/fsync恢复、FAILED隔离/新目录只补失败、原成功记录逐行字节复用、原顺序唯一覆盖/200条review、raw_catalog及repair祖先摘要验证；未读音频、未生成训练序列。
+
+离线CPU验收61/61、0skip，原单卡35项+四卡26项：正式本地Qwen tokenizer/chat模板与完整Samsone tokenizer/native映射、35条四份9/9/9/8分片及完整合并、245条过滤与固定200review、168条数据中rank1首8条落盘中断后只补34条、失败重试/隔离与only-failed补跑原成功字节保持、OOM拆batch不占内容次数、逐条EOS/PAD、日志/源/身份/原始回复及祖先漂移拒绝、四GPU UUID映射/单卡隔离、worker失败终止同伴、八可见GPU及八rank配置拒绝通过。真实Bash新外入口/CPU隐藏CUDA/launch保留、空格参数、无site-packages预览、Python3.10 AST和脚本/README语法通过。Qwen/CUDA/vc/conda为明确接口夹具；没有安装依赖、提交远程GPU或声称真实4090显存吞吐通过。
+
+README给四卡提交、CPU预检/合并/验证/恢复和repair命令。parent_sources保存当前八卡母本代码LF摘要、15份共享原生/pilot依赖引用及原八卡15文件字节基线。sync_files.txt列41项本版本及必要共享依赖/测试/报告，不含权重、数据、环境或删除八卡入口。报告audit_reports/audiomcq_cot3_full_4x4090_validation.json与rm_preservation.json；RM仅前插，下面全部旧历史字节保留SHA核验。未实际git stage/commit/push。
+
+用户本地git add --pathspec-from-file=code/RSmol/audiomcq_cot3_full_4x4090/sync_files.txt，审阅后commit/push；远程RSLAM git pull --ff-only，export AUDIOMCQ_COT3_ENV=audiomcq_qwen35_pilot，bash code/RSmol/run_audiomcq_cot3_full_4x4090.sh --run-dir /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/audiomcq_cot3_full_4x4090_v1/run_001。内部CPU准备成功后单次提交四卡；原run_001不存在时用于首次运行，断点恢复使用相同目录和参数。
+
 ## 2026-12-02：LoopRes MMAU／MMAR评测统一每项1张3090
 
 按用户要求仅修改本次samsone_loopres_eval：提交queue从pdgpu-4090改为pdgpu-3090，GPU仍每项1，8CPU/32G/1node、镜像与mellow_c8204d8保持。外层入口run_samsone_loopres_eval_4090.sh改名run_samsone_loopres_eval_3090.sh，arguments源码身份引用、既有入口测试和README同步更新。指定checkpoint、输出目录、FP32/原生greedy/max100/EOS/音频frontend/题目顺序/原官方评分/缓存与恢复实现均未改；其它模型评测资源不变。
