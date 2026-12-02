@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "protected_files": 221,
+  "changed": [],
+  "tested_code_identity": "1b8962a1295e5bce34c0813f659004f12cb06aaeffd060ee52cd778e16087df6",
+  "final_delivery_checks": {
+    "status": "PASS",
+    "python310_files": 17,
+    "bash_scripts": 2,
+    "readme_bash_blocks": 3,
+    "sync_files": 257,
+    "sync_missing": [],
+    "sync_ignored": [],
+    "whitespace": "PASS",
+    "tested_code_identity_unchanged": true,
+    "rm_previous_bytes": 874033,
+    "rm_previous_sha256": "bc54c34c096135093eb6ff717a74dd2645bb76488562b161cb1b6930cb164b6e",
+    "rm_entire_previous_content_preserved": true
+  }
+}

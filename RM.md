@@ -1,3 +1,21 @@
+## 2026-12-02：交付独立Samsone356M S2 L14～25三遍共享concat gate训练
+
+按用户批准方案从samsone356m_s2_full_finetune复制隔离新增code/RSmol/samsone356m_s2_l14_25x3_concat_gate/与run_samsone356m_s2_l14_25x3_concat_gate_3090.sh，迁入原134M concat gate机制。仍本地Windows维护核心代码、GitHub中转，生产checkpoint/数据/音频/训练输出在远程Linux；未自动暂存、commit/push、安装依赖或提交GPU。原356M单遍、134M循环、共享依赖及评测221份来源LF摘要保持。
+
+完整strict继承原models/Samsone/samsone_356m_model_bf16.ckpt并逐tensor转FP32，再安装循环。保留32个原物理层及Parameter对象、960维/MLP2560/15:5 GQA/原mask与RoPE/绑定embedding-head，initialization及配置完整tokenizer均与原356M逐字节相同。执行L1..13→[共享L14..25十二层完整块+共享gate]×3→L26..32，共56次block，gate在第25/37/49次block后，第一遍也融合；final norm一次。每轮以[candidate,previous]经同一Linear(1920,960)及sigmoid，hidden=g*candidate+(1-g)*previous；W0/b-2/初值.119202922，新增1844160参数。三遍完整BPTT不detach，共享层和gate梯度按计算图自然叠加，不额外除3，GA/DDP仍保持母本归约。
+
+仅两个AdamW组：gate max4e-5/min2e-6，projector/全部32层（含循环层）/final norm统一max1e-5/min1e-6。各唯一Parameter只入optimizer一次；betas(.9,.999)/eps1e-8/WD.01含bias/norm、两组独立端点ceil5% min→max warmup/cosine到最后真实更新min，跨epoch不重启。冻结Whisper/pooler且eval、SEP、embedding与绑定head；projector/全LM/norm/gate训练，共317771520可训练参数meta库存。参数/前向/梯度/moments全FP32，无AMP/TF32/scaler/裁剪/cache/gradient checkpointing，原projector dropout.5。8×3090/micro2/GA4=GBS64、3epochs/seed1234、64CPU/256G/1node，原镜像和mellow_c8204d8。
+
+只读复用data/Mizar/s2_samsone_paths_filtered_v2原S2 StrongAC直接答案＋AVQA，拒绝merged weak/CoT，不重筛/重建manifest/补回排除行。原data/staging/native文本与356M构造文件逐字节保持，stat-only索引/完整seal/原录音映射、34111词表/精确answer cue/50audio两SEP/完整answer+一次EOS/500上限/原生shifted CE保持。CPU不读全库音频内容；训练按需SoundFile各声道16k后mono/首30s或补480000，坏音频带sample_key/行/路径全rank失败。原shared-first去重原字节后台复制、tmpfs/cgroup加32GiB余量、完整后更新边界统一切本地、跨挂载bytes/mtime及同节点防替换、先回收producer再owner/token清理保持。
+
+N取实际seal，历史272824时每轮4263/总12789更新/warmup640/尾56，每卡2+2+2+1；半轮保存2132/4263/6395/8526/10658/12789，keep4。schema2完整checkpoint保存全模型/gate、两组具名AdamW库存和moments、分组scheduler、游标/各rank RNG及代码/数据/初始化/资产/环境合同。仅新路线同合同原outer root最新完整未完成checkpoint可full-resume，旧单遍/134M/错范围/不同配方拒绝。完成须三轮精确覆盖、[3,0]、最终checkpoint重读/冻结状态/复制完成通过。
+
+完整离线CPU 93/93通过、0skip，约457秒。真实小32层native LM/projector/loss、eager/SDPA非零gate独立56次递推/39处循环与门控输出任务梯度、全部32层/projector/norm/gate梯度；三份独立参数展开的每遍梯度之和与共享参数梯度对照通过，gate同样叠加，无除3。真实960维15:5两层GQA/projector及三次gate反向、原32×960生产meta库存、完整官方360M tokenizer/BPE与S2原录音/stat-only/merged拒绝、两组全部12789处LR和唯一optimizer入组、严格checkpoint/坏moments/RNG/frozen/alias/错组恢复拒绝通过。两个真实CPU Gloo进程运行生产trainer三轮micro2/GA4及空rank尾批，连续、轮内和轮边界完整恢复最终模型与AdamW moments逐值相同。真实Bash单次vc/CPU失败不提交/torchrun8/退出清理及未改原356M训练、stage1和356M评测回归通过。小encoder/features、合成输入与vc/conda/CUDA接口为明确夹具，原stage1另测真实音频/Whisper前端；不代表生产checkpoint/CUDA/NCCL/3090反向显存吞吐或收敛PASS。
+
+首轮93项仅补充960维测试漏传原生projector的mask，补齐测试调用后完整复验通过；生产实现未因此改变，失败历史保留。沙箱阻止读取既有SoundFile后获准沙箱外离线验收，无安装联网。报告audit_reports/samsone356m_s2_l14_25x3_concat_gate_validation.json和preservation.json；README/sync_files给完整同步/CPU预览预检/正式提交/完整恢复与输出说明。新output根samsone356m_s2_l14_25x3_concat_gate_frozen_embed_fp32_3epochs_gbs64_v1，formal_<timestamp>/formal，独立index/log/tmpfs。旧单遍评测器不能直接加载新gate/56次结构，后续需单独适配。RM仅前插，下面全部旧字节保留并核验SHA。
+
+用户本地git add --pathspec-from-file=code/RSmol/samsone356m_s2_l14_25x3_concat_gate/sync_files.txt，审阅后自行commit/push；远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM中git pull --ff-only，再bash code/RSmol/run_samsone356m_s2_l14_25x3_concat_gate_3090.sh。无需重做封存S2；可先--check-args或--preflight-only。首次不传resume；中断同入口--resume-checkpoint /原outer_root/formal/checkpoints/model--step-STEP.ckpt自动定位原outer root。SUBMITTED/READY_FOR_GPU不是训练完成。
+
 ## 2026-12-02：交付独立 Samsone356M S2 正式训练（GBS64、3轮、8×3090）
 
 按用户最终修正从当前samsone_s2_full_finetune复制可复用实现，隔离新增code/RSmol/samsone356m_s2_full_finetune/和run_samsone356m_s2_full_finetune_3090.sh。固定8GPU×microbatch2×GA4=GBS64、3epochs、seed1234，max LR1e-5/min LR1e-6；其余采用已批准方案。仍本地Windows维护核心代码、GitHub中转，权重/数据/音频/训练输出在远程Linux。未自动暂存、commit/push、安装依赖、读取远程生产资产或提交GPU。
