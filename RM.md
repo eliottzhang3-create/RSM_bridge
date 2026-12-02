@@ -1,3 +1,13 @@
+## 2026-12-02：LoopRes MMAU／MMAR评测统一每项1张3090
+
+按用户要求仅修改本次samsone_loopres_eval：提交queue从pdgpu-4090改为pdgpu-3090，GPU仍每项1，8CPU/32G/1node、镜像与mellow_c8204d8保持。外层入口run_samsone_loopres_eval_4090.sh改名run_samsone_loopres_eval_3090.sh，arguments源码身份引用、既有入口测试和README同步更新。指定checkpoint、输出目录、FP32/原生greedy/max100/EOS/音频frontend/题目顺序/原官方评分/缓存与恢复实现均未改；其它模型评测资源不变。
+
+参数预览分别mmau/mmar/all均核对3090/1GPU/8CPU/32G/1node，原protocol相等、不导入Torch；现有五项入口测试5/5通过，含真实Bash新入口、空格路径、CPU预检不提交和失败隔离。沙箱内首试3项临时目录拒读写，获准沙箱外离线复验通过，无生产逻辑修复。没有重复57项模型数值验收，原结果保留；报告resource_update_20261202独立记录本次5项。
+
+sync_files更新为288项现存文件；新增git_add_paths.txt共289项，包含旧4090入口的删除路径，避免GitHub中转漏同步改名，README暂存命令改用此清单。77份原母本/训练源码LF摘要保持、三个修改Python文件3.10语法、288项存在/Git未忽略及diff检查通过。RM仅前插，原全部字节完整保留并核验。未自动暂存/commit/push或提交GPU；本地入口通过不表示生产3090推理已经运行。
+
+用户本地git add --pathspec-from-file=code/RSmol/samsone_loopres_eval/git_add_paths.txt后审阅commit/push；远程仓库根git pull --ff-only，再分别bash code/RSmol/run_samsone_loopres_eval_3090.sh mmau与同入口mmar。以下旧记录保留。
+
 ## 2026-12-02：交付Samsone L11～22×3 LoopRes最终step12336的MMAU／MMAR评测
 
 按用户批准计划新增独立code/RSmol/samsone_loopres_eval/及run_samsone_loopres_eval_4090.sh，复制隔离自samsone_ac_full_avqa_eval，仅本次schema3 LoopRes模型。精确绑定outputs/RSmol/samsone134m_ac_full_avqa_l11_22x3_loopres_frozen_embed_fp32_2epochs_gbs128_v1/formal_20261201_162639566531639/formal/checkpoints/model--step-12336.ckpt；不扫描latest。mmau/mmar单项或all两项，模型默认l11_22x3_loopres，现有训练/concat-gate评测/原始评测代码保持。仍为本地Windows改核心代码、GitHub中转，权重数据输出在远程Linux；未自动暂存/commit/push、读取远程生产资产或提交GPU。

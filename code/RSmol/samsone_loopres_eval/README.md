@@ -1,5 +1,7 @@
 # Samsone L11～22×3 LoopRes：MMAU／MMAR 完整评测
 
+2026-12-02资源更新：两项均为每项1张3090，入口已改名为 `run_samsone_loopres_eval_3090.sh`。保留8CPU/32G、FP32及原评测协议；本次5/5入口测试通过，不重复运行模型数值测试。下方57/57为此前完整适配验收。当前sync_files为288项，git_add_paths为289项（额外含旧4090入口删除路径）。
+
 独立包 `samsone_loopres_eval/`，固定评测用户指定的 schema3 最终 checkpoint，默认 MMAU1000＋MMAR1000 两项。复制隔离自此前成功的 `samsone_ac_full_avqa_eval`，复用原始 Samsone FP32 生成、输入、官方评分与续跑机制；训练和既有评测代码不修改。
 
 本地 Windows 修改核心代码，经 GitHub 同步；权重、音频和结果在远程 Linux。不自动安装依赖、commit/push 或提交 GPU。
@@ -54,10 +56,10 @@ L1～10 → [共享 L11～16 / 共享 L17～22] ×3 → LoopRes readout → L23�
 
 ## 同步与提交
 
-本地仓库根，由用户审阅后执行：
+本地仓库根，由用户审阅后执行；git_add_paths.txt同时列出已删除的旧4090入口，确保同步改名：
 
 ```powershell
-git add --pathspec-from-file=code/RSmol/samsone_loopres_eval/sync_files.txt
+git add --pathspec-from-file=code/RSmol/samsone_loopres_eval/git_add_paths.txt
 git diff --cached --stat
 git commit -m "Add Samsone LoopRes final checkpoint evaluation"
 git push
@@ -68,23 +70,23 @@ git push
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
 git pull --ff-only
-bash code/RSmol/run_samsone_loopres_eval_4090.sh mmau
-bash code/RSmol/run_samsone_loopres_eval_4090.sh mmar
+bash code/RSmol/run_samsone_loopres_eval_3090.sh mmau
+bash code/RSmol/run_samsone_loopres_eval_3090.sh mmar
 ```
 
 也可一次提交两项：
 
 ```bash
-bash code/RSmol/run_samsone_loopres_eval_4090.sh all
+bash code/RSmol/run_samsone_loopres_eval_3090.sh all
 ```
 
-每项独立 `pdgpu-4090 / 1GPU / 8CPU / 32G / 1node`，原镜像 `docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1`、原环境 `mellow_c8204d8`。all模式CPU完整模型预检一次，再逐benchmark核对输入与原结果后提交；单项失败不阻止另一项。两条单项命令各自预检。
+每项独立 `pdgpu-3090 / 1GPU / 8CPU / 32G / 1node`，原镜像 `docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1`、原环境 `mellow_c8204d8`。all模式CPU完整模型预检一次，再逐benchmark核对输入与原结果后提交；单项失败不阻止另一项。两条单项命令各自预检。
 
 ```bash
 # 只预览两项参数，不读资产、不导入Torch、不提交
-bash code/RSmol/run_samsone_loopres_eval_4090.sh all --check-args
+bash code/RSmol/run_samsone_loopres_eval_3090.sh all --check-args
 # 实际CPU模型、输入、原结果核对，不申请GPU
-bash code/RSmol/run_samsone_loopres_eval_4090.sh all --preflight-only
+bash code/RSmol/run_samsone_loopres_eval_3090.sh all --preflight-only
 ```
 
 支持原 `--initial-checkpoint`、`--text-model-dir`、`--whisper-dir`、`--reference-root`、`--output-root`。初始化默认原发布 `models/Samsone/samsone_134m_model_bf16.ckpt`；配置/tokenizer默认 `models/SmolLM2`、随stage1的Whisper配置。单项可覆盖数据/scorer路径及output-dir；新输出禁止与原结果或checkpoint目录重叠。
@@ -109,8 +111,8 @@ bash code/RSmol/run_samsone_loopres_eval_4090.sh all --preflight-only
 
 验证非零LoopRes参数下eager/SDPA、多长度/padding/多步KV与原训练完整重算、完整源集合及54槽独立、576维9:3 GQA/105984参数短前向、生产schema3序列化strict恢复与错误合同/损坏state拒绝、原生EOS/100token和公开调用对照、两项合成完整1000题调用原官方scorer、空答/原序/空槽/13+987恢复、实际Bash入口与CPU失败零提交。回归原stage1/完整eval及LoopRes独立递推测试。
 
-微型encoder/features/model tokenizer、合成1000题准入及最终步数元数据为明确夹具。原stage1另测真实音频前端/完整官方tokenizer；本地CPU通过不代表生产checkpoint/CUDA/4090或真实分数已通过。报告 `audit_reports/samsone_loopres_eval_validation.json`。`parent_sources.json`记录既有训练/评测源码LF摘要供本地核对保持，不作为训练SHA加载门槛。
+微型encoder/features/model tokenizer、合成1000题准入及最终步数元数据为明确夹具。原stage1另测真实音频前端/完整官方tokenizer；本地CPU通过不代表生产checkpoint/CUDA/3090或真实分数已通过。报告 `audit_reports/samsone_loopres_eval_validation.json`。`parent_sources.json`记录既有训练/评测源码LF摘要供本地核对保持，不作为训练SHA加载门槛。
 
 本次最终完整CPU验收 **57/57通过，0 skip**：新增适配16项＋原stage1/完整eval29项＋LoopRes独立递推12项，约166秒。首轮仅两项续跑测试共用临时目录导致第二项夹具建目录报错，修正测试路径后完整复验通过；生产代码未因该错误变更，历史保留。
 
-交付检查通过：11份Python3.10语法、两个Bash入口及README三块Bash命令、287项同步文件存在且未被Git忽略、77份母本/训练源码LF摘要保持、新进程两项预览不导入Torch。沙箱拒读已有torchaudio以及Bash信号管道后，经批准使用沙箱外既有依赖离线检查，无安装依赖或联网。
+初次适配交付检查通过：11份Python3.10语法、两个Bash入口及README三块Bash命令、287项同步文件存在且未被Git忽略、77份母本/训练源码LF摘要保持、新进程两项预览不导入Torch。沙箱拒读已有torchaudio以及Bash信号管道后，经批准使用沙箱外既有依赖离线检查，无安装依赖或联网。

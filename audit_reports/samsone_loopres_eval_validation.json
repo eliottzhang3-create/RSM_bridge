@@ -56,5 +56,31 @@
     "mother_sources_LF_sha256_unchanged": 77,
     "asset_free_two_jobs_preview_no_torch": true,
     "trailing_whitespace": false
+  },
+  "resource_update_20261202": {
+    "status": "PASS_LOCAL_ENTRYPOINTS",
+    "tests": 5,
+    "skipped": 0,
+    "resources": "pdgpu-3090/1GPU/8CPU/32G/1node",
+    "entrypoint": "code/RSmol/run_samsone_loopres_eval_3090.sh",
+    "protocol_unchanged": true,
+    "full_numerical_tests_not_repeated": true,
+    "asset_free_preview_targets": [
+      "mmau",
+      "mmar",
+      "all"
+    ],
+    "torch_in_preview": false,
+    "sync_files": 288,
+    "git_add_paths": 289,
+    "old_4090_entrypoint_deleted": true,
+    "existing_source_guards_unchanged": 77,
+    "sandbox_attempt": "3 temporary-directory access errors; rerun outside sandbox 5/5 passed",
+    "gpu": "NOT_RUN",
+    "rm_preservation": {
+      "old_bytes": 849602,
+      "old_sha256": "4ce5d25700d1fa7e38246a63105556f819f8cb3018ac0a357dc249c9cc813f7c",
+      "old_bytes_preserved": true
+    }
   }
 }

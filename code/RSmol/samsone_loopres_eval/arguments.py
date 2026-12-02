@@ -48,7 +48,7 @@ def forwarded(a):
 
 
 def source_identity(model):
-    paths=[*registry.PACKAGE.glob('*.py'),registry.PACKAGE/'run.sh',registry.ROOT/'run_samsone_loopres_eval_4090.sh']
+    paths=[*registry.PACKAGE.glob('*.py'),registry.PACKAGE/'run.sh',registry.ROOT/'run_samsone_loopres_eval_3090.sh']
     package=registry.ROOT/registry.MODELS[model]['package']
     paths += [package/'model.py',package/'contract.py']
     paths += [package/'recurrent.py',package/'read.py']

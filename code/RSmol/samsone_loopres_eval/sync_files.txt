@@ -26,7 +26,7 @@ code/RSmol/prepare_samsone_ac_avqa_data.sh
 code/RSmol/prepare_samsone_s2_data.sh
 code/RSmol/run_samsone_ac_full_avqa_eval_4090.sh
 code/RSmol/run_samsone_eval_4090.sh
-code/RSmol/run_samsone_loopres_eval_4090.sh
+code/RSmol/run_samsone_loopres_eval_3090.sh
 code/RSmol/run_samsone_s2_full_finetune_3090.sh
 code/RSmol/run_samsone_s2_l11_14x3_concat_gate_3090.sh
 code/RSmol/run_samsone_s2_l11_22x3_concat_gate_3090.sh
@@ -71,6 +71,7 @@ code/RSmol/samsone_loopres_eval/__init__.py
 code/RSmol/samsone_loopres_eval/arguments.py
 code/RSmol/samsone_loopres_eval/benchmark.py
 code/RSmol/samsone_loopres_eval/comparison.py
+code/RSmol/samsone_loopres_eval/git_add_paths.txt
 code/RSmol/samsone_loopres_eval/parent_sources.json
 code/RSmol/samsone_loopres_eval/preflight.py
 code/RSmol/samsone_loopres_eval/recurrent.py

@@ -321,7 +321,7 @@ class EntryTests(unittest.TestCase):
             self.assertIn(expected_runs[job.model],str(job.checkpoint));self.assertEqual(job.checkpoint.name,'model--step-12336.ckpt')
             self.assertIn('samsone134m_ac_full_avqa_l11_22x3_loopres_eval_fp32_step12336_v1',str(job.output_dir))
             cmd=submit.command(job,'fixture')
-            self.assertEqual([cmd[cmd.index(k)+1] for k in ('-p','-g','-c','-m','-n')],['pdgpu-4090','1','8','32G','1'])
+            self.assertEqual([cmd[cmd.index(k)+1] for k in ('-p','-g','-c','-m','-n')],['pdgpu-3090','1','8','32G','1'])
             self.assertEqual(arguments.protocol('float32'),original_arguments.protocol('float32'))
             self.assertEqual(arguments.parse(shlex.split(cmd[-1])[3:]).checkpoint,job.checkpoint)
         self.assertEqual({j.model for j in previous.planned(previous.parse_args(['all','--check-args']))},{'full','l11_14x3'})
@@ -353,7 +353,7 @@ class EntryTests(unittest.TestCase):
             (folder/'etc/profile.d/conda.sh').write_text('conda() { test "$1" = activate && test "$2" = mellow_c8204d8; }\n'+
                 f'python() {{ "{sys.executable.replace(chr(92),chr(47))}" "$@"; }}\n')
             env={**os.environ,'RSMOL_CONDA_BASE':folder.as_posix(),'MSYS_NO_PATHCONV':'1','PYTHONPATH':os.pathsep.join(sys.path)}
-            r=subprocess.run([str(bash),str(registry.ROOT/'run_samsone_loopres_eval_4090.sh'),'all','--check-args','--output-root',str(folder/'space root')],env=env,capture_output=True,text=True)
+            r=subprocess.run([str(bash),str(registry.ROOT/'run_samsone_loopres_eval_3090.sh'),'all','--check-args','--output-root',str(folder/'space root')],env=env,capture_output=True,text=True)
             self.assertEqual(r.returncode,0,r.stderr);rows=[json.loads(line) for line in r.stdout.splitlines()]
             self.assertEqual(len(rows),2);self.assertEqual({r['binding']['model'] for r in rows},set(registry.MODELS))
             for row in rows:self.assertIn('space root',row['binding']['output_dir'])
