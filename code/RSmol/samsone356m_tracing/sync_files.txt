@@ -1,4 +1,5 @@
 RM.md
+audit_reports/samsone356m_4gpu_rm_preservation.json
 audit_reports/samsone356m_rm_preservation.json
 audit_reports/samsone356m_tracing_validation.json
 audit_reports/samsone_analysis_validation.json
@@ -13,9 +14,9 @@ code/RSmol/mizar_layer_pair_search/data.py
 code/RSmol/mizar_layer_pair_search/storage.py
 code/RSmol/mizar_s1_ced_reasonaqa5000_eval/__init__.py
 code/RSmol/mizar_s1_ced_reasonaqa5000_eval/storage.py
-code/RSmol/run_samsone356m_mmar_tracing_8gpu_3090.sh
-code/RSmol/run_samsone356m_mmau_tracing_8gpu_3090.sh
-code/RSmol/run_samsone356m_reasonaqa_tracing500_8gpu_3090.sh
+code/RSmol/run_samsone356m_mmar_tracing_4gpu_3090.sh
+code/RSmol/run_samsone356m_mmau_tracing_4gpu_3090.sh
+code/RSmol/run_samsone356m_reasonaqa_tracing500_4gpu_3090.sh
 code/RSmol/run_samsone_eval_4090.sh
 code/RSmol/run_samsone_layer_ablation_mmar_letters_8gpu_3090.sh
 code/RSmol/run_samsone_layer_ablation_mmau_letters_8gpu_3090.sh
@@ -36,6 +37,7 @@ code/RSmol/samsone356m_tracing/cache.py
 code/RSmol/samsone356m_tracing/config.py
 code/RSmol/samsone356m_tracing/device.py
 code/RSmol/samsone356m_tracing/evaluate.py
+code/RSmol/samsone356m_tracing/git_add_paths.txt
 code/RSmol/samsone356m_tracing/inputs.py
 code/RSmol/samsone356m_tracing/mmau_mapping.json
 code/RSmol/samsone356m_tracing/model.py

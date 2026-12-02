@@ -19,7 +19,7 @@ def parser(description):
 
 
 def parse(argv=None):
-    p=parser('Samsone356M 32-layer native BF16 tracing, 8x3090')
+    p=parser('Samsone356M 32-layer native BF16 tracing, 4x3090')
     a=p.parse_args(argv)
     if (a.method,a.task) not in config.TASKS:
         p.error('invalid method/task combination')

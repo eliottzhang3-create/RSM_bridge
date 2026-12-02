@@ -199,6 +199,35 @@ class AssetsAndCohorts(unittest.TestCase):
 
 
 class Infrastructure(unittest.TestCase):
+    def test_four_gpu_binding_shards_and_old_eight_gpu_protocol_rejected(self):
+        env=dict(RANK='2',LOCAL_RANK='2',WORLD_SIZE='4',LOCAL_WORLD_SIZE='4',
+                 CUDA_VISIBLE_DEVICES='7,5,3,1')
+        binding=device.device_binding(env)
+        self.assertEqual(binding['worker_cuda_visible_devices'],'3')
+        self.assertEqual(binding['world_size'],4)
+        for bad in ({**env,'WORLD_SIZE':'8','LOCAL_WORLD_SIZE':'8','CUDA_VISIBLE_DEVICES':'0,1,2,3,4,5,6,7'},
+                    {**env,'CUDA_VISIBLE_DEVICES':'0,1,1,3'},
+                    {**env,'LOCAL_RANK':'1'}, {**env,'RANK':'4','LOCAL_RANK':'4'}):
+            with self.assertRaises(ValueError):device.device_binding(bad)
+        for count in (1000,5000,500,3):
+            parts=[list(range(count))[rank::config.WORLD] for rank in range(config.WORLD)]
+            self.assertEqual(sorted(i for part in parts for i in part),list(range(count)))
+            self.assertEqual(len({i for part in parts for i in part}),count)
+            if count in (1000,5000,500):self.assertEqual([len(p) for p in parts],[count//4]*4)
+        a=arguments.parse(['--method','tracing','--task','mmau'])
+        self.assertIn('--nproc_per_node=4',evaluate.launch(a))
+        self.assertEqual(config.protocol('tracing','mmau')['world'],4)
+        self.assertIn('4gpu3090',str(a.output_dir));self.assertIn('4gpu3090',str(a.manifest))
+        records=[]
+        for group,count in config.GROUPS['mmau'].items():
+            for _ in range(count):
+                i=len(records);records.append(dict(index=i,key=str(i),group=group,prompt_ids=[3],prompt_original_ids=[3],
+                    prompt_normalized='q answer: ',candidate_labels=['a','b'],candidate_token_ids=[55,56],audio_source_sha256='fixture'))
+        order=list(range(1000));random.Random(1234).shuffle(order)
+        old_protocol={**config.protocol('tracing','mmau'),'world':8}
+        old=storage.seal(dict(schema=config.SCHEMA,task='mmau',protocol=old_protocol,records=records,shuffle_order=order),'manifest_sha256')
+        with self.assertRaisesRegex(ValueError,'protocol differs'):inputs.validate(old)
+
     def test_all_three_bash_entrypoints_preview_quoted_paths_and_no_assets(self):
         bash=Path('C:/Program Files/Git/bin/bash.exe')
         if not bash.exists():
@@ -210,11 +239,11 @@ class Infrastructure(unittest.TestCase):
                 +f'python() {{ "{sys.executable.replace(chr(92),chr(47))}" "$@"; }}\n')
             env={**os.environ,'RSMOL_CONDA_BASE':folder.as_posix(),'MSYS_NO_PATHCONV':'1'}
             env.pop('SAMSONE_CONDA_ENV',None)
-            paths=list(config.ROOT.glob('run_samsone356m_*3090.sh'));self.assertEqual(len(paths),3)
+            paths=list(config.ROOT.glob('run_samsone356m_*4gpu_3090.sh'));self.assertEqual(len(paths),3)
             for p in paths:
                 done=subprocess.run([str(bash),p.as_posix(),'--check-args','--output-dir',str(folder/'out with space')],capture_output=True,text=True,env=env)
                 self.assertEqual(done.returncode,0,done.stderr);report=json.loads(done.stdout);cmd=report['vc_args']
-                self.assertEqual([cmd[cmd.index(k)+1] for k in ('-p','-g','-c','-m','-n')],['pdgpu-3090','8','64','256G','1'])
+                self.assertEqual([cmd[cmd.index(k)+1] for k in ('-p','-g','-c','-m','-n')],['pdgpu-3090','4','32','128G','1'])
                 self.assertIn('samsone_356m_model_bf16.ckpt',report['arguments']['checkpoint'])
                 self.assertIn(str(folder/'out with space'),shlex.split(cmd[-1]));self.assertLess(len(cmd[cmd.index('-j')+1]),60)
             for p in [*paths,config.PACKAGE/'run.sh']:
@@ -269,7 +298,7 @@ class Infrastructure(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'exactly all 32'):results.tracing(folder,dict(records=records),dict(selected_indices=selected),screening,{l:layers[l] for l in range(1,31)})
 
 
-    def test_real_eight_process_gloo_worker_tracing_empty_ranks_and_resume(self):
+    def test_real_four_process_gloo_worker_tracing_empty_ranks_and_resume(self):
         with tempfile.TemporaryDirectory() as temp:
             folder=Path(temp);records=[]
             for group,count in config.GROUPS['mmau'].items():
@@ -283,7 +312,7 @@ class Infrastructure(unittest.TestCase):
             path=folder/'manifest.json';storage.write_json(path,manifest)
             output=folder/'output';output.mkdir();storage.write_json(output/'run_config.json',storage.seal(dict(manifest_sha256=manifest['manifest_sha256'],checkpoint_sha256='fixture_checkpoint')))
             a=arguments.parse(['--method','tracing','--task','mmau','--manifest',str(path),'--output-dir',str(output)])
-            env={**os.environ,'PYTHONPATH':os.pathsep.join(sys.path),'CUDA_VISIBLE_DEVICES':','.join(map(str,range(8))),
+            env={**os.environ,'PYTHONPATH':os.pathsep.join(sys.path),'CUDA_VISIBLE_DEVICES':','.join(map(str,range(4))),
                  'OMP_NUM_THREADS':'1','USE_LIBUV':'0','GLOO_SOCKET_IFNAME':'lo' if os.name!='nt' else ''}
             if os.name=='nt':env.pop('GLOO_SOCKET_IFNAME')
             # Windows CPU Torch lacks libuv for torchrun's elastic rendezvous.
@@ -296,9 +325,9 @@ class Infrastructure(unittest.TestCase):
                 with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
                 processes=[];logs=[]
                 try:
-                    for rank in range(8):
+                    for rank in range(4):
                         stream=(folder/f'gloo{invocation}_rank{rank}.log').open('wb');logs.append(stream)
-                        rank_env={**env,'RANK':str(rank),'LOCAL_RANK':str(rank),'WORLD_SIZE':'8','LOCAL_WORLD_SIZE':'8','MASTER_ADDR':'127.0.0.1','MASTER_PORT':str(port)}
+                        rank_env={**env,'RANK':str(rank),'LOCAL_RANK':str(rank),'WORLD_SIZE':'4','LOCAL_WORLD_SIZE':'4','MASTER_ADDR':'127.0.0.1','MASTER_PORT':str(port)}
                         processes.append(subprocess.Popen(cmd,env=rank_env,stdout=stream,stderr=subprocess.STDOUT))
                     if invocation==0:
                         import time
@@ -328,12 +357,12 @@ class Infrastructure(unittest.TestCase):
                     for rank in range(3):self.assertEqual(len(storage.read_rows(output/f'ranks/rank{rank:02d}/patch_07.jsonl')),1)
                 else:
                     report=evaluate.finalize(a,manifest);self.assertEqual(report['total_patches'],96)
-                    for rank in range(8):
+                    for rank in range(4):
                         calls=storage.read_json(output/f'fixture_calls_rank{rank}.json')
                         self.assertFalse(any(int(layer)<=7 for layer in calls))
                         if invocation==2:self.assertEqual(calls,{})
             self.assertEqual(len(storage.read_rows(output/'ranks/rank00/patch_32.jsonl')),1)
-            self.assertEqual(len(storage.read_rows(output/'ranks/rank07/patch_32.jsonl')),0)
+            self.assertEqual(len(storage.read_rows(output/'ranks/rank03/patch_32.jsonl')),0)
 
 
 if __name__=='__main__':unittest.main(verbosity=2)

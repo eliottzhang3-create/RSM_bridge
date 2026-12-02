@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "old_bytes": 854565,
+  "old_sha256": "a2a46f9f61a9395ac5b55b3caa0bf5db78a9257295b339191adaf592e63e212d",
+  "prefix_bytes": 2606,
+  "suffix_preserved": true
+}

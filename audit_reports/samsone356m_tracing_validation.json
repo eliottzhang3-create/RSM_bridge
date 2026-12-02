@@ -44,13 +44,24 @@
       ],
       "failures": [],
       "changed_parent_sources": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 46,
+      "skipped": 0,
+      "seconds": 105.14311450000241,
+      "scope": [
+        "full_acceptance"
+      ],
+      "failures": [],
+      "changed_parent_sources": []
     }
   ],
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 45,
+    "tests": 46,
     "skipped": 0,
-    "seconds": 101.63635519999661,
+    "seconds": 105.14311450000241,
     "scope": [
       "full_acceptance"
     ],
@@ -68,45 +79,77 @@
   "syntax_python310_files": 17,
   "parent_sources_verified": 83,
   "tested_source_identity": {
-    "code/RSmol/samsone356m_tracing/arguments.py": "2c0bc777d888cfd76a4d00bef5a1d76217786ad601c890db2704dac13d684438",
+    "code/RSmol/samsone356m_tracing/arguments.py": "ffa7993d8a490bca42a3d519321e6f94fc29804718353550831363bd89230e4a",
     "code/RSmol/samsone356m_tracing/cache.py": "4898ff2e0e05cae3b1ea025b6af98b53387eecdf652ff0034ff2d9bca0eaae28",
-    "code/RSmol/samsone356m_tracing/config.py": "5eb0a386d127bcd7df29a5b439a0ba3b7f7fc09b595258210a1edbbf845f6d83",
-    "code/RSmol/samsone356m_tracing/device.py": "bb0a57d0535d05a0451d46b012c7616dfdb3fd43e564bed7c7a175c93ed543bf",
-    "code/RSmol/samsone356m_tracing/evaluate.py": "4052acfe809678d31d836742a7b720222822d4a180e05fdad3f2c8c033b593f9",
+    "code/RSmol/samsone356m_tracing/config.py": "3ae03d9280f17ee807c75678411ebde0d356fd91042da0733f4af86a53e37c5f",
+    "code/RSmol/samsone356m_tracing/device.py": "b9b8b4af05cd2169c8f9e8ed14fb018e481ea09af011eac7c8a60bedecb1cbee",
+    "code/RSmol/samsone356m_tracing/evaluate.py": "765915a2f3a0be6bd91522fa91ca8bec5ef57ba643af2c7e7699bab06bb6177c",
     "code/RSmol/samsone356m_tracing/inputs.py": "10441aaa0e71d63e1f8b617db7b304e90c6d64d6729cb998dc431dbce97639b4",
     "code/RSmol/samsone356m_tracing/model.py": "45c80ec61707e34904634faed249656a43f55b8a659710fbba1226a7880b8bf5",
     "code/RSmol/samsone356m_tracing/plot.py": "4e135eff8e9305d353b390eddcf72fbc0286216998bfb4e3d5a9a7a2a1567e3b",
     "code/RSmol/samsone356m_tracing/results.py": "d9f6b05008d85f53da676b834872c7c2ededecf2b4a3b8821fc2389acb290495",
     "code/RSmol/samsone356m_tracing/runtime.py": "6ade12f032c5b56159eea3c79e0a7233e5ec82ac1cbe07d85b022f177bd39bb1",
     "code/RSmol/samsone356m_tracing/storage.py": "b2c39c3e9b9e32d5566efe890b447d8d77ba1e8d1e3e73dcf30d3f23e3e7ec9e",
-    "code/RSmol/samsone356m_tracing/submit.py": "0e5dc59e7a3b5e688ee3c9593dbcfebbc1ed87c158e1e752fde7e397fca74e54",
-    "code/RSmol/samsone356m_tracing/worker.py": "821536994a51154c4b66c2293afa8dc4fd828d67a52ebb2bdda9787b20dbf618",
+    "code/RSmol/samsone356m_tracing/submit.py": "ee5d688de17e2d07663dfe4c03d6fb614191526def2639fac9e8b11dcd1465b9",
+    "code/RSmol/samsone356m_tracing/worker.py": "ddcbe11708e021b32eac222d7b52cc5a4c487c496508c305d120ea8db4850bae",
     "code/RSmol/samsone356m_tracing/__init__.py": "22adfb3f74b8b34c799a2e25dad16bb2f5431ff8de69ea7bc3090c3425089bd7",
-    "tests/test_samsone356m_tracing.py": "972da3ffcf7d082806612d7ccd58e8765bbcfbe42a0e9675ee98a8782ee5d5d5",
-    "tests/samsone356m_tracing_cpu_worker.py": "036362cb18b16e1aef5b5ac967adf0e64e32384037b64133ce1b9ad5bd0a9adf",
-    "tests/validate_samsone356m_tracing.py": "8db02b015bce2daa0a48d18ae5b831eb82a5182a998514a66e68eb9a02dcb200"
+    "tests/test_samsone356m_tracing.py": "ce26444e04706a5ca93b9804f4f5e84a73e741d09499771cbc896e39c84b626d",
+    "tests/samsone356m_tracing_cpu_worker.py": "eb26dcb8db72488fd792f6330a4e1e485e08caed1fde877e6d3c401b6dd93b37",
+    "tests/validate_samsone356m_tracing.py": "e4581dbb41dc84bfacd9fb59a0669460ed208f6d74a70ef6d896d6803b1680d1"
   },
   "production_checkpoint": "REMOTE_ONLY_NOT_LOADED",
   "cuda": "NOT_RUN",
   "vc": "INTERFACE_FIXTURE_ONLY",
-  "fixtures": "Real BF16 32-layer small Llama eager/SDPA with native AudioLM/projector/public prefix; independent patch hooks; real 960-wide GQA 15:5 short decoder and complete 32-layer production config on meta. Tiny encoder/features/tokenizer only in numerical model fixtures. Real official full tokenizer and frontend regressions. Eight fresh CPU Gloo processes execute production tracing with explicit model/CUDA fixtures, injected interruption and resume. No production checkpoint or CUDA forward.",
+  "fixtures": "Real BF16 32-layer small Llama eager/SDPA with native AudioLM/projector/public prefix; independent patch hooks; real 960-wide GQA 15:5 short decoder and complete 32-layer production config on meta. Tiny encoder/features/tokenizer only in numerical model fixtures. Real official full tokenizer and frontend regressions. Four fresh CPU Gloo processes execute production tracing with explicit model/CUDA fixtures, injected interruption and resume. No production checkpoint or CUDA forward.",
   "test_only_audio_extension_adapter": true,
   "final_delivery_checks": {
     "status": "PASS",
+    "world": 4,
+    "vc_resources": {
+      "gpu": 4,
+      "cpu": 32,
+      "memory": "128G",
+      "nodes": 1
+    },
     "bash_files": 4,
     "readme_bash_blocks": 4,
-    "sync_files": 133,
+    "sync_files": 135,
+    "git_add_paths": 138,
+    "tracked_deletions": [
+      "code/RSmol/run_samsone356m_mmar_tracing_8gpu_3090.sh",
+      "code/RSmol/run_samsone356m_mmau_tracing_8gpu_3090.sh",
+      "code/RSmol/run_samsone356m_reasonaqa_tracing500_8gpu_3090.sh"
+    ],
     "no_ignored_files": true,
     "original_sources_verified": 83,
+    "unchanged_numerical_files_and_assets": 12,
     "source_identity_matches_test": true,
-    "upstream_asset_bytes_and_git_blobs_verified": true,
     "rm_preservation": {
       "status": "PASS",
-      "old_bytes": 837559,
-      "old_sha256": "2b19b778ea71ad3a6495ead8666f684ef96af8bba240133041a25130c43a9e45",
-      "prefix_bytes": 5711,
+      "old_bytes": 854565,
+      "old_sha256": "a2a46f9f61a9395ac5b55b3caa0bf5db78a9257295b339191adaf592e63e212d",
+      "prefix_bytes": 2606,
       "suffix_preserved": true
-    },
-    "whitespace": "PASS"
-  }
+    }
+  },
+  "delivery_history": [
+    {
+      "status": "PASS",
+      "bash_files": 4,
+      "readme_bash_blocks": 4,
+      "sync_files": 133,
+      "no_ignored_files": true,
+      "original_sources_verified": 83,
+      "source_identity_matches_test": true,
+      "upstream_asset_bytes_and_git_blobs_verified": true,
+      "rm_preservation": {
+        "status": "PASS",
+        "old_bytes": 837559,
+        "old_sha256": "2b19b778ea71ad3a6495ead8666f684ef96af8bba240133041a25130c43a9e45",
+        "prefix_bytes": 5711,
+        "suffix_preserved": true
+      },
+      "whitespace": "PASS"
+    }
+  ]
 }

@@ -1,4 +1,4 @@
-"""Eight synchronized independent GPU workers; never import Torch before binding."""
+"""Four synchronized independent GPU workers; never import Torch before binding."""
 import json
 from pathlib import Path
 import traceback
@@ -39,13 +39,13 @@ def run(a,binding):
     if '3090' not in device.name:raise ValueError(f'expected assigned 3090, got {device.name}')
     dist.init_process_group('gloo',timeout=datetime.timedelta(minutes=60))
     def gather(value):
-        all_values=[None]*8;dist.all_gather_object(all_values,value);return all_values
+        all_values=[None]*config.WORLD;dist.all_gather_object(all_values,value);return all_values
     signatures=gather(dict(checkpoint=audit['checkpoint_sha256'],parameters=audit['destination_dtype'],
                            layers=audit['physical_layers'],width=rt.lm.config.hidden_size,vocab=rt.lm.config.vocab_size,
                            torch=torch.__version__,device=device.name,uuid=str(getattr(device,'uuid',binding['worker_cuda_visible_devices']))))
     if any({k:v for k,v in s.items() if k!='uuid'}!={k:v for k,v in signatures[0].items() if k!='uuid'} for s in signatures):
-        raise ValueError('eight workers disagree on model/precision/environment')
-    if len({s['uuid'] for s in signatures})!=8:raise ValueError('workers are not on eight distinct GPUs')
+        raise ValueError('four workers disagree on model/precision/environment')
+    if len({s['uuid'] for s in signatures})!=config.WORLD:raise ValueError('workers are not on four distinct GPUs')
     storage.write_json(root/'model_report.json',dict(binding=binding,gpu_signatures=signatures,model=audit))
     cache=Cache(a.output_dir,identity,rt)
     def cohort(indices):
@@ -62,7 +62,7 @@ def run(a,binding):
         report=rt.controls(value,**kwargs)
         label='tracing'
         storage.write_json(root/f'controls_{label}.json',report)
-    own=manifest['shuffle_order'][rank::8];cohort(own)
+    own=manifest['shuffle_order'][rank::config.WORLD];cohort(own)
     control(cache.prefix(records[own[0]]),tracing=True)
     path=root/'screening.jsonl';saved,done=journal(path,identity,records,set(own))
     for i in own:
@@ -76,7 +76,7 @@ def run(a,binding):
         done.add(i);progress('screening',len(done),len(own))
     sync('screening',len(done),len(own))
     parts=[]
-    for r in range(8):parts.append(storage.read_rows(a.output_dir/'ranks'/f'rank{r:02d}'/'screening.jsonl'))
+    for r in range(config.WORLD):parts.append(storage.read_rows(a.output_dir/'ranks'/f'rank{r:02d}'/'screening.jsonl'))
     screen=results.merge(parts,range(len(records)))
     for item in screen:
         if (item['eligible'],item['reason'])!=results.eligible(records[item['index']],item['clean'],item['silent']):raise ValueError('saved screening decision inconsistent')
@@ -88,7 +88,7 @@ def run(a,binding):
     if a.stage=='select' or selection['status']!='SELECTED':
         sync('selection_only',0,0)
     else:
-        selected=selection['selected_indices'];mine=selected[rank::8]
+        selected=selection['selected_indices'];mine=selected[rank::config.WORLD]
         # Shared CPU caches are partitioned once; no 32-fold disk reload of raw states.
         values={i:cache.prefix(records[i]) for i in mine}
         states={i:cache.text(records[i]) for i in mine}

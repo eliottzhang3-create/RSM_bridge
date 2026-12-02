@@ -1,4 +1,4 @@
-"""Submit one isolated experiment to the existing 8x3090 cluster environment."""
+"""Submit one isolated experiment to the existing 4x3090 cluster environment."""
 from datetime import datetime
 import json
 import os
@@ -14,7 +14,7 @@ def command(a,tag):
     name=f'samsone356m-{a.method}-{a.task}-{digest}'
     compute=shlex.join(['bash','samsone356m_tracing/run.sh','evaluate',*arguments.forwarded(a)])
     return ['submit','-p','pdgpu-3090','-i','docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1',
-            '-c','64','-m','256G','-g','8','-n','1','-j',name,'-d',str(common.ROOT),
+            '-c','32','-m','128G','-g',str(config.WORLD),'-n','1','-j',name,'-d',str(common.ROOT),
             'JOB=1:1',str(common.ROOT/'log/samsone356m_tracing'/f'{name}.JOB.log'),'--cmd',compute]
 
 

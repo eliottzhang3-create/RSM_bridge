@@ -1,4 +1,4 @@
-"""Explicit model/CUDA fixture; actual eight-process Gloo tracing and journals."""
+"""Explicit model/CUDA fixture; actual four-process Gloo tracing and journals."""
 import importlib.util
 import sys
 import sysconfig

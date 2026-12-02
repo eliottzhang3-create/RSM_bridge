@@ -61,7 +61,7 @@ RR逐题计算 `(Ppatched-Psilence)/(Pclean-Psilence)`，不加epsilon、不clip
 在本地仓库根PowerShell执行，审阅暂存清单后由用户提交推送：
 
 ```powershell
-git add --pathspec-from-file=code/RSmol/samsone356m_tracing/sync_files.txt
+git add -A --pathspec-from-file=code/RSmol/samsone356m_tracing/git_add_paths.txt
 git diff --cached --stat
 git commit -m "Add isolated Samsone356M 32-layer tracing"
 git push
@@ -71,36 +71,36 @@ git push
 
 ## 远程提交
 
-在远程仓库根执行。每条入口仅提交一个8×3090作业，CPU环境/模型配置/分词/原题池准入通过后才调用vc；
+在远程仓库根执行。每条入口仅提交一个4×3090作业，CPU环境/模型配置/分词/原题池准入通过后才调用vc；
 完整生产checkpoint加载与真实BF16控制在分配到的节点执行。
 
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
 git pull --ff-only
 
-bash code/RSmol/run_samsone356m_mmar_tracing_8gpu_3090.sh
-bash code/RSmol/run_samsone356m_mmau_tracing_8gpu_3090.sh
-bash code/RSmol/run_samsone356m_reasonaqa_tracing500_8gpu_3090.sh
+bash code/RSmol/run_samsone356m_mmar_tracing_4gpu_3090.sh
+bash code/RSmol/run_samsone356m_mmau_tracing_4gpu_3090.sh
+bash code/RSmol/run_samsone356m_reasonaqa_tracing500_4gpu_3090.sh
 ```
 
-资源均为 `pdgpu-3090 / 8GPU / 64CPU / 256G / 1node`，复用原镜像及已有环境。
-八个独立进程各看一张scheduler可见GPU、各加载完整模型，Gloo仅用于阶段/结果同步，不包装训练DDP。
-每层八rank全部完成后再切下一层，无独立GPU smoke作业。
+资源均为 `pdgpu-3090 / 4GPU / 32CPU / 128G / 1node`，复用原镜像及已有环境。
+四个独立进程各看一张scheduler可见GPU、各加载完整模型，Gloo仅用于阶段/结果同步，不包装训练DDP。
+每层四rank全部完成后再切下一层，无独立GPU smoke作业。
 
 仅预览参数和vc资源，不读取资产或提交：
 
 ```bash
-bash code/RSmol/run_samsone356m_mmar_tracing_8gpu_3090.sh --check-args
-bash code/RSmol/run_samsone356m_mmau_tracing_8gpu_3090.sh --check-args
-bash code/RSmol/run_samsone356m_reasonaqa_tracing500_8gpu_3090.sh --check-args
+bash code/RSmol/run_samsone356m_mmar_tracing_4gpu_3090.sh --check-args
+bash code/RSmol/run_samsone356m_mmau_tracing_4gpu_3090.sh --check-args
+bash code/RSmol/run_samsone356m_reasonaqa_tracing500_4gpu_3090.sh --check-args
 ```
 
 可先只筛选，再沿用同样的manifest/output继续32层patch：
 
 ```bash
-bash code/RSmol/run_samsone356m_reasonaqa_tracing500_8gpu_3090.sh --stage select
+bash code/RSmol/run_samsone356m_reasonaqa_tracing500_4gpu_3090.sh --stage select
 # 上个作业完成后，去掉stage参数续跑
-bash code/RSmol/run_samsone356m_reasonaqa_tracing500_8gpu_3090.sh
+bash code/RSmol/run_samsone356m_reasonaqa_tracing500_4gpu_3090.sh
 ```
 
 `--checkpoint`、`--text-model-dir`、`--whisper-dir`、`--source-manifest`、`--manifest`、`--output-dir` 支持明确覆盖。
@@ -112,10 +112,12 @@ bash code/RSmol/run_samsone356m_reasonaqa_tracing500_8gpu_3090.sh
 默认输出根为 `/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/` 下：
 
 ```text
-samsone356m_tracing_mmar_native_bf16_32layers_8gpu3090_v1/
-samsone356m_tracing_mmau_native_bf16_32layers_8gpu3090_v1/
-samsone356m_tracing_reasonaqa_native_bf16_32layers_8gpu3090_v1/
+samsone356m_tracing_mmar_native_bf16_32layers_4gpu3090_v1/
+samsone356m_tracing_mmau_native_bf16_32layers_4gpu3090_v1/
+samsone356m_tracing_reasonaqa_native_bf16_32layers_4gpu3090_v1/
 ```
+
+四卡版本使用独立manifest及输出身份；旧八卡输出不能直接作为四卡续跑目录。
 
 对应native manifest在 `/hpc_stor03/sjtu_home/jinwei.zhang/data/<同名目录>/manifest.json`。
 提交日志及submission report在远程仓库 `code/RSmol/log/samsone356m_tracing/`；各实验的 `torchrun.log` 保存模型运行日志。
@@ -148,8 +150,8 @@ ReasonAQA筛选保存全部合格题状态，可能多于最终500题。CPU一�
 `audit_reports/samsone356m_tracing_validation.json`。
 测试包含真实CPU BF16 32层小Llama、独立patch参考、实际960维15:5 GQA/projector短前向、
 完整生产32层配置meta库存、原生完整模型小夹具strict保存重载、真实完整官方tokenizer、
-实际八进程Gloo筛选/32层patch/中断及恢复/空rank、三个真实Bash入口和原stage1/完整eval回归。
-模型测试中的tiny encoder/features/tokenizer及八进程模型/CUDA为明确夹具；原stage1另测真实音频前端。
+实际四进程Gloo筛选/32层patch/中断及恢复/空rank、三个真实Bash入口和原stage1/完整eval回归。
+模型测试中的tiny encoder/features/tokenizer及四进程模型/CUDA为明确夹具；原stage1另测真实音频前端。
 现有本地torchaudio未用native扩展的ABI适配仅测试进程，生产入口没有适配。
 CPU通过不代表远程生产checkpoint、3090 CUDA BF16或真实曲线已PASS。
 最终以远程 `analysis_report.json` 的完整覆盖和状态为依据，`SUBMITTED`仅表示提交成功。

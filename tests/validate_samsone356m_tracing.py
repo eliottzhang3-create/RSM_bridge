@@ -48,7 +48,7 @@ def main():
         syntax_python310_files=len(files),parent_sources_verified=len(parents),
         tested_source_identity={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
         production_checkpoint='REMOTE_ONLY_NOT_LOADED',cuda='NOT_RUN',vc='INTERFACE_FIXTURE_ONLY',
-        fixtures='Real BF16 32-layer small Llama eager/SDPA with native AudioLM/projector/public prefix; independent patch hooks; real 960-wide GQA 15:5 short decoder and complete 32-layer production config on meta. Tiny encoder/features/tokenizer only in numerical model fixtures. Real official full tokenizer and frontend regressions. Eight fresh CPU Gloo processes execute production tracing with explicit model/CUDA fixtures, injected interruption and resume. No production checkpoint or CUDA forward.',
+        fixtures='Real BF16 32-layer small Llama eager/SDPA with native AudioLM/projector/public prefix; independent patch hooks; real 960-wide GQA 15:5 short decoder and complete 32-layer production config on meta. Tiny encoder/features/tokenizer only in numerical model fixtures. Real official full tokenizer and frontend regressions. Four fresh CPU Gloo processes execute production tracing with explicit model/CUDA fixtures, injected interruption and resume. No production checkpoint or CUDA forward.',
         test_only_audio_extension_adapter=True)
     path.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps(run));return int(run['status']!='PASS_LOCAL_CPU')

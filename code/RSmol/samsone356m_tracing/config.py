@@ -6,7 +6,7 @@ ROOT, REMOTE = common.ROOT, common.REMOTE
 PACKAGE = Path(__file__).resolve().parent
 TEXT_ASSETS = PACKAGE/'assets/smollm2-360m'
 SCHEMA = 'samsone356m_native_answer_letters_bf16_tracing_v1'
-WORLD, SEED, LAYERS, HIDDEN, AUDIO = 8, 1234, 32, 960, 50
+WORLD, SEED, LAYERS, HIDDEN, AUDIO = 4, 1234, 32, 960, 50
 TASKS = tuple(('tracing',task) for task in ('mmar','mmau','reasonaqa'))
 GROUPS = {'mmau': {'perception':331,'semantic':230,'reasoning':439},
           'mmar': {'Signal Layer':43,'Perception Layer':404,'Semantic Layer':412,'Cultural Layer':141}}
@@ -27,7 +27,7 @@ def rows(task):
 
 def output_name(method,task):
     source(method,task)
-    return f'samsone356m_tracing_{task}_native_bf16_32layers_8gpu3090_v1'
+    return f'samsone356m_tracing_{task}_native_bf16_32layers_4gpu3090_v1'
 
 
 def protocol(method,task):

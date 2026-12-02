@@ -37,7 +37,7 @@ def identity(a,manifest):
 
 
 def launch(a):
-    return [sys.executable,'-u','-B','-m','torch.distributed.run','--standalone','--nnodes=1','--nproc_per_node=8',
+    return [sys.executable,'-u','-B','-m','torch.distributed.run','--standalone','--nnodes=1',f'--nproc_per_node={config.WORLD}',
             '-m','samsone356m_tracing.worker',*arguments.forwarded(a)]
 
 
@@ -45,9 +45,9 @@ def parts(a,name,manifest,expected):
     from .worker import journal
     identity_value=storage.read_json(a.output_dir/'run_config.json')
     result=[]
-    for rank in range(8):
+    for rank in range(config.WORLD):
         order=manifest['shuffle_order'] if name=='screening' else list(expected)
-        rows,_=journal(a.output_dir/'ranks'/f'rank{rank:02d}'/f'{name}.jsonl',identity_value,manifest['records'],set(order[rank::8]))
+        rows,_=journal(a.output_dir/'ranks'/f'rank{rank:02d}'/f'{name}.jsonl',identity_value,manifest['records'],set(order[rank::config.WORLD]))
         result.append(rows)
     return results.merge(result,expected)
 
@@ -81,7 +81,7 @@ def main(argv=None):
             report['run_sha256']=run_identity['sha256'];storage.write_json(a.output_dir/'analysis_report.json',report)
             phase='torchrun'
             with (a.output_dir/'torchrun.log').open('ab') as log:
-                log.write(b'\n--- allocated eight GPU analysis invocation ---\n');log.flush()
+                log.write(b'\n--- allocated four GPU analysis invocation ---\n');log.flush()
                 status=subprocess.run(launch(a),stdout=log,stderr=subprocess.STDOUT,check=False,env={**os.environ,'OMP_NUM_THREADS':'1'}).returncode
             if status:raise RuntimeError(f'torchrun exited {status}; see torchrun.log and ranks/rankXX/error.json')
             phase='merge';report.update(finalize(a,manifest))

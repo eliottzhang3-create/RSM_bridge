@@ -1,3 +1,13 @@
+## 2026-12-02：Samsone-356M 三项 tracing 改为每任务4×3090
+
+按用户要求直接修改现有隔离samsone356m_tracing路线，三个入口改名为run_samsone356m_{mmar_tracing,mmau_tracing,reasonaqa_tracing500}_4gpu_3090.sh，移除原三个356M的8gpu入口；134M原8gpu入口保持。单项资源现为pdgpu-3090/4GPU/32CPU/128G/1node，原镜像和mellow_c8204d8不变。config.WORLD=4统一用于torchrun四进程、导入Torch前GPU绑定、四UUID一致性检查、collective收集、screening及selected分片和最终合并；不是仅修改vc的GPU数。MMAR/MMAU各rank250题、Reason原5000池各1250题，入选500各rank125题；样本选择仍按同seed1234全局顺序，不因rank数改变选择口径。
+
+新manifest/output目录samsone356m_tracing_{task}_native_bf16_32layers_4gpu3090_v1，protocol world4与8卡身份隔离；旧8卡manifest和输出不可直接作4卡续跑。模型构造/32层960维/BF16/原生音频及题面/34111字母和yesno likelihood/筛选/RR/bootstrap/缓存内容/绘图数值代码及配置分词资产共12项逐字节摘要保持。原134M与共享stage1/eval/analysis的83份母本LF摘要保持，未自动提交Git或远程GPU。
+
+完整离线CPU验收46/46通过、0skip：在原45项基础上增加四卡反序可见GPU映射、错误8卡环境/重复GPU/错误rank拒绝、1000/5000/500/3题四分片全覆盖及旧8卡协议拒绝。实际四个新CPU Gloo进程执行生产worker完整1000筛选/32层patch/空rank、第8层注入中断后恢复跳过前7层、完整再跑零新增patch；三个真实4gpu Bash入口检查-p3090/-g4/-c32/-m128G/-n1和空格参数。原32层BF16/960维GQA/严格checkpoint/完整分词与音频前端/全量eval回归保持通过。模型/CUDA为明确测试夹具，不代表生产4卡CUDA吞吐或曲线PASS。沙箱拒读已有PIL后获准沙箱外离线验收，无安装联网。报告audit_reports/samsone356m_tracing_validation.json保留旧8卡验收及失败历史。
+
+README同步全部4卡命令和新目录；sync_files仅列现存文件，git_add_paths另包含原三个tracked 8gpu入口的删除。用户本地git add -A --pathspec-from-file=code/RSmol/samsone356m_tracing/git_add_paths.txt、审阅后自行commit/push；远程仓库根git pull --ff-only后分别bash code/RSmol/run_samsone356m_mmar_tracing_4gpu_3090.sh、bash code/RSmol/run_samsone356m_mmau_tracing_4gpu_3090.sh、bash code/RSmol/run_samsone356m_reasonaqa_tracing500_4gpu_3090.sh。同命令--check-args预览，4卡版本中断用同参数同目录续跑。RM仅前插，下方旧全部字节保留并核验SHA。
+
 ## 2026-12-02：新增独立AudioMCQ全量4×4090版本，原8×3090保持
 
 按用户要求从当前全量实现复制隔离为code/RSmol/audiomcq_cot3_full_4x4090/，新增run_audiomcq_cot3_full_4x4090.sh；pdgpu-4090/4GPU/32CPU/128G/1node、原容器和audiomcq_qwen35_pilot。独立模块/format/source身份/日志与输出根audiomcq_cot3_full_4x4090_v1，WORLD=4，eligible_index%4分片、四个worker/rank00..03、四卡startup协调和合并/恢复/repair全部按四份工作；不仅修改调度-g。使用新run目录，八卡未完成batch不能当作四卡恢复数据。原8卡3090包和外层入口15个文件与本次修改前字节SHA完全相同，其它训练/评测不变。
