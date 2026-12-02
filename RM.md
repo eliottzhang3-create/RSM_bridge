@@ -1,3 +1,25 @@
+## 2026-12-02：交付Samsone L11～22×3 LoopRes最终step12336的MMAU／MMAR评测
+
+按用户批准计划新增独立code/RSmol/samsone_loopres_eval/及run_samsone_loopres_eval_4090.sh，复制隔离自samsone_ac_full_avqa_eval，仅本次schema3 LoopRes模型。精确绑定outputs/RSmol/samsone134m_ac_full_avqa_l11_22x3_loopres_frozen_embed_fp32_2epochs_gbs128_v1/formal_20261201_162639566531639/formal/checkpoints/model--step-12336.ckpt；不扫描latest。mmau/mmar单项或all两项，模型默认l11_22x3_loopres，现有训练/concat-gate评测/原始评测代码保持。仍为本地Windows改核心代码、GitHub中转，权重数据输出在远程Linux；未自动暂存/commit/push、读取远程生产资产或提交GPU。
+
+确认本路线合并完整AudioMCQ＋过滤AVQA、789456行/GBS128/每轮6168步/两轮12336、单LR3e-5→3e-6。执行L1..10→[共享L11..16/L17..22]×3→LoopRes readout→L23..30，30物理层/54层调用/六block/73次read/一次final norm，无concat gate；每block从U=None开始，累加attention/MLP更新，W1、P始终可读、第三轮不直接读第一轮，最终P/B2.1/B2.2/B3.1/B3.2。保留原训练LoopResLayer/LoopResRead和105984个已训练query/key/read norm/readout参数，不改子层公式。
+
+原发布Samsone完整strict构造冻结参考→安装本路线原训练结构→strict覆盖全部schema3训练state。检查route/step12336/cursor[2,0]/FP32/数据格式/geometry/500训练长度及完整LoopRes结构源窗口合同、自身contract checksum和初始化checkpoint SHA；核对完整tensor keys/shape/dtype/finite、恢复逐值相同、冻结Whisper/pooler/SEP/embedding与原初始化相同、三份embedding/head别名及Parameter绑定。恢复projector/全部decoder/final norm/LoopRes；不创建/恢复optimizer/scheduler/RNG、不扫描训练全库，不以当前训练代码SHA作门槛，保存摘要与dataset seal只溯源。
+
+新增仅评测实例的LoopRes缓存forward，54逻辑attention各独立KV槽，三轮物理权重共享、原layer_idx/Parameter/mask/RoPE保持。每forward重新构建当前token的P/历史block/当前U，read按token独立，跨token只保留attention KV；无源隐藏状态跨forward或跨题持久化。逐次检查54层/六block位置16、22、28、34、40、46/全部73次完整信息源/一次norm及KV等长增长。首题真实音频prefix/prefill＋两步增量与同权重原训练RecurrentDecoder无cache完整重算对照，logits atol/rtol1e-4、argmax相同；探针EOS后强制续写不改变正式首EOS停止。首题原公开生成观察/无观察token/text/prefix对照。
+
+完整沿用此前samsone_eval FP32协议、data/scoring/storage：全参数/前向FP32，batch1/eval/inference_mode/noAMP/TF32off/seed1234；SoundFile FP32→各声道16k→mono/首30秒或右补480000→Whisper50audio/两SEP；原问题选项规范化后精确answer cue，无题面EOT/固定256/PAD17；原公开Samsone→AudioLM→HF generate greedy/单beam/cache/max100新token/首EOS0/原decode strip，原生成文本直接交原官方evaluation.py，不抽字母/替换正文/额外清洗CoT。MMAU1000原parquet物理序/ID/WAV优先bytes回退，MMAR1000原metadata序/空槽保持；空答完整分母、错误停并续跑不跳题补抽。训练含CoT也保持100token上限。
+
+提交前及GPU节点只读核对samsone134m_eval_fp32_v1/float32/{mmau,mmar}的run_config/input_catalog/evaluation_report：PASS/1000、原协议/初始化checkpoint/metadata/scorer、逐题ID顺序/题面选项prompt/实际音频bytes；挂载别名可不同内容相同，reference-root可覆盖。all模式CPU完整模型预检一次，各任务对齐后独立vc提交，单项失败不阻断另一项。每项pdgpu-4090/1GPU/8CPU/32G/1node，原镜像/mellow_c8204d8；无依赖安装。新输出根samsone134m_ac_full_avqa_l11_22x3_loopres_eval_fp32_step12336_v1，按model/run/step/benchmark隔离；log/samsone_loopres_eval独立。保留原逐题fsync/锁/partial先备份/坏完整行身份进度冲突拒绝、同命令补缺续跑/完成1000仅重评分，以及check-args和preflight-only。
+
+最终完整本地CPU57/57通过、0skip，约166秒：新增16＋原stage1/full eval29＋LoopRes独立递推12。非零LoopRes参数下eager/SDPA、3/17/55长度/两样本padding/六步KV对原训练完整重算、54槽独立/完整73源轨迹/Parameter数值与物理编号保持；576维9:3 GQA/105984 adapter短前向通过。真实AdamW一步更新后用生产schema3 payload/save落盘并weights_only/mmap strict模型恢复、无optimizer恢复；错route/schema/步数/旧格式/geometry/窗口/分块/readout/gate/checksum/初始化、缺adapter/shape/dtype/nan/frozen/alias/额外gate拒绝。原生EOS和100token、无题面EOT/公开调用对照与hooks清理通过。
+
+两项各完整1000合成cohort实际调用原官方scorer，原序/MMAR空槽/250空答仍完整分母、完成再跑零生成、两项各13+987恢复/partial备份/原音频差异拒绝、模型CPU一次/失败零vc/单vc失败继续/真实Bash入口及空格参数通过。首轮57项仅续跑测试MMAU/MMAR夹具共用临时目录，第二项建目录FileExistsError；修正测试路径加入benchmark后完整57项复验通过，生产代码未改，历史保留audit_reports/samsone_loopres_eval_validation.json。微型encoder/features/model tokenizer、合成cohort准入/最终训练步数元数据为明确夹具；原stage1另验真实音频前端/完整官方tokenizer，不登记生产checkpoint/CUDA PASS。
+
+11份Python3.10语法、两个Bash入口/README三段Bash命令、287项同步文件存在且Git未忽略/无尾空白、新进程两项预览无Torch导入、77份母本/训练运行文件LF摘要保持检查通过。parent_sources.json记录基线，不作为训练SHA加载门槛。README/sync_files给完整提交/同步/参考目录/输出/续跑命令；RM仅前插，以下原全部字节保留并核验SHA。沙箱拒读已有torchaudio及Bash信号管道后获准沙箱外离线检查，无联网/安装。
+
+用户同步后远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM执行bash code/RSmol/run_samsone_loopres_eval_4090.sh mmau及同入口mmar；也可all单次命令提交两项。生产checkpoint/CUDA/4090和真实分数由远程预检与作业确认，本地CPU通过不代表生产PASS。
+
 ## 2026-12-02：隔离交付 Samsone-356M 32层文本基座的三项静音恢复 tracing
 
 按用户确认计划从samsone_analysis复制隔离新增code/RSmol/samsone356m_tracing/，三个入口run_samsone356m_{mmar_tracing,mmau_tracing,reasonaqa_tracing500}_8gpu_3090.sh。仅tracing，无训练/CKA/跳层/结构改造；原134M训练/评测/分析及83份母本运行文件LF摘要保持。仍本地Windows修改核心代码、GitHub中转，生产checkpoint/数据/输出在远程Linux；未实际暂存/commit/push、安装依赖、加载远程权重或提交GPU。

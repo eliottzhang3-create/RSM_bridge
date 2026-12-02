@@ -1,0 +1,60 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 57,
+      "skipped": 0,
+      "seconds": 170.193197099994,
+      "scope": "full_with_original29_and_loopres12",
+      "failures": [
+        {
+          "test": "test_both_tasks_interruption13_then987_partial_backup_and_reference_change_rejected (test_samsone_loopres_eval.Pipeline.test_both_tasks_interruption13_then987_partial_backup_and_reference_change_rejected)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_loopres_eval.py\", line 274, in test_both_tasks_interruption13_then987_partial_backup_and_reference_change_rejected\n    a,_=self.fixture(Path(temp)/name,name,task);count=0\n        ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_loopres_eval.py\", line 229, in fixture\n    old,records=original_tests.FullEvaluation().fixtures(folder,task)\n                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_eval.py\", line 36, in fixtures\n    folder.mkdir(parents=True)\n    ~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\pathlib\\_local.py\", line 722, in mkdir\n    os.mkdir(self, mode)\n    ~~~~~~~~^^^^^^^^^^^^\nFileExistsError: [WinError 183] 当文件已存在时，无法创建该文件。: 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmpfwhvwnoe\\\\l11_22x3_loopres'\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 57,
+      "skipped": 0,
+      "seconds": 165.89776499999425,
+      "scope": "full_with_original29_and_loopres12",
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 57,
+    "skipped": 0,
+    "seconds": 165.89776499999425,
+    "scope": "full_with_original29_and_loopres12",
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "fixtures": "Real FP32 width16 native30 Llama/projector/54-execution trained nonzero LoopRes queries/keys/read norms, original public API, real audio decode and full checkpoint serialization. Tiny encoder/features/model tokenizer; full1000 metadata/model admission are explicit fixtures. Original official scoring subprocesses execute unchanged.",
+  "test_only_audio_extension_adapter": true,
+  "syntax_python310_files": 11,
+  "rm_preservation": {
+    "old_bytes": 843270,
+    "old_sha256": "bdcdac05f7afa6a787a7b79b9d9a7526938cc68cc84018042538084c8fade9c7",
+    "old_bytes_preserved": true
+  },
+  "final_delivery_checks": {
+    "syntax_python310_files": 11,
+    "bash_entrypoints": 2,
+    "readme_bash_blocks": 3,
+    "sync_files_all_exist_not_ignored": 287,
+    "mother_sources_LF_sha256_unchanged": 77,
+    "asset_free_two_jobs_preview_no_torch": true,
+    "trailing_whitespace": false
+  }
+}
