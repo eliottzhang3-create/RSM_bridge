@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "date": "2026-12-02",
+  "sources_lf_sha256_checked": 112,
+  "original_sources": "ALL_UNCHANGED",
+  "exact_356m_copies": {
+    "initialization.py": "45c80ec61707e34904634faed249656a43f55b8a659710fbba1226a7880b8bf5",
+    "upstream_assets.json": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999",
+    "assets/smollm2-360m/config.json": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e",
+    "assets/smollm2-360m/tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "assets/smollm2-360m/tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424"
+  },
+  "reference": "code/RSmol/samsone356m_eval",
+  "rm_before_bytes": 867950,
+  "rm_before_sha256": "3904dbbf8404062b8b8081060ff9e7bee92d636acd14d65610217b8bf3919c8f",
+  "rm_prefix_bytes": 6083,
+  "rm_after_bytes": 874033,
+  "rm_after_sha256": "bc54c34c096135093eb6ff717a74dd2645bb76488562b161cb1b6930cb164b6e",
+  "rm_old_suffix_exact": true,
+  "tested_production_code_identity": "77d6c9a6b659226afd7570bb48f6a2802de234e2145e37f94f4b2c69262d5ec7",
+  "git_stage_commit_push": "NOT_RUN",
+  "remote_production_assets": "NOT_ACCESSED",
+  "gpu_submission": "NOT_RUN"
+}

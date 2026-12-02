@@ -1,3 +1,21 @@
+## 2026-12-02：交付独立 Samsone356M S2 正式训练（GBS64、3轮、8×3090）
+
+按用户最终修正从当前samsone_s2_full_finetune复制可复用实现，隔离新增code/RSmol/samsone356m_s2_full_finetune/和run_samsone356m_s2_full_finetune_3090.sh。固定8GPU×microbatch2×GA4=GBS64、3epochs、seed1234，max LR1e-5/min LR1e-6；其余采用已批准方案。仍本地Windows维护核心代码、GitHub中转，权重/数据/音频/训练输出在远程Linux。未自动暂存、commit/push、安装依赖、读取远程生产资产或提交GPU。
+
+初始化/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt，initialization.py及官方360M配置/完整tokenizer/upstream_assets共5项与现有356M评测逐字节相同。完整strict继承Whisper/projector/学习SEP/32层960维、MLP2560、15:5 GQA、RoPE100000/原eps和34111词表；源BF16逐tensor校验后转FP32，不恢复发布checkpoint的优化器。训练projector、全部32层decoder和final norm，冻结Whisper/pooler并始终eval、SEP、embedding与原绑定head。生产meta库存projector1292160、LM314635200，共315927360个可训练参数。参数/前向/梯度/AdamW moments全FP32，无AMP/TF32/scaler/梯度裁剪/cache/gradient checkpointing；原projector dropout0.5。
+
+本次数据已经用户明确为已封存S2 StrongAC直接答案＋AVQA，默认只读复用data/Mizar/s2_samsone_paths_filtered_v2。当前原参考入口已转完整merged AudioMCQ含weak/CoT，故新data.py接回原S2 verifier、train.json和sample_key音频映射；拒绝merged格式，不重筛、补回排除行或重建manifest。验证seal及全部产物、metadata原序/原完整直接答案、原录音映射和stat；AVQA旧chunk仅溯源。原生完整360M tokenizer/BPE及34111映射、空system、精确answer cue、两SEP+50audio+prompt+完整答案+一次EOS、仅答案/EOS shifted CE、500长度超限明确失败。CPU准备不读音频内容；训练按需SoundFile各声道16k后mono/首30秒/右补480000，坏音频带sample_key/行/路径全rank失败。原shared-first后台去重原字节复制、tmpfs/cgroup容量＋32GiB余量、完整后更新边界统一切换、跨节点bytes/mtime与同节点替换防护及producer回收/所有权清理保持。
+
+AdamW单组betas(.9,.999)/eps1e-8/WD.01含bias/norm，ceil5% warmup从min到max后cosine，最后实际更新min，跨轮不重启。每轮完整确定性shuffle，无补齐、重复或丢尾；保留原HF答案token均值→实际microbatch次数均值→活跃rank均值，不改成整批token均值。历史回传N272824对应每轮4263/总12789更新、warmup640，尾56条每卡7条按2+2+2+1处理，三轮818472次样本暴露；所有步数由实际seal动态计算。每半轮完整更新后保存2132/4263/6395/8526/10658/12789并保留最新4份。完整checkpoint保存模型、具名AdamW/moments、scheduler、游标和各rank RNG及代码/数据/index/初始化/资产/环境合同；仅新路线同合同原outer root最新未完成checkpoint可full-resume，旧134M/merged/不同配置拒绝。完成要求三轮覆盖、[3,0]游标、最终完整checkpoint重读、冻结值和原字节复制通过后才输出training_report PASS/TRAINING_PASS。
+
+资源pdgpu-3090/8GPU/64CPU/256G/1node，原镜像和mellow_c8204d8；CPU完整预检后单次vc，同作业内做真实来源探针及首步全部32层/projector/final norm梯度检查。新output根samsone356m_s2_full_projector_lm_frozen_embed_fp32_3epochs_gbs64_v1，formal_<timestamp>/formal，index_cache及log/samsone356m_s2_full_finetune独立。check-args无资产无Torch，preflight-only只做CPU不提交；支持checkpoint/data/config/output/worker覆盖及resume-checkpoint自动定位原outer root。
+
+完整本地离线CPU59/59通过、0skip，约279秒。真实小32层FP32原生LM/projector/loss和所有32层/final norm梯度，eager/SDPA、完整360M分词及同shape错配置/同词表错BPE拒绝；生产32×960 meta库存和960维15:5两层真实原生训练反向通过。真实S2封存/原录音映射/stat-only索引/merged拒绝、尾批精确分片/学习率端点、checkpoint strict及冻结/绑定别名/AdamW/RNG损坏拒绝通过。两个真实CPU Gloo进程执行生产trainer的17条合成S2数据三轮、micro2/GA4及空rank尾批；连续、轮内中断恢复、轮边界中断恢复的全部模型tensor及AdamW moments逐值相同。真实Bash外入口/单次vc/CPU失败零提交/torchrun8/退出清理、原stage1及356M评测回归通过。小encoder/features、合成输入与vc/conda/CUDA接口是明确夹具；原stage1另测真实SoundFile/重采样/Whisper前端。此结果不代表生产checkpoint/CUDA/NCCL/3090反向显存吞吐或收敛通过。
+
+首轮59项仅新BPE负例测试未显式UTF-8，导致先破坏词表并触发另一拒绝诊断；测试改UTF-8后通过。旧回归patch.dict(os.environ)在Windows恢复时丢空Git注入值，验收器改用执行前环境snapshot传Git，保留首轮记录后完整复验通过，未为这两个验收问题改变生产逻辑。沙箱阻止读取已有torchaudio后获准沙箱外离线验收，无联网安装。audit_reports/samsone356m_s2_full_finetune_validation.json保留两轮历史；16份Python3.10语法、两个Bash入口、README三块Bash命令通过。原训练/356M评测/tracing/共享依赖112份母本LF摘要保持，另有preservation报告。sync_files共208项现存文件，Git未忽略、空白和diff检查通过；不含权重/数据/环境。RM只前插，下面全部旧字节保持并核验SHA。
+
+用户本地仓库根执行git add --pathspec-from-file=code/RSmol/samsone356m_s2_full_finetune/sync_files.txt，审阅后自行commit/push；远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM中git pull --ff-only，再bash code/RSmol/run_samsone356m_s2_full_finetune_3090.sh。无需重新准备封存S2；可先用同入口--check-args或--preflight-only。中断后同入口--resume-checkpoint /原outer_root/formal/checkpoints/model--step-STEP.ckpt。SUBMITTED/READY_FOR_GPU不是训练完成。
+
 ## 2026-12-02：交付Samsone356M ReasonAQA5000 angular实验（4×3090）
 
 按用户批准计划从samsone_angular复制隔离新增code/RSmol/samsone356m_angular/及run_samsone356m_angular_reasonaqa5000_4gpu_3090.sh。仅ReasonAQA固定原5000题全部，无答对/静音筛选、无训练/删层/循环/自由生成。原134M angular、356M tracing及共享路线142份母本LF摘要保持。仍本地Windows改核心代码、GitHub中转，生产权重/数据/输出在远程Linux；未自动暂存/commit/push、访问远程生产资产或提交GPU。
