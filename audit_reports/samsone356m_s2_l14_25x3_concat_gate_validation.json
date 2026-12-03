@@ -723,5 +723,46 @@
       "rm_entire_previous_content_preserved": true,
       "whitespace": "PASS"
     }
+  },
+  "resource_restore_8gpu_20261203": {
+    "status": "PASS_LOCAL_CONFIGURATION",
+    "world_size": 8,
+    "microbatch": 2,
+    "accumulation": 4,
+    "global_batch_size": 64,
+    "geometry": {
+      "rows": 272824,
+      "world_size": 8,
+      "microbatch": 2,
+      "accumulation": 4,
+      "global_batch_size": 64,
+      "epochs": 3,
+      "steps_per_epoch": 4263,
+      "total_steps": 12789,
+      "warmup_steps": 640,
+      "last_update_rows": 56,
+      "checkpoint_steps": [
+        2132,
+        4263,
+        6395,
+        8526,
+        10658,
+        12789
+      ]
+    },
+    "tested_code_identity": "1b8962a1295e5bce34c0813f659004f12cb06aaeffd060ee52cd778e16087df6",
+    "matches_original93_tested_runtime": true,
+    "original93_rerun": false,
+    "bash_scripts": 2,
+    "real_bash_preview": "PASS",
+    "readme_bash_blocks": 3,
+    "python310_files": 17,
+    "sync_files": 257,
+    "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN",
+    "rm_previous_bytes": 885493,
+    "rm_previous_sha256": "7e5969baa714686c0b0c65ea0565f4d2f933c4cfbfad1e156c0780f4fd57c100",
+    "rm_entire_previous_content_preserved": true
   }
 }

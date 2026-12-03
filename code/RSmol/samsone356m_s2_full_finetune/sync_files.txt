@@ -1,6 +1,7 @@
 RM.md
 audit_reports/samsone356m_eval_validation.json
 audit_reports/samsone356m_s2_full_finetune_4gpu_update.json
+audit_reports/samsone356m_s2_full_finetune_8gpu_restore.json
 audit_reports/samsone356m_s2_full_finetune_preservation.json
 audit_reports/samsone356m_s2_full_finetune_validation.json
 audit_reports/samsone_eval_validation.json

@@ -1,3 +1,23 @@
+## 2026-12-03：恢复Samsone356M S2单遍全量训练为8×3090、GBS64
+
+用户撤销四卡意图后确认实际代码仍四卡，并明确要求修改回八卡。本次仅恢复code/RSmol/samsone356m_s2_full_finetune及run_samsone356m_s2_full_finetune_3090.sh：WORLD_SIZE8、microbatch2、GA4，8×2×4=GBS64，vc -g8和torchrun8/生产校验/预览一致。pdgpu-3090/64CPU/256G/1node、原镜像/mellow_c8204d8、3epochs、LRmax1e-5/min1e-6、FP32及所有训练/冻结规则保持。原356M checkpoint、封存S2 StrongAC直接答案＋AVQA、原生模型/数据/音频/序列/归约/暂存实现未变。另一concat-gate循环训练路线的同期修改由其任务保留，本次不改写。
+
+route/output/index根恢复为samsone356m_s2_full_projector_lm_frozen_embed_fp32_3epochs_gbs64_v1，外入口名不变，默认新时间戳formal目录。完整生产代码身份77d6c9a6b659226afd7570bb48f6a2802de234e2145e37f94f4b2c69262d5ec7，与原2026-12-02通过59/59版本完全一致（LF源码及共享依赖/配置分词资产身份）。四卡checkpoint不能当八卡full-resume；原八卡checkpoint仍须同代码/数据/初始化/配置/环境合同及原outer root最新未完成checkpoint通过严格校验，不作无条件恢复承诺。历史N272824仍每轮4263/总12789更新、warmup640；尾56每rank7条按2+2+2+1、实际GA4，完整64每rank8条/4次micro2，保存点保持。
+
+本次八卡恢复增量5/5通过、0skip，约92秒：8×micro2×GA4/GBS64完整及尾批精确覆盖、LR端点/12789步；生产拒绝四卡geometry/WORLD_SIZE；真实Bash预览/单次vc/CPU失败零提交/torchrun8/退出所有权清理。两个真实CPU Gloo进程以测试专用GBS16、micro2/GA4执行17条合成封存S2三轮、空rank尾批、轮内/轮边界完整恢复；逐rank加载后模型和AdamW逐tensor相同，Python/NumPy/CPU RNG精确恢复，本次最终模型与AdamW均逐值相同、boundary max abs0。八卡生产分片/调度作静态及入口验证，未在本地执行八卡CUDA/NCCL。小32层LM/audio features/encoder、合成数据及CUDA/vc/conda接口均明确夹具；不冒充生产checkpoint/3090显存吞吐或收敛已验证。
+
+沙箱读取已有SoundFile被阻止后，获准沙箱外离线验收，无联网安装；本次测试无数值失败。原59项与四卡历史保留于audit_reports/samsone356m_s2_full_finetune_validation.json，8gpu_restore.json保存本次恢复范围/摘要/生产身份和旧RM保持核验。README、测试与sync_files已恢复八卡说明，原112份母本LF摘要保持，Python3.10、两Bash入口/README三块Bash、同步存在/Git未忽略/限定本路线diff与空白检查通过。RM仅前插，下面原全部字节保持并核验SHA。
+
+仍本地Windows维护代码、GitHub中转、远程Linux保存权重数据输出；未自动stage/commit/push或提交GPU。用户本地git add --pathspec-from-file=code/RSmol/samsone356m_s2_full_finetune/sync_files.txt，审阅commit/push；远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM执行git pull --ff-only，再bash code/RSmol/run_samsone356m_s2_full_finetune_3090.sh。可先加--check-args确认gpus8/micro2/GA4，再正式执行；常规入口仍CPU完整预检后单次提交。
+
+## 2026-12-03：恢复Samsone356M L14～25×3 concat gate八卡训练，GBS64
+
+按用户明确要求将本路线恢复为8×3090/microbatch2/GA4=GBS64：contract WORLD_SIZE8/ACCUMULATION4、vc -g8、torchrun8及生产CLI校验一致，64CPU/256G/1node、pdgpu-3090、原环境镜像保持。仅循环训练路线调整，独立单遍full_finetune配置保持。共享L14～25三遍/56次block/共享concat gate/完整BPTT梯度自然叠加、两组LR、FP32、三轮、封存S2与原数据复制保持。
+
+恢复后的完整code_identity与原93/93通过的八卡运行代码完全一致（1b8962a1295e5bce34c0813f659004f12cb06aaeffd060ee52cd778e16087df6），复用该原验收数值证据，不冒充重复运行93项。本次stdlib离线另核对8×2×4几何、完整64条与尾56每rank2+2+2+1/多种不满rank尾批、原12789步/640warmup/六checkpoint点、两组LR端点、Python3.10 AST、真实Bash预览/两个入口与README语法、257同步文件存在且Git未忽略；记录在原validation/preservation报告resource_restore_8gpu_20261203。测试断言改回生产8卡，保留四进程CPU恢复测试时显式使用4×2×8测试几何。四卡调整历史保留。
+
+入口和输出根名称不变；首次默认新时间戳目录，不传resume。四卡checkpoint不能作为八卡full-resume，原八卡checkpoint也必须满足原outer root及完整代码/数据/环境等合同。README更新提交说明。本地git add --pathspec-from-file=code/RSmol/samsone356m_s2_l14_25x3_concat_gate/sync_files.txt后审阅commit/push；远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM中git pull --ff-only，再bash code/RSmol/run_samsone356m_s2_l14_25x3_concat_gate_3090.sh。仍本地Windows维护核心代码、GitHub中转、远程Linux持权重数据输出。未自动暂存/commit/push、安装依赖或提交GPU；3090显存吞吐仍须实际作业验证。RM仅前插，下方原全部字节保持并核验SHA。
+
 ## 2026-12-03：Samsone356M L14～25×3 concat gate改为4×3090、GBS64
 
 按用户要求仅调整当前隔离循环训练路线：WORLD_SIZE8→4、microbatch保持2、accumulation4→8，4×2×8=GBS64；vc申请4GPU，torchrun四进程，CPU准入/生产CLI/recipe一致。继续pdgpu-3090、64CPU/256G/1node，保留原CPU与内存供后台原字节复制使用，镜像和环境保持。入口run_samsone356m_s2_l14_25x3_concat_gate_3090.sh及输出根名称不变，默认新时间戳目录；完整checkpoint严格合同拒绝旧八卡GA4恢复。

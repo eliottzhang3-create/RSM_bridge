@@ -113,13 +113,13 @@ class TrainingTests(unittest.TestCase):
     def test_lr_endpoints_three_epochs_and_exact_production_shards(self):
         g = contract.geometry(272824)
         self.assertEqual(g["total_steps"], 12789)
-        self.assertEqual((g["world_size"], g["microbatch"], g["accumulation"], g["global_batch_size"]), (4, 2, 8, 64))
+        self.assertEqual((g["world_size"], g["microbatch"], g["accumulation"], g["global_batch_size"]), (8, 2, 4, 64))
         self.assertEqual((g["steps_per_epoch"], g["warmup_steps"], g["last_update_rows"]), (4263, 640, 56))
         self.assertEqual(g["checkpoint_steps"], [2132, 4263, 6395, 8526, 10658, 12789])
-        full = [train.update_indices(list(range(64)), 0, r, g) for r in range(4)]
-        self.assertTrue(all([len(x) for x in rank] == [2]*8 for rank in full))
-        tail = [train.update_indices(list(range(272824)), 4262, r, g) for r in range(4)]
-        self.assertTrue(all([len(x) for x in rank] == [2]*7 for rank in tail))
+        full = [train.update_indices(list(range(64)), 0, r, g) for r in range(8)]
+        self.assertTrue(all([len(x) for x in rank] == [2]*4 for rank in full))
+        tail = [train.update_indices(list(range(272824)), 4262, r, g) for r in range(8)]
+        self.assertTrue(all([len(x) for x in rank] == [2,2,2,1] for rank in tail))
         self.assertEqual(contract.cursor(12789, g), (3, 0))
         self.assertEqual(contract.lr_at(0, g), 1e-6)
         self.assertEqual(contract.lr_at(g["warmup_steps"]-1, g), 1e-5)
@@ -128,7 +128,7 @@ class TrainingTests(unittest.TestCase):
         for count in (1, 7, 8, 15, 16, 17, 55, 56, 63, 64, 65, 272824):
             g = contract.geometry(count)
             order = train.epoch_order(count, 0)
-            rows = [x for u in range(g["steps_per_epoch"]) for r in range(4)
+            rows = [x for u in range(g["steps_per_epoch"]) for r in range(8)
                     for ids in train.update_indices(order, u, r, g) for x in ids]
             self.assertEqual(sorted(rows), list(range(count)))
             self.assertEqual(len(rows), len(set(rows)))
@@ -356,7 +356,7 @@ class TrainingTests(unittest.TestCase):
             # Replace only the Python mapping during this mocked CLI test;
             # clearing/restoring the process environment loses empty Windows
             # Git-injected values and would corrupt unrelated delivery checks.
-            stack.enter_context(patch.object(os, "environ", {**os.environ, "LOCAL_RANK": "0", "WORLD_SIZE": "4"}))
+            stack.enter_context(patch.object(os, "environ", {**os.environ, "LOCAL_RANK": "0", "WORLD_SIZE": "8"}))
             stack.enter_context(patch.object(train, "load_sealed", return_value=config))
             stack.enter_context(patch.object(torch.cuda, "is_available", return_value=True))
             stack.enter_context(patch.object(torch.cuda, "set_device"))
@@ -385,7 +385,8 @@ class TrainingTests(unittest.TestCase):
     def test_four_real_gloo_ranks_full_production_loop_resume_exact(self):
         f, index = self.fixture(65)
         seal = data.verify_index(index)
-        g = contract.geometry(65)  # Production 4 x micro2 x GA8, then one real row and three empty ranks.
+        # Explicit smaller CPU fixture; production is eight ranks/micro2/GA4.
+        g = contract.geometry(65, 4, 2, 8)
         c = {"recipe": contract.RECIPE, "code": contract.code_identity(), "geometry": g,
              "index_seal": seal["seal_sha256"], "dataset_seal": seal["binding"]["dataset_seal"]}
         config = {"contract": c, "index_dir": str(index), "data_dir": str(f.output),
@@ -482,8 +483,8 @@ class TrainingTests(unittest.TestCase):
         preview = subprocess.run([bash, str(wrapper), "--check-args"], capture_output=True, text=True)
         self.assertEqual(preview.returncode, 0, preview.stderr)
         self.assertIn("FP32 no_autocast", preview.stdout)
-        self.assertIn("gpus=4", preview.stdout)
-        for setting in ("GBS64 micro2 GA8", "max_lr1e-5 min_lr1e-6", "projector_and_LM32", "samsone_356m_model_bf16.ckpt"):
+        self.assertIn("gpus=8", preview.stdout)
+        for setting in ("GBS64 micro2 GA4", "max_lr1e-5 min_lr1e-6", "projector_and_LM32", "samsone_356m_model_bf16.ckpt"):
             self.assertIn(setting, preview.stdout)
         self.assertIn("data/Mizar/s2_samsone_paths_filtered_v2", preview.stdout)
         self.assertIn("samsone356m_s2_", preview.stdout)
@@ -510,7 +511,7 @@ class TrainingTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         submitted = vc.read_text().splitlines()
         self.assertEqual(submitted.count("submit"), 1)
-        self.assertEqual(submitted[submitted.index("-g")+1], "4")
+        self.assertEqual(submitted[submitted.index("-g")+1], "8")
         self.assertEqual(submitted[submitted.index("-p")+1], "pdgpu-3090")
         self.assertEqual(submitted[submitted.index("-c")+1], "64")
         self.assertEqual(submitted[submitted.index("-m")+1], "256G")
@@ -539,7 +540,7 @@ class TrainingTests(unittest.TestCase):
             "test", binaries.as_posix(), (contract.PACKAGE / "run.sh").as_posix(), "config with spaces"], env=env, capture_output=True, text=True)
         self.assertEqual(result.returncode, 7, result.stderr)
         calls = capture.read_text().splitlines()
-        self.assertIn("--nproc_per_node=4", calls)
+        self.assertIn("--nproc_per_node=8", calls)
         self.assertIn("samsone356m_s2_l14_25x3_concat_gate.train", calls)
         self.assertIn("--cleanup", calls)
         self.assertIn("--token", calls)

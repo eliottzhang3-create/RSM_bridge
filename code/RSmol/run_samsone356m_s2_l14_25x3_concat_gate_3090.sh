@@ -41,7 +41,7 @@ if [[ -n "$RESUME" && -z "$OUTPUT_ROOT" ]]; then
 fi
 OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone356m_s2_l14_25x3_concat_gate_frozen_embed_fp32_3epochs_gbs64_v1/formal_$RUN_TAG}
 if [[ $CHECK == 1 ]]; then
-  printf 'queue=pdgpu-3090 cpus=64 memory=256G gpus=4 nodes=1\nrecipe=Samsone356M FP32 no_autocast no_TF32 projector_and_LM32 frozen_Whisper_SEP_embedding_tied_head epochs3 GBS64 micro2 GA8 max_lr1e-5 min_lr1e-6 warmup5pct_ceil L14-25x3_shared_concat_channel_gate_w0_b-2 gate_all3passes\nlr_gate=4e-5/2e-6 lr_other=1e-5/1e-6\n'
+  printf 'queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1\nrecipe=Samsone356M FP32 no_autocast no_TF32 projector_and_LM32 frozen_Whisper_SEP_embedding_tied_head epochs3 GBS64 micro2 GA4 max_lr1e-5 min_lr1e-6 warmup5pct_ceil L14-25x3_shared_concat_channel_gate_w0_b-2 gate_all3passes\nlr_gate=4e-5/2e-6 lr_other=1e-5/1e-6\n'
   printf 'data_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nsteps=3*ceil(N/64), N from sealed S2 StrongAC-direct/AVQA\n' "$DATA_DIR" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
   exit 0
 fi
@@ -65,6 +65,6 @@ fi
 printf -v CONFIG_ARG '%q' "$CONFIG"
 LOG="$SCRIPT_DIR/log/samsone356m_s2_l14_25x3_concat_gate/$RUN_TAG.JOB.log"
 vc submit -p pdgpu-3090 -i docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1 \
-  -c 64 -m 256G -g 4 -n 1 -j "samsone356m-l14x3-$RUN_TAG" -d "$SCRIPT_DIR" \
+  -c 64 -m 256G -g 8 -n 1 -j "samsone356m-l14x3-$RUN_TAG" -d "$SCRIPT_DIR" \
   JOB=1:1 "$LOG" --cmd "bash samsone356m_s2_l14_25x3_concat_gate/run.sh $CONFIG_ARG"
 printf 'Submitted once.\noutput=%s/formal\nconfig=%s\nlog=%s\n' "$OUTPUT_ROOT" "$CONFIG" "$LOG"

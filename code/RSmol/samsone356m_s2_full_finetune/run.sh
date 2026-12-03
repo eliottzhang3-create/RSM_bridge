@@ -31,6 +31,6 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 143' TERM
 trap 'exit 130' INT
-torchrun --standalone --nnodes=1 --nproc_per_node=4 --max-restarts=0 \
+torchrun --standalone --nnodes=1 --nproc_per_node=8 --max-restarts=0 \
   -m samsone356m_s2_full_finetune.train --config "$CONFIG" --stage-root "$STAGE_ROOT" --stage-token "$TOKEN"
 python -B -c 'import json,sys; from pathlib import Path; from samsone356m_s2_full_finetune.contract import load_sealed; c=load_sealed(sys.argv[1]); r=json.loads((Path(c["output_root"])/"formal/training_report.json").read_text()); assert r["status"]=="PASS" and r["geometry"]==c["contract"]["geometry"] and r["precision"]=="float32" and r["complete_epoch_coverage"] and r["optimizer_steps"]==r["geometry"]["total_steps"]; print("TRAINING_PASS",r["checkpoint"])' "$CONFIG"

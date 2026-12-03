@@ -1,0 +1,206 @@
+{
+  "status": "PASS",
+  "date": "2026-12-03",
+  "rm_before_bytes": 885493,
+  "rm_before_sha256": "7e5969baa714686c0b0c65ea0565f4d2f933c4cfbfad1e156c0780f4fd57c100",
+  "before_sources_lf_sha256": {
+    "code/RSmol/samsone356m_s2_full_finetune/checkpoint.py": "0d718b03bb1f08be6ae766fd59491a22f6cfb42d1370091e82f20d1ccd0c0306",
+    "code/RSmol/samsone356m_s2_full_finetune/contract.py": "f9b56de8e8145cf97ac055f426fc358b9740710c91828f9164e421b5ca2c1648",
+    "code/RSmol/samsone356m_s2_full_finetune/data.py": "5f89c83c2be2ef74558b51f16d0544df62cdbbbbf706238193bf1c684c691520",
+    "code/RSmol/samsone356m_s2_full_finetune/initialization.py": "45c80ec61707e34904634faed249656a43f55b8a659710fbba1226a7880b8bf5",
+    "code/RSmol/samsone356m_s2_full_finetune/model.py": "68fcadbd2daa909853b3c1b14adf49663302e71eb07ba68055b0e540626a7a3a",
+    "code/RSmol/samsone356m_s2_full_finetune/native_preprocessing.py": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+    "code/RSmol/samsone356m_s2_full_finetune/native_text.py": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+    "code/RSmol/samsone356m_s2_full_finetune/preflight.py": "76f6eea7b9917415b09314e6e469fc280afc8f0c5863b2cd45e728a2fcc8b8cf",
+    "code/RSmol/samsone356m_s2_full_finetune/staging.py": "c0e01fb552b54b35c90e3b95ece6c4abdb133c237b1b5dd83ad6f0d307ce7974",
+    "code/RSmol/samsone356m_s2_full_finetune/train.py": "ace84116c265cf84a1891777a679b47954ba9d95991511e1803d74ec03208f17",
+    "code/RSmol/samsone356m_s2_full_finetune/__init__.py": "eae59cec12acbd01a0ac1a9e7937272ea767b62b351e61b3db9558621015fce5",
+    "code/RSmol/samsone356m_s2_full_finetune/run.sh": "07547a1fc082f33f175cb45c66581c22abe5ca2b78778983e479d8463701e31d",
+    "code/RSmol/samsone356m_s2_full_finetune/README.md": "c534897b39dfff293597bc30c9706f491691538a88a04d52fee7f3a2c8de33d0",
+    "code/RSmol/samsone356m_s2_full_finetune/sync_files.txt": "e7f24f0c9fa589dae545d21051b3ef0e34c07117c8348f8be38a7e359fba0ae9",
+    "code/RSmol/run_samsone356m_s2_full_finetune_3090.sh": "64592ce14801f43fac563cae16c8dd99494a76b857cbb4b40d8a243b39b81b59",
+    "tests/test_samsone356m_s2_full_finetune.py": "68844c8a01299ab0d62fb035fcab116a315140194bcc1d6499e394306ecb08fd",
+    "tests/validate_samsone356m_s2_full_finetune.py": "e77c3eafab2417fe58080f9cec23334578a4899f282bae682ed1b319026d74cb",
+    "tests/samsone356m_s2_full_finetune_cpu_worker.py": "6405188a724036eee6d6243aeb148cd5b6e75055a67619a3db57fe3d60240f62",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/checkpoint.py": "c24f0b680edc8af81744aa2fcff02b54a7b52a7623346c4b36a0993df3c6acc3",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/contract.py": "3b7e957bb6fe3aa371b7a572ca5a9993648564c6c400a14c1af38f12411e533e",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/data.py": "5f89c83c2be2ef74558b51f16d0544df62cdbbbbf706238193bf1c684c691520",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/initialization.py": "45c80ec61707e34904634faed249656a43f55b8a659710fbba1226a7880b8bf5",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/model.py": "6807fba86e20a8e9887295ebb961fa3079c3944fd5a39be598ecd69e514e39c8",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/native_preprocessing.py": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/native_sources.json": "c5a0115e01a95f91fd0b9e989dc3b100775cd4c73c05adc13b167c543da51430",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/native_template.json": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/native_text.py": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/parent_sources.json": "27981597616544b7a8e8b2e2bc3be80fd3e0d5f3b5b2181bc3c3f5467869f023",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/preflight.py": "84b1c1aa1eb6358e6724e23e80d0eeda1907c2d19b3218f1528d28bc38db8d9e",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/README.md": "1fb794f11ab1728130b5cce89a497d97ccd4335896c7e530a48e067daf61a2e1",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/recurrent.py": "cf39f88d607f76001eed3983eb7be48671f427bad67544c589cd22750c82c2de",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/run.sh": "c8254596af21b17435b5bbb0d51be42206293b3bbd041e5ae3eb9e49a0491d12",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/staging.py": "c0e01fb552b54b35c90e3b95ece6c4abdb133c237b1b5dd83ad6f0d307ce7974",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/sync_files.txt": "c668a5831e9307a2f769f9aed0b4b4846572dc0d73debacaf59b26c78c1e485e",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/train.py": "61ebe1a0cc3027cbd1e1923236fc6769d277e738a0352ae1acab8cc6499516c1",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/upstream_assets.json": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/__init__.py": "eae59cec12acbd01a0ac1a9e7937272ea767b62b351e61b3db9558621015fce5",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/assets/smollm2-360m/config.json": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/assets/smollm2-360m/tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/assets/smollm2-360m/tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
+    "code/RSmol/run_samsone356m_s2_l14_25x3_concat_gate_3090.sh": "160ce52a2157ce9d5389469545f7cf12771c213ac89bf1ed6cb9b638dd4bbaa9"
+  },
+  "scope": "Restore only single-pass samsone356m_s2_full_finetune to8GPU/micro2/GA4/GBS64; concat-gate route untouched.",
+  "recipe": {
+    "route": "samsone356m_s2_full_projector_lm_frozen_embed_fp32_3epochs_gbs64_v1",
+    "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
+    "epochs": 3,
+    "seed": 1234,
+    "world_size": 8,
+    "microbatch": 2,
+    "accumulation": 4,
+    "dtype": "float32",
+    "autocast": false,
+    "tf32": false,
+    "grad_scaler": false,
+    "gradient_clipping": null,
+    "use_cache": false,
+    "gradient_checkpointing": false,
+    "trainable": [
+      "projector.*",
+      "text_model.* except shared embedding/head weight"
+    ],
+    "frozen_eval": [
+      "audio_encoder.*"
+    ],
+    "embedding_trainable": false,
+    "tied_output_head_trainable": false,
+    "sep_trainable": false,
+    "physical_layers": 32,
+    "projector_dropout": 0.5,
+    "adamw": {
+      "max_lr": 1e-05,
+      "min_lr": 1e-06,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01,
+      "amsgrad": false,
+      "maximize": false,
+      "foreach": null,
+      "capturable": false,
+      "differentiable": false,
+      "fused": null
+    },
+    "warmup_ratio": 0.05,
+    "warmup_rounding": "ceil",
+    "lr": "first update=min; warmup last=max; cosine last actual update=min",
+    "sequence": "native AudioLM: empty pretext, learned SEP, audio50, learned SEP, normalized prompt + ' answer: ', separately tokenized complete normalized answer + EOS",
+    "max_sequence_tokens": 500,
+    "truncation": "forbidden",
+    "loss": "native HF answer-only shifted CE/token mean per microbatch; actual microbatch mean then active-rank mean",
+    "audio": "SoundFile FP32 -> each-channel16k -> native mono/first30/right-pad480000 -> Whisper features",
+    "sampling": "each epoch exact whole manifest permutation; no replacement, padding or dropped tail",
+    "audio_audit": "stat-only dataset; no pre-training full-audio decode pass"
+  },
+  "geometry": {
+    "rows": 272824,
+    "world_size": 8,
+    "microbatch": 2,
+    "accumulation": 4,
+    "global_batch_size": 64,
+    "epochs": 3,
+    "steps_per_epoch": 4263,
+    "total_steps": 12789,
+    "warmup_steps": 640,
+    "last_update_rows": 56,
+    "checkpoint_steps": [
+      2132,
+      4263,
+      6395,
+      8526,
+      10658,
+      12789
+    ]
+  },
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 5,
+    "skipped": 0,
+    "seconds": 92.30330620000314,
+    "failures": []
+  },
+  "production_identity": "77d6c9a6b659226afd7570bb48f6a2802de234e2145e37f94f4b2c69262d5ec7",
+  "original_59test_production_identity": "77d6c9a6b659226afd7570bb48f6a2802de234e2145e37f94f4b2c69262d5ec7",
+  "production_exactly_restored": true,
+  "parent_sources_unchanged": 112,
+  "changed_by_this_task": {
+    "code/RSmol/samsone356m_s2_full_finetune/contract.py": {
+      "before": "f9b56de8e8145cf97ac055f426fc358b9740710c91828f9164e421b5ca2c1648",
+      "after": "c776bed2f94cf3701532c94b5aa74f96493fd5083e344cd4344c43ab574ce7b2"
+    },
+    "code/RSmol/samsone356m_s2_full_finetune/train.py": {
+      "before": "ace84116c265cf84a1891777a679b47954ba9d95991511e1803d74ec03208f17",
+      "after": "c79311a0096afe75b52b4ce7386d7403f6d3d6890c80d6e1cc4b3e007a5e3f3d"
+    },
+    "code/RSmol/samsone356m_s2_full_finetune/run.sh": {
+      "before": "07547a1fc082f33f175cb45c66581c22abe5ca2b78778983e479d8463701e31d",
+      "after": "2a795421590a21fec932de3360fde97b526379438e46340839dd23e631312478"
+    },
+    "code/RSmol/samsone356m_s2_full_finetune/README.md": {
+      "before": "c534897b39dfff293597bc30c9706f491691538a88a04d52fee7f3a2c8de33d0",
+      "after": "8b4514beb09bcb81805ba71dd6c7c5ccb65d52aa0342f543161234ae06d3fd57"
+    },
+    "code/RSmol/samsone356m_s2_full_finetune/sync_files.txt": {
+      "before": "e7f24f0c9fa589dae545d21051b3ef0e34c07117c8348f8be38a7e359fba0ae9",
+      "after": "6709a88cb9d028d0abe1f76b79d4290c2405ce7b9a5b46f0a6811f828a316720"
+    },
+    "code/RSmol/run_samsone356m_s2_full_finetune_3090.sh": {
+      "before": "64592ce14801f43fac563cae16c8dd99494a76b857cbb4b40d8a243b39b81b59",
+      "after": "fb828bd20faa649d5b52c2751a8b649384a236f24bb8282ee06a992ac22e6772"
+    },
+    "tests/test_samsone356m_s2_full_finetune.py": {
+      "before": "68844c8a01299ab0d62fb035fcab116a315140194bcc1d6499e394306ecb08fd",
+      "after": "a3325eb9dbc48f1bbb3360eba01463483d8b3ed7e4cde9c8e2c19ca940852874"
+    },
+    "tests/validate_samsone356m_s2_full_finetune.py": {
+      "before": "e77c3eafab2417fe58080f9cec23334578a4899f282bae682ed1b319026d74cb",
+      "after": "6ee5398233e1fa10d2c15dc58df842734e0a9938709041717a8fa48b5391af3e"
+    }
+  },
+  "concurrent_concat_gate_changes_observed_left_untouched": {
+    "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/README.md": {
+      "before": "1fb794f11ab1728130b5cce89a497d97ccd4335896c7e530a48e067daf61a2e1",
+      "after": "31e5afdd2e1581ef7f38ac14421277916c153fd3210fac4322bf5a55cb88503d"
+    }
+  },
+  "sync_files": 210,
+  "sync_missing": [],
+  "sync_ignored": [],
+  "python310_files": 21,
+  "bash_scripts": 2,
+  "readme_bash_blocks": 3,
+  "rm_immediately_before_bytes": 887431,
+  "rm_immediately_before_sha256": "6d581c09f7ba987b72032773daea1f6448d984df25b6ae911be476e93a7f9cd8",
+  "rm_prefix_bytes": 3230,
+  "rm_old_suffix_exact": true,
+  "rm_after_sha256": "0b419e92a769984035828d267eabc2e9f665f3b47c564bf01f26ef2264c19008",
+  "boundary_model_max_abs": 0.0,
+  "boundary_adamw_max_abs": 0.0,
+  "local_cpu_worker_count": 2,
+  "local_cpu_fixture_geometry": {
+    "world_size": 2,
+    "microbatch": 2,
+    "accumulation": 4,
+    "global_batch_size": 16
+  },
+  "resources": {
+    "queue": "pdgpu-3090",
+    "gpus": 8,
+    "cpus": 64,
+    "memory": "256G",
+    "nodes": 1
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "remote_submission": "NOT_RUN",
+  "git_stage_commit_push": "NOT_RUN"
+}

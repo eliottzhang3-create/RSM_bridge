@@ -198,7 +198,7 @@ class RecurrenceTests(unittest.TestCase):
         for key,value in base.RECIPE.items():
             if key not in ('route','world_size','accumulation'):
                 self.assertEqual(contract.RECIPE[key],value,key)
-        self.assertEqual((contract.RECIPE['world_size'],contract.RECIPE['microbatch'],contract.RECIPE['accumulation']),(4,2,8))
+        self.assertEqual((contract.RECIPE['world_size'],contract.RECIPE['microbatch'],contract.RECIPE['accumulation']),(8,2,4))
         self.assertEqual(contract.GLOBAL_BATCH,base.GLOBAL_BATCH)
         for name in ('data.py','initialization.py','staging.py','native_text.py','native_preprocessing.py','native_template.json','native_sources.json','upstream_assets.json'):
             self.assertEqual((base.PACKAGE/name).read_bytes(),(contract.PACKAGE/name).read_bytes(),name)
@@ -253,7 +253,7 @@ class GroupedTrainingTests(TrainingTests):
             lambda v:v['state_dict'].pop(gate), lambda v:v['optimizer']['param_groups'][0].update(lr_group='other'),
             lambda v:v['scheduler']['next_lr_by_group'].update(gate=.1),
             lambda v:v['contract']['recipe']['recurrence'].update(passes=2),
-            lambda v:v['contract']['recipe'].update(world_size=8,accumulation=4))
+            lambda v:v['contract']['recipe'].update(world_size=4,accumulation=8))
         for change in changes:
             broken=copy.deepcopy(value);change(broken)
             with self.assertRaises(ValueError):checkpoint.validate(broken,wrapped,optimizer,c)

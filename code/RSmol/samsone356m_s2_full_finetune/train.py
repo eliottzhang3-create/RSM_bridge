@@ -313,10 +313,10 @@ def main():
     args = p.parse_args()
     config = load_sealed(args.config)
     if config["contract"]["geometry"] != geometry(config["contract"]["geometry"]["rows"]):
-        raise ValueError("production requires fixed 4-GPU/micro2/GA8 recipe")
+        raise ValueError("production requires fixed 8-GPU/micro2/GA4 recipe")
     local = int(os.environ["LOCAL_RANK"])
     if int(os.environ["WORLD_SIZE"]) != WORLD_SIZE or not torch.cuda.is_available():
-        raise RuntimeError("use the 4-GPU vc wrapper for production training")
+        raise RuntimeError("use the 8-GPU vc wrapper for production training")
     torch.cuda.set_device(local)
     device = torch.device("cuda", local)
     dist.init_process_group("nccl", timeout=timedelta(minutes=60))
