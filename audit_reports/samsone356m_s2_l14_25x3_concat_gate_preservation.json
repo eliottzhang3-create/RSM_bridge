@@ -16,5 +16,41 @@
     "rm_previous_bytes": 874033,
     "rm_previous_sha256": "bc54c34c096135093eb6ff717a74dd2645bb76488562b161cb1b6930cb164b6e",
     "rm_entire_previous_content_preserved": true
+  },
+  "resource_update_20261203": {
+    "status": "PASS",
+    "tested_code_identity": "49fe5f57620e164df2a18962791262011825088e6ced9c00d0466ac6ca735c7e",
+    "delivery_checks": {
+      "status": "PASS",
+      "python310_files": 17,
+      "bash_scripts": 2,
+      "readme_bash_blocks": 3,
+      "sync_files": 257,
+      "shell_and_sync_check": "Passed in delivery-only run before report CRLF whitespace failure; no scripts changed afterwards.",
+      "runtime_changed": [
+        "code/RSmol/run_samsone356m_s2_l14_25x3_concat_gate_3090.sh",
+        "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/contract.py",
+        "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/run.sh",
+        "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/train.py"
+      ],
+      "other_runtime_unchanged": true,
+      "tested_code_identity_unchanged": true,
+      "protected_files": 221,
+      "concurrent_source_changes": [
+        "code/RSmol/run_samsone356m_s2_full_finetune_3090.sh",
+        "code/RSmol/samsone356m_s2_full_finetune/README.md",
+        "code/RSmol/samsone356m_s2_full_finetune/contract.py",
+        "code/RSmol/samsone356m_s2_full_finetune/run.sh",
+        "code/RSmol/samsone356m_s2_full_finetune/sync_files.txt",
+        "code/RSmol/samsone356m_s2_full_finetune/train.py",
+        "tests/samsone356m_s2_full_finetune_cpu_worker.py",
+        "tests/test_samsone356m_s2_full_finetune.py",
+        "tests/validate_samsone356m_s2_full_finetune.py"
+      ],
+      "rm_previous_bytes": 882941,
+      "rm_previous_sha256": "232c07d8c00b6ac587dc8752b5e058e3ef6f7c8e6602ec54bbf557fee645d936",
+      "rm_entire_previous_content_preserved": true,
+      "whitespace": "PASS"
+    }
   }
 }

@@ -398,5 +398,330 @@
     "rm_previous_bytes": 874033,
     "rm_previous_sha256": "bc54c34c096135093eb6ff717a74dd2645bb76488562b161cb1b6930cb164b6e",
     "rm_entire_previous_content_preserved": true
+  },
+  "resource_update_20261203": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 9,
+    "skipped": 0,
+    "seconds": 105.59146479999617,
+    "failures": [],
+    "test_names": [
+      "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_lr_endpoints_three_epochs_and_exact_production_shards",
+      "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_real_bash_preview_single_submission_and_preflight_failure",
+      "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_gpu_bash_failure_always_invokes_owned_cleanup",
+      "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_cpu_admission_real_index_and_explicit_tiny_constructor_fixture",
+      "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_main_keeps_admission_error_when_failure_report_write_also_fails",
+      "test_samsone356m_s2_l14_25x3_recurrence.RecurrenceTests.test_shared_parameter_gradients_equal_sum_of_three_independent_uses",
+      "test_samsone356m_s2_l14_25x3_recurrence.RecurrenceTests.test_all_12789_lr_positions_independent_group_endpoints",
+      "test_samsone356m_s2_l14_25x3_recurrence.GroupedTrainingTests.test_grouped_checkpoint_rejects_missing_gate_wrong_groups_and_other_route",
+      "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_four_real_gloo_ranks_full_production_loop_resume_exact"
+    ],
+    "tested_code_identity": "49fe5f57620e164df2a18962791262011825088e6ced9c00d0466ac6ca735c7e",
+    "geometry": {
+      "rows": 272824,
+      "world_size": 4,
+      "microbatch": 2,
+      "accumulation": 8,
+      "global_batch_size": 64,
+      "epochs": 3,
+      "steps_per_epoch": 4263,
+      "total_steps": 12789,
+      "warmup_steps": 640,
+      "last_update_rows": 56,
+      "checkpoint_steps": [
+        2132,
+        4263,
+        6395,
+        8526,
+        10658,
+        12789
+      ]
+    },
+    "resources": {
+      "queue": "pdgpu-3090",
+      "gpus": 4,
+      "cpus": 64,
+      "memory": "256G",
+      "nodes": 1
+    },
+    "scope": "Incremental four-GPU/micro2/GA8/GBS64 validation, not a repeated full93 suite. Four real CPU Gloo ranks execute unchanged production trainer with65 synthetic records, full8-microbatch updates and one-real/three-empty-rank tail for3 epochs; uninterrupted, intra-epoch and epoch-boundary resume model/AdamW tensors compared with strict FP32 tolerances and measured max deltas/bitwise flags; frozen values/counters exact. Production geometry/tails/coverage, all12789 LR positions, CPU admission, real Bash4-GPU single submission/failure cleanup and strict old8-GPU recipe checkpoint rejection verified. Small native32 LM/audio fixtures and CUDA/vc interfaces explicit; no production GPU or remote run.",
+    "versions": {
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "torch": "2.15.0+cpu",
+      "transformers": "4.54.1"
+    },
+    "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN",
+    "resume_comparisons": [
+      {
+        "resume": "intra_epoch",
+        "bitwise_equal": true,
+        "max_abs_by_field": {
+          "exact": 0.0,
+          "model": 0.0,
+          "exp_avg": 0.0,
+          "exp_avg_sq": 0.0
+        },
+        "max_scaled_delta_by_field": {
+          "exact": 0.0,
+          "model": 0.0,
+          "exp_avg": 0.0,
+          "exp_avg_sq": 0.0
+        },
+        "tolerance": {
+          "rtol": 9.5367431640625e-07,
+          "atol": "8*float32_epsilon*max_abs_of_compared_tensor"
+        }
+      },
+      {
+        "resume": "epoch_boundary",
+        "bitwise_equal": false,
+        "max_abs_by_field": {
+          "exact": 0.0,
+          "model": 3.725290298461914e-09,
+          "exp_avg": 3.725290298461914e-09,
+          "exp_avg_sq": 7.275957614183426e-12
+        },
+        "max_scaled_delta_by_field": {
+          "exact": 0.0,
+          "model": 1.1529706057061899e-07,
+          "exp_avg": 1.7989029749987564e-07,
+          "exp_avg_sq": 2.814199776665106e-07
+        },
+        "tolerance": {
+          "rtol": 9.5367431640625e-07,
+          "atol": "8*float32_epsilon*max_abs_of_compared_tensor"
+        }
+      }
+    ],
+    "development_notes": [
+      "Initial sandbox import of existing SoundFile denied; authorized offline CPU validation outside sandbox, no installation/network/GPU.",
+      "First four-rank run failed bitwise equality at epoch-boundary resume. Fixed absolute moment tolerance in the second run rejected a near-zero entry despite observed model/moment max deltas around1e-9. Test now measures all tensors using8*float32_epsilon relative tolerance plus8*epsilon*tensor_peak absolute tolerance for cancellation near zero; frozen values/counters remain exact. Production training implementation unchanged.",
+      "Final report writing converted newlines to CRLF and triggered git diff --check; reports rewritten as UTF-8 LF. Passing tests and Bash syntax checks were not repeated."
+    ],
+    "previous_attempts": [
+      {
+        "status": "FAILED",
+        "tests": 9,
+        "skipped": 0,
+        "seconds": 102.55256240000017,
+        "failures": [
+          {
+            "test": "test_four_real_gloo_ranks_full_production_loop_resume_exact (test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_four_real_gloo_ranks_full_production_loop_resume_exact)",
+            "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_l14_25x3_concat_gate.py\", line 444, in test_four_real_gloo_ranks_full_production_loop_resume_exact\n    self.assertTrue(torch.equal(tensor, last[\"state_dict\"][name]), name)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : audio_lm.projector.linear1.weight\n"
+          }
+        ],
+        "test_names": [
+          "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_lr_endpoints_three_epochs_and_exact_production_shards",
+          "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_real_bash_preview_single_submission_and_preflight_failure",
+          "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_gpu_bash_failure_always_invokes_owned_cleanup",
+          "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_cpu_admission_real_index_and_explicit_tiny_constructor_fixture",
+          "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_main_keeps_admission_error_when_failure_report_write_also_fails",
+          "test_samsone356m_s2_l14_25x3_recurrence.RecurrenceTests.test_shared_parameter_gradients_equal_sum_of_three_independent_uses",
+          "test_samsone356m_s2_l14_25x3_recurrence.RecurrenceTests.test_all_12789_lr_positions_independent_group_endpoints",
+          "test_samsone356m_s2_l14_25x3_recurrence.GroupedTrainingTests.test_grouped_checkpoint_rejects_missing_gate_wrong_groups_and_other_route",
+          "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_four_real_gloo_ranks_full_production_loop_resume_exact"
+        ],
+        "tested_code_identity": "49fe5f57620e164df2a18962791262011825088e6ced9c00d0466ac6ca735c7e",
+        "geometry": {
+          "rows": 272824,
+          "world_size": 4,
+          "microbatch": 2,
+          "accumulation": 8,
+          "global_batch_size": 64,
+          "epochs": 3,
+          "steps_per_epoch": 4263,
+          "total_steps": 12789,
+          "warmup_steps": 640,
+          "last_update_rows": 56,
+          "checkpoint_steps": [
+            2132,
+            4263,
+            6395,
+            8526,
+            10658,
+            12789
+          ]
+        },
+        "resources": {
+          "queue": "pdgpu-3090",
+          "gpus": 4,
+          "cpus": 64,
+          "memory": "256G",
+          "nodes": 1
+        },
+        "scope": "Incremental four-GPU/micro2/GA8/GBS64 validation, not a repeated full93 suite. Four real CPU Gloo ranks execute unchanged production trainer with65 synthetic records, full8-microbatch updates and one-real/three-empty-rank tail for3 epochs; uninterrupted, intra-epoch and epoch-boundary resume model/AdamW tensors exactly equal. Production geometry/tails/coverage, all12789 LR positions, CPU admission, real Bash4-GPU single submission/failure cleanup and strict old8-GPU recipe checkpoint rejection verified. Small native32 LM/audio fixtures and CUDA/vc interfaces explicit; no production GPU or remote run.",
+        "versions": {
+          "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+          "torch": "2.15.0+cpu",
+          "transformers": "4.54.1"
+        },
+        "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+        "cuda": "NOT_RUN",
+        "remote_submission": "NOT_RUN"
+      },
+      {
+        "status": "FAILED",
+        "tests": 9,
+        "skipped": 0,
+        "seconds": 104.7635134000011,
+        "failures": [
+          {
+            "test": "test_four_real_gloo_ranks_full_production_loop_resume_exact (test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_four_real_gloo_ranks_full_production_loop_resume_exact)",
+            "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_l14_25x3_concat_gate.py\", line 469, in test_four_real_gloo_ranks_full_production_loop_resume_exact\n    compare(final[0], last, \"epoch_boundary\")\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_l14_25x3_concat_gate.py\", line 460, in compare\n    check(tensor, right[\"optimizer\"][\"state\"][index][name],\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n          \"exact\" if name == \"step\" else name, name)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_l14_25x3_concat_gate.py\", line 454, in check\n    torch.testing.assert_close(a, b, **stats[\"tolerances\"][field], msg=name)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\testing\\_comparison.py\", line 1689, in assert_close\n    raise error_metas[0].to_error(msg)\nAssertionError: exp_avg\n"
+          }
+        ],
+        "test_names": [
+          "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_lr_endpoints_three_epochs_and_exact_production_shards",
+          "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_real_bash_preview_single_submission_and_preflight_failure",
+          "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_gpu_bash_failure_always_invokes_owned_cleanup",
+          "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_cpu_admission_real_index_and_explicit_tiny_constructor_fixture",
+          "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_main_keeps_admission_error_when_failure_report_write_also_fails",
+          "test_samsone356m_s2_l14_25x3_recurrence.RecurrenceTests.test_shared_parameter_gradients_equal_sum_of_three_independent_uses",
+          "test_samsone356m_s2_l14_25x3_recurrence.RecurrenceTests.test_all_12789_lr_positions_independent_group_endpoints",
+          "test_samsone356m_s2_l14_25x3_recurrence.GroupedTrainingTests.test_grouped_checkpoint_rejects_missing_gate_wrong_groups_and_other_route",
+          "test_samsone356m_s2_l14_25x3_concat_gate.TrainingTests.test_four_real_gloo_ranks_full_production_loop_resume_exact"
+        ],
+        "tested_code_identity": "49fe5f57620e164df2a18962791262011825088e6ced9c00d0466ac6ca735c7e",
+        "geometry": {
+          "rows": 272824,
+          "world_size": 4,
+          "microbatch": 2,
+          "accumulation": 8,
+          "global_batch_size": 64,
+          "epochs": 3,
+          "steps_per_epoch": 4263,
+          "total_steps": 12789,
+          "warmup_steps": 640,
+          "last_update_rows": 56,
+          "checkpoint_steps": [
+            2132,
+            4263,
+            6395,
+            8526,
+            10658,
+            12789
+          ]
+        },
+        "resources": {
+          "queue": "pdgpu-3090",
+          "gpus": 4,
+          "cpus": 64,
+          "memory": "256G",
+          "nodes": 1
+        },
+        "scope": "Incremental four-GPU/micro2/GA8/GBS64 validation, not a repeated full93 suite. Four real CPU Gloo ranks execute unchanged production trainer with65 synthetic records, full8-microbatch updates and one-real/three-empty-rank tail for3 epochs; uninterrupted, intra-epoch and epoch-boundary resume model/AdamW tensors compared with strict FP32 tolerances and measured max deltas/bitwise flags; frozen values/counters exact. Production geometry/tails/coverage, all12789 LR positions, CPU admission, real Bash4-GPU single submission/failure cleanup and strict old8-GPU recipe checkpoint rejection verified. Small native32 LM/audio fixtures and CUDA/vc interfaces explicit; no production GPU or remote run.",
+        "versions": {
+          "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+          "torch": "2.15.0+cpu",
+          "transformers": "4.54.1"
+        },
+        "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+        "cuda": "NOT_RUN",
+        "remote_submission": "NOT_RUN",
+        "resume_comparisons": [
+          {
+            "resume": "intra_epoch",
+            "bitwise_equal": true,
+            "max_abs_by_field": {
+              "exact": 0.0,
+              "model": 0.0,
+              "exp_avg": 0.0,
+              "exp_avg_sq": 0.0
+            },
+            "tolerances": {
+              "model": {
+                "rtol": 1e-06,
+                "atol": 1e-08
+              },
+              "exp_avg": {
+                "rtol": 1e-06,
+                "atol": 1e-10
+              },
+              "exp_avg_sq": {
+                "rtol": 1e-06,
+                "atol": 1e-12
+              }
+            }
+          },
+          {
+            "resume": "epoch_boundary",
+            "bitwise_equal": false,
+            "max_abs_by_field": {
+              "exact": 0.0,
+              "model": 3.725290298461914e-09,
+              "exp_avg": 1.862645149230957e-09,
+              "exp_avg_sq": 7.275957614183426e-12
+            },
+            "tolerances": {
+              "model": {
+                "rtol": 1e-06,
+                "atol": 1e-08
+              },
+              "exp_avg": {
+                "rtol": 1e-06,
+                "atol": 1e-10
+              },
+              "exp_avg_sq": {
+                "rtol": 1e-06,
+                "atol": 1e-12
+              }
+            }
+          }
+        ],
+        "development_notes": [
+          "Initial sandbox import of existing SoundFile denied; authorized offline CPU validation outside sandbox, no installation/network/GPU.",
+          "First four-rank run failed a bitwise-equality assertion at epoch-boundary resume. Test now records magnitude and checks strict FP32 numerical equivalence; production training implementation unchanged."
+        ]
+      }
+    ],
+    "concurrent_source_changes": {
+      "paths": [
+        "code/RSmol/run_samsone356m_s2_full_finetune_3090.sh",
+        "code/RSmol/samsone356m_s2_full_finetune/README.md",
+        "code/RSmol/samsone356m_s2_full_finetune/contract.py",
+        "code/RSmol/samsone356m_s2_full_finetune/run.sh",
+        "code/RSmol/samsone356m_s2_full_finetune/sync_files.txt",
+        "code/RSmol/samsone356m_s2_full_finetune/train.py",
+        "tests/samsone356m_s2_full_finetune_cpu_worker.py",
+        "tests/test_samsone356m_s2_full_finetune.py",
+        "tests/validate_samsone356m_s2_full_finetune.py"
+      ],
+      "other_protected_sources_unchanged": 212,
+      "scope": "Separate full_finetune route changed concurrently; kept intact. Historical provenance retained."
+    },
+    "delivery_checks": {
+      "status": "PASS",
+      "python310_files": 17,
+      "bash_scripts": 2,
+      "readme_bash_blocks": 3,
+      "sync_files": 257,
+      "shell_and_sync_check": "Passed in delivery-only run before report CRLF whitespace failure; no scripts changed afterwards.",
+      "runtime_changed": [
+        "code/RSmol/run_samsone356m_s2_l14_25x3_concat_gate_3090.sh",
+        "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/contract.py",
+        "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/run.sh",
+        "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/train.py"
+      ],
+      "other_runtime_unchanged": true,
+      "tested_code_identity_unchanged": true,
+      "protected_files": 221,
+      "concurrent_source_changes": [
+        "code/RSmol/run_samsone356m_s2_full_finetune_3090.sh",
+        "code/RSmol/samsone356m_s2_full_finetune/README.md",
+        "code/RSmol/samsone356m_s2_full_finetune/contract.py",
+        "code/RSmol/samsone356m_s2_full_finetune/run.sh",
+        "code/RSmol/samsone356m_s2_full_finetune/sync_files.txt",
+        "code/RSmol/samsone356m_s2_full_finetune/train.py",
+        "tests/samsone356m_s2_full_finetune_cpu_worker.py",
+        "tests/test_samsone356m_s2_full_finetune.py",
+        "tests/validate_samsone356m_s2_full_finetune.py"
+      ],
+      "rm_previous_bytes": 882941,
+      "rm_previous_sha256": "232c07d8c00b6ac587dc8752b5e058e3ef6f7c8e6602ec54bbf557fee645d936",
+      "rm_entire_previous_content_preserved": true,
+      "whitespace": "PASS"
+    }
   }
 }

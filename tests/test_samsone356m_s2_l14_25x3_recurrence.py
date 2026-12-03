@@ -196,7 +196,10 @@ class RecurrenceTests(unittest.TestCase):
         from samsone356m_s2_full_finetune import contract as base, train as base_train
         from samsone356m_s2_l14_25x3_concat_gate import train
         for key,value in base.RECIPE.items():
-            if key!='route': self.assertEqual(contract.RECIPE[key],value,key)
+            if key not in ('route','world_size','accumulation'):
+                self.assertEqual(contract.RECIPE[key],value,key)
+        self.assertEqual((contract.RECIPE['world_size'],contract.RECIPE['microbatch'],contract.RECIPE['accumulation']),(4,2,8))
+        self.assertEqual(contract.GLOBAL_BATCH,base.GLOBAL_BATCH)
         for name in ('data.py','initialization.py','staging.py','native_text.py','native_preprocessing.py','native_template.json','native_sources.json','upstream_assets.json'):
             self.assertEqual((base.PACKAGE/name).read_bytes(),(contract.PACKAGE/name).read_bytes(),name)
         for name in ('optimizer_update','update_indices','epoch_order'):
@@ -249,7 +252,8 @@ class GroupedTrainingTests(TrainingTests):
         changes=(lambda v:v.update(schema_version=1),lambda v:v.update(route='samsone356m_s2_full'),
             lambda v:v['state_dict'].pop(gate), lambda v:v['optimizer']['param_groups'][0].update(lr_group='other'),
             lambda v:v['scheduler']['next_lr_by_group'].update(gate=.1),
-            lambda v:v['contract']['recipe']['recurrence'].update(passes=2))
+            lambda v:v['contract']['recipe']['recurrence'].update(passes=2),
+            lambda v:v['contract']['recipe'].update(world_size=8,accumulation=4))
         for change in changes:
             broken=copy.deepcopy(value);change(broken)
             with self.assertRaises(ValueError):checkpoint.validate(broken,wrapped,optimizer,c)

@@ -10,12 +10,12 @@ from samsone_s2_data_prepare.schema import FORMAT
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = Path(__file__).resolve().parent
 BASE = "/hpc_stor03/sjtu_home/jinwei.zhang"
-ROUTE = "samsone356m_s2_full_projector_lm_frozen_embed_fp32_3epochs_gbs64_v1"
+ROUTE = "samsone356m_s2_full_projector_lm_frozen_embed_fp32_3epochs_gbs64_4gpu_v1"
 DEFAULT_DATA = BASE + "/data/Mizar/s2_samsone_paths_filtered_v2"
 DEFAULT_CHECKPOINT = BASE + "/models/Samsone/samsone_356m_model_bf16.ckpt"
 DEFAULT_TEXT = str(PACKAGE / "assets/smollm2-360m")
 DEFAULT_OUTPUT = BASE + "/outputs/RSmol/" + ROUTE
-WORLD_SIZE, MICRO_BATCH, ACCUMULATION, EPOCHS, SEED = 8, 2, 4, 3, 1234
+WORLD_SIZE, MICRO_BATCH, ACCUMULATION, EPOCHS, SEED = 4, 2, 8, 3, 1234
 GLOBAL_BATCH = WORLD_SIZE * MICRO_BATCH * ACCUMULATION
 MAX_LR, MIN_LR, WARMUP_RATIO = 1e-5, 1e-6, .05
 MAX_TOKENS = 500
