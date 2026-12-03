@@ -1,3 +1,29 @@
+## 2026-12-03：交付Samsone356M L14～25×3 Frozen Adapter训练（只训练新增11.561477M）
+
+按用户最终确认，从现有samsone356m_s2_l14_25x3_concat_gate复制隔离新增code/RSmol/samsone356m_s2_l14_25x3_frozen_adapter/和run_samsone356m_s2_l14_25x3_frozen_adapter_3090.sh。继续本地Windows维护核心代码、GitHub中转，权重/封存S2/音频/输出仅在远程Linux。未自动暂存、commit/push或提交GPU。原concat-gate、356M单遍/评测及共享依赖244份来源LF摘要保持；只修改新路线和前插本条RM。
+
+严格加载远程完整models/Samsone/samsone_356m_model_bf16.ckpt后转FP32，冻结全部原Parameter：Whisper、原projector、SEP、32层LM及所有norm、embedding/绑定head。原模块保持eval（原projector dropout不生效），原可训练参数0。优化器用新增参数具名白名单与原Parameter ID排除双重检查，每个共享参数只入一次；保存和结束核验全部原冻结state摘要。
+
+32个原物理层保持对象身份，L1..13一次→共享L14..25三遍→L26..32一次，共56次block，final norm一次；原causal mask/RoPE不改。core七投影q/k/v/o/gate/up/down LoRA rank16/alpha32/scale2/dropout0，三遍对音频/SEP/文本均启用，共享A/B；原W不训练。完整三遍BPTT、不detach第一遍、不额外除3；core/coda虽冻结仍保留输入梯度图。上游Whisper/原projector/embedding/prelude可no_grad。
+
+Whisper第1～4个block原始输出（第4也取final LN前）同10帧窗口平均池化150位置，然后四层独立bias-free Linear384→384再独立RMSNorm。上一遍文本经Norm_s后Linear960→4+bias、四个独立sigmoid产生逐token层权重，按相同时间位置加权聚合，无聚合后norm；Cross Attention内部384/6头×64、Q960→384/KV384→384/O384→960。实现分配bias-free KV映射，先加权sum logits再唯一softmax，数学等价逐query记忆先融合，不替换成各层单独softmax再混合。
+
+第2/3遍共享文本entry：H13文本anchor，Norm_s(prev)/Norm_h(H13)拼接1920，经SwiGLU瓶颈384输出960回注残差；H + tanh(gs_r)*(原版RMSMatch(ns,H)-H)+tanh(gf_r)*FFN+tanh(ga_r)*CA。三类gate为每额外遍独立960维静态可学习向量，不是逐token linear。仅保留这里原RMSMatch additive eps1e-6，没有额外整段RMSMatch。12个物理core层各新增text-only rank128 mixer，在第2/3遍每层之前注入上一遍最终L25文本；各层独立权重、两遍gate，无delta_kappa。音频/SEP不进mixer。
+
+音频Ain为进入L1前原projector输出，A13为prelude输出；新增独立P_in/P_loop Linear960x960单位阵初始化，跨三遍共享单一scalar sigmoid alpha初值.9。第1遍alpha*A13+(1-alpha)*P_in(Ain)，第2/3遍alpha*P_loop(prev_L25_audio)+(1-alpha)*P_in(Ain)，首次已回注原音频。P_in一次计算三遍复用，P_loop两遍共享。两枚SEP不参与两projector和alpha融合，每次入口恢复H13 SEP，随后正常参与core/LoRA；最后一遍全序列输出进入coda。首遍音频回注已改变原路径，不承诺初始化与原单遍逐值等同。
+
+新增参数精确11561477=11.561477M：Whisper投影norm591360、depth head3844、CA1032192、文本FFN1843200、entry norms/gates7680、12mixers2983680、两个音频projector/alpha1843201、LoRA3256320；按GQA KV320统计，三遍不乘三。所有新增Linear无bias，只有depth head有bias；新norm只有scale。LoRA A Kaiming/Bzero，entry/mixer gatezero且分支非零，首步部分新增权重任务梯度0正常，缺失/非finite梯度拒绝。
+
+配方8×3090/64CPU/256G/1node、micro2/GA4/GBS64、3epochs/seed1234。所有新增参数统一maxLR1e-4/min5e-6，ceil5% min→max warmup后全程cosine至最后真实更新min，不跨epoch重启。AdamW(.9,.999)/eps1e-8；矩阵WD.01、gate/norm/bias WD0，两个组LR相同。参数/前向/梯度/moments全FP32，无AMP/TF32/scaler/cache/gradientcheckpointing。每次GA/DDP完成后检查梯度有限，仅对新增参数clip global norm1.0，再step。
+
+只读复用data/Mizar/s2_samsone_paths_filtered_v2封存S2 StrongAC直接答案＋AVQA，拒绝merged weak/CoT，不重筛/补行/重建manifest。原完整360M tokenizer/BPE/34111词表、原录音映射和seal/stat、SoundFile各声道16k后mono/首30s或补480000、空pretext/50audio两SEP/精确answer cue/完整answer和一次EOS/500超限失败/原生仅答案EOS shifted CE保持。保留母本microbatch token均值→实际GA均值→活跃rank均值及无补齐丢尾的完整shuffle。shared-first后台原字节去重复制、32GiB余量、完整后统一切本地、owner/token清理保持，新独立tmpfs前缀samsone_s2_frozen_356m_l14_25x3_。
+
+实际步数来自seal；N272824时每轮4263/总12789/warmup640/尾56每rank2+2+2+1，半轮保存2132/4263/6395/8526/10658/12789、keep4。schema3完整checkpoint含全部原模型和新增参数、具名AdamW/moments/scheduler/游标/各rank RNG/代码数据初始化资产环境合同，仅本路线同合同、原outer root最新完整未完成checkpoint可full-resume，旧concat/单遍及其他配方拒绝。新route/output根samsone356m_s2_l14_25x3_frozen_adapter_fp32_3epochs_gbs64_v1，formal_<timestamp>/formal，独立index/log；源探针、冻结值和最终checkpoint重读/覆盖/复制检查通过后才TRAINING_PASS。
+
+完整离线CPU16/16通过、0skip，约110秒，报告audit_reports/samsone356m_s2_frozen_adapter_validation.json。真实小四层Whisper+native32 Llama，eager/SDPA因果/prefix/原生labels，音频三次回注/SEP隔离/24mixer/首遍梯度；首步zero init后分支学习和原参数逐值冻结；逐query显式融合与优化CA的输出及全部梯度对照；三份独立core的LoRA梯度之和对共享梯度；真实960维15:5 GQA/所有adapter反向及完整生产meta库存。真实两CPU Gloo进程运行生产trainer（明确测试用2rank小批几何）三轮含空rank尾批，连续、轮内和轮边界恢复最终全部模型/AdamW逐值相同，max abs0；正式入口仍8rank。CPU预检/stat-only/S2格式、暂存owner清理、strict checkpoint坏原参数/旧route/坏moments拒绝、两组所有LR步及实际Bash单次vc/预检失败零提交/torchrun8/退出清理夹具通过。Python3.10语法、Bash/README命令、287项同步存在且Git未忽略、空白和diff检查通过。小模型/合成mel与数据、vc/conda/CUDA接口为夹具；生产原checkpoint/CUDA/NCCL/3090显存吞吐及收敛未跑，11.56M不等于三遍激活小。旧单遍evaluator不能直接加载新结构。
+
+本地已有SoundFile与Git Bash信号管道被沙箱阻止后，获准在沙箱外离线验证；未安装联网，代码数值测试无失败。README含架构、库存、训练/提交/恢复和边界。用户本地git add --pathspec-from-file=code/RSmol/samsone356m_s2_l14_25x3_frozen_adapter/sync_files.txt，审阅后自行commit/push；远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM中git pull --ff-only，再bash code/RSmol/run_samsone356m_s2_l14_25x3_frozen_adapter_3090.sh。可先--check-args或--preflight-only；首次不传resume，恢复传--resume-checkpoint原outer_root/formal/checkpoints/model--step-STEP.ckpt。SUBMITTED/READY_FOR_GPU不是训练完成。
+
 ## 2026-12-03：恢复Samsone356M S2单遍全量训练为8×3090、GBS64
 
 用户撤销四卡意图后确认实际代码仍四卡，并明确要求修改回八卡。本次仅恢复code/RSmol/samsone356m_s2_full_finetune及run_samsone356m_s2_full_finetune_3090.sh：WORLD_SIZE8、microbatch2、GA4，8×2×4=GBS64，vc -g8和torchrun8/生产校验/预览一致。pdgpu-3090/64CPU/256G/1node、原镜像/mellow_c8204d8、3epochs、LRmax1e-5/min1e-6、FP32及所有训练/冻结规则保持。原356M checkpoint、封存S2 StrongAC直接答案＋AVQA、原生模型/数据/音频/序列/归约/暂存实现未变。另一concat-gate循环训练路线的同期修改由其任务保留，本次不改写。

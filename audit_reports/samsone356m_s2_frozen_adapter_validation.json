@@ -1,0 +1,891 @@
+{
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 16,
+    "skipped": 0,
+    "seconds": 110.11656609999773,
+    "selected_tests": [
+      "test_samsone356m_s2_frozen_adapter"
+    ],
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "recipe": {
+    "route": "samsone356m_s2_l14_25x3_frozen_adapter_fp32_3epochs_gbs64_v1",
+    "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
+    "epochs": 3,
+    "seed": 1234,
+    "world_size": 8,
+    "microbatch": 2,
+    "accumulation": 4,
+    "dtype": "float32",
+    "autocast": false,
+    "tf32": false,
+    "grad_scaler": false,
+    "gradient_clipping": 1.0,
+    "use_cache": false,
+    "gradient_checkpointing": false,
+    "trainable": [
+      "new adapters",
+      "new core LoRA A/B"
+    ],
+    "original_trainable_parameters": 0,
+    "frozen_eval": [
+      "all original Samsone modules"
+    ],
+    "embedding_trainable": false,
+    "tied_output_head_trainable": false,
+    "sep_trainable": false,
+    "physical_layers": 32,
+    "projector_dropout": 0.0,
+    "adamw": {
+      "max_lr": 0.0001,
+      "min_lr": 5e-06,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01,
+      "amsgrad": false,
+      "maximize": false,
+      "foreach": null,
+      "capturable": false,
+      "differentiable": false,
+      "fused": null
+    },
+    "recurrence": {
+      "layers_one_based": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "passes": 3,
+      "schedule_zero_based": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "logical_layers": 56,
+      "entry_calls": [
+        2,
+        3
+      ],
+      "entry_gates": "per-extra-pass static channel vectors, tanh, zero init",
+      "audio_calls": [
+        1,
+        2,
+        3
+      ],
+      "audio_alpha": "shared scalar sigmoid, initial .9",
+      "audio_projectors": "two bias-free 960x960 identity init; P_in all3, P_loop passes2/3",
+      "audio_first": "alpha*A13+(1-alpha)*P_in(Ain)",
+      "audio_extra": "alpha*P_loop(Aprev_L25)+(1-alpha)*P_in(Ain)",
+      "sep": "reset H13 each entry; excluded from projectors/alpha/mixers",
+      "text_entry": "H13 + tanh(gs)*(RMSMatch(Ns(prev),H13)-H13) + tanh(gf)*SwiGLU(cat(Ns(prev),Nh(H13))) + tanh(ga)*CA",
+      "rms_match": "original per-token FP32 additive eps1e-6, only text entry",
+      "whisper": "raw block1-4 -> same 150 windows -> independent Linear384x384 -> independent RMSNorm; no aggregate norm",
+      "depth_gates": "Linear960x4+bias on Ns(previous text), four independent sigmoid weights",
+      "cross_attention": "Q960x384,K/V384x384,O384x960;6heads; query-specific fused K/V; single softmax",
+      "text_ffn": "SwiGLU concat1920 ->384 ->960; shared passes2/3; down std1e-3",
+      "mixer": "12 text-only modules before each core layer on passes2/3; previous final L25 text; rank128; no stream scaling",
+      "lora": "all3 passes/all positions; rank16 alpha32 dropout0; q/k/v/o/gate/up/down; A kaiming Bzero",
+      "detach": false,
+      "final_norm_calls": 1,
+      "shared_gradient": "full autograd sum across three uses; no pass-count division"
+    },
+    "lr_groups": {
+      "no_decay": {
+        "max_lr": 0.0001,
+        "min_lr": 5e-06,
+        "weight_decay": 0.0
+      },
+      "other": {
+        "max_lr": 0.0001,
+        "min_lr": 5e-06,
+        "weight_decay": 0.01
+      }
+    },
+    "warmup_ratio": 0.05,
+    "warmup_rounding": "ceil",
+    "lr": "first update=min; warmup last=max; cosine last actual update=min",
+    "sequence": "native AudioLM: empty pretext, learned SEP, audio50, learned SEP, normalized prompt + ' answer: ', separately tokenized complete normalized answer + EOS",
+    "max_sequence_tokens": 500,
+    "truncation": "forbidden",
+    "loss": "native HF answer-only shifted CE/token mean per microbatch; actual microbatch mean then active-rank mean",
+    "audio": "SoundFile FP32 -> each-channel16k -> native mono/first30/right-pad480000 -> Whisper features",
+    "sampling": "each epoch exact whole manifest permutation; no replacement, padding or dropped tail",
+    "audio_audit": "stat-only dataset; no pre-training full-audio decode pass"
+  },
+  "new_parameters": {
+    "whisper": 591360,
+    "depth_selector": 3844,
+    "cross_attention": 1032192,
+    "text_ffn": 1843200,
+    "entry_norms_gates": 7680,
+    "mixers": 2983680,
+    "audio_feedback": 1843201,
+    "lora": 3256320
+  },
+  "new_parameters_total": 11561477,
+  "original_trainable": 0,
+  "resume_comparisons": [
+    {
+      "resume_step": 1,
+      "bitwise_equal": true,
+      "max_abs": {
+        "model": 0.0,
+        "optimizer": 0.0
+      }
+    },
+    {
+      "resume_step": 2,
+      "bitwise_equal": true,
+      "max_abs": {
+        "model": 0.0,
+        "optimizer": 0.0
+      }
+    }
+  ],
+  "tested_code_identity": "fa27266ca7a58147f10536018f72f23b8d246827dd4d6b2a6198f9e0a2778b96",
+  "preservation": {
+    "files": 244,
+    "changed": []
+  },
+  "delivery": {
+    "sync_files": 287,
+    "readme_bash_blocks": 3,
+    "python310_syntax_files": 17,
+    "bash_scripts": 2,
+    "original_rm_suffix": "PASS",
+    "whitespace": "PASS",
+    "rm_prepend_bytes": 7226,
+    "final_readme_sha256": "08319a5aecbd88e5b24d6163e2dc52104aa3efc469376582aa9987d673590b34"
+  },
+  "scope": "Real small four-block Whisper encoder and native32 Llama in CPU FP32; synthetic mel features and S2 fixtures. Production dimensions use meta inventory. Shell vc/conda/CUDA interfaces are fixtures. No remote production checkpoint/CUDA/NCCL/3090/remote submission.",
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "remote_submission": "NOT_RUN",
+  "previous_runs": [
+    {
+      "latest": {
+        "status": "PASS_LOCAL_CPU",
+        "tests": 3,
+        "skipped": 0,
+        "seconds": 14.229670300002908,
+        "selected_tests": [
+          "test_samsone356m_s2_frozen_adapter.FrozenAdapterTests.test_exact_production_meta_inventory_and_no_original_parameters_in_optimizer",
+          "test_samsone356m_s2_frozen_adapter.FrozenAdapterTests.test_optimized_attention_matches_literal_query_specific_fusion_outputs_and_all_gradients",
+          "test_samsone356m_s2_frozen_adapter.FrozenAdapterTests.test_zero_init_gradients_then_branches_learn_and_frozen_values_stay_exact"
+        ],
+        "failures": []
+      },
+      "versions": {
+        "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu",
+        "soundfile": "0.14.0"
+      },
+      "recipe": {
+        "route": "samsone356m_s2_l14_25x3_frozen_adapter_fp32_3epochs_gbs64_v1",
+        "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
+        "epochs": 3,
+        "seed": 1234,
+        "world_size": 8,
+        "microbatch": 2,
+        "accumulation": 4,
+        "dtype": "float32",
+        "autocast": false,
+        "tf32": false,
+        "grad_scaler": false,
+        "gradient_clipping": 1.0,
+        "use_cache": false,
+        "gradient_checkpointing": false,
+        "trainable": [
+          "new adapters",
+          "new core LoRA A/B"
+        ],
+        "original_trainable_parameters": 0,
+        "frozen_eval": [
+          "all original Samsone modules"
+        ],
+        "embedding_trainable": false,
+        "tied_output_head_trainable": false,
+        "sep_trainable": false,
+        "physical_layers": 32,
+        "projector_dropout": 0.0,
+        "adamw": {
+          "max_lr": 0.0001,
+          "min_lr": 5e-06,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.01,
+          "amsgrad": false,
+          "maximize": false,
+          "foreach": null,
+          "capturable": false,
+          "differentiable": false,
+          "fused": null
+        },
+        "recurrence": {
+          "layers_one_based": [
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "passes": 3,
+          "schedule_zero_based": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "logical_layers": 56,
+          "entry_calls": [
+            2,
+            3
+          ],
+          "entry_gates": "per-extra-pass static channel vectors, tanh, zero init",
+          "audio_calls": [
+            1,
+            2,
+            3
+          ],
+          "audio_alpha": "shared scalar sigmoid, initial .9",
+          "audio_projectors": "two bias-free 960x960 identity init; P_in all3, P_loop passes2/3",
+          "audio_first": "alpha*A13+(1-alpha)*P_in(Ain)",
+          "audio_extra": "alpha*P_loop(Aprev_L25)+(1-alpha)*P_in(Ain)",
+          "sep": "reset H13 each entry; excluded from projectors/alpha/mixers",
+          "text_entry": "H13 + tanh(gs)*(RMSMatch(Ns(prev),H13)-H13) + tanh(gf)*SwiGLU(cat(Ns(prev),Nh(H13))) + tanh(ga)*CA",
+          "rms_match": "original per-token FP32 additive eps1e-6, only text entry",
+          "whisper": "raw block1-4 -> same 150 windows -> independent Linear384x384 -> independent RMSNorm; no aggregate norm",
+          "depth_gates": "Linear960x4+bias on Ns(previous text), four independent sigmoid weights",
+          "cross_attention": "Q960x384,K/V384x384,O384x960;6heads; query-specific fused K/V; single softmax",
+          "text_ffn": "SwiGLU concat1920 ->384 ->960; shared passes2/3; down std1e-3",
+          "mixer": "12 text-only modules before each core layer on passes2/3; previous final L25 text; rank128; no stream scaling",
+          "lora": "all3 passes/all positions; rank16 alpha32 dropout0; q/k/v/o/gate/up/down; A kaiming Bzero",
+          "detach": false,
+          "final_norm_calls": 1,
+          "shared_gradient": "full autograd sum across three uses; no pass-count division"
+        },
+        "lr_groups": {
+          "no_decay": {
+            "max_lr": 0.0001,
+            "min_lr": 5e-06,
+            "weight_decay": 0.0
+          },
+          "other": {
+            "max_lr": 0.0001,
+            "min_lr": 5e-06,
+            "weight_decay": 0.01
+          }
+        },
+        "warmup_ratio": 0.05,
+        "warmup_rounding": "ceil",
+        "lr": "first update=min; warmup last=max; cosine last actual update=min",
+        "sequence": "native AudioLM: empty pretext, learned SEP, audio50, learned SEP, normalized prompt + ' answer: ', separately tokenized complete normalized answer + EOS",
+        "max_sequence_tokens": 500,
+        "truncation": "forbidden",
+        "loss": "native HF answer-only shifted CE/token mean per microbatch; actual microbatch mean then active-rank mean",
+        "audio": "SoundFile FP32 -> each-channel16k -> native mono/first30/right-pad480000 -> Whisper features",
+        "sampling": "each epoch exact whole manifest permutation; no replacement, padding or dropped tail",
+        "audio_audit": "stat-only dataset; no pre-training full-audio decode pass"
+      },
+      "new_parameters": {
+        "whisper": 591360,
+        "depth_selector": 3844,
+        "cross_attention": 1032192,
+        "text_ffn": 1843200,
+        "entry_norms_gates": 7680,
+        "mixers": 2983680,
+        "audio_feedback": 1843201,
+        "lora": 3256320
+      },
+      "new_parameters_total": 11561477,
+      "original_trainable": 0,
+      "resume_comparisons": [],
+      "tested_code_identity": "c87d7a3345903e74d9d79e7d98c6ae82521fc7d70d02649f212fa0266b38b73b",
+      "preservation": {
+        "files": 244,
+        "changed": []
+      },
+      "scope": "Real small four-block Whisper encoder and native32 Llama in CPU FP32; synthetic mel features and S2 fixtures. Production dimensions use meta inventory. Shell vc/conda/CUDA interfaces are fixtures. No remote production checkpoint/CUDA/NCCL/3090/remote submission.",
+      "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+      "cuda": "NOT_RUN",
+      "remote_submission": "NOT_RUN"
+    },
+    {
+      "latest": {
+        "status": "PASS_LOCAL_CPU",
+        "tests": 12,
+        "skipped": 0,
+        "seconds": 117.57013920000463,
+        "selected_tests": [
+          "test_samsone356m_s2_frozen_adapter"
+        ],
+        "failures": []
+      },
+      "versions": {
+        "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu",
+        "soundfile": "0.14.0"
+      },
+      "recipe": {
+        "route": "samsone356m_s2_l14_25x3_frozen_adapter_fp32_3epochs_gbs64_v1",
+        "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
+        "epochs": 3,
+        "seed": 1234,
+        "world_size": 8,
+        "microbatch": 2,
+        "accumulation": 4,
+        "dtype": "float32",
+        "autocast": false,
+        "tf32": false,
+        "grad_scaler": false,
+        "gradient_clipping": 1.0,
+        "use_cache": false,
+        "gradient_checkpointing": false,
+        "trainable": [
+          "new adapters",
+          "new core LoRA A/B"
+        ],
+        "original_trainable_parameters": 0,
+        "frozen_eval": [
+          "all original Samsone modules"
+        ],
+        "embedding_trainable": false,
+        "tied_output_head_trainable": false,
+        "sep_trainable": false,
+        "physical_layers": 32,
+        "projector_dropout": 0.0,
+        "adamw": {
+          "max_lr": 0.0001,
+          "min_lr": 5e-06,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.01,
+          "amsgrad": false,
+          "maximize": false,
+          "foreach": null,
+          "capturable": false,
+          "differentiable": false,
+          "fused": null
+        },
+        "recurrence": {
+          "layers_one_based": [
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "passes": 3,
+          "schedule_zero_based": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "logical_layers": 56,
+          "entry_calls": [
+            2,
+            3
+          ],
+          "entry_gates": "per-extra-pass static channel vectors, tanh, zero init",
+          "audio_calls": [
+            1,
+            2,
+            3
+          ],
+          "audio_alpha": "shared scalar sigmoid, initial .9",
+          "audio_projectors": "two bias-free 960x960 identity init; P_in all3, P_loop passes2/3",
+          "audio_first": "alpha*A13+(1-alpha)*P_in(Ain)",
+          "audio_extra": "alpha*P_loop(Aprev_L25)+(1-alpha)*P_in(Ain)",
+          "sep": "reset H13 each entry; excluded from projectors/alpha/mixers",
+          "text_entry": "H13 + tanh(gs)*(RMSMatch(Ns(prev),H13)-H13) + tanh(gf)*SwiGLU(cat(Ns(prev),Nh(H13))) + tanh(ga)*CA",
+          "rms_match": "original per-token FP32 additive eps1e-6, only text entry",
+          "whisper": "raw block1-4 -> same 150 windows -> independent Linear384x384 -> independent RMSNorm; no aggregate norm",
+          "depth_gates": "Linear960x4+bias on Ns(previous text), four independent sigmoid weights",
+          "cross_attention": "Q960x384,K/V384x384,O384x960;6heads; query-specific fused K/V; single softmax",
+          "text_ffn": "SwiGLU concat1920 ->384 ->960; shared passes2/3; down std1e-3",
+          "mixer": "12 text-only modules before each core layer on passes2/3; previous final L25 text; rank128; no stream scaling",
+          "lora": "all3 passes/all positions; rank16 alpha32 dropout0; q/k/v/o/gate/up/down; A kaiming Bzero",
+          "detach": false,
+          "final_norm_calls": 1,
+          "shared_gradient": "full autograd sum across three uses; no pass-count division"
+        },
+        "lr_groups": {
+          "no_decay": {
+            "max_lr": 0.0001,
+            "min_lr": 5e-06,
+            "weight_decay": 0.0
+          },
+          "other": {
+            "max_lr": 0.0001,
+            "min_lr": 5e-06,
+            "weight_decay": 0.01
+          }
+        },
+        "warmup_ratio": 0.05,
+        "warmup_rounding": "ceil",
+        "lr": "first update=min; warmup last=max; cosine last actual update=min",
+        "sequence": "native AudioLM: empty pretext, learned SEP, audio50, learned SEP, normalized prompt + ' answer: ', separately tokenized complete normalized answer + EOS",
+        "max_sequence_tokens": 500,
+        "truncation": "forbidden",
+        "loss": "native HF answer-only shifted CE/token mean per microbatch; actual microbatch mean then active-rank mean",
+        "audio": "SoundFile FP32 -> each-channel16k -> native mono/first30/right-pad480000 -> Whisper features",
+        "sampling": "each epoch exact whole manifest permutation; no replacement, padding or dropped tail",
+        "audio_audit": "stat-only dataset; no pre-training full-audio decode pass"
+      },
+      "new_parameters": {
+        "whisper": 591360,
+        "depth_selector": 3844,
+        "cross_attention": 1032192,
+        "text_ffn": 1843200,
+        "entry_norms_gates": 7680,
+        "mixers": 2983680,
+        "audio_feedback": 1843201,
+        "lora": 3256320
+      },
+      "new_parameters_total": 11561477,
+      "original_trainable": 0,
+      "resume_comparisons": [
+        {
+          "resume_step": 1,
+          "bitwise_equal": true,
+          "max_abs": {
+            "model": 0.0,
+            "optimizer": 0.0
+          }
+        },
+        {
+          "resume_step": 2,
+          "bitwise_equal": true,
+          "max_abs": {
+            "model": 0.0,
+            "optimizer": 0.0
+          }
+        }
+      ],
+      "tested_code_identity": "fa27266ca7a58147f10536018f72f23b8d246827dd4d6b2a6198f9e0a2778b96",
+      "preservation": {
+        "files": 244,
+        "changed": []
+      },
+      "scope": "Real small four-block Whisper encoder and native32 Llama in CPU FP32; synthetic mel features and S2 fixtures. Production dimensions use meta inventory. Shell vc/conda/CUDA interfaces are fixtures. No remote production checkpoint/CUDA/NCCL/3090/remote submission.",
+      "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+      "cuda": "NOT_RUN",
+      "remote_submission": "NOT_RUN"
+    },
+    {
+      "latest": {
+        "status": "PASS_LOCAL_CPU",
+        "tests": 4,
+        "skipped": 0,
+        "seconds": 19.656025800009957,
+        "selected_tests": [
+          "test_samsone356m_s2_frozen_adapter.FrozenAdapterTests.test_real960_gqa_core_lora_and_every_adapter_branch_backward",
+          "test_samsone356m_s2_frozen_adapter.FrozenAdapterTests.test_shared_lora_gradients_equal_sum_of_three_independent_core_copies",
+          "test_samsone356m_s2_frozen_adapter.FrozenAdapterTests.test_cpu_preflight_sealed_s2_without_audio_decode_and_merged_rejection",
+          "test_samsone356m_s2_frozen_adapter.FrozenAdapterTests.test_isolated_staging_raw_copy_and_owner_cleanup"
+        ],
+        "failures": []
+      },
+      "versions": {
+        "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu",
+        "soundfile": "0.14.0"
+      },
+      "recipe": {
+        "route": "samsone356m_s2_l14_25x3_frozen_adapter_fp32_3epochs_gbs64_v1",
+        "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
+        "epochs": 3,
+        "seed": 1234,
+        "world_size": 8,
+        "microbatch": 2,
+        "accumulation": 4,
+        "dtype": "float32",
+        "autocast": false,
+        "tf32": false,
+        "grad_scaler": false,
+        "gradient_clipping": 1.0,
+        "use_cache": false,
+        "gradient_checkpointing": false,
+        "trainable": [
+          "new adapters",
+          "new core LoRA A/B"
+        ],
+        "original_trainable_parameters": 0,
+        "frozen_eval": [
+          "all original Samsone modules"
+        ],
+        "embedding_trainable": false,
+        "tied_output_head_trainable": false,
+        "sep_trainable": false,
+        "physical_layers": 32,
+        "projector_dropout": 0.0,
+        "adamw": {
+          "max_lr": 0.0001,
+          "min_lr": 5e-06,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.01,
+          "amsgrad": false,
+          "maximize": false,
+          "foreach": null,
+          "capturable": false,
+          "differentiable": false,
+          "fused": null
+        },
+        "recurrence": {
+          "layers_one_based": [
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "passes": 3,
+          "schedule_zero_based": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "logical_layers": 56,
+          "entry_calls": [
+            2,
+            3
+          ],
+          "entry_gates": "per-extra-pass static channel vectors, tanh, zero init",
+          "audio_calls": [
+            1,
+            2,
+            3
+          ],
+          "audio_alpha": "shared scalar sigmoid, initial .9",
+          "audio_projectors": "two bias-free 960x960 identity init; P_in all3, P_loop passes2/3",
+          "audio_first": "alpha*A13+(1-alpha)*P_in(Ain)",
+          "audio_extra": "alpha*P_loop(Aprev_L25)+(1-alpha)*P_in(Ain)",
+          "sep": "reset H13 each entry; excluded from projectors/alpha/mixers",
+          "text_entry": "H13 + tanh(gs)*(RMSMatch(Ns(prev),H13)-H13) + tanh(gf)*SwiGLU(cat(Ns(prev),Nh(H13))) + tanh(ga)*CA",
+          "rms_match": "original per-token FP32 additive eps1e-6, only text entry",
+          "whisper": "raw block1-4 -> same 150 windows -> independent Linear384x384 -> independent RMSNorm; no aggregate norm",
+          "depth_gates": "Linear960x4+bias on Ns(previous text), four independent sigmoid weights",
+          "cross_attention": "Q960x384,K/V384x384,O384x960;6heads; query-specific fused K/V; single softmax",
+          "text_ffn": "SwiGLU concat1920 ->384 ->960; shared passes2/3; down std1e-3",
+          "mixer": "12 text-only modules before each core layer on passes2/3; previous final L25 text; rank128; no stream scaling",
+          "lora": "all3 passes/all positions; rank16 alpha32 dropout0; q/k/v/o/gate/up/down; A kaiming Bzero",
+          "detach": false,
+          "final_norm_calls": 1,
+          "shared_gradient": "full autograd sum across three uses; no pass-count division"
+        },
+        "lr_groups": {
+          "no_decay": {
+            "max_lr": 0.0001,
+            "min_lr": 5e-06,
+            "weight_decay": 0.0
+          },
+          "other": {
+            "max_lr": 0.0001,
+            "min_lr": 5e-06,
+            "weight_decay": 0.01
+          }
+        },
+        "warmup_ratio": 0.05,
+        "warmup_rounding": "ceil",
+        "lr": "first update=min; warmup last=max; cosine last actual update=min",
+        "sequence": "native AudioLM: empty pretext, learned SEP, audio50, learned SEP, normalized prompt + ' answer: ', separately tokenized complete normalized answer + EOS",
+        "max_sequence_tokens": 500,
+        "truncation": "forbidden",
+        "loss": "native HF answer-only shifted CE/token mean per microbatch; actual microbatch mean then active-rank mean",
+        "audio": "SoundFile FP32 -> each-channel16k -> native mono/first30/right-pad480000 -> Whisper features",
+        "sampling": "each epoch exact whole manifest permutation; no replacement, padding or dropped tail",
+        "audio_audit": "stat-only dataset; no pre-training full-audio decode pass"
+      },
+      "new_parameters": {
+        "whisper": 591360,
+        "depth_selector": 3844,
+        "cross_attention": 1032192,
+        "text_ffn": 1843200,
+        "entry_norms_gates": 7680,
+        "mixers": 2983680,
+        "audio_feedback": 1843201,
+        "lora": 3256320
+      },
+      "new_parameters_total": 11561477,
+      "original_trainable": 0,
+      "resume_comparisons": [],
+      "tested_code_identity": "fa27266ca7a58147f10536018f72f23b8d246827dd4d6b2a6198f9e0a2778b96",
+      "preservation": {
+        "files": 244,
+        "changed": []
+      },
+      "scope": "Real small four-block Whisper encoder and native32 Llama in CPU FP32; synthetic mel features and S2 fixtures. Production dimensions use meta inventory. Shell vc/conda/CUDA interfaces are fixtures. No remote production checkpoint/CUDA/NCCL/3090/remote submission.",
+      "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+      "cuda": "NOT_RUN",
+      "remote_submission": "NOT_RUN"
+    }
+  ]
+}
