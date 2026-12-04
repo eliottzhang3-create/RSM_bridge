@@ -1,0 +1,45 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 59,
+    "skipped": 0,
+    "seconds": 254.62120250001317,
+    "patterns": [
+      "test_samsone_stage1.py",
+      "test_samsone_eval.py",
+      "test_samsone356m_eval.py",
+      "test_samsone356m_s2_eval.py"
+    ],
+    "failures": []
+  },
+  "validation_report_sha256": "98bc2eac31b2d6acb3afad9bb9ddf5871f2b4466472fade00e04c83bd2c18029",
+  "syntax_python310_files": 11,
+  "bash_files": 2,
+  "readme_bash_blocks": 3,
+  "bash_status": "PASS",
+  "parent_sources_preserved": 117,
+  "sync_files": 308,
+  "rm_previous": {
+    "sha256": "bf5b620938e0d9f06cdc98ffdb657a7686f202c01febc4279198a1583bfd3570",
+    "bytes": 934535
+  },
+  "rm_old_bytes_preserved": true,
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "NOT_SUBMITTED",
+  "source_files": {
+    "code/RSmol/samsone356m_s2_eval/__init__.py": "55467285f537f859426aacb32566f56582902ec1db3af4adef1ac90e929af4a8",
+    "code/RSmol/samsone356m_s2_eval/arguments.py": "095de00bb7561595e644d52d6e145d1f5bd08e2f656bc326268d864f539ce8f2",
+    "code/RSmol/samsone356m_s2_eval/benchmark.py": "312d9b1e4644191d4f49e832fc82ba5ee813f2744036a573e9b8726863fc2e5a",
+    "code/RSmol/samsone356m_s2_eval/comparison.py": "0df37ddc7470b4f853851971eb24871a0c59a58a4d289eb6968896c1424bc953",
+    "code/RSmol/samsone356m_s2_eval/preflight.py": "a3be788c7d1a2fcc026a1c22dd933a05c47beeb23268e597cf95b85f3c81a258",
+    "code/RSmol/samsone356m_s2_eval/recurrent.py": "84cdf85fac0e5d82e4041e060c656fe0a038a44487c3632a3c006a70e7de08c3",
+    "code/RSmol/samsone356m_s2_eval/registry.py": "8bfae6eb7e98c872243882f4dad1e1e06301207c92bc66e15a6a9c97ff5820f6",
+    "code/RSmol/samsone356m_s2_eval/runtime.py": "7d532d231c890f3be79e6012f39b369c89c82024b74c6f48ef70c897fe45b222",
+    "code/RSmol/samsone356m_s2_eval/submit.py": "9b55e20d02c409c389728a6ea47876ccc3b02a7bcb64887009e79724b83e3ac2",
+    "tests/test_samsone356m_s2_eval.py": "73ec80c2fa874ee7c339061b7e762e17c438357e43ff70702c632067915a44f9",
+    "tests/validate_samsone356m_s2_eval.py": "0f58c7c166d0db69d8a687c1a7e3aee4ae379b20c35114e9c57b1ae6a9057b4e"
+  },
+  "prior_unrelated_edits": "Preserved; no staging/unstaging/commit/push commands executed by this task."
+}

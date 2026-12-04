@@ -77,7 +77,7 @@ def geometry(rows, world=WORLD_SIZE, micro=MICRO_BATCH, accumulation=ACCUMULATIO
             "global_batch_size": batch, "epochs": EPOCHS, "steps_per_epoch": per_epoch,
             "total_steps": total, "warmup_steps": min(math.ceil(total * WARMUP_RATIO), total - 1),
             "last_update_rows": rows % batch or batch,
-            "checkpoint_steps": sorted({math.ceil(per_epoch * half / 2) for half in range(1, EPOCHS * 2 + 1)})}
+            "checkpoint_steps": sorted({math.ceil(per_epoch * quarter / 4) for quarter in range(1, EPOCHS * 4 + 1)})}
 
 
 def lr_at(completed, g, group="other"):

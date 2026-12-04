@@ -1,0 +1,16 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 17,
+  "skipped": 0,
+  "seconds": 132.0917819000024,
+  "errors": [],
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6"
+  },
+  "production_weights": "NOT_LOADED",
+  "cuda": "NOT_RUN",
+  "vc": "FIXTURE_ONLY",
+  "fixtures": "Real small 28-layer Qwen3 and two-layer Whisper/MoE, full Eureka tokenizer/template, real WAV. Distributed CPU extraction uses explicitly synthetic model/GPU admission; torchaudio ABI adapter and absent image/video components are test-only."
+}

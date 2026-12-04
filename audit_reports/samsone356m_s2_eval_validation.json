@@ -1,0 +1,82 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 12,
+      "skipped": 0,
+      "seconds": 98.33776309998939,
+      "failures": [
+        {
+          "test": "test_missing_memory_bad_prefill_positions_and_stale_cache_rejected (test_samsone356m_s2_eval.AdapterNumerics.test_missing_memory_bad_prefill_positions_and_stale_cache_rejected)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 149, in test_missing_memory_bad_prefill_positions_and_stale_cache_rejected\n    _,obj,_=adapter_instance(Path(temp));lm=obj.model.text_model.model\n            ~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 47, in adapter_instance\n    obj._original_to_pruned_token_id = {v:k for k,v in obj.model.text_model.tokens_map.items()}\n                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1976, in __getattr__\n    raise AttributeError(\n        f\"'{type(self).__name__}' object has no attribute '{name}'\"\n    )\nAttributeError: 'HuggingFaceLM' object has no attribute 'tokens_map'\n"
+        },
+        {
+          "test": "test_open_learned_branches_prefill_six_increments_and_chunk_vs_original_training (test_samsone356m_s2_eval.AdapterNumerics.test_open_learned_branches_prefill_six_increments_and_chunk_vs_original_training)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 77, in test_open_learned_branches_prefill_six_increments_and_chunk_vs_original_training\n    _, obj, _ = adapter_instance(Path(temp), backend); lm=obj.model.text_model.model\n                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 47, in adapter_instance\n    obj._original_to_pruned_token_id = {v:k for k,v in obj.model.text_model.tokens_map.items()}\n                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1976, in __getattr__\n    raise AttributeError(\n        f\"'{type(self).__name__}' object has no attribute '{name}'\"\n    )\nAttributeError: 'HuggingFaceLM' object has no attribute 'tokens_map'\n"
+        },
+        {
+          "test": "test_real_whisper_public_api_eos100_memory_raw_before_ln_and_cleanup (test_samsone356m_s2_eval.AdapterNumerics.test_real_whisper_public_api_eos100_memory_raw_before_ln_and_cleanup)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 112, in test_real_whisper_public_api_eos100_memory_raw_before_ln_and_cleanup\n    folder=Path(temp); _,obj,_=adapter_instance(folder);lm=obj.model.text_model.model\n                               ~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 47, in adapter_instance\n    obj._original_to_pruned_token_id = {v:k for k,v in obj.model.text_model.tokens_map.items()}\n                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1976, in __getattr__\n    raise AttributeError(\n        f\"'{type(self).__name__}' object has no attribute '{name}'\"\n    )\nAttributeError: 'HuggingFaceLM' object has no attribute 'tokens_map'\n"
+        },
+        {
+          "test": "test_missing_extra_dtype_shape_nan_alias_frozen_lora_and_digest_rejected (test_samsone356m_s2_eval.Restoration.test_missing_extra_dtype_shape_nan_alias_frozen_lora_and_digest_rejected)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 207, in test_missing_extra_dtype_shape_nan_alias_frozen_lora_and_digest_rejected\n    _,obj,saved=self.fixtures(Path(temp),model)\n                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 163, in fixtures\n    wrapped,obj,_=adapter_instance(folder)\n                  ~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 47, in adapter_instance\n    obj._original_to_pruned_token_id = {v:k for k,v in obj.model.text_model.tokens_map.items()}\n                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1976, in __getattr__\n    raise AttributeError(\n        f\"'{type(self).__name__}' object has no attribute '{name}'\"\n    )\nAttributeError: 'HuggingFaceLM' object has no attribute 'tokens_map'\n"
+        },
+        {
+          "test": "test_real_schema1_schema3_serialization_strict_restore_trained_values_and_contract (test_samsone356m_s2_eval.Restoration.test_real_schema1_schema3_serialization_strict_restore_trained_values_and_contract)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 173, in test_real_schema1_schema3_serialization_strict_restore_trained_values_and_contract\n    self.assertEqual(decoder.adapters.entry.g_audio.shape,(2,960))\n                                                ^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 163, in fixtures\n    config=AutoConfig.from_pretrained(native_arguments.PACKAGE/'assets/smollm2-360m',local_files_only=True)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 47, in adapter_instance\n    obj._original_to_pruned_token_id = {v:k for k,v in obj.model.text_model.tokens_map.items()}\n                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1976, in __getattr__\n    raise AttributeError(\n        f\"'{type(self).__name__}' object has no attribute '{name}'\"\n    )\nAttributeError: 'HuggingFaceLM' object has no attribute 'tokens_map'\n"
+        },
+        {
+          "test": "test_wrong_route_schema_schedule_recipe_contract_and_cursor_rejected (test_samsone356m_s2_eval.Restoration.test_wrong_route_schema_schedule_recipe_contract_and_cursor_rejected)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 191, in test_wrong_route_schema_schedule_recipe_contract_and_cursor_rejected\n    # Modify trainable weights in payload while original frozen values remain fixed.\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 163, in fixtures\n    config=AutoConfig.from_pretrained(native_arguments.PACKAGE/'assets/smollm2-360m',local_files_only=True)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_s2_eval.py\", line 47, in adapter_instance\n    obj._original_to_pruned_token_id = {v:k for k,v in obj.model.text_model.tokens_map.items()}\n                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1976, in __getattr__\n    raise AttributeError(\n        f\"'{type(self).__name__}' object has no attribute '{name}'\"\n    )\nAttributeError: 'HuggingFaceLM' object has no attribute 'tokens_map'\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 14,
+      "skipped": 0,
+      "seconds": 153.08121709999978,
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 59,
+      "skipped": 0,
+      "seconds": 254.62120250001317,
+      "patterns": [
+        "test_samsone_stage1.py",
+        "test_samsone_eval.py",
+        "test_samsone356m_eval.py",
+        "test_samsone356m_s2_eval.py"
+      ],
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 59,
+    "skipped": 0,
+    "seconds": 254.62120250001317,
+    "patterns": [
+      "test_samsone_stage1.py",
+      "test_samsone_eval.py",
+      "test_samsone356m_eval.py",
+      "test_samsone356m_s2_eval.py"
+    ],
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "test_only_audio_extension_adapter": true,
+  "fixtures": "Real small Whisper4/native32 Llama/56 logical KV slots, full official tokenizer, opened learned branches, raw Whisper memory, original HF generation; synthetic mel. Actual schema1/3 payload serialization, four full1000 synthetic benchmark inputs and unchanged official scoring subprocesses. Remote initial model admission and vc are explicit fixtures.",
+  "syntax_python310_files": 11
+}

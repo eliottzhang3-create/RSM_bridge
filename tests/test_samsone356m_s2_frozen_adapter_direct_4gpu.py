@@ -312,6 +312,8 @@ class FrozenAdapterTests(unittest.TestCase):
         tail = [train.update_indices(list(range(272824)), 4262, rank, g) for rank in range(4)]
         self.assertTrue(all([len(micro) for micro in batches] == [2]*7 for batches in tail))
         self.assertEqual((g["total_steps"], g["warmup_steps"], g["last_update_rows"]), (12789, 640, 56))
+        self.assertEqual(g["checkpoint_steps"], [1066, 2132, 3198, 4263, 5329, 6395,
+                                               7461, 8526, 9592, 10658, 11724, 12789])
         self.assertEqual(contract.lr_at(0, g), 5e-6)
         self.assertEqual(contract.lr_at(639, g), 1e-4)
         self.assertEqual(contract.lr_at(12788, g), 5e-6)

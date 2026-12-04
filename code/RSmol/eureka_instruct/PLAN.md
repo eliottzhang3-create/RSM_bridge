@@ -1,5 +1,7 @@
 # Eureka-Audio-Instruct 接入调研与分阶段计划
 
+2026-12-04分析实验更新：用户指定三项tracing及ReasonAQA5000 angular各用四张5090，现已隔离实现并通过本地针对性CPU验证，尚未提交生产GPU。设计见 [TRACING_ANGULAR_PLAN.md](TRACING_ANGULAR_PLAN.md)，实际交付和命令见 [eureka_analysis/README.md](../eureka_analysis/README.md)，取代下文暂按4×3090的建议；原生输入、同长静音、28层干预与29边界、单token候选和四进程资源以新实现为准。
+
 2026-12-04预算更新：用户明确要求生成上限512，当前推理/eval默认改为512，独立输出t512_v2；下文初版100-token建议保留为设计历史，当前实际设置以eureka_eval/README.md为准。BF16/SDPA及原生输入/官方scorer保持。
 
 日期：2026-12-03；2026-12-04更新：共享推理与eval已实现。用户远程诊断两项BF16默认/math均logit超差、三步top1/KV/RoPE正确、FP32 math严格1e-4通过（max约4～6e-5），支持低精度形状相关数值解释。现将BF16数值指标与结构/严格FP32联合验收分开，写入schema2/输出v2，保留原误差且不改实际BF16生成。CPU23/23通过、0skip；更新后的实际试跑及完整eval未完成。具体条件及命令见 [eureka_eval/README.md](../eureka_eval/README.md)，tracing/angular仍是后续计划。

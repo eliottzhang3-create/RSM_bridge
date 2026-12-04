@@ -1,3 +1,45 @@
+## 2026-12-04：交付Samsone356M S2两个最终checkpoint的四项可比eval
+
+按用户批准方案隔离新增code/RSmol/samsone356m_s2_eval/和run_samsone356m_s2_eval_3090.sh。固定full/formal_20261203_171653358432114与l14_25x3_frozen_adapter/formal_20261204_160943771896231，均为用户指定完整route下model--step-12789.ckpt，不搜索latest。两者为封存S2 StrongAC直接答案＋AVQA，272824条/GBS64/3epochs/4263步每轮/完成[3,0]。继续本地Windows核心代码→GitHub→远程Linux权重/数据/执行，不自动commit/push或提交生产GPU；其他任务已有修改和暂存状态保留。
+
+保持原samsone356m_eval协议完全相同：FP32参数/前向、batch1、eval/inference_mode、无AMP/TF32、seed1234；SoundFile各声道16k→mono/首30s或补480000/原Whisper，50audio/两SEP，原题与选项顺序、原生归一化及精确answer cue，题后无EOT/固定256补齐。原公开Samsone356M和HF greedy/cache/单beam/最多100新token/EOS0/decode-strip，生成原文直接交原官方scorer。MMAU Parquet物理序/官方ID/ID.wav优先否则原bytes及MMAR空选项编号保持，各完整1000，空答计分母，坏题停止补缺。
+
+严格仅模型恢复schema1/full或schema3/Frozen Adapter：完整recipe/geometry/route/step/cursor/FP32、保存合同自身checksum、原356M初始化SHA、全部state键/shape/dtype/finite、冻结权重逐值与冻结checksum、embedding/head别名和加载后逐值检查。历史训练代码SHA只记溯源，不恢复optimizer/scheduler/RNG、不扫描训练集。full保持32层原cache。Frozen Adapter复用原八卡训练adapters/recurrent，原参数全冻结、新11,561,477含LoRA3,256,320；不套concat gate或另一路direct_4gpu。
+
+每题原Whisper/pooler/projector正常一次，局部hook捕获四层raw block（第4层在final LN前），同窗池化150及原独立投影/归一化。完整prefill保留三轮音频回注/SEP重置、两文本entry/24mixer和一次final norm；56逻辑KV槽分离共享物理层的三遍。增量只处理新增文本，旧音频/SEP留在各轮cache，不重复追加音频；参数对象、物理layer_idx和已训练值不变。记忆/局部hook在正常或异常后清理。首题prefill＋两增量对原训练无cache完整重算，FP32 atol/rtol1e-4且top1相同；有无观察的完整IDs/原文/prefix/文本tokens及adapter Whisper记忆一致才继续。正式每步检查轨迹/有限FP32 logits/KV长度及adapter各模块次数。
+
+复用原成功评测的完整输入比较：默认仍134M FP32结果，可显式reference-root选已成功356M原生结果；metadata/scorer/完整题序与音频内容必须一致，模型权重和prefix不要求相同，不绕过缺失或未成功参考。每模型CPU准入一次，再分别提交MMAU/MMAR。每项pdgpu-3090/1GPU/8CPU/32G/1node，原镜像/mellow_c8204d8/Transformers4.54.1；all提交四项，也可单模型两项/单项。独立根outputs/RSmol/samsone356m_s2_eval_fp32_step12789_v1/<model>/<固定run>/step-12789/<benchmark>；逐题fsync/输出锁/checksum/partial备份/身份拒绝及补缺保持。完整后同命令不再生成、重新官方评分；最终必须evaluation_report PASS且1000完成/官方1000分母PASS，SUBMITTED不代表评测完成。
+
+最终离线CPU59/59通过、0skip、约255秒，audit_reports/samsone356m_s2_eval_validation.json保留初轮夹具缺tokens_map失败、修复后14项复验及最终全回归。包含原43项和新16项：真实小Whisper4/32物理层/56槽、完整原tokenizer、打开gate与非零LoRA的eager/SDPA三长度六步及多token增量全新hidden/logits对原训练重算、真实FP32 head原公开生成及EOS100边界/记忆清理、生产960维meta库存/15:5 GQA、实际schema1/3序列化/严格拒绝、四组各1000合成题原官方scorer/空答分母/恢复、真实Bash参数链与无Torch无资产预览。mel、原始权重准入、输入封存准入和vc为明确夹具；本地Python3.13/Torch2.15CPU/TF4.54.1及测试专用torchaudio ABI适配不代表远程checkpoint/CUDA/3090显存吞吐/真实分数已通过。
+
+11份Python3.10语法、两个Bash入口和README三块Bash语法通过；117份原来源摘要保持，308项同步清单和交付报告见samsone356m_s2_eval/sync_files.txt及audit_reports/samsone356m_s2_eval_delivery.json。本地审阅后按清单git add/commit/push；远程RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone356m_s2_eval_3090.sh all，或mmau/mmar分别带--model full和--model l14_25x3_frozen_adapter。README给完整命令/预检/参考切换/输出/恢复。RM仅前插，以下934535个原字节和初始已有编辑完整保留并核验SHA。
+
+## 2026-12-04：交付Eureka三项tracing与ReasonAQA5000 angular（各4×5090）
+
+按用户批准方案隔离新增code/RSmol/eureka_analysis/、eureka_tracing/、eureka_angular/和四条run_eureka_*_4gpu_5090.sh入口。复用并隔离复制Samsone356M的存储、四卡绑定、统计、Kneedle及绘图和Mizar的原始音频payload解析；原eureka_audio/eval及Samsone356M分析源码未改，原有无关Frozen Adapter直读路线修改保留。继续本地核心代码→GitHub→远程权重/数据/vc作业流程；未自动stage/commit/push或提交生产GPU。
+
+每项pdgpu-5090/4GPU/32CPU/128G/1node，原镜像和Eureka环境。四进程导入Torch前各绑定一张scheduler可见卡，各完整模型，Gloo协调；四项同时提交共申请16GPU，也可依次复用四卡。CPU隐藏CUDA准备环境/完整原题池，实际BF16/SDPA加载及运行对照只在计算节点。默认模型/hpc_stor03/sjtu_home/jinwei.zhang/models/Eureka；默认source为data/mizar_mmar1000_letters_eot_v1、mizar_mmau1000_letters_eot_v1及data/reasonaqa/mizar_tracing_pool5000_letters_eot_v1各manifest.json，不要求先运行Samsone，也不读取其他模型selection。ReasonAQA两项共享独立Eureka完整5000输入manifest。
+
+原问题/选项大小写从question_original/choices_original或ReasonAQA original_record重建，保留原序/空槽/未映射GT/分组；原生Eureka音频全录音mono→16k→pad1280→mel→3000帧分块、chat template、thinking关闭。分析统一追加裸小写字母或yes/no指令，逐题完整上下文单token/边界校验；完整151936维FP32 logsoftmax/FP64 exp，不在候选间归一化。正式分析无生成/cache，已有512-token eval及官方scorer保持独立，分析准确率不当官方生成分数。
+
+捕获原生音频注入后实际backbone embeddings，后续完整Qwen3 28层重放，避免外层重建embeddings覆盖干预；token_type_ids==3为音频，其余有效位置均为文本，包含模板/音频边界/助手起点。静音与每题源率/声道/样本数一致，经原Whisper/MoE，只替换音频位置并核对全部文本、补齐、mel分块和位置。静音音频embeddings缓存最多两项。同作业内检查原生prefill重放/同形状cacheprefill/观察及重复采集/RoPE、h0和L28末层恢复；逐题末层完整raw logits等于clean。未把此前BF16增量cache数值容差策略挪到分析对照。
+
+tracing分别覆盖MMAR1000/MMAU1000/固定ReasonAQA5000，Eureka重筛clean正确、silence错误、GT概率下降；前两项追踪全部合格，Reason按seed1234全局顺序取前500后原序输出，不足500或零合格明确非零结束。筛选只存分数，最终入选才缓存28×T×2048原始BF16状态，按题有界读取和28层独立patch；T256时每题28MiB，500题约13.67GiB另加prefix。RR无epsilon/clip、逐题比值再平均，原分组/分位数/gap敏感性/2000按题bootstrap保持。angular全5000，每卡1250，一次正式clean前向采h0～h28共29边界并核对末层norm输入；29×29矩阵/span1～14/范数及相对更新、双向Kneedle和2000整题bootstrap，保留None/端点/shape caution。合并FP32状态约1.106GiB。
+
+原子状态/metadata、逐行fsync、sealed journal、partial尾备份、输出锁及身份校验支持select→all和中断补缺。tracing完成标记/逐层完整覆盖、angular raw_complete/原始状态校验后才写最终报告。analyze/plot可只读原始结果在CPU重算，验证时禁止Torch导入仍通过默认2000统计及三类tracing/八类angular图导出；新bootstrap设置隔离统计子目录。默认输出outputs/RSmol/eureka_instruct_{tracing_mmar,tracing_mmau,tracing_reasonaqa,angular_reasonaqa}_native_bf16_sdpa_28layers_4gpu5090_v1，主要统计在analysis_b2000_seed1234；README列全部实际路径和恢复方式。
+
+最终完整17/17 CPU测试通过、0skip，约132秒，报告audit_reports/eureka_analysis_validation.json。真实小28层Qwen3/两层Whisper/MoE、完整原生tokenizer/template和真实WAV验证独立hook patch、29 raw边界、原生prefill和31.25秒双分块不裁剪、同长静音、全151936分母；5000合成题输入冻结/源变更拒绝及MMAU合成Parquet bytes/array波形与ID通过。四真实CPU Gloo进程验证筛选/空patch rank/两入选题56patch、7层后中断及partial尾后恢复、完整再跑无重复、13题angular完整合并。分布式模型/GPU准入是明确合成夹具，不能当生产通过；本地Python3.13/Torch2.15CPU/TF4.57.6，torchaudio扩展ABI适配和缺图像视频processor仅测试。实际生产权重、5090 CUDA、峰值显存/吞吐/筛选数量/曲线尚待远程。
+
+102项sync路径均存在且未忽略，33份生产Python3.10源码、五个Bash入口及空白检查通过；Bash读取依赖被沙箱拦截后获准离线沙箱外完成，无安装联网。本地git add --pathspec-from-file=code/RSmol/eureka_analysis/sync_files.txt，审阅后commit/push；远程RSLAM根git pull --ff-only，分别bash code/RSmol/run_eureka_mmar_tracing_4gpu_5090.sh、run_eureka_mmau_tracing_4gpu_5090.sh、run_eureka_reasonaqa_tracing500_4gpu_5090.sh、run_eureka_angular_reasonaqa5000_4gpu_5090.sh。SUBMITTED只代表入队，以最终完整覆盖和analysis_report为准。RM仅前插，以下原字节保留。
+
+## 2026-12-04：Eureka三项tracing与ReasonAQA5000 angular规划为各4×5090
+
+用户要求参照Samsone356M三项tracing和angular准备Eureka实验，本轮只调研与计划，未实现分析运行代码或提交GPU。新增code/RSmol/eureka_instruct/TRACING_ANGULAR_PLAN.md并在总计划前置链接；取代旧分析阶段暂按四张3090的建议。当前Samsone三项tracing实际入口已为_4gpu_3090，用户给的旧_8gpu_3090不再存在。每项计划pdgpu-5090/4GPU/32CPU/128G/1node、原镜像/Eureka环境，四完整独立模型与Gloo协调；四项同时排队总申请16GPU，可依次复用四卡。
+
+保留原MMAR1000/MMAU1000/固定ReasonAQA5000和原组别；Eureka原生chat/full recording/BF16/SDPA/28层2048维。旧ReasonAQA prompt已小写化，需用original_record恢复原题；分析拟追加只答裸小写标签或yes/no指令、完整上下文单token校验、151936全词表FP32 logsoftmax/FP64 exp，tracing/angular同输入。512只影响已有生成eval，这四项不自回归生成。原生backbone输入边界捕获避免外层重建embeddings覆盖；token_type_ids==3为音频，其余有效位置为文本。静音源与每题同采样率/声道/样本数，经同一Whisper/MoE，仅换音频embeddings。
+
+tracing由Eureka重新筛clean正确/silence错误/GT概率下降，Reason按原seed1234顺序前500，其余全部合格；28层独立文本恢复、无epsilon/clip的逐题RR及原2000bootstrap。先筛分数再仅缓存最终入选状态，按题/有界窗口读取，避免母本全部状态常驻内存。angular使用全部5000、h0～h28共29原始边界、29×29矩阵/span1～14和双向Kneedle/2000整题bootstrap。预期四条_4gpu_5090入口在新计划中明确标为尚不存在。只更新计划文档及本记录，不新增审计工具、不改已交付eval，不触碰其他任务现有修改；真实显存/筛选量/曲线和GPU验收仍待实施与远程运行。
+
 ## 2026-12-04：Eureka推理与完整eval默认生成上限改为512
 
 本次完整CPU23/23通过、0skip，约73秒；默认512和显式100/512两项vc参数往返均正确且预览无Torch导入，默认t512_v2输出隔离。Python3.10、54同步路径/原共享10份LF摘要与diff检查通过，真实512完整评测仍待远程提交。
