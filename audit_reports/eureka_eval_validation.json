@@ -1,0 +1,18 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 16,
+  "skipped": 0,
+  "seconds": 57.002903099986725,
+  "failures": [],
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6"
+  },
+  "production_weights": "HEADERS_ONLY_NO_PRODUCTION_TENSORS",
+  "cuda": "NOT_RUN",
+  "vc": "FIXTURE_ONLY",
+  "test_only_torchaudio_extension_adapter": true,
+  "test_only_processor_image_video_components_absent": true,
+  "fixtures": "Small real Eureka/Qwen3/Whisper SDPA model; real template/tokenizer and native audio. Model generation/full benchmark artifact admission are explicit fixtures in 1000-row scorer tests."
+}

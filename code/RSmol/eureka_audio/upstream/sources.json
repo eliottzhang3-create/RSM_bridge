@@ -1,0 +1,26 @@
+{
+  "github_revision": "51dac590e0c6e3c48d8094a5b5431c7f86ff3be4",
+  "hf_revision": "219761da53c9c6c5900a84a723d88ccc29db66d3",
+  "files": {
+    "official_api.py": {
+      "source": "https://raw.githubusercontent.com/Alittleegg/Eureka-Audio/51dac590e0c6e3c48d8094a5b5431c7f86ff3be4/eureka_infer/api/eureka.py",
+      "sha256": "1fbe1cdae0b2a66caf067db8e4d1ea33d71709d3c6ad1e672281da013cda5876"
+    },
+    "official_audio.py": {
+      "source": "https://raw.githubusercontent.com/Alittleegg/Eureka-Audio/51dac590e0c6e3c48d8094a5b5431c7f86ff3be4/eureka_infer/utils/audio.py",
+      "sha256": "1eb5b88df7b2ede9ceb81e1edf614cbc7c8bcbfb66992ac4eb78a795e0d383f5"
+    },
+    "LICENSE": {
+      "source": "https://raw.githubusercontent.com/Alittleegg/Eureka-Audio/51dac590e0c6e3c48d8094a5b5431c7f86ff3be4/LICENSE",
+      "sha256": "5f0c9b53935ffc0cf7640152b8b54bd29ccc5b39fc24928685e170040a517a2e"
+    },
+    "configuration_eureka_audio.py": {
+      "source": "https://huggingface.co/cslys1999/Eureka-Audio-Instruct/blob/219761da53c9c6c5900a84a723d88ccc29db66d3/configuration_eureka_audio.py",
+      "sha256": "d55260518ee6cca9491bff5b0f08cdfffbbdd582213419fbafd92a792700459c"
+    },
+    "modeling_eureka_audio.py": {
+      "source": "https://huggingface.co/cslys1999/Eureka-Audio-Instruct/blob/219761da53c9c6c5900a84a723d88ccc29db66d3/modeling_eureka_audio.py",
+      "sha256": "3555f385eebfff8df80dbd136e19402574894d50009a78f318065e4ddcfdbb6f"
+    }
+  }
+}

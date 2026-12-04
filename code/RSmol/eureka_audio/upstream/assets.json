@@ -1,0 +1,16 @@
+{
+  "hf_revision": "219761da53c9c6c5900a84a723d88ccc29db66d3",
+  "files": {
+    "config.json": "cbfdc3fa3178cd60d7b600af98e6e76c9cc86e89da8081d8b1306b5f1e9fab9e",
+    "generation_config.json": "b611c336ca782c88d9d8acfd76ab9c55a778fceb12ebd6c6b9ed91754310ddea",
+    "tokenizer.json": "09267689b8362020b9763b65dd5be7e086b31e28d72e02837a9e781de9a91bc7",
+    "tokenizer_config.json": "c8107b4addbea9c2d4be59c6829fa5d10ed28fe32ff98731638de1827a1e684b",
+    "special_tokens_map.json": "7360e6501ea43f9b88e43fe25ecec28b51dfbacd3f0ee5127217248478ffc911",
+    "chat_template.json": "90c1b81f29e41b7642b0cc02c877a10c8bf6751a8d8fa1d16ac9a718cf1c3d86",
+    "preprocessor_config.json": "d7fc8499cc0796efa4aa02a425c915f3e3ded8faf0b2eec29e92357cf7586c41",
+    "mel_filters.npz": "7450ae70723a5ef9d341e3cee628c7cb0177f36ce42c44b7ed2bf3325f0f6d4c",
+    "model.safetensors.index.json": "302ebd9a2e57b775cf6ec134da3914fcafb0195fa4b9e5fd6bf9d8271d33333f",
+    "configuration_eureka_audio.py": "d55260518ee6cca9491bff5b0f08cdfffbbdd582213419fbafd92a792700459c",
+    "modeling_eureka_audio.py": "3555f385eebfff8df80dbd136e19402574894d50009a78f318065e4ddcfdbb6f"
+  }
+}

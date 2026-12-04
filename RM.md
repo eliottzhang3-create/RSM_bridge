@@ -1,3 +1,37 @@
+## 2026-12-04：交付 Eureka-Audio-Instruct SDPA 推理与 MMAU/MMAR 完整 eval
+
+用户确认“训练实现”为笔误，本轮仅推理/eval，未新增训练、tracing或angular。隔离新增code/RSmol/eureka_audio/（共享模型/音频/模板/生成/资产）、eureka_stage1/（单音频/原序小样本/提交）、eureka_eval/（完整1000题/恢复/官方评分/CPU重评分），外入口run_eureka_infer_3090.sh、run_eureka_eval_3090.sh。本地Windows维护代码→GitHub中转→远程Linux资产/执行不变，未自动stage/commit/push或提交GPU。未要求外部flash-attn/Toolkit；现有Eureka环境、原镜像和vc流程保持。
+
+固定官方GitHub revision51dac590e0c6e3c48d8094a5b5431c7f86ff3be4与HF revision219761da53c9c6c5900a84a723d88ccc29db66d3，upstream原文/许可证/摘要与适配说明完整。显式EurekaSDPA类继承原理解模型，仅覆盖Whisper和Qwen3构造都选SDPA，不改远程资产或依赖外层参数/动态缓存。28层Qwen3/32层Whisper/MoE/权重名/BF16/HF生成保持。CPU meta模型对870键两分片头检查活动覆盖；17个理解类外音频分支/顶层head逐key列白名单。GPU完整SHA/loading_info/shape/BF16/finite及活动embedding/backbone.lm_head绑定和源值核对，缺活动权重或别名冲突停止。
+
+明确SoundFile FP32解码，后续直接用官方mono→16k→1280点补齐→自带NumPy mel→3000帧完整分块，不套Samsone裁剪/固定50音频token。沿用原user先audio_url后text，实际Qwen3OmniMoeProcessor原模板/关闭thinking/原assistant起点/音频占位展开，原问题和a)/b)原序选项，MMAR空槽原编号保持，GT不入模型。不加ASR system/只答字母指令或Samsone归一化/answer cue。BF16/SDPA、batch1、greedy/单beam、cache、seed1234/TF32off、EOS151645/PAD151643、repetition1.05，默认100新token，显式512使用独立t512身份；记录与旧FP32/Samsone模板/前处理/tokenizer预算差异，不称受控仅换模型实验。
+
+推理和eval共享runtime，正常每题一次音频编码，逐步28层cache/有限logits检查。首题采集实际backbone多模态embeddings，做prefill+两步受控增量对完整重算（BF16预设atol.125/rtol.02并要求top1相同，记录误差），避免公开顶层重建embeddings/清除mel造成错误参考；有无只读观察生成IDs/原文/输入一致，探针EOS后续写不改正式回答。保存原始151936词表IDs、decode IDs/过滤计数、tokenizer151676区别，保留原decode，不裁logits或清洗答案。
+
+MMAU/MMAR各完整1000原序/原源音频/官方scorer通用代码只读复用；Eureka独立journal校验替代Samsone IDs<34111/EOS0，逐题fsync/锁/partial备份恢复/身份冲突拒绝，异常不跳题，空答计完整分母。完成后同命令自动CPU重评分，可--score-only，不导入Torch或读权重/原音频，官方schema预测原文直接评分。可选--reference-root只读核对旧FP32成功报告的逐题原内容并列协议差异。每项仅完整1000唯一ID及原官方scorer1000分母后eval PASS，SUBMITTED/READY_FOR_GPU不当作实验成功。
+
+最终本地CPU16/16通过、0skip，约57秒，报告audit_reports/eureka_eval_validation.json：真实小Eureka/Qwen3/Whisper/MoE BF16 SDPA音频生成/cache与无观察一致，FP32 eager/SDPA和causal prefix，原生完整tokenizer/template与短多声道8k/44.1k、30.08s分块逐张量对官方输入算法，空/非finite拒绝；真实小权重序列化及绑定冲突、完整生产meta库存/仅头部；两项各合成1000原官方scorer实跑/25%夹具分数与空答分母、13+987恢复，独立新进程无Torch/权重/元数据/音频CPU重评分；真实Bash激活Eureka和参数传递、vc夹具两任务/失败零提交。生产环境未采用测试适配；本地CPU Torch2.15/Transformers4.57.6与远程Torch2.11不同，torchaudio扩展兼容和无图像视频processor为明确测试夹具，不能声称生产GPU/完整processor在本地已PASS。早期本地依赖/fixture及Git子进程配置错误已纠正后完整复验。
+
+交付检查36份Python3.10语法、4个Bash入口、README六块Bash、52项同步路径存在/未忽略、10份原共享代码对Git HEAD的LF摘要保持通过，报告audit_reports/eureka_eval_delivery.json。原始upstream配置一处尾空格原样保留以维护来源SHA；本路线自编代码无尾空白，旧运行代码未改。README完整说明源改动、运行/输出/恢复和可比边界。本地git add --pathspec-from-file=code/RSmol/eureka_eval/sync_files.txt后审阅commit/push；远程RSLAM根git pull --ff-only，再bash code/RSmol/run_eureka_infer_3090.sh all（各前5），先确认INFERENCE_PASS与截断显存，再bash code/RSmol/run_eureka_eval_3090.sh all（各1000）。两类均每任务pdgpu-3090/1GPU/8CPU/32G/1node、原容器/Eureka；支持--check-args/--preflight-only。输出根eureka_instruct_infer_bf16_sdpa_t100_v1/各任务/时间戳与eureka_instruct_eval_bf16_sdpa_t100_v1/各任务；正式同命令续跑，--max-new-tokens512独立t512。生产权重GPU加载、真实音频推理、3090显存吞吐和正式分数仍待远程验证。
+
+## 2026-12-03：用户确认 Eureka 改用 SDPA，完成推理与 eval 实现计划
+
+用户明确不用 `flash_attention_2`，先规划推理和eval。本轮新增 `code/RSmol/eureka_instruct/INFERENCE_EVAL_PLAN.md`，同步更新同目录PLAN.md；仅修改文档，尚未实现运行模块、构建/安装CUDA Toolkit或执行Eureka GPU推理。此SDPA选择取代此前为外部FA2准备Toolkit/编译wheel的建议；此前Toolkit是否已由用户安装未知，无需为本路线要求安装或卸载。
+
+计划隔离新增共享eureka_audio（固定官方源码派生/模型加载/音频/模板/生成）、eureka_stage1（单音频与MMAU/MMAR各前5试跑）和eureka_eval（各完整1000题），两外层入口run_eureka_infer_3090.sh/run_eureka_eval_3090.sh；当前均未实现。通过项目适配类加载远程models/Eureka，远程原始资产源码保持，Whisper与Qwen3构造均改为SDPA并检查实际attention配置；保留参数名/结构/BF16。完整核对理解路径加载、索引额外音频分支及head绑定，不能随机补建参数后继续。
+
+现有Eureka环境、原容器与vc流程继续使用，每任务pdgpu-3090/1GPU/8CPU/32G/1node、batch1。明确SoundFile FP32解码→Eureka原mono→16k→1280点补齐→原NumPy mel/3000帧完整分块；不复用Samsone首30s/固定50token。原问题与a)/b)原序题面套Eureka模板，关闭thinking，无ASR system或Samsone文本归一化/answer cue；GT不进模型输入。greedy、cache、seed1234/TF32off、EOS151645/PAD151643、repetition1.05；正式生成上限建议100个Eureka新token（tokenizer单位不同），少量512诊断后在正式运行前冻结，变更协议使用新输出身份。
+
+已读源码确认samsone_eval.storage.validate_generation和Journal写死Samsone IDs<34111/EOS0/100上限，需独立Eureka校验及journal，不能直接照搬。通用数据连接/原序/源音频与官方scorer可只读复用；官方原始生成文本评分，空回答仍计完整1000，异常停止后同身份续跑，逐题fsync/锁/partial恢复与CPU重评分。记录完整生成ID、过滤ID/计数、实际tokenizer151676与模型151936词表差别，不能截logits词表。试跑与正式eval共享runtime并验证真实多模态embeddings的缓存对照；不把清除mel后的顶层重算当参考。Samsone FP32与Eureka BF16/SDPA及前处理差异明确，不宣称受控同精度消融。tracing/angular/训练本轮不实现，先完成推理再正式eval。
+
+## 2026-12-03：Eureka-Audio-Instruct 独立环境的 Python/processor 检查通过
+
+用户确认远程 `/hpc_stor03/sjtu_home/jinwei.zhang/models/Eureka` 来源是 `cslys1999/Eureka-Audio-Instruct`，不是独立 Eureka-Audio-Base；Qwen3-1.7B-Base 是文本基座。继续本地 Windows 核心代码→GitHub→远程 Linux 权重/数据/作业流程。接入调研见 `code/RSmol/eureka_instruct/PLAN.md`；尚未实现 Eureka 推理、eval、tracing、angular 运行入口或执行 GPU 模型推理。
+
+用户已从 mellow_c8204d8 克隆 conda 环境 `Eureka`，前缀 `/hpc_stor03/sjtu_home/jinwei.zhang/env/miniconda3/envs/Eureka`。保留 torch/torchaudio2.11.0+cu128、torchvision0.26.0+cu128、Python3.10.20、CXX11 ABI=True，升级 Transformers4.57.6/tokenizers0.22.2，现有 hub0.36.2；补齐 loguru0.7.3、qwen-vl-utils0.0.14、ninja1.13.2。用户反馈安装与 pip check 无问题；CPU 离线 Qwen3/Qwen3OmniMoeProcessor 导入和 processor 本地加载通过，tokenizer151676、EOS151645、PAD151643、audio_start/end/pad151669/151670/151675。图像 fast processor 提示不构成音频检查失败。
+
+FlashAttention2 尚未安装/验证。检查官方 v2.8.3/post1/post2 发布资产未找到 Torch2.11 wheel，不能安装其他 Torch minor 的 wheel。用户已按指导通过既有 vc submit 容器执行工具链 inventory：glibc2.31、/usr/bin/gcc 与 g++ 均9.4.0、ninja1.13.2，Torch2.11.0+cu128/ABI=True 导入正常；nvcc 不存在，CUDA_HOME/CC/CXX 均未设置，常见 /usr/local/cuda* 也未发现 nvcc，输出 TOOLCHAIN_INVENTORY_COMPLETE。此标记仅表示工具链清点完成，未运行 FA2 kernel 或模型推理。下一步指导在独立 Eureka 环境从 nvidia/label/cuda-12.8.1 安装 CUDA12.8开发组件，核对 nvcc/头文件后，在实际容器 G++9.4 下构建；安装尚未由用户回传确认。用户明确登录节点与计算节点容器不同，登录节点只配置共享 Python 环境，GPU/驱动/kernel 在现有 vc submit 容器中验证。CPU processor 成功不能记为模型加载/音频解码/推理 PASS。原 Samsone/Mizar/Mellow 路线和源环境不改，后续 Eureka wrapper 激活 `Eureka`。
+
 ## 2026-12-03：交付Samsone356M L14～25×3 Frozen Adapter训练（只训练新增11.561477M）
 
 按用户最终确认，从现有samsone356m_s2_l14_25x3_concat_gate复制隔离新增code/RSmol/samsone356m_s2_l14_25x3_frozen_adapter/和run_samsone356m_s2_l14_25x3_frozen_adapter_3090.sh。继续本地Windows维护核心代码、GitHub中转，权重/封存S2/音频/输出仅在远程Linux。未自动暂存、commit/push或提交GPU。原concat-gate、356M单遍/评测及共享依赖244份来源LF摘要保持；只修改新路线和前插本条RM。
