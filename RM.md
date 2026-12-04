@@ -1,3 +1,21 @@
+## 2026-12-04：交付Samsone356M Frozen Adapter四卡直读共享存储训练
+
+按用户批准计划，从samsone356m_s2_l14_25x3_frozen_adapter复制隔离新增code/RSmol/samsone356m_s2_l14_25x3_frozen_adapter_direct_4gpu/及run_samsone356m_s2_l14_25x3_frozen_adapter_direct_4gpu_3090.sh。原八卡staging路线和共享依赖273份来源LF摘要保持。继续本地Windows核心代码→GitHub→远程Linux权重/封存数据/源音频/作业流程；未自动暂存、commit/push、安装依赖或提交远程GPU。
+
+新资源pdgpu-3090/4GPU/32CPU/128G/1node，micro2×GA8×4=GBS64、3epochs/seed1234。CPU准入、recipe/geometry、vc -g4和torchrun4一致；原mellow_c8204d8/镜像保持。所有模型架构与训练规则保持：原参数全冻结/可训练0，新11.561477M；L14～25三遍/56block/三遍全序列LoRA16/音频alpha回注/Whisper1～4跨注意力/文本entry与12个text-only mixer，完整BPTT、原module eval及projector dropout关闭。model/adapters/recurrent/initialization/native文本六份计算与前处理源码对八卡逐LF相同。LRmax1e-4/min5e-6/ceil5% warmup+cosine、AdamW矩阵WD.01及gate/norm/biasWD0、FP32/无AMP/TF32/cache/gradientcheckpointing、新参数clip1保持。
+
+计算节点直接打开封存索引中的/hpc_stor03/...原音频路径；登录节点仅CPU预检与提交，不作为音频转发服务或GPU训练节点。只读复用s2_samsone_paths_filtered_v2原S2 StrongAC直接答案＋AVQA，seal/stat/完整原序/原录音映射、拒绝merged weak/CoT不变，不重建manifest或补回剔除行。CPU不解码全库，元数据/token索引缓存保持。每rank默认4 loader线程按当前GA窗口读取；解码前后验证封存bytes/mtime，并比较同一次读取的完整节点stat，接受跨挂载device/inode差异，拒绝读取中替换；不可访问/损坏/变化带sample_key/row/path全rank失败。SoundFile各声道16k后mono/首30s或补480000/Whisper及原native50audio两SEP/精确answer cue/完整answer和一次EOS/仅答案EOS CE/500超限失败保持。
+
+新包完全不含staging.py，无Stager导入/复制线程/tmpfs目录/容量检查/读取切换/暂存清理，不接受stage-root/stage-token/stage-workers；execute仅直读。config/recipe/admission、config_audit、metrics、checkpoint、最终report记录shared_direct或staging=false；启动拒绝错误模式和旧staging字段。CPU和计算节点仍要求源路径可访问，不自动换数据源。全程按原microbatch token均值→实际GA次数均值→活跃rank均值训练，精确shuffle无补齐丢尾。历史N272824时更新仍4263/12789/warmup640、六保存点和keep4不变；完整更新每rank16条/8次micro2，尾56每rank14条/7次micro2。四卡与八卡的micro分组/归约不同，不承诺逐位相同；单卡micro2显存不因减卡下降，共享存储吞吐待实测。
+
+新route/output/index根samsone356m_s2_l14_25x3_frozen_adapter_direct_4gpu_fp32_3epochs_gbs64_v1，formal_<timestamp>/formal，log/samsone356m_s2_l14_25x3_frozen_adapter_direct_4gpu独立。schema3完整checkpoint保存全部冻结/新增参数、具名AdamW/moments、scheduler、游标、四rank RNG、读取模式和代码数据初始化资产环境合同；仅本路线同合同原outer root最新完整未完成checkpoint full-resume，旧八卡staging/concat/单遍或错误读取模式拒绝。三轮覆盖/[3,0]/原权重不变/最终checkpoint重读和共享源seal/stat通过后才TRAINING_PASS，没有等待复制完成这一步。
+
+本地18项CPU检查全部通过、0skip（分轮复验），audit_reports/samsone356m_s2_frozen_adapter_direct_4gpu_validation.json的acceptance汇总，previous_runs保留历史。首轮18项中17项通过，四进程训练成功结束后，新增测试读Windows子进程日志遇到UnicodeDecodeError；只修正测试日志读取后单独复验四进程连续/轮内/轮边界恢复项通过，生产身份e5737cdbd805705dd7de02344cff07c03856121dcced0ee418f9676b2d4fae62未变。四个真实CPU Gloo进程按生产4×micro2×GA8/GBS64执行65条合成S2三轮、空rank尾批；拦截copyfile/rmtree并逐rank检查全部实际音频路径来自原清单，全程无staging。轮内恢复最终模型/AdamW逐值相同；轮边界两者最大差异7.450580596923828e-09，在预设16×FP32epsilon相对/尺度绝对容差内；冻结值/更新计数/Python/NumPy/CPU RNG精确一致。
+
+其余检查包括真实小Whisper4/native32 Llama的eager/SDPA原生loss/causality、音频三次回注/SEP隔离/24mixer/三遍梯度、首步zero init后学习与原参数冻结；完整960维生产meta库存、真实960维15:5 GQA与adapter反向、逐query显式融合CA及全部梯度对照、三份独立core梯度求和；direct源路径与坏文件/读取中替换拒绝、CPU stat-only/S2格式/旧route和mode拒绝、全部LR和四卡完整/尾批覆盖、真实Bash单次vc/CPU失败零提交/torchrun4/失败不触发staging清理。16份Python3.10语法、两Bash入口/README三块Bash、316项同步存在/Git未忽略、源码保持与空白/diff检查通过。沙箱阻止已有SoundFile后获准沙箱外离线验证，无联网安装。小模型/合成mel与S2、vc/conda/CUDA接口是明确夹具；生产原checkpoint/CUDA/NCCL/3090显存吞吐/共享存储速度及收敛未验证。
+
+README给完整配方、直读语义、架构库存、同步/提交/完整恢复和边界。用户本地git add --pathspec-from-file=code/RSmol/samsone356m_s2_l14_25x3_frozen_adapter_direct_4gpu/sync_files.txt后审阅commit/push；远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM中git pull --ff-only，再bash code/RSmol/run_samsone356m_s2_l14_25x3_frozen_adapter_direct_4gpu_3090.sh。支持--check-args预览、--preflight-only只CPU、--loader-workers和路径覆盖。首次不传resume；恢复传--resume-checkpoint原outer_root/formal/checkpoints/model--step-STEP.ckpt，入口自动定位原outer root。SUBMITTED/READY_FOR_GPU不表示训练完成。RM仅前插，下面原全部字节保持并核验SHA。
+
 ## 2026-12-04：交付 Eureka-Audio-Instruct SDPA 推理与 MMAU/MMAR 完整 eval
 
 用户确认“训练实现”为笔误，本轮仅推理/eval，未新增训练、tracing或angular。隔离新增code/RSmol/eureka_audio/（共享模型/音频/模板/生成/资产）、eureka_stage1/（单音频/原序小样本/提交）、eureka_eval/（完整1000题/恢复/官方评分/CPU重评分），外入口run_eureka_infer_3090.sh、run_eureka_eval_3090.sh。本地Windows维护代码→GitHub中转→远程Linux资产/执行不变，未自动stage/commit/push或提交GPU。未要求外部flash-attn/Toolkit；现有Eureka环境、原镜像和vc流程保持。
