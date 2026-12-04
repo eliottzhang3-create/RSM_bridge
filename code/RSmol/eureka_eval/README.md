@@ -1,10 +1,10 @@
 # Eureka-Audio-Instruct：BF16/SDPA 推理与 MMAU/MMAR 完整评测
 
-2026-12-04缓存诊断更新：用户远程首题在原缓存门槛失败，step1/长度289、maxabs0.375、meanabs0.05978、argmax相同；尚未确认是正常BF16数值差异还是缓存问题。现在遇到该失败会保存完整三步误差、实际RoPE位置、mask/KV形状、top5与margin、KL、违反阈值logit数量，并另做BF16固定SDPA math和同一BF16文本权重精确升FP32的math对照。FP32以stateless参数映射运行，不改生产BF16参数，控制序列token保持一致。诊断额外消耗显存；前缀超过1024时保留未解决状态，不截音频；诊断OOM或失败也保留错误。生成的首题原文/IDs和失败首步logits会保存，不作为已完成评测行。原BF16 atol0.125/rtol0.02与top1门槛均未放宽，FP32诊断通过不能自动放行正式评测。
+2026-12-04验收v2更新：用户回传MMAU/MMAR两组完整采样步的KV/RoPE检查均通过、BF16 top1均相同；BF16默认SDPA和固定math仍超出旧logit阈值，精确升FP32的math对照最大误差分别6.29e-5/4.86e-5且全部满足1e-4，参数对象恢复。证据支持低精度不同计算形状的数值误差；不能据此宣称BF16 logits逐项等价或后续所有无cache生成都相同。选取字段已记录audit_reports/eureka_cache_remote_evidence.json，注明用户提供、未获得原完整JSON。
 
-同步后建议先运行 `bash code/RSmol/run_eureka_infer_3090.sh all --samples 1`。若仍失败，读取新run目录的 `cache_reference_failure.json`（重点 `cache_reference.diagnostics`）和 `inference_report.json`；旧失败run保留，使用默认新时间戳目录。此更新是为定位真实远程失败补齐证据，尚未解决/验证GPU差异。
+现在分开记录BF16数值对照与缓存正确性：原BF16 atol0.125/rtol0.02原样保留为strict_bf16_status；若strict PASS，沿用原路径。若仅数值超差，则必须原生prefill与生成首步一致、三步finite/top1/KV/RoPE均正确、BF16 math同样无结构/top1问题、同延长token的FP32 math严格通过1e-4、全部生产参数/缓冲对象已恢复，才经STRICT_FP32_WITH_NATIVE_BF16_TOP1路径通过；任一失败、诊断异常/OOM/超1024限制均拒绝。只有FP32通过或只有top1相同均不充分。FP32仅用于首题检查，实际生成和完整eval仍是BF16/SDPA/cache。
 
-诊断更新后的完整CPU验收21/21通过、0skip，约68秒；包括显式同top1却失败、FP32通过不得放行BF16、真实RoPE错位与诊断异常、生产参数逐值恢复和失败题不入journal。沿用下文原有推理/eval协议，远程根因仍待诊断结果。
+cache_reference.status记录联合验收结论，strict_bf16_status保留原数值失败，numerical_drift_recorded及validation_route解释原因；inference/evaluation_report也保存首题验收。生成设置保持，验收策略已写入protocol schema2，默认新输出v2，拒绝与旧v1结果混用。同步后先运行 `bash code/RSmol/run_eureka_infer_3090.sh all` 验证各前5题；旧失败目录保留。本次CPU23/23通过、0skip，约65秒；新增真实FP32缓存错误仍拒绝、BF16数值漂移保留原FAILED但须独立证据通过、逐项缺失/失败条件拒绝。更新后的真实GPU试跑仍待用户运行。
 
 本路线实现推理与 eval。用户已澄清“训练实现”为笔误；这里没有新增训练、tracing 或 angular。
 
@@ -69,7 +69,7 @@ bash code/RSmol/run_eureka_infer_3090.sh all --preflight-only
 bash code/RSmol/run_eureka_infer_3090.sh all
 ```
 
-试跑默认输出根 `/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_infer_bf16_sdpa_t100_v1/`，各benchmark下创建独立时间戳run目录，避免不同试跑混写。明确 `--output-dir` 时同身份可续跑；`--output-root`指定mmau/和mmar/共同根。
+试跑默认输出根 `/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_infer_bf16_sdpa_t100_v2/`，各benchmark下创建独立时间戳run目录，避免不同试跑混写。明确 `--output-dir` 时同身份可续跑；`--output-root`指定mmau/和mmar/共同根。
 
 单个真实音频推理，用本机实际存在的音频路径：
 
@@ -85,7 +85,7 @@ bash code/RSmol/run_eureka_infer_3090.sh audio \
 bash code/RSmol/run_eureka_infer_3090.sh all --samples 2 --max-new-tokens 512
 ```
 
-GPU试跑检查真实完整模型、两类SDPA、每题一次音频编码、28层cache长度及finite logits；首题做prefill与两步受控增量，和实际多模态embeddings完整重算对照，再比较有/无只读观察的生成IDs/原文和输入。即使首题EOS，缓存探针仍可受控延长，但不改正式回答。BF16预设allclose atol0.125/rtol0.02，同时要求每步top1相同并保存误差；CPU FP32小模型另有更严格SDPA/eager与因果前缀测试。失败停止，不自动放宽数值准则。
+GPU试跑检查真实完整模型、两类SDPA、每题一次音频编码、28层cache长度及finite logits；首题做prefill与两步受控增量，和实际多模态embeddings完整重算对照，再比较有/无只读观察的生成IDs/原文和输入。即使首题EOS，缓存探针仍可受控延长，但不改正式回答。按页首v2协议分别记录BF16数值对照及结构/严格FP32联合验收；CPU FP32小模型另有更严格SDPA/eager与因果前缀测试。记录原误差，不自动增大容忍阈值。
 
 ## 完整 eval 提交
 
@@ -114,8 +114,8 @@ bash code/RSmol/run_eureka_eval_3090.sh mmar
 正式默认目录：
 
 ```text
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t100_v1/mmau/
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t100_v1/mmar/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t100_v2/mmau/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t100_v2/mmar/
 ```
 
 每项保存run_config、model_load_report、input_catalog、official_records、逐题raw_generations/progress、首步logits、官方schema预测、official_evaluation及evaluation_report。提交报告和队列日志在远程 `code/RSmol/log/eureka_infer/`、`log/eureka_eval/`。正式每项1000个唯一ID完成且原官方scorer报告完整1000分母，才标记eval PASS；答错/空回答不当作系统失败。
@@ -142,4 +142,4 @@ CPU重评分读取已冻结official_records/input_catalog/raw与当前相同官�
 
 验收入口为 `tests/validate_eureka_eval.py`，报告 `audit_reports/eureka_eval_validation.json`。本地隔离依赖位于 `.eureka_test_deps/`，不进Git和同步清单。规划与源码差异详情见 `eureka_instruct/INFERENCE_EVAL_PLAN.md`。
 
-本次最终CPU验收16/16通过、0skip，约57秒；交付检查覆盖36份Python3.10语法、4个Bash入口、README中6块Bash命令、52项同步文件及10份原共享源码LF摘要保持。其间曾遇本地processor缺Pillow/torchvision、loguru Windows依赖与测试fixture输出目录边界问题，均在隔离依赖/明确测试fixture中处理；生产完整processor要求未放宽。最后一轮Git子进程配置导致的保持测试错误，改用已独立对照HEAD的固定LF摘要后完整复验通过。
+首版CPU验收16/16、诊断版21/21，当前v2版23/23通过，均0skip；当前同步清单54项、Python3.10语法、4个Bash入口和10份原共享源码LF摘要保持检查通过。其间曾遇本地processor缺Pillow/torchvision、loguru Windows依赖与测试fixture输出目录边界问题，均在隔离依赖/明确测试fixture中处理；生产完整processor要求未放宽。首版Git子进程配置导致的保持测试错误，改用已独立对照HEAD的固定LF摘要后完整复验通过。

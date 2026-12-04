@@ -16,6 +16,16 @@
 
 README给完整配方、直读语义、架构库存、同步/提交/完整恢复和边界。用户本地git add --pathspec-from-file=code/RSmol/samsone356m_s2_l14_25x3_frozen_adapter_direct_4gpu/sync_files.txt后审阅commit/push；远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM中git pull --ff-only，再bash code/RSmol/run_samsone356m_s2_l14_25x3_frozen_adapter_direct_4gpu_3090.sh。支持--check-args预览、--preflight-only只CPU、--loader-workers和路径覆盖。首次不传resume；恢复传--resume-checkpoint原outer_root/formal/checkpoints/model--step-STEP.ckpt，入口自动定位原outer root。SUBMITTED/READY_FOR_GPU不表示训练完成。RM仅前插，下面原全部字节保持并核验SHA。
 
+## 2026-12-04：Eureka两项远程诊断支持BF16形状数值差异，缓存验收改为v2
+
+用户回传mmau/mmar各原序首题run20261204_090848_057473的三步简要诊断。两项step0完全相等；所有采样步原BF16/SDPA与BF16/math的top1、RoPE position、KV结构都正确。MMAU step1/2默认maxabs.5/.25、mean.08987845/.04285885，math max.46875/.25；MMAR默认max.375/.375、mean.05978079/.04650014，math max.375/.3125。FP32/math两项全步严格atol/rtol1e-4通过、top1一致，MMAU step1/2 max6.29425e-5/4.00543e-5，MMAR4.86374e-5/4.76837e-5；parameters_restored=True。此证据支持BF16不同形状的数值误差，固定math仍失败说明不能只归因默认SDPA kernel切换；未证明具体哪个算子，也不代表BF16全词表逐项等价或之后全程无cache生成相同。选取字段保存audit_reports/eureka_cache_remote_evidence.json，注明直接来自用户而非本地重跑或完整远程JSON。
+
+现在显式区分数值对照与缓存正确性：原BF16 atol.125/rtol.02不增大，strict_bf16_status/各checks.allclose和超差统计保留。如果原严格检查通过，继续原验收；若仅数值超差，需要原prefill对完整重算及正式生成首步一致、原三步finite/原始top1/KV/RoPE正确、BF16 math也无结构/finite/top1问题、固定相同延长token的FP32 math严格1e-4全部通过且原参数/缓冲对象已恢复，才联合status=PASS，validation_route=STRICT_FP32_WITH_NATIVE_BF16_TOP1，numerical_drift_recorded=True、bf16_logits_equivalent_within_original_tolerance=False。仅FP32通过或仅top1相同不充分；任一结构错误、prefill不符、top1变更、FP32超差、诊断缺失/OOM/异常/超1024限制仍拒绝。FP32仅作首题文本参考，正式生成仍BF16/SDPA/cache/greedy与原生Eureka输入，没有自动切FP32/eager或关闭cache。
+
+这属于有远程证据后的验收策略修订，不把旧FAILED改写成数值PASS。POLICY写入protocol schema2、complete_checks核对当前policy；默认输出namespace从t100_v1改t100_v2（512同理），防止旧失败/旧eval目录身份混用。首题联合报告进入inference/evaluation_report.cache_validation，完整生成仍需有无观察复现及原覆盖/评分检查。README/两计划/适配说明更新。建议同步后run_eureka_infer_3090.sh all跑各前5题v2，不是直接宣称正式eval成功。
+
+完整CPU23/23通过、0skip，约65秒：BF16显式数值漂移经独立FP32参考通过且旧FAILED保留、实际FP32缓存错误即便top1相同仍拒绝、13种条件缺失/失败拒绝、原RoPE错误/诊断异常/参数逐值恢复/官方1000评分/13+987续跑/真实Bash保持。54同步路径、Python3.10语法、4个Bash/README6块、10份原共享代码LF摘要保持及diff检查通过。未自动stage/commit/push/提交GPU，用户回传为旧诊断版真实结果，新v2试跑和完整1000 eval仍待运行。
+
 ## 2026-12-04：Eureka远程首题缓存数值门槛失败，追加定位诊断
 
 用户执行run_eureka_infer_3090.sh all后回传generation阶段缓存参考失败：step1、sequence_length289、max_abs_error0.375、mean_abs_error0.0597807839512825、argmax_equal=True、allclose=False，旧门槛atol0.125/rtol0.02。按实际代码顺序，完整权重加载、首题原生generate及其音频编码/cache结构检查已走过，失败位于其后的独立cache_reference；不能记INFERENCE_PASS/eval PASS。step0未先失败，差异始于单token增量对整段289位置重算。BF16计算形状/SDPA分派差异是合理候选，但仅top1相同不能排除cache/位置问题，尚无足够远程证据确定根因。没有把本例解释为缺环境/FA2问题，也未把0.375设成新容忍阈值。

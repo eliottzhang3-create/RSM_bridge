@@ -44,7 +44,7 @@ def construct(args, device='cuda:0'):
     return dict(model=model, inputs=NativeInputs(processor, args.model_dir), device=device), audit
 
 def cache_reference(model, prefix, first_logits, device):
-    """Keep the original thresholds; retain detailed evidence on failures."""
+    """Separate numerical parity from structural cache acceptance; retain both."""
     from .cache_diagnostics import reference
     return reference(model, prefix, first_logits, device)
 

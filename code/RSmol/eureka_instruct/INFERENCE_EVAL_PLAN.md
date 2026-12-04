@@ -1,6 +1,6 @@
 # Eureka-Audio-Instruct：SDPA 推理与完整 eval 实现计划
 
-日期：2026-12-03；实现交付更新：2026-12-04。共享SDPA适配、推理及MMAU/MMAR完整eval代码已实现，首版CPU16/16验收通过、0skip；用户远程首题在生成后的缓存参考失败（step1、maxabs0.375、top1相同），尚未INFERENCE_PASS或执行正式eval。新增失败诊断使用固定SDPA math/BF16及同权重FP32文本参考，原数值门槛保持，待远程定位。实际命令与验收边界见 [eureka_eval/README.md](../eureka_eval/README.md)。下文保留设计依据，所列推理/eval入口现已交付。
+日期：2026-12-03；2026-12-04更新：共享推理/eval已交付；用户远程两项诊断显示BF16不同形状logit超差但位置/KV/top1正确、FP32 math严格1e-4全部通过，已据此分离数值指标与缓存验收。v2保留旧BF16数值FAILED，须prefill/结构/有限值/top1及独立FP32控制全部通过才批准该首题，schema2与默认输出v2防止旧结果混用。CPU23/23通过、0skip，真实v2试跑及完整eval待运行。实际命令与边界见 [eureka_eval/README.md](../eureka_eval/README.md)。下文保留设计依据，推理/eval入口已交付。
 
 用户已明确选择不使用 Hugging Face 的 `flash_attention_2` 后端。本轮实现范围为共享推理适配、单音频/小样本推理，以及 MMAU1000、MMAR1000 完整 eval。tracing、angular 和训练留待后续。
 
@@ -111,9 +111,9 @@ Eureka BF16/SDPA 与原 Samsone FP32、音频前处理及模板不同；结果�
 建议默认输出根：
 
 ```text
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_infer_bf16_sdpa_v1/
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_v1/mmau/
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_v1/mmar/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_infer_bf16_sdpa_t100_v2/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t100_v2/mmau/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t100_v2/mmar/
 ```
 
 每次独立试跑使用独立run子目录。正式各任务保存 `run_config.json`、`model_load_report.json`、`input_catalog.json`、`raw_generations.jsonl`、`progress.jsonl`、官方schema预测、`official_evaluation.txt`、`evaluation_report.json` 及失败traceback。记录空回答、截断、未映射token、耗时/峰值显存统计。

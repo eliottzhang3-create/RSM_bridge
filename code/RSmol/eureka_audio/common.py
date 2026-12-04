@@ -54,7 +54,8 @@ def source_identity():
     return sha({p.relative_to(ROOT).as_posix(): file_sha(p) for p in source_files()})
 
 def protocol(limit=100):
-    return dict(schema=1, model='Eureka-Audio-Instruct', dtype='bfloat16',
+    from .cache_diagnostics import POLICY
+    return dict(schema=2, cache_validation=POLICY, model='Eureka-Audio-Instruct', dtype='bfloat16',
                 attention='sdpa_whisper_and_qwen3', batch_size=1, seed=1234, tf32=False,
                 audio_decoder='soundfile_libsndfile_float32', sample_rate=16000,
                 audio_processing='native_mono_resample_pad1280_numpy_mel_chunk3000_full_recording',
@@ -101,7 +102,7 @@ def resolve(a, mode):
         a.parquet = (a.parquet or a.dataset_dir/'test_mini.parquet') if mmau else None
         a.audio_root = a.audio_root or a.dataset_dir/('test-mini-audios' if mmau else 'mmar-audio')
         a.evaluation_script = a.evaluation_script or a.dataset_dir/('evaluation.py' if mmau else 'code/evaluation.py')
-    namespace = f'eureka_instruct_{mode}_bf16_sdpa_t{a.max_new_tokens}_v1'
+    namespace = f'eureka_instruct_{mode}_bf16_sdpa_t{a.max_new_tokens}_v2'
     a.output_dir = a.output_dir or REMOTE/'outputs/RSmol'/namespace/task
     for k, v in vars(a).items():
         if isinstance(v, Path):

@@ -51,6 +51,9 @@ def complete_checks(journal, expected):
     first = journal.rows[0]['generation']
     if first.get('cache_reference', {}).get('status') != 'PASS' or first.get('repeat_parity') is not True:
         raise ValueError('first-row multimodal cache/repeat controls are missing')
+    from eureka_audio.cache_diagnostics import POLICY
+    if first['cache_reference'].get('validation_policy') != POLICY:
+        raise ValueError('cache validation policy differs; old controls cannot approve a new run')
     artifact = first.get('first_logits', {})
     path = journal.path.parent/'first_step_logits.pt'
     if artifact.get('file') != path.name or artifact.get('sha256') != common.file_sha(path):
@@ -143,6 +146,7 @@ def execute(args, mode):
         if identity['source_sha256'] != common.source_identity():
             raise ValueError('runtime sources changed during inference')
         report.update(rows_completed=expected, active_row=None, run_identity=identity,
+                      cache_validation=journal.rows[0]['generation']['cache_reference'],
                       empty_answers=sum(not r['generation']['generated_text'] for r in journal.rows),
                       length_stops=sum(r['generation']['stop_reason'] == 'max_new_tokens' for r in journal.rows),
                       filtered_token_count=sum(r['generation']['filtered_token_count'] for r in journal.rows))

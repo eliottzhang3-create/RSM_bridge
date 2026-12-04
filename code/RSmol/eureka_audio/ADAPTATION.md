@@ -7,4 +7,4 @@
 - 增加音频占位/shape/finite/上下文检查、显式greedy/EOS/cache/精度设置、只读观察、实际backbone embeddings缓存参考、权重加载审计和结果保存。原生成ID过滤保留，原始IDs同时存档。
 - HF公开CausalLM.forward重建inputs_embeds，故缓存对照直接调用原backbone，不调用会丢失音频的外层forward。受控后EOS续写仅作探针，不改变正式生成停止规则。
 - 远程原始模型目录代码不改；完整权重通过项目类from_pretrained加载。此路线没有外部flash-attn依赖和全局AutoModel monkey patch。
-- 2026-12-04：cache_diagnostics.py仅在原数值门槛失败后追加BF16 math与FP32权重映射诊断，保存实际位置/KV/mask与分布误差；使用固定同一延长token序列。FP32只运行在同一音频embeddings的文本backbone，不能称为完整模型FP32推理，也不改BF16正式生成/通过条件。生产参数对象保持；异常诊断不记已完成行。
+- 2026-12-04 v2：根据用户提供的两benchmark三步BF16/math失败而严格FP32/math通过证据，cache_diagnostics.py分离数值与缓存正确性。保留原BF16逐项误差和strict_bf16_status；结构、finite、prefill、BF16三步top1与BF16 math行为、严格FP32 math及原参数对象恢复全部通过时可走独立验收路径，不宣称BF16 logits已allclose。此验收策略与原仅诊断阶段不同，写入schema2与默认v2输出。实际BF16正式生成/数据/模板/预算不改；FP32仅在同一音频embeddings的文本backbone作首题参考，异常/不足证据仍不记已完成行。

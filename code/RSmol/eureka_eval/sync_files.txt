@@ -1,4 +1,5 @@
 RM.md
+audit_reports/eureka_cache_remote_evidence.json
 audit_reports/eureka_eval_delivery.json
 audit_reports/eureka_eval_validation.json
 code/RSmol/eureka_audio/ADAPTATION.md
