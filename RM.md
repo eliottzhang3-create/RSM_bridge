@@ -1,3 +1,11 @@
+## 2026-12-04：Eureka推理与完整eval默认生成上限改为512
+
+本次完整CPU23/23通过、0skip，约73秒；默认512和显式100/512两项vc参数往返均正确且预览无Torch导入，默认t512_v2输出隔离。Python3.10、54同步路径/原共享10份LF摘要与diff检查通过，真实512完整评测仍待远程提交。
+
+用户明确要求生成上限512并重新提供提交命令。本次将eureka_audio.common.parser的--max-new-tokens默认值、protocol默认limit、runtime.generate默认limit由100改512；仍允许显式100。配置/数据/原生模板/完整音频/BF16/SDPA/greedy/cache/repetition1.05/EOS/PAD和官方scorer全部保持，只有生成预算改变。独立默认输出eureka_instruct_eval_bf16_sdpa_t512_v2/mmau及mmar（试跑同t512），旧t100结果保留且不混写；不强行恢复旧源码身份目录。
+
+实际命令远程RSLAM根：bash code/RSmol/run_eureka_eval_3090.sh all --max-new-tokens 512，分别提交两项各1000、每项pdgpu-3090/1GPU/8CPU/32G/1node、原容器/Eureka。README/两计划/推理说明同步更新。现有提交参数链测试期望512，原100预算评分/恢复夹具明确传100，不因默认值改变而掩盖历史恢复合同。本轮未新增审计工具、自动stage/commit/push或提交GPU，真实512分数待远程结果。
+
 ## 2026-12-04：交付 AudioMCQ 三步过程监督、Samsone134M 四循环 LoRA 训练
 
 按用户确定计划，从 samsone_s2_l11_25x3_concat_gate 复制隔离新增 code/RSmol/samsone_cot3_l11_25x4_lora/ 及 run_samsone_cot3_l11_25x4_lora_3090.sh；18份母本 LF SHA256 保持。继续本地 Windows 核心代码→GitHub→远程 Linux 权重/数据/执行流程，未自动 stage/commit/push、安装依赖或提交远程GPU。

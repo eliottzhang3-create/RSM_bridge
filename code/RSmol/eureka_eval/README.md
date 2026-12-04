@@ -1,5 +1,7 @@
 # Eureka-Audio-Instruct：BF16/SDPA 推理与 MMAU/MMAR 完整评测
 
+2026-12-04生成预算更新：用户要求将生成上限改为512，当前CLI、共享runtime和protocol默认值均为512。完整重新评测命令为 `bash code/RSmol/run_eureka_eval_3090.sh all --max-new-tokens 512`，独立输出t512_v2，原t100_v2结果保留。仅改变输出预算；原生输入、BF16/SDPA、greedy/cache、repetition1.05和官方scorer保持。
+
 2026-12-04验收v2更新：用户回传MMAU/MMAR两组完整采样步的KV/RoPE检查均通过、BF16 top1均相同；BF16默认SDPA和固定math仍超出旧logit阈值，精确升FP32的math对照最大误差分别6.29e-5/4.86e-5且全部满足1e-4，参数对象恢复。证据支持低精度不同计算形状的数值误差；不能据此宣称BF16 logits逐项等价或后续所有无cache生成都相同。选取字段已记录audit_reports/eureka_cache_remote_evidence.json，注明用户提供、未获得原完整JSON。
 
 现在分开记录BF16数值对照与缓存正确性：原BF16 atol0.125/rtol0.02原样保留为strict_bf16_status；若strict PASS，沿用原路径。若仅数值超差，则必须原生prefill与生成首步一致、三步finite/top1/KV/RoPE均正确、BF16 math同样无结构/top1问题、同延长token的FP32 math严格通过1e-4、全部生产参数/缓冲对象已恢复，才经STRICT_FP32_WITH_NATIVE_BF16_TOP1路径通过；任一失败、诊断异常/OOM/超1024限制均拒绝。只有FP32通过或只有top1相同均不充分。FP32仅用于首题检查，实际生成和完整eval仍是BF16/SDPA/cache。
@@ -30,11 +32,11 @@ SoundFile是明确采用的解码适配，不调用TorchCodec/FFmpeg再静默fal
 
 ## 生成与可比性
 
-每题batch1、BF16、eval/inference_mode、TF32关闭、seed1234；HF greedy、单beam、cache开启、repetition_penalty1.05，EOS151645/PAD151643、首EOS停止。默认最多100个Eureka新token。支持显式512作诊断或另一正式协议，输出默认目录包含上限；同目录不能改变上限续跑。
+每题batch1、BF16、eval/inference_mode、TF32关闭、seed1234；HF greedy、单beam、cache开启、repetition_penalty1.05，EOS151645/PAD151643、首EOS停止。默认最多512个Eureka新token，保留显式100供旧预算对照；输出默认目录包含上限，同目录不能改变上限续跑。
 
 temperature1/top_p1/top_k50在greedy下不参与抽样，显式覆盖以免继承不匹配配置；完整generation_config默认值及生效合同记录在报告。原API的skip_special_tokens与生成ID过滤保留，不额外strip/清洗/答案替换。保存完整151936模型词表IDs、decode用IDs、过滤数量及原文；tokenizer仅151676项，不裁logits词表。
 
-与既有eval可比的部分是：相同官方MMAU1000/MMAR1000、原题ID/顺序/选项与源录音、相同原始官方scorer和完整1000分母、数值为100的新token上限、greedy与cache。差异明确包括：Eureka BF16而Samsone FP32、各自tokenizer、原生chat template、完整录音前处理和repetition1.05。100个不同tokenizer token不等于相同语义长度，结果不称为“只换权重”的受控消融。
+与既有eval可比的部分是：相同官方MMAU1000/MMAR1000、原题ID/顺序/选项与源录音、相同原始官方scorer和完整1000分母、greedy与cache。差异明确包括：当前Eureka512而Samsone100新token、Eureka BF16而Samsone FP32、各自tokenizer、原生chat template、完整录音前处理和repetition1.05。旧Eureka100结果独立保留，结果不称为“只换权重”的受控消融。
 
 可选 `--reference-root /absolute/samsone356m_eval_fp32_v1/float32` 只读比对旧成功结果，要求该根包含mmau/和mmar/；逐题核对原题/选项/prompt文本/源音频内容SHA、metadata与scorer，记录协议差异。默认独立核对官方数据资产，不要求旧模型checkpoint存在。
 
@@ -65,11 +67,11 @@ bash code/RSmol/run_eureka_infer_3090.sh all --check-args
 # CPU真实环境、模型资产和各前5题检查，不申请GPU。
 bash code/RSmol/run_eureka_infer_3090.sh all --preflight-only
 
-# 两个单卡小样本作业：MMAU/MMAR各原序前5，默认上限100。
+# 两个单卡小样本作业：MMAU/MMAR各原序前5，当前默认上限512。
 bash code/RSmol/run_eureka_infer_3090.sh all
 ```
 
-试跑默认输出根 `/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_infer_bf16_sdpa_t100_v2/`，各benchmark下创建独立时间戳run目录，避免不同试跑混写。明确 `--output-dir` 时同身份可续跑；`--output-root`指定mmau/和mmar/共同根。
+试跑默认输出根 `/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_infer_bf16_sdpa_t512_v2/`，各benchmark下创建独立时间戳run目录，避免不同试跑混写。明确 `--output-dir` 时同身份可续跑；`--output-root`指定mmau/和mmar/共同根。
 
 单个真实音频推理，用本机实际存在的音频路径：
 
@@ -79,7 +81,7 @@ bash code/RSmol/run_eureka_infer_3090.sh audio \
   --question 'Describe the sound in this audio.'
 ```
 
-少量512-token诊断可在100-token试跑后运行，使用独立默认输出身份：
+少量512-token试跑可执行：
 
 ```bash
 bash code/RSmol/run_eureka_infer_3090.sh all --samples 2 --max-new-tokens 512
@@ -99,7 +101,7 @@ bash code/RSmol/run_eureka_eval_3090.sh all --check-args
 bash code/RSmol/run_eureka_eval_3090.sh all --preflight-only
 
 # 分别提交MMAU1000和MMAR1000两个单卡作业。
-bash code/RSmol/run_eureka_eval_3090.sh all
+bash code/RSmol/run_eureka_eval_3090.sh all --max-new-tokens 512
 ```
 
 也可单独提交：
@@ -114,8 +116,8 @@ bash code/RSmol/run_eureka_eval_3090.sh mmar
 正式默认目录：
 
 ```text
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t100_v2/mmau/
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t100_v2/mmar/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t512_v2/mmau/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t512_v2/mmar/
 ```
 
 每项保存run_config、model_load_report、input_catalog、official_records、逐题raw_generations/progress、首步logits、官方schema预测、official_evaluation及evaluation_report。提交报告和队列日志在远程 `code/RSmol/log/eureka_infer/`、`log/eureka_eval/`。正式每项1000个唯一ID完成且原官方scorer报告完整1000分母，才标记eval PASS；答错/空回答不当作系统失败。

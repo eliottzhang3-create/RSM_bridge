@@ -35,13 +35,13 @@
     "code/RSmol/eureka_audio/audio.py": "46f6877ef4cbd7aa11ae1f74ca8e905a7043a66a6de485a0cc89737cb0c22f1d",
     "code/RSmol/eureka_audio/cache_diagnostics.py": "a9f66075a93577773d2a21d9f151b115dcf2846e324e776549fcee42c7aaba89",
     "code/RSmol/eureka_audio/check.py": "1b1e2b870a3312b1580a4b36699dc5361e28ebe77a6ff5c9e506c1d2f434a3c8",
-    "code/RSmol/eureka_audio/common.py": "fa4ee305a1c597b6edcf3380a2ba06b9ebab3e7daca0484e1689554da033aa5f",
+    "code/RSmol/eureka_audio/common.py": "765e18f862f7e66ef8b3eec85b0f9b48759644fe48986ed3a9afc7c8bd035044",
     "code/RSmol/eureka_audio/data.py": "5cc983e947cb7ac59d32907568dc968c3e76e7b320987dabc1ef346b7fc90cf6",
     "code/RSmol/eureka_audio/environment.py": "421e9004193f831843cfe71e6b2d740e44efa83bc94c274e46d7880df5d98dfb",
     "code/RSmol/eureka_audio/inputs.py": "c04aa48608ad573fb2d96c74687d3ba1f4e88208f4755f85ddb2f251044fed5c",
     "code/RSmol/eureka_audio/model.py": "f42a6c5ccfe8e9ceb1c44ee0bc45824debd489bb05bc492df874cf3fa456477b",
     "code/RSmol/eureka_audio/reference_api.py": "160fc9875045febf36b8dcca21b2303824f21235fdc827bfff636b86f58f3efd",
-    "code/RSmol/eureka_audio/runtime.py": "cbb7b778c3940788efbedb36726d7657ecbbcc0baf312fd32767fbb86572313c",
+    "code/RSmol/eureka_audio/runtime.py": "51f8a8a427e53ba20741007f9143b9c291aac2b88f54a8d586d1802b9508e540",
     "code/RSmol/eureka_audio/upstream/__init__.py": "fb400de513e68c1e126bbae0ccf8e380450935ad5d09db0f95cc4f89bc9bb77a",
     "code/RSmol/eureka_audio/upstream/configuration_eureka_audio.py": "d55260518ee6cca9491bff5b0f08cdfffbbdd582213419fbafd92a792700459c",
     "code/RSmol/eureka_audio/upstream/modeling_eureka_audio.py": "3555f385eebfff8df80dbd136e19402574894d50009a78f318065e4ddcfdbb6f",
@@ -69,7 +69,7 @@
     "code/RSmol/samsone_stage1/dataset.py": "28401f0303e3830e87b230b2f856f4e201ab63b652912d8bca6b60b3203d01a0",
     "code/RSmol/scripts/evaluate_mmar_5_10x2_5_mesh_mellow.py": "702d0be1cdf86236487574ac8bb355f5adab3e2dbdc7f4bb3f2ab562529dffe6",
     "code/RSmol/scripts/evaluate_mmau_test_mini_5_10x2_5_mesh_mellow.py": "00daa81270013f7cbe1855cb371670428be844a8427ab2b9a839b2215da1fb3f",
-    "tests/test_eureka_eval.py": "af068e07c05d76cd45ac7961124b707ce061b16b2de5e965d0545323ab43d178",
+    "tests/test_eureka_eval.py": "88e7c0ba84b77532323c4d8468bfb738fbeb3fbb04449825ae1afce65106aa46",
     "tests/validate_eureka_eval.py": "3986b6e3bab9f757be99514e16d29f46ae710c7e03b60536c4557ce727ada0ab"
   },
   "authored_python_shell_whitespace": "PASS",
@@ -89,5 +89,16 @@
     "fp32_math_atol": 0.0001,
     "fp32_math_rtol": 0.0001
   },
-  "remote_evidence_sha256": "488ed484e9bffbb7ced9cb466e234eb986eb984235240135b2bb2f29a2380ba1"
+  "remote_evidence_sha256": "488ed484e9bffbb7ced9cb466e234eb986eb984235240135b2bb2f29a2380ba1",
+  "generation_budget_update": {
+    "date": "2026-12-04",
+    "default_max_new_tokens": 512,
+    "previous_default": 100,
+    "output_namespace": "eureka_instruct_eval_bf16_sdpa_t512_v2",
+    "submission_roundtrip_default_and_explicit_100_512": "PASS_NO_TORCH_PREVIEW",
+    "production_gpu_512": "NOT_RUN",
+    "local_tests": 23,
+    "skipped": 0,
+    "seconds": 73.45403449999867
+  }
 }

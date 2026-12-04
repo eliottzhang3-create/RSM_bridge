@@ -363,7 +363,7 @@ class FullEvaluation(unittest.TestCase):
     def fixture(self, folder, task):
         from test_samsone_eval import FullEvaluation as ExistingFixtures
         old, records = ExistingFixtures().fixtures(folder,task)
-        argv=['--benchmark',task,'--model-dir',str(folder/'model'),
+        argv=['--benchmark',task,'--max-new-tokens','100','--model-dir',str(folder/'model'),
               '--metadata-json',str(old.metadata_json),'--audio-root',str(old.audio_root),
               '--evaluation-script',str(old.evaluation_script),'--output-dir',str(folder.parent/(folder.name+'_out'))]
         if task=='mmau':argv+=['--parquet',str(old.parquet)]
@@ -410,7 +410,7 @@ class FullEvaluation(unittest.TestCase):
                 self.assertTrue(rescored['cpu_rescore'])
                 script=("from eureka_eval.benchmark import main; import sys; "
                         "rc=main(sys.argv[1:]); assert 'torch' not in sys.modules; raise SystemExit(rc)")
-                argv=['--benchmark',task,'--output-dir',str(a.output_dir),
+                argv=['--benchmark',task,'--max-new-tokens','100','--output-dir',str(a.output_dir),
                       '--evaluation-script',str(a.evaluation_script), '--score-only',
                       '--model-dir',str(Path(temp)/'absent_model'),
                       '--metadata-json',str(Path(temp)/'absent_metadata.json'),
@@ -469,7 +469,8 @@ class SubmissionControls(unittest.TestCase):
                 cmd=call.args[0]
                 self.assertEqual(cmd[0],'vc')
                 a=benchmark.parse_args(shlex.split(cmd[-1])[3:])
-                self.assertEqual(a.max_new_tokens,100)
+                self.assertEqual(a.max_new_tokens,512)
+                self.assertIn('t512_v2',str(a.output_dir))
                 self.assertIn(a.benchmark,('mmau','mmar'))
 
     def test_real_bash_wrappers_activate_eureka_and_preserve_arguments(self):
@@ -510,6 +511,7 @@ class SubmissionControls(unittest.TestCase):
         for job in jobs:
             cmd=job['vc_args']
             self.assertEqual([cmd[cmd.index(k)+1] for k in ('-p','-g','-c','-m')],['pdgpu-3090','1','8','32G'])
+            self.assertEqual(job['protocol']['max_new_tokens'],512)
         a=submit.parse_args(['audio','--audio','/a space/test.wav','--question','What SOUND?','--check-args'])
         job=submit.planned(a)[0]
         command=submit.command(job,'fixture')

@@ -53,7 +53,7 @@ def source_files():
 def source_identity():
     return sha({p.relative_to(ROOT).as_posix(): file_sha(p) for p in source_files()})
 
-def protocol(limit=100):
+def protocol(limit=512):
     from .cache_diagnostics import POLICY
     return dict(schema=2, cache_validation=POLICY, model='Eureka-Audio-Instruct', dtype='bfloat16',
                 attention='sdpa_whisper_and_qwen3', batch_size=1, seed=1234, tf32=False,
@@ -72,7 +72,7 @@ def parser(description):
     p.add_argument('--model-dir', type=Path, default=REMOTE/'models/Eureka')
     for name in ('dataset-dir', 'metadata-json', 'parquet', 'audio-root', 'evaluation-script', 'output-dir'):
         p.add_argument('--' + name, type=Path)
-    p.add_argument('--max-new-tokens', type=int, choices=(100, 512), default=100)
+    p.add_argument('--max-new-tokens', type=int, choices=(100, 512), default=512)
     p.add_argument('--samples', type=int, default=5)
     p.add_argument('--audio', type=Path)
     p.add_argument('--question')

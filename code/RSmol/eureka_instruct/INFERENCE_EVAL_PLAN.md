@@ -1,5 +1,7 @@
 # Eureka-Audio-Instruct：SDPA 推理与完整 eval 实现计划
 
+2026-12-04预算更新：用户要求正式生成上限512，CLI/protocol/runtime默认均改为512，正式重新评测使用 `run_eureka_eval_3090.sh all --max-new-tokens 512`，输出t512_v2且不复用t100行。下文最初建议100的部分属于历史设计，当前命令见eureka_eval/README.md。
+
 日期：2026-12-03；2026-12-04更新：共享推理/eval已交付；用户远程两项诊断显示BF16不同形状logit超差但位置/KV/top1正确、FP32 math严格1e-4全部通过，已据此分离数值指标与缓存验收。v2保留旧BF16数值FAILED，须prefill/结构/有限值/top1及独立FP32控制全部通过才批准该首题，schema2与默认输出v2防止旧结果混用。CPU23/23通过、0skip，真实v2试跑及完整eval待运行。实际命令与边界见 [eureka_eval/README.md](../eureka_eval/README.md)。下文保留设计依据，推理/eval入口已交付。
 
 用户已明确选择不使用 Hugging Face 的 `flash_attention_2` 后端。本轮实现范围为共享推理适配、单音频/小样本推理，以及 MMAU1000、MMAR1000 完整 eval。tracing、angular 和训练留待后续。

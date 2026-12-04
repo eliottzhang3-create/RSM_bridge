@@ -48,7 +48,7 @@ def cache_reference(model, prefix, first_logits, device):
     from .cache_diagnostics import reference
     return reference(model, prefix, first_logits, device)
 
-def generate(instance, path, prompt, limit=100, controls=False, observers=True):
+def generate(instance, path, prompt, limit=512, controls=False, observers=True):
     import torch
     from .audio import digest_tensor
     model, builder, device = instance['model'], instance['inputs'], instance['device']
