@@ -1,3 +1,27 @@
+## 2026-12-04：交付 AudioMCQ 三步过程监督、Samsone134M 四循环 LoRA 训练
+
+按用户确定计划，从 samsone_s2_l11_25x3_concat_gate 复制隔离新增 code/RSmol/samsone_cot3_l11_25x4_lora/ 及 run_samsone_cot3_l11_25x4_lora_3090.sh；18份母本 LF SHA256 保持。继续本地 Windows 核心代码→GitHub→远程 Linux 权重/数据/执行流程，未自动 stage/commit/push、安装依赖或提交远程GPU。
+
+保留原物理30层，L1～10一次，共享L11～25四轮，各轮独立LoRA8/alpha16；原共享concat/channel gate每轮聚合，W0/bias−2，完整BPTT。前三轮聚合状态各经共享L26～30＋同一套步骤LoRA，监督question_analysis、audio_description_1、audio_description_2；辅助tail输出不回流。第四轮经原tail、禁用步骤LoRA，监督完整答案。七个q/k/v/o/gate/up/down矩阵覆盖，A Kaiming/B零，scale2/dropout0；新增LoRA5,291,520，原共享gate664,128。可微有效权重保留基础Parameter对象，四分支共享音频一次编码/投影，一次联合forward/backward，每数据每epoch只记一次。
+
+总loss La+0.1*mean(Lc1,Lc2,Lc3)。所有可训练基础参数包括后五层基础权重/final norm接受总loss；步骤LoRA仅在Lc图，最终不用；第四轮循环LoRA仅La可达。原Whisper/pooler、SEP、embedding/tied head冻结，projector和其余decoder训练。步骤直接使用manifest保存的1～60个Samsone native IDs，不加EOS；答案完整归一化文本加一次EOS0，不截60。四个独立teacher-forcing目标流共用原问题/有序选项/native answer cue、50audio/两SEP，答案不读gold CoT；任一完整流>500直接失败。
+
+默认数据为 outputs/RSmol/audiomcq_cot3_full_4x4090_v1/run_001 的完成seal和OK manifest，按用户回传训练570701条，361失败排除。原封存 ac_full_avqa_merged_v1 只供精确音频映射/stat，不供标签或额外AVQA样本。映射读封存provenance candidate，覆盖对S2去重后不在旧train.jsonl的S1相对路径；冲突/缺映射/变更拒绝，不猜basename。CPU索引重算原生tokenizer/34111映射核对步骤dict/IDs，只stat不全库解码；缓存绑定代码/数据/完整tokenizer。原SoundFile各声道16k→mono/首30s或补480000/Whisper、共享直读先行及全量后台原字节staging保持，tmpfs/cgroup需原音频＋32GiB余量，错误含sample_key/row/path。
+
+资源8×pdgpu-3090、64CPU/256G/单节点，micro1×GA16×8=GBS128，2epochs/seed1234；固定FP32/无AMP/TF32/裁剪/cache/checkpointing。使用原mellow_c8204d8/Transformers4.54.1和原镜像，不能用Qwen生成环境。原LR分组保持：loopbase4e-5→2e-6，gate＋全部新LoRA8e-5→4e-6，其他2e-5→1e-6；原AdamW/.01WD及ceil5%warmup/cosine。N570701时4459updates/epoch、8918总、warm446、尾77，四保存点2230/4459/6689/8918。无补样丢尾，原micro token mean→实际GA mean→活跃rank mean规则保持。
+
+独立route/output/index为 samsone134m_audiomcq_cot3_l11_25x4_lora8_gate_fp32_2epochs_gbs128_v1。schema4保存全部冻结/新增权重、具名AdamW/moments、LR/cursor、各rank RNG和代码/数据/环境/初始化合同，仅同路线最新未完成checkpoint完整恢复。原三循环checkpoint/错误bank/旧schema拒绝。四循环答案参考路径不使用步骤LoRA；之后eval需对应新适配器，不能直接套旧三循环loader。完成以formal/training_report.json PASS和日志TRAINING_PASS为准，SUBMITTED/READY_FOR_GPU不是训练成功。
+
+本地最终15/15完整CPU验收通过、0skip、约176秒，报告 audit_reports/samsone_cot3_l11_25x4_lora_validation.json 保留初始映射失败和历次修复/复验。覆盖真实小30层FP32原生decoder/官方完整tokenizer/真实WAV、独立四分支递推和CE/causal prefix、总loss梯度线性组合、Lc对tailbase/norm可达而La对tailLoRA不可达、第四轮LoRA不受Lc、改tailLoRA不改La、A首步零梯度后学习、冻结和全checkpoint拒绝；真实576维9:3 GQA LoRA前后向及eager/SDPA全参数梯度对照。两真实CPU Gloo进程执行生产联合训练、空rank尾批、轮内和轮边界恢复，最终模型/AdamW逐值相同及Python/NumPy/CPU RNG一致，合成9条两轮总18条而非72。音频encoder/features/合成数据与vc/conda接口为明确夹具。沙箱拒读既有torchaudio/Bash信号管道后获准离线沙箱外运行，无安装联网；本地Torch2.15CPU/TF4.54.1及测试专用torchaudio ABI适配不代表远程CUDA/NCCL/3090显存吞吐/原checkpoint/真实收敛已验证。
+
+交付检查16份Python3.10语法、两Bash入口/README四块Bash语法、117项同步存在/Git未忽略/空白/diff通过，audit_reports/samsone_cot3_l11_25x4_lora_delivery.json记录，原18文件保持。README给完整合同/环境/资源/数据映射/输出/恢复；本地 git add --pathspec-from-file=code/RSmol/samsone_cot3_l11_25x4_lora/sync_files.txt 后审阅commit/push，远程RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone_cot3_l11_25x4_lora_3090.sh。支持--check-args/--preflight-only/--data-dir/--audio-reference-dir。RM仅前插，以下原全部字节按rm_before.json核验保持，包含任务开始前已有编辑。
+
+## 2026-12-04：Eureka v2 两项各前5题真实推理通过，准备完整100-token eval
+
+用户回传MMAU/MMAR均INFERENCE_PASS、completed5、error=None；两项首题cache_route=STRICT_FP32_WITH_NATIVE_BF16_TOP1、bf16_strict=FAILED，符合v2把BF16数值误差与缓存正确性分开的合同。长度停止分别MMAU3/5、MMAR1/5，说明100个Eureka新token预算下存在截断，不能记成全EOS完成或默认512已验证。用户要求完整eval命令，本次沿用已试跑的BF16/SDPA、greedy/cache、repetition1.05、max_new_tokens100及原生输入/官方评分；不隐式切512。正式MMAU/MMAR各1000仍未运行完成，试跑成功不当完整eval PASS。
+
+已核对当前入口run_eureka_eval_3090.sh all --max-new-tokens 100通过eureka_eval.submit进入vc，分别提交两个pdgpu-3090/1GPU/8CPU/32G/1node作业、原容器/Eureka环境；正式默认输出eureka_instruct_eval_bf16_sdpa_t100_v2/mmau和mmar。远程RSLAM根可直接执行，无需再改运行代码；重复同命令按相同身份补缺，完整后CPU重评分。本轮仅新增本记录，未自动提交GPU或commit/push。
+
 ## 2026-12-04：交付Samsone356M Frozen Adapter四卡直读共享存储训练
 
 按用户批准计划，从samsone356m_s2_l14_25x3_frozen_adapter复制隔离新增code/RSmol/samsone356m_s2_l14_25x3_frozen_adapter_direct_4gpu/及run_samsone356m_s2_l14_25x3_frozen_adapter_direct_4gpu_3090.sh。原八卡staging路线和共享依赖273份来源LF摘要保持。继续本地Windows核心代码→GitHub→远程Linux权重/封存数据/源音频/作业流程；未自动暂存、commit/push、安装依赖或提交远程GPU。

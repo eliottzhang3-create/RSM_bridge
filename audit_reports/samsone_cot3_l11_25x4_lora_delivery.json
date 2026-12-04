@@ -1,0 +1,13 @@
+{
+  "status": "PASS_DELIVERY_CHECKS",
+  "protected_parent_files": 18,
+  "parent_changes": [],
+  "sync_files": 117,
+  "missing": [],
+  "ignored": [],
+  "python310_syntax_files": 16,
+  "bash_scripts": 2,
+  "readme_bash_blocks": 4,
+  "trailing_whitespace": [],
+  "original_rm_suffix": "PASS"
+}

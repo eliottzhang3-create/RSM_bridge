@@ -1,0 +1,23 @@
+{
+  "policy": "Independent copy of the existing three-pass training; parent LF digests must remain unchanged",
+  "files": {
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/checkpoint.py": "b387a6e51fa5807cb5779d943f4256c5bd230ea0803f13a534364f0e44ab5951",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/contract.py": "bd2f7772513e761368ee838e1ad9851f9b994840557346adf89f963f3e44c2fd",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/data.py": "55d463c7c547824490aedad847b0590be360ce3b730075c948dae9b11d8b2aa7",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/model.py": "6c6f6b22717f855ff8a83169735c0b0b50db4a1b92f50cd15477c55de8efbd19",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/native_preprocessing.py": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/native_sources.json": "03bea49e121df5f4e45aa5a37f2f0df3dcfe24772369ce5b3b61c31ab2507326",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/native_template.json": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/native_text.py": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/parent_sources.json": "58d5dc58d5cb25a36bcb757ad987d63de85173963eeb24243e29c214bb65b60c",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/preflight.py": "5604599aa1b182d0a0e7a8743684cd251f815db3505e4c72a84ef1de91335550",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/README.md": "0c17e4ca4629d6d4817ce8b91e879772715dd44c86a2ab8ac2fe6c864ad5494a",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/recurrent.py": "a28076c2a90821bafffb9e3f2f78c404fb65b0f2a874c87da095e2a413903c08",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/run.sh": "b3d8d4565712ce24b4de05b330f3e7b9e992c7015293dccc699565ca5e4d1dbd",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/staging.py": "c0e01fb552b54b35c90e3b95ece6c4abdb133c237b1b5dd83ad6f0d307ce7974",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/sync_files.txt": "54c1216f64c0d1344037e67f96a62814ec88c4eda3f7dddb81ccd4e21f9131e5",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/train.py": "481162a42ba3872ed5ae25f2b78e38376b26544caea3a16c57fcd897d9e43893",
+    "code/RSmol/samsone_s2_l11_25x3_concat_gate/__init__.py": "eae59cec12acbd01a0ac1a9e7937272ea767b62b351e61b3db9558621015fce5",
+    "code/RSmol/run_samsone_s2_l11_25x3_concat_gate_3090.sh": "9db4dba6f80a7ebbdfe97523f3717e1e0eb0ad17f96cb20f5f99923e5fa60312"
+  }
+}
