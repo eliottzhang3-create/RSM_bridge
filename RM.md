@@ -16,6 +16,16 @@
 
 README给完整配方、直读语义、架构库存、同步/提交/完整恢复和边界。用户本地git add --pathspec-from-file=code/RSmol/samsone356m_s2_l14_25x3_frozen_adapter_direct_4gpu/sync_files.txt后审阅commit/push；远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM中git pull --ff-only，再bash code/RSmol/run_samsone356m_s2_l14_25x3_frozen_adapter_direct_4gpu_3090.sh。支持--check-args预览、--preflight-only只CPU、--loader-workers和路径覆盖。首次不传resume；恢复传--resume-checkpoint原outer_root/formal/checkpoints/model--step-STEP.ckpt，入口自动定位原outer root。SUBMITTED/READY_FOR_GPU不表示训练完成。RM仅前插，下面原全部字节保持并核验SHA。
 
+## 2026-12-04：Eureka远程首题缓存数值门槛失败，追加定位诊断
+
+用户执行run_eureka_infer_3090.sh all后回传generation阶段缓存参考失败：step1、sequence_length289、max_abs_error0.375、mean_abs_error0.0597807839512825、argmax_equal=True、allclose=False，旧门槛atol0.125/rtol0.02。按实际代码顺序，完整权重加载、首题原生generate及其音频编码/cache结构检查已走过，失败位于其后的独立cache_reference；不能记INFERENCE_PASS/eval PASS。step0未先失败，差异始于单token增量对整段289位置重算。BF16计算形状/SDPA分派差异是合理候选，但仅top1相同不能排除cache/位置问题，尚无足够远程证据确定根因。没有把本例解释为缺环境/FA2问题，也未把0.375设成新容忍阈值。
+
+本轮新增eureka_audio/cache_diagnostics.py，runtime.cache_reference委托后保持原BF16门槛。原检查改为保留三步（数值失败继续采集、结构/非finite失败停止）max/mean/RMS/分位误差、逐logit阈值违反数、top5/top1 margin/KL、真实rotary position_ids、首层mask/query形状和各层KV长度。原门槛失败时另做BF16固定SDPA MATH与同一已加载BF16文本权重精确升FP32/MATH（atol/rtol1e-4）的对照，共用原参考选择的两枚延长token；使用torch.func.functional_call保持生产参数/缓冲对象，不做model.float()来回转换。FP32只运行捕获的实际音频embeddings上的文本backbone，不是全模型/音频前端FP32。前缀>1024诊断明确未解决，不裁剪；诊断异常/OOM写ERROR，FP32通过仅支持低精度候选解释，绝不自动放行原BF16 eval。
+
+cache_reference异常现携带结构化report、已生成首题文本/原IDs和首步logits；benchmark保存cache_reference_failure.json与failed_control_first_logits.pt，并在inference_report中嵌入cache_reference，completed_eval_row=False、journal仍不记失败题。避免旧行为仅丢出一个数字且丢失已完成的回答。同步后各前1题诊断：bash code/RSmol/run_eureka_infer_3090.sh all --samples 1；默认新时间戳run，保留旧失败。需要用户回传cache_reference_failure.json内cache_reference.diagnostics及原三步checks后再确定数值策略/修复，不声称GPU根因已查明或已修好。
+
+本次完整CPU21/21通过、0skip，约68秒，报告更新audit_reports/eureka_eval_validation.json。新增显式同top1/概率分布不变但原logit门槛失败夹具、真实小模型BF16偏移→BF16 math失败/FP32 math通过仍抛CacheReferenceError、真实错误RoPE位置拒绝、诊断参数/缓冲对象及全部权重逐值恢复、失败保存原文/首步logits且journal0条、BF16 math异常不得误报低精度诊断成功；原完整eval/scorer/恢复/Bash检查仍通过。源码Python3.10/53同步文件/原共享10份LF摘要保持；Windows验证报告写出统一LF。生产GPU诊断仍待用户新作业结果。
+
 ## 2026-12-04：交付 Eureka-Audio-Instruct SDPA 推理与 MMAU/MMAR 完整 eval
 
 用户确认“训练实现”为笔误，本轮仅推理/eval，未新增训练、tracing或angular。隔离新增code/RSmol/eureka_audio/（共享模型/音频/模板/生成/资产）、eureka_stage1/（单音频/原序小样本/提交）、eureka_eval/（完整1000题/恢复/官方评分/CPU重评分），外入口run_eureka_infer_3090.sh、run_eureka_eval_3090.sh。本地Windows维护代码→GitHub中转→远程Linux资产/执行不变，未自动stage/commit/push或提交GPU。未要求外部flash-attn/Toolkit；现有Eureka环境、原镜像和vc流程保持。

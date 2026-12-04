@@ -1,6 +1,6 @@
 # Eureka-Audio-Instruct：SDPA 推理与完整 eval 实现计划
 
-日期：2026-12-03；实现交付更新：2026-12-04。共享SDPA适配、推理及MMAU/MMAR完整eval代码已实现，CPU16/16验收通过、0skip；尚未执行生产权重GPU推理或正式评测。实际命令与验收边界见 [eureka_eval/README.md](../eureka_eval/README.md)。下文保留设计依据，所列推理/eval入口现已交付。
+日期：2026-12-03；实现交付更新：2026-12-04。共享SDPA适配、推理及MMAU/MMAR完整eval代码已实现，首版CPU16/16验收通过、0skip；用户远程首题在生成后的缓存参考失败（step1、maxabs0.375、top1相同），尚未INFERENCE_PASS或执行正式eval。新增失败诊断使用固定SDPA math/BF16及同权重FP32文本参考，原数值门槛保持，待远程定位。实际命令与验收边界见 [eureka_eval/README.md](../eureka_eval/README.md)。下文保留设计依据，所列推理/eval入口现已交付。
 
 用户已明确选择不使用 Hugging Face 的 `flash_attention_2` 后端。本轮实现范围为共享推理适配、单音频/小样本推理，以及 MMAU1000、MMAR1000 完整 eval。tracing、angular 和训练留待后续。
 

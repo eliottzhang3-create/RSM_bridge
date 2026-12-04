@@ -1,8 +1,8 @@
 {
   "status": "PASS_LOCAL_CPU",
-  "tests": 16,
+  "tests": 21,
   "skipped": 0,
-  "seconds": 57.002903099986725,
+  "seconds": 67.55540369999653,
   "failures": [],
   "versions": {
     "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",

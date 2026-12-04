@@ -1,6 +1,6 @@
 # Eureka-Audio-Instruct 接入调研与分阶段计划
 
-日期：2026-12-03；2026-12-04更新：用户选择SDPA后的共享推理适配与MMAU/MMAR完整eval已实现，CPU16/16通过、0skip。远程Python/processor及工具链清点已完成，生产权重GPU推理与完整eval尚未执行。交付命令与实际边界见 [eureka_eval/README.md](../eureka_eval/README.md)，tracing/angular仍是后续计划。
+日期：2026-12-03；2026-12-04更新：用户选择SDPA后的共享推理适配与MMAU/MMAR完整eval已实现，首版CPU16/16通过、0skip。用户已运行远程推理，首题生成后的缓存参考在step1/289位置失败（maxabs0.375、meanabs0.05978、top1相同）；GPU推理尚未通过验收，正式eval未运行。已追加BF16 math/FP32 math定位与失败证据保存，保持原门槛，根因待远程诊断。交付命令与实际边界见 [eureka_eval/README.md](../eureka_eval/README.md)，tracing/angular仍是后续计划。
 
 用户确认的下载来源是 [cslys1999/Eureka-Audio-Instruct](https://huggingface.co/cslys1999/Eureka-Audio-Instruct)。本计划据此使用 Instruct 身份；Qwen3-1.7B-Base 是其文本初始化基座，不能把这份音频模型记为论文中的 Eureka-Audio-Base。远程目录名可以继续使用 `/hpc_stor03/sjtu_home/jinwei.zhang/models/Eureka`。
 

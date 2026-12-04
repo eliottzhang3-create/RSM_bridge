@@ -44,42 +44,9 @@ def construct(args, device='cuda:0'):
     return dict(model=model, inputs=NativeInputs(processor, args.model_dir), device=device), audit
 
 def cache_reference(model, prefix, first_logits, device):
-    """Exercise prefill + two controlled increments, even if generation stopped at EOS.
-
-    Only the actual backbone input is replayed: the published outer CausalLM
-    rebuilds inputs_embeds and clears mel on generation updates.
-    """
-    import torch
-    seq = prefix.detach().clone()
-    past, checks = None, []
-    dtype = seq.dtype
-    atol, rtol = (0.125, 0.02) if dtype == torch.bfloat16 else (1e-5, 1e-5)
-    with torch.inference_mode(), autocast(device):
-        for step in range(3):
-            mask = torch.ones(seq.shape[:2], dtype=torch.long, device=seq.device)
-            cached = model.backbone(inputs_embeds=seq if step == 0 else seq[:, -1:],
-                                    attention_mask=mask, past_key_values=past,
-                                    use_cache=True, return_dict=True)
-            logits = cached.logits[:, -1].float()
-            full = model.backbone(inputs_embeds=seq, attention_mask=mask,
-                                  use_cache=False, return_dict=True).logits[:, -1].float()
-            same_top = torch.equal(logits.argmax(-1), full.argmax(-1))
-            close = torch.allclose(logits, full, atol=atol, rtol=rtol)
-            if step == 0:
-                close = close and torch.allclose(logits.cpu(), first_logits, atol=atol, rtol=rtol)
-            check = dict(step=step, sequence_length=seq.shape[1],
-                         max_abs_error=(logits-full).abs().max().item(),
-                         mean_abs_error=(logits-full).abs().mean().item(),
-                         argmax_equal=same_top, allclose=close, atol=atol, rtol=rtol)
-            checks.append(check)
-            if not torch.isfinite(full).all() or not close or not same_top:
-                raise ValueError(f'cached/full multimodal reference failed: {check}')
-            past = cached.past_key_values
-            if past.get_seq_length() != seq.shape[1] or len(past.layers) != len(model.backbone.model.layers):
-                raise ValueError('invalid reference KV cache')
-            next_id = logits.argmax(-1).unsqueeze(1)
-            seq = torch.cat([seq, model.backbone.model.embed_tokens(next_id)], dim=1)
-    return dict(status='PASS', checks=checks, controlled_continuation_after_eos=True)
+    """Keep the original thresholds; retain detailed evidence on failures."""
+    from .cache_diagnostics import reference
+    return reference(model, prefix, first_logits, device)
 
 def generate(instance, path, prompt, limit=100, controls=False, observers=True):
     import torch
@@ -151,6 +118,14 @@ def generate(instance, path, prompt, limit=100, controls=False, observers=True):
     if observers:
         value['multimodal_embeddings_sha256'] = digest_tensor(captured['prefix'])
     if controls:
-        value['cache_reference'] = cache_reference(model, captured['prefix'], captured['first_logits'], device)
+        from .cache_diagnostics import CacheReferenceError
+        try:
+            value['cache_reference'] = cache_reference(model, captured['prefix'], captured['first_logits'], device)
+        except CacheReferenceError as exc:
+            # Generation completed before the independent reference failed.
+            # Preserve it as diagnostic evidence, never as a completed eval row.
+            exc.generation = value
+            exc.first_logits = captured['first_logits']
+            raise
         value['_first_logits'] = captured['first_logits']
     return value

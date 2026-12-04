@@ -5,6 +5,7 @@ code/RSmol/eureka_audio/ADAPTATION.md
 code/RSmol/eureka_audio/__init__.py
 code/RSmol/eureka_audio/assets.py
 code/RSmol/eureka_audio/audio.py
+code/RSmol/eureka_audio/cache_diagnostics.py
 code/RSmol/eureka_audio/check.py
 code/RSmol/eureka_audio/common.py
 code/RSmol/eureka_audio/data.py

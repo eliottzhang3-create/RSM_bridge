@@ -22,6 +22,7 @@ from eureka_audio.model import EurekaAudioConfig, EurekaSDPA, attention_audit
 from eureka_audio.inputs import NativeInputs
 from eureka_eval import benchmark, storage
 from eureka_stage1 import submit
+from eureka_audio.cache_diagnostics import CacheReferenceError, metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = Path('C:/Xlance/assets/Eureka')
@@ -65,6 +66,78 @@ def fake_generation(prompt, limit=100, **_):
         cache_reference={'status':'PASS', 'fixture':True}, _first_logits=torch.zeros(1, 2))
 
 class NativeControls(unittest.TestCase):
+    def test_bf16_diagnostic_exception_is_not_classified_as_numeric_success(self):
+        from eureka_audio import cache_diagnostics as diagnostic
+        model=EurekaSDPA(tiny_config()).to(dtype=torch.bfloat16).eval()
+        with torch.inference_mode():
+            prefix=model.backbone.model.embed_tokens(torch.tensor([[10,20,30,40]])).clone()
+        original=diagnostic.run_reference
+        def unavailable(backbone,prefix,**kwargs):
+            if prefix.dtype==torch.bfloat16:raise RuntimeError('explicit BF16 math diagnostic failure')
+            return original(backbone,prefix,**kwargs)
+        with patch.object(diagnostic,'run_reference',side_effect=unavailable):
+            report=diagnostic.diagnose(model,prefix,dict(continuation_token_ids=[10,20]))
+        self.assertEqual(report['bf16_math']['status'],'ERROR')
+        self.assertEqual(report['fp32_math']['status'],'PASS',report)
+        self.assertEqual(report['diagnosis'],'FP32_REFERENCE_PASSES_BF16_DIAGNOSTIC_UNRESOLVED')
+        self.assertTrue(report['original_parameter_and_buffer_objects_restored'])
+
+    def test_cache_failure_runs_math_and_fp32_diagnostics_without_accepting(self):
+        torch.manual_seed(1234)
+        model=EurekaSDPA(tiny_config()).to(dtype=torch.bfloat16).eval()
+        with torch.inference_mode():
+            prefix=model.backbone.model.embed_tokens(torch.tensor([[10,20,30,40]])).clone()
+            first=model.backbone(inputs_embeds=prefix,use_cache=False).logits[:,-1].float()
+        state={n:p.detach().clone() for n,p in model.backbone.state_dict().items()}
+        objects={n:p for n,p in model.backbone.named_parameters()}
+        original=model.backbone.forward
+        def altered(*args,**kwargs):
+            incremental=kwargs.get('past_key_values') is not None
+            out=original(*args,**kwargs)
+            # Explicit fault fixture: all logits shift equally, so top1 alone
+            # cannot prove cache correctness. FP32 diagnostic is unaffected.
+            if incremental and next(model.backbone.parameters()).dtype==torch.bfloat16:
+                out.logits=out.logits.float()+.375
+            return out
+        with patch.object(model.backbone,'forward',side_effect=altered):
+            with self.assertRaises(CacheReferenceError) as caught:
+                runtime.cache_reference(model,prefix,first,'cpu')
+        report=caught.exception.report
+        self.assertEqual(report['status'],'FAILED')
+        self.assertEqual(len(report['checks']),3)
+        self.assertTrue(report['checks'][1]['argmax_equal'])
+        self.assertFalse(report['checks'][1]['allclose'])
+        self.assertGreater(report['checks'][1]['violation_count'],0)
+        self.assertTrue(report['checks'][1]['actual_position_ids_equal'])
+        self.assertEqual(report['diagnostics']['bf16_math']['status'],'FAILED')
+        self.assertEqual(report['diagnostics']['fp32_math']['status'],'PASS',report)
+        self.assertFalse(report['diagnostics']['acceptance_policy_changed'])
+        self.assertTrue(report['diagnostics']['original_parameter_and_buffer_objects_restored'])
+        for name,p in model.backbone.named_parameters():self.assertIs(p,objects[name])
+        for name,value in model.backbone.state_dict().items():self.assertTrue(torch.equal(value,state[name]),name)
+        self.assertFalse(model.backbone.model.rotary_emb._forward_pre_hooks)
+        self.assertFalse(model.backbone.model.layers[0].self_attn._forward_pre_hooks)
+
+    def test_cache_bad_actual_rope_positions_remain_structural_failure(self):
+        torch.manual_seed(1234)
+        model=EurekaSDPA(tiny_config()).to(dtype=torch.bfloat16).eval()
+        with torch.inference_mode():
+            prefix=model.backbone.model.embed_tokens(torch.tensor([[10,20,30,40]])).clone()
+            first=model.backbone(inputs_embeds=prefix,use_cache=False).logits[:,-1].float()
+        original=model.backbone.forward
+        def wrong_position(*args,**kwargs):
+            if kwargs.get('past_key_values') is not None:
+                kwargs['position_ids']=torch.zeros((1,1),dtype=torch.long)
+            return original(*args,**kwargs)
+        with patch.object(model.backbone,'forward',side_effect=wrong_position):
+            with self.assertRaises(CacheReferenceError) as caught:
+                runtime.cache_reference(model,prefix,first,'cpu')
+        report=caught.exception.report
+        self.assertEqual(report['status'],'FAILED')
+        self.assertFalse(report['checks'][1]['actual_position_ids_equal'])
+        self.assertEqual(report['diagnosis'],'STRUCTURAL_OR_NONFINITE_FAILURE_UNRESOLVED')
+        self.assertFalse(model.backbone.model.rotary_emb._forward_pre_hooks)
+
     def test_small_real_eager_sdpa_and_causal_prefix(self):
         torch.manual_seed(910)
         model = EurekaSDPA(tiny_config()).float().eval()
@@ -181,6 +254,16 @@ class NativeControls(unittest.TestCase):
             with self.assertRaises(ValueError): assets.compare_heads(folder,loaded)
 
 class PersistenceControls(unittest.TestCase):
+    def test_top1_same_does_not_override_full_logit_check(self):
+        cached=torch.tensor([[.4,.2,0.,-.2]])
+        full=cached+.375
+        value=metrics(cached,full,.125,.02)
+        self.assertTrue(value['argmax_equal'])
+        self.assertFalse(value['allclose'])
+        self.assertEqual(value['violation_count'],4)
+        self.assertAlmostEqual(value['cached']['top1_top2_margin'],.2,places=6)
+        self.assertLess(abs(value['kl_cached_to_full']),1e-6)
+
     def test_eureka_ids_filter_eos_and_stop_contract(self):
         good = fake_generation('question 0?'); good.pop('_first_logits')
         storage.validate_generation(good,100)
@@ -211,6 +294,23 @@ class PersistenceControls(unittest.TestCase):
                 with self.assertRaises(ValueError):storage.Journal(folder,catalog,100)
 
 class FullEvaluation(unittest.TestCase):
+    def test_failed_cache_control_saves_generated_text_and_diagnostics_without_journal_row(self):
+        with tempfile.TemporaryDirectory() as temp:
+            a,_=self.fixture(Path(temp)/'mmar','mmar')
+            error=CacheReferenceError(dict(status='FAILED',checks=[],diagnosis='EXPLICIT_TEST_FAILURE'))
+            generation=fake_generation('question 0?');first=generation.pop('_first_logits')
+            error.generation=generation;error.first_logits=first
+            with self.admitted('mmar',lambda *args,**kwargs: (_ for _ in ()).throw(error)):
+                report=benchmark.run(a)
+            self.assertEqual(report['status'],'FAILED',report)
+            self.assertEqual(report['rows_completed'],0)
+            self.assertEqual(storage.recover(a.output_dir/'raw_generations.jsonl'),[])
+            saved=json.loads((a.output_dir/'cache_reference_failure.json').read_text())
+            self.assertFalse(saved['completed_eval_row'])
+            self.assertEqual(saved['generation_before_failed_control']['generated_text'],'a) red')
+            self.assertEqual(saved['cache_reference']['status'],'FAILED')
+            self.assertTrue((a.output_dir/'failed_control_first_logits.pt').is_file())
+
     def fixture(self, folder, task):
         from test_samsone_eval import FullEvaluation as ExistingFixtures
         old, records = ExistingFixtures().fixtures(folder,task)

@@ -1,5 +1,11 @@
 # Eureka-Audio-Instruct：BF16/SDPA 推理与 MMAU/MMAR 完整评测
 
+2026-12-04缓存诊断更新：用户远程首题在原缓存门槛失败，step1/长度289、maxabs0.375、meanabs0.05978、argmax相同；尚未确认是正常BF16数值差异还是缓存问题。现在遇到该失败会保存完整三步误差、实际RoPE位置、mask/KV形状、top5与margin、KL、违反阈值logit数量，并另做BF16固定SDPA math和同一BF16文本权重精确升FP32的math对照。FP32以stateless参数映射运行，不改生产BF16参数，控制序列token保持一致。诊断额外消耗显存；前缀超过1024时保留未解决状态，不截音频；诊断OOM或失败也保留错误。生成的首题原文/IDs和失败首步logits会保存，不作为已完成评测行。原BF16 atol0.125/rtol0.02与top1门槛均未放宽，FP32诊断通过不能自动放行正式评测。
+
+同步后建议先运行 `bash code/RSmol/run_eureka_infer_3090.sh all --samples 1`。若仍失败，读取新run目录的 `cache_reference_failure.json`（重点 `cache_reference.diagnostics`）和 `inference_report.json`；旧失败run保留，使用默认新时间戳目录。此更新是为定位真实远程失败补齐证据，尚未解决/验证GPU差异。
+
+诊断更新后的完整CPU验收21/21通过、0skip，约68秒；包括显式同top1却失败、FP32通过不得放行BF16、真实RoPE错位与诊断异常、生产参数逐值恢复和失败题不入journal。沿用下文原有推理/eval协议，远程根因仍待诊断结果。
+
 本路线实现推理与 eval。用户已澄清“训练实现”为笔误；这里没有新增训练、tracing 或 angular。
 
 本地 Windows 维护核心代码，经 GitHub 同步到远程 Linux；生产权重、数据、日志与输出保留在远程。模型目录默认 `/hpc_stor03/sjtu_home/jinwei.zhang/models/Eureka`，身份为 `cslys1999/Eureka-Audio-Instruct`。使用现有 conda `Eureka`、Torch/torchaudio2.11.0+cu128、Transformers4.57.6、tokenizers0.22.2。无需安装外部flash-attn或为此安装nvcc。

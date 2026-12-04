@@ -158,6 +158,18 @@ def execute(args, mode):
             report['status'] = 'INFERENCE_PASS'
     except Exception as exc:
         report.update(error=repr(exc), traceback=traceback.format_exc(), failed_phase=phase)
+        if claimed and hasattr(exc, 'report'):
+            report['cache_reference'] = exc.report
+            diagnostic = dict(status='FAILED', cache_reference=exc.report,
+                              generation_before_failed_control=getattr(exc, 'generation', None),
+                              completed_eval_row=False)
+            common.write_json(args.output_dir/'cache_reference_failure.json', diagnostic)
+            if getattr(exc, 'first_logits', None) is not None:
+                import torch
+                path = args.output_dir/'failed_control_first_logits.pt'
+                temporary = path.with_suffix('.pt.tmp')
+                torch.save(exc.first_logits, temporary); os.replace(temporary, path)
+                report['failed_control_first_logits'] = dict(file=path.name, sha256=common.file_sha(path))
         if journal is not None:
             report['rows_completed'] = len(journal.rows)
     report['seconds'] = time.monotonic()-start

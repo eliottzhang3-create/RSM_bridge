@@ -44,7 +44,7 @@ def main():
                            'Model generation/full benchmark artifact admission are explicit fixtures in 1000-row scorer tests.')
     (ROOT/'audit_reports').mkdir(exist_ok=True)
     (ROOT/'audit_reports/eureka_eval_validation.json').write_text(
-        json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+        json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8', newline='\n')
     print(json.dumps(report, ensure_ascii=False))
     return int(report['status'] != 'PASS_LOCAL_CPU')
 
