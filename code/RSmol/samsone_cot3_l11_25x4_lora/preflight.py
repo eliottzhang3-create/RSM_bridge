@@ -67,7 +67,7 @@ def prepare(args):
     offline()
     if args.stage_workers <= 0 or args.loader_workers <= 0:
         raise ValueError("worker counts must be positive")
-    print("[cot3-ft] verifying generated manifest and exact original audio mapping; indexing four native targets", flush=True)
+    print("[cot3-ft] verifying generated manifest; dropping unmapped audio rows; indexing four native targets", flush=True)
     index_dir = build_index(args.data_dir, args.text_model_dir, args.index_cache_root, args.audio_reference_dir)
     index = verify_index(index_dir)
     print("[samsone-ft] strict complete Samsone FP32 load on CPU", flush=True)
@@ -102,10 +102,12 @@ def prepare(args):
               "whisper_dir": str(Path(args.whisper_dir).resolve()),
               "resume_checkpoint": str(args.resume_checkpoint.resolve()) if args.resume_checkpoint else None,
               "resume_step": step, "stage_workers": args.stage_workers, "loader_workers": args.loader_workers,
+              "audio_mapping": index['audio_mapping'],
               "model_audit": audit, "trainability": model.audit()}
     seal_json(args.config_output, config)
     print(json.dumps({"status": "READY_FOR_GPU", "geometry": contract["geometry"], "config": str(args.config_output),
-                      "resume_step": step, "dtype": "float32", "audio_decode_audit": "NOT_RUN"}), flush=True)
+                      "resume_step": step, "dtype": "float32", "audio_mapping": index['audio_mapping'],
+                      "index_dir": str(index_dir), "audio_decode_audit": "NOT_RUN"}), flush=True)
     return config
 
 

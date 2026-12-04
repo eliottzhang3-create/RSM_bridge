@@ -25,7 +25,15 @@ from samsone_cot3_training_fixture import tokenizer_files, tiny_bundle
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def generated_fixture(folder, token_dir, count=9):
+def write_generation(generation, rows):
+    manifest = generation / 'manifest.jsonl'
+    manifest.write_text(''.join(json.dumps(row) + '\n' for row in rows), encoding='utf-8')
+    c.write_json(generation / 'manifest.seal.json', c.seal(dict(status='COMPLETED_WITH_FAILURES',
+        counts={'OK': len(rows), 'FAILED': 1}, artifacts={'manifest.jsonl': {
+            'bytes': manifest.stat().st_size, 'sha256': c.file_sha(manifest)}})))
+
+
+def generated_fixture(folder, token_dir, count=9, unmapped_indices=()):
     (folder / 'reference').mkdir(parents=True)
     reference = training_fixture(folder / 'reference', 2)
     path = next(iter(data.audio_lookup(reference.output)))[1]
@@ -41,11 +49,9 @@ def generated_fixture(folder, token_dir, count=9):
             removed_final_sentence='informational only', origin={'source': {'sample_key': f'AudioCaps:{i+1}'}},
             cot_steps=[dict(stage=stage, **codec.truncate(text)) for stage, text in zip(c.STAGES,
                 ('The question asks about a sound.', 'A car engine is audible.', 'It runs steadily.'))]))
-    manifest = generation / 'manifest.jsonl'
-    manifest.write_text(''.join(json.dumps(row) + '\n' for row in rows), encoding='utf-8')
-    c.write_json(generation / 'manifest.seal.json', c.seal(dict(status='COMPLETED_WITH_FAILURES',
-        counts={'OK': count, 'FAILED': 1}, artifacts={'manifest.jsonl': {
-            'bytes': manifest.stat().st_size, 'sha256': c.file_sha(manifest)}})))
+    for i in unmapped_indices:
+        rows[i]['audio_path'] = f'audiocaps_audios/unmapped_{i}.wav'
+    write_generation(generation, rows)
     return reference, generation, rows
 
 
@@ -61,8 +67,8 @@ class TrainingTests(unittest.TestCase):
         self.token_dir = self.folder / 'tokenizer'
         self.tokenizer = tokenizer_files(self.token_dir)
 
-    def fixture(self, rows=2):
-        f, generation, raw = generated_fixture(self.folder, self.token_dir, rows)
+    def fixture(self, rows=2, unmapped_indices=()):
+        f, generation, raw = generated_fixture(self.folder, self.token_dir, rows, unmapped_indices)
         index = data.build_index(generation, self.token_dir, self.folder / 'cache', f.output)
         return f, generation, raw, index
 
@@ -114,20 +120,110 @@ class TrainingTests(unittest.TestCase):
         with (generation / 'manifest.jsonl').open('ab') as stream: stream.write(b'changed')
         with self.assertRaisesRegex(ValueError, 'manifest changed'): data.build_index(generation, self.token_dir, self.folder / 'other-cache', f.output)
 
-    def test_unmapped_audio_and_modified_audio_fail_with_context(self):
+    def test_all_unmapped_refused_and_modified_mapped_audio_fails_with_context(self):
         f, generation, raw, index = self.fixture()
         records = data.Records(index)
         self.addCleanup(records.close)
         wrapped, instance, _ = tiny_bundle(self.token_dir)
         path = Path(records[0]['path'])
-        with patch.object(data,'audio_lookup',return_value={}):
-            with self.assertRaisesRegex(ValueError,'no exact sealed original-recording mapping'):
+        with patch.object(data,'audio_lookup',return_value={}),patch.object(data,'historical_audio_lookup',return_value={}):
+            with self.assertRaisesRegex(ValueError,'no trainable rows remain after filtering unmapped audio'):
                 data.build_index(generation,self.token_dir,self.folder/'missing-map-cache',f.output)
         path.write_bytes(path.read_bytes() + b'changed')
         with self.assertRaisesRegex(RuntimeError, 'sample_key=AudioCaps:1'): data.AudioDataset(records, instance)[0]
         # Mapping lookup must use the original relative path, never basename guessing.
         from samsone_cot3_l11_25x4_lora.dataset_source import audio_lookup
         self.assertNotIn(('AudioCaps', 'unknown/' + path.name), audio_lookup(f.output))
+
+    def test_drop_unmapped_audited_preserves_order_source_and_retained_geometry(self):
+        f, generation, raw = generated_fixture(self.folder, self.token_dir, 129, unmapped_indices=(0,128))
+        raw[128]['source_dataset'] = 'Clotho'
+        write_generation(generation, raw)
+        before = {p.name:p.read_bytes() for p in generation.iterdir()}
+        with patch('samsone_stage1.audio.load_audio', side_effect=AssertionError('index must not decode')):
+            index = data.build_index(generation,self.token_dir,self.folder/'filtered-cache',f.output)
+        seal = data.verify_index(index)
+        summary=seal['audio_mapping']
+        self.assertEqual({k:summary[k] for k in ('input_rows','retained_rows','dropped_unmapped_rows','dropped_source_counts')},
+            dict(input_rows=129,retained_rows=127,dropped_unmapped_rows=2,dropped_source_counts={'AudioCaps':1,'Clotho':1}))
+        self.assertEqual(summary['retained_by_mapping'],{'sealed_provenance':127})
+        self.assertEqual(seal['source_counts'],{'AudioCaps':127})
+        self.assertEqual(seal['probe_rows'],{'AudioCaps':0})
+        records = data.Records(index)
+        try:
+            self.assertEqual([records[i]['sample_key'] for i in range(len(records))],[f'AudioCaps:{i+1}' for i in range(1,128)])
+            self.assertEqual([records[i]['row_index'] for i in range(len(records))],list(range(127)))
+        finally:records.close()
+        dropped = [json.loads(line) for line in (index/'dropped_unmapped.jsonl').read_text().splitlines()]
+        self.assertEqual([r['source_manifest_index'] for r in dropped],[0,128])
+        self.assertEqual([r['sample_key'] for r in dropped],['AudioCaps:1','AudioCaps:129'])
+        for item,original in zip(dropped,(raw[0],raw[128])):
+            self.assertEqual(item['reason'],'no_exact_sealed_audio_mapping')
+            self.assertEqual(item['audio_path'],original['audio_path'])
+            self.assertEqual(item['metadata_sha256'],contract.digest(original))
+        self.assertEqual(contract.geometry(seal['rows'])['total_steps'],2)
+        self.assertEqual(contract.geometry(seal['audio_mapping']['input_rows'])['total_steps'],4)
+        self.assertEqual(before,{p.name:p.read_bytes() for p in generation.iterdir()})
+        with patch.object(data,'audio_lookup',side_effect=AssertionError('reuse sealed index')):
+            self.assertEqual(data.build_index(generation,self.token_dir,self.folder/'filtered-cache',f.output),index)
+        (index/'dropped_unmapped.jsonl').write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError,'index artifact changed: dropped_unmapped.jsonl'):data.verify_index(index)
+
+    def test_mapped_target_damage_is_not_silently_filtered(self):
+        f,generation,raw = generated_fixture(self.folder,self.token_dir,2,unmapped_indices=(0,))
+        raw[1]['cot_steps'][0]['token_ids'][0] += 1
+        write_generation(generation,raw)
+        with self.assertRaisesRegex(ValueError,'saved step differs'):
+            data.build_index(generation,self.token_dir,self.folder/'bad-target-cache',f.output)
+        self.assertFalse(list((self.folder/'bad-target-cache').glob('*/index.json')))
+
+    def test_reuses_verified_historical_audio_mapping_before_dropping(self):
+        import csv
+        from test_samsone_ac_avqa_data_prepare import Fixture
+        _,generation,raw=generated_fixture(self.folder,self.token_dir,4)
+        history_root=self.folder/'history-reference'
+        history_root.mkdir()
+        reference=Fixture(history_root)
+        reference.rows=reference.rows[:2]
+        reference.save()
+        with reference.audit.open(encoding='utf-8-sig',newline='') as handle:
+            fields=csv.DictReader(handle,delimiter='\t').fieldnames
+        with reference.audit.open('a',encoding='utf-8',newline='') as handle:
+            writer=csv.DictWriter(handle,fieldnames=fields,delimiter='\t',lineterminator='\n')
+            for relative,status,target in (
+                    ('audiocaps_audios/historical_extra.wav','exists',reference.s2.mcqwav),
+                    ('audiocaps_audios/ambiguous.wav','exists',reference.s2.mcqwav),
+                    ('audiocaps_audios/ambiguous.wav','exists',reference.s2.avwav),
+                    ('audiocaps_audios/unsuccessful.wav','missing','')):
+                writer.writerow(dict(field='audio_path',raw_path=relative,status=status,resolved_path=str(target)))
+        reference.run()
+        for i,name in enumerate(('historical_extra','ambiguous','unsuccessful')):
+            raw[i]['audio_path']=f'audiocaps_audios/{name}.wav'
+        write_generation(generation,raw)
+        index=data.build_index(generation,self.token_dir,self.folder/'historical-cache',reference.output)
+        seal=data.verify_index(index)
+        self.assertEqual(seal['audio_mapping']['retained_by_mapping'],{'sealed_provenance':1,'historical_audit':1})
+        self.assertEqual(seal['audio_mapping']['dropped_unmapped_rows'],2)
+        self.assertEqual(seal['audio_mapping']['historical_audit']['status'],'VERIFIED')
+        records=data.Records(index)
+        try:
+            self.assertEqual(records[0]['sample_key'],'AudioCaps:1')
+            self.assertEqual(records[0]['path'],str(reference.s2.mcqwav.resolve()))
+            self.assertEqual(records[0]['audio_mapping_method'],'historical_audit')
+            self.assertEqual(records[1]['sample_key'],'AudioCaps:4')
+            self.assertEqual(records[1]['audio_mapping_method'],'sealed_provenance')
+        finally:records.close()
+        # Changed old tables cannot silently supply different recordings.
+        with reference.audit.open('a') as handle:handle.write('changed\n')
+        with self.assertRaisesRegex(ValueError,'historical audio audit changed'):
+            data.build_index(generation,self.token_dir,self.folder/'changed-historical-cache',reference.output)
+        # If the old audit is unavailable, keep using the sealed provenance.
+        reference.audit.unlink()
+        fallback=data.build_index(generation,self.token_dir,self.folder/'missing-historical-cache',reference.output)
+        missing=data.verify_index(fallback)
+        self.assertEqual(missing['rows'],1)
+        self.assertEqual(missing['audio_mapping']['historical_audit']['status'],'NOT_AVAILABLE')
+        self.assertEqual(missing['audio_mapping']['dropped_unmapped_rows'],3)
 
     def test_joint_losses_native_layout_and_answer_causality(self):
         wrapped, batch = self.batch()
@@ -344,7 +440,7 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest(),expected,name)
 
     def test_cpu_preflight_index_and_config_real_tiny_constructor(self):
-        f,generation,_,index=self.fixture()
+        f,generation,_,index=self.fixture(129,unmapped_indices=(0,128))
         from transformers import LlamaConfig
         LlamaConfig().save_pretrained(self.token_dir)
         init=self.folder/'initial.ckpt'
@@ -358,12 +454,15 @@ class TrainingTests(unittest.TestCase):
         with patch.object(model,'build',return_value=bundle),patch('samsone_stage1.audio.load_audio',side_effect=AssertionError('no preflight decode')):
             result=preflight.prepare(args)
         self.assertEqual(result['status'],'READY_FOR_GPU')
-        self.assertEqual(result['contract']['geometry']['rows'],2)
+        self.assertEqual(result['contract']['geometry']['rows'],127)
+        self.assertEqual(result['contract']['geometry']['total_steps'],2)
+        self.assertEqual(result['audio_mapping']['input_rows'],129)
+        self.assertEqual(result['audio_mapping']['dropped_unmapped_rows'],2)
         self.assertEqual(result['contract']['geometry']['accumulation'],16)
         self.assertEqual(contract.load_sealed(args.config_output)['audio_reference_dir'],str(f.output.resolve()))
 
     def test_two_real_gloo_ranks_joint_updates_mid_epoch_and_boundary_resume(self):
-        f,generation,_,index=self.fixture(9)
+        f,generation,_,index=self.fixture(11,unmapped_indices=(0,10))
         seal=data.verify_index(index)
         g=contract.geometry(9,2,2,2) # eight rows then one; second rank empty in tail.
         ct={'recipe':contract.RECIPE,'code':contract.code_identity(),'geometry':g,
@@ -406,6 +505,9 @@ class TrainingTests(unittest.TestCase):
             run=Path(resumed['output_root'])/'formal'
             report=json.loads((run/'training_report.json').read_text())
             self.assertEqual(report['total_training_rows'],18)
+            self.assertEqual(report['audio_mapping']['input_rows'],11)
+            self.assertEqual(report['audio_mapping']['retained_rows'],9)
+            self.assertEqual(report['audio_mapping']['dropped_unmapped_rows'],2)
             got=torch.load(run/'checkpoints/model--step-4.ckpt',weights_only=True)
             for name,tensor in expected['state_dict'].items():
                 self.assertTrue(torch.equal(tensor,got['state_dict'][name]),name)

@@ -24,6 +24,7 @@ LR_GROUPS = {"loop": {"max_lr": 4e-5, "min_lr": 2e-6},
              "other": {"max_lr": MAX_LR, "min_lr": MIN_LR}}
 SCHEDULE = tuple(range(10)) + tuple(range(10, 25)) * 4 + tuple(range(25, 30))
 MAX_TOKENS = 500
+MAPPING_POLICY = 'sealed provenance then verified historical TSV exact success; drop unresolved rows with audit; no path guessing'
 RECIPE = {
     "route": ROUTE, "training_data_format": FORMAT, "epochs": EPOCHS, "seed": SEED,
     "world_size": WORLD_SIZE, "microbatch": MICRO_BATCH, "accumulation": ACCUMULATION,
@@ -54,7 +55,8 @@ RECIPE = {
     "step_eos": False, "answer_eos": True, "step_body_max_tokens": 60,
     "joint_views": "three independent teacher-forced step streams plus answer; same audio/question/ordered options; no gold CoT in answer input",
     "audio": "SoundFile FP32 -> each-channel16k -> native mono/first30/right-pad480000 -> Whisper features",
-    "sampling": "each epoch exact whole manifest permutation; no replacement, padding or dropped tail",
+    "sampling": "each epoch exact retained index permutation after unmapped-audio filtering; no replacement, padding or dropped tail",
+    "audio_mapping_policy": MAPPING_POLICY,
     "audio_audit": "stat-only dataset; no pre-training full-audio decode pass",
 }
 

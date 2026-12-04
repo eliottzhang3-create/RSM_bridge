@@ -13,8 +13,8 @@ from samsone_s2_data_prepare.audio import AudioAuditor
 from audiomcq_cot3 import common as c
 from audiomcq_cot3.audit import validate
 from audiomcq_cot3.samsone_text import SamsoneText, normalize
-from .contract import FORMAT, MAX_TOKENS, code_identity, load_sealed, seal_json
-from .dataset_source import verify_dataset, audio_lookup
+from .contract import FORMAT, MAPPING_POLICY, MAX_TOKENS, code_identity, load_sealed, seal_json
+from .dataset_source import verify_dataset, audio_lookup, historical_audio_lookup
 
 
 def native_tokenizer(path):
@@ -64,8 +64,17 @@ def verify_index(root, binding=None):
     if (seal.get('status') != 'PASS' or seal.get('binding', {}).get('training_data_format') != FORMAT or
             (binding is not None and seal['binding'] != binding)):
         raise ValueError('index belongs to another data/tokenizer/code contract')
-    if set(seal['files']) != {'records.jsonl', 'offsets.u64', 'audio_audit.jsonl'}:
+    if set(seal['files']) != {'records.jsonl', 'offsets.u64', 'audio_audit.jsonl', 'dropped_unmapped.jsonl'}:
         raise ValueError('invalid index inventory')
+    summary = seal.get('audio_mapping', {})
+    counts = [summary.get(key) for key in ('input_rows', 'retained_rows', 'dropped_unmapped_rows')]
+    if (seal['binding'].get('audio_mapping_policy') != MAPPING_POLICY or
+            any(type(n) is not int or n < 0 for n in counts) or
+            counts[1] <= 0 or counts[0] != counts[1] + counts[2] or seal['rows'] != counts[1] or
+            sum(seal['source_counts'].values()) != counts[1] or
+            sum(summary.get('retained_by_mapping', {}).values()) != counts[1] or
+            sum(summary.get('dropped_source_counts', {}).values()) != counts[2]):
+        raise ValueError('invalid audio mapping filter coverage')
     for name, expected in seal['files'].items():
         path = root / name
         if path.stat().st_size != expected['bytes'] or sha256_file(path) != expected['sha256']:
@@ -79,14 +88,15 @@ def build_index(data_dir, text_dir, cache_root, audio_reference_dir):
     source = verify_dataset(data_dir, audio_reference_dir)
     codec = SamsoneText(text_dir)
     tokens = {p.name: sha256_file(p) for p in sorted(Path(text_dir).glob('*.json'))}
-    binding = dict(training_data_format=FORMAT, dataset_seal=source['seal_sha256'],
+    binding = dict(training_data_format=FORMAT, audio_mapping_policy=MAPPING_POLICY, dataset_seal=source['seal_sha256'],
                    dataset_dir=str(Path(data_dir).resolve()), audio_reference_dir=str(Path(audio_reference_dir).resolve()),
                    tokenizer_files=tokens, code=code_identity())
     cache = Path(cache_root).resolve()
     cache.mkdir(parents=True, exist_ok=True)
     target = cache / digest(binding)
     if target.exists():
-        verify_index(target, binding)
+        cached = verify_index(target, binding)
+        print(json.dumps(dict(event='COT3_INDEX_REUSED', index_dir=str(target), **cached['audio_mapping'])), flush=True)
         return target
     lock = target.with_suffix('.lock')
     fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -94,44 +104,68 @@ def build_index(data_dir, text_dir, cache_root, audio_reference_dir):
     stage = Path(tempfile.mkdtemp(prefix=target.name + '.building-', dir=cache))
     try:
         mapping, auditor = audio_lookup(audio_reference_dir), AudioAuditor()
-        count, sources, probes, longest, seen = 0, {}, {}, 0, set()
-        with (stage / 'records.jsonl').open('wb') as records, (stage / 'offsets.u64').open('wb') as offsets:
-            for row in iter_rows(Path(data_dir) / 'manifest.jsonl'):
+        historical = historical_audio_lookup(source['historical_audio_audit'])
+        methods = {}
+        count, scanned, dropped, sources, dropped_sources, probes, longest, seen = 0, 0, 0, {}, {}, {}, 0, set()
+        with (stage / 'records.jsonl').open('wb') as records, (stage / 'offsets.u64').open('wb') as offsets, \
+                (stage / 'dropped_unmapped.jsonl').open('w', encoding='utf-8', newline='\n') as exclusions:
+            for source_index, row in enumerate(iter_rows(Path(data_dir) / 'manifest.jsonl')):
                 item = encode_record(row, codec)
                 if item['sample_key'] in seen:
                     raise ValueError('duplicate generated source row: ' + item['sample_key'])
                 seen.add(item['sample_key'])
+                scanned += 1
                 key = row['source_dataset'], row['audio_path']
-                if key not in mapping:
-                    raise ValueError('no exact sealed original-recording mapping: ' + repr(key))
-                audio = auditor.check(mapping[key])
-                item.update(row_index=count, path=audio['resolved_path'], stat=audio['stat'])
-                offsets.write(struct.pack('<Q', records.tell()))
-                records.write((canonical(item) + '\n').encode('utf-8'))
-                sources[item['source_dataset']] = sources.get(item['source_dataset'], 0) + 1
-                probes.setdefault(item['source_dataset'], count)
-                longest = max(longest, *(52 + len(v['post']) for v in item['views']))
-                count += 1
-                if count % 10000 == 0:
-                    print(f'[cot3-index] {count}/{source["rows"]}; four targets; audio stat only', flush=True)
+                resolved = mapping.get(key)
+                method = 'sealed_provenance'
+                if resolved is None:
+                    resolved = historical.get(key[1])
+                    method = 'historical_audit'
+                if resolved is None:
+                    dropped += 1
+                    dropped_sources[key[0]] = dropped_sources.get(key[0], 0) + 1
+                    exclusions.write(canonical(dict(sample_key=item['sample_key'], source_manifest_index=source_index,
+                        source_dataset=key[0], id=row['id'], audio_path=key[1],
+                        reason='no_exact_sealed_audio_mapping', metadata_sha256=item['metadata_sha256'])) + '\n')
+                else:
+                    audio = auditor.check(resolved)
+                    item.update(row_index=count, path=audio['resolved_path'], stat=audio['stat'], audio_mapping_method=method)
+                    methods[method] = methods.get(method, 0) + 1
+                    offsets.write(struct.pack('<Q', records.tell()))
+                    records.write((canonical(item) + '\n').encode('utf-8'))
+                    sources[item['source_dataset']] = sources.get(item['source_dataset'], 0) + 1
+                    probes.setdefault(item['source_dataset'], count)
+                    longest = max(longest, *(52 + len(v['post']) for v in item['views']))
+                    count += 1
+                if scanned % 10000 == 0:
+                    print(f'[cot3-index] scanned={scanned}/{source["rows"]} retained={count} dropped_unmapped={dropped}; audio stat only', flush=True)
             offsets.write(struct.pack('<Q', records.tell()))
             sync(records)
             sync(offsets)
+            sync(exclusions)
         with (stage / 'audio_audit.jsonl').open('w', encoding='utf-8', newline='\n') as handle:
             for entry in auditor.cache.values():
                 handle.write(canonical(entry) + '\n')
             sync(handle)
-        if count != source['rows'] or verify_dataset(data_dir, audio_reference_dir)['seal_sha256'] != source['seal_sha256']:
+        if scanned != source['rows'] or scanned != count + dropped or verify_dataset(data_dir, audio_reference_dir)['seal_sha256'] != source['seal_sha256']:
             raise ValueError('generated dataset changed or count mismatch')
+        summary = dict(input_rows=scanned, retained_rows=count, dropped_unmapped_rows=dropped,
+                       dropped_source_counts=dropped_sources, retained_by_mapping=methods,
+                       historical_audit=source['historical_audio_audit'])
+        if not count:
+            print(json.dumps(dict(event='COT3_INDEX_EMPTY', **summary)), flush=True)
+            raise ValueError('no trainable rows remain after filtering unmapped audio; see ' + str(stage / 'dropped_unmapped.jsonl'))
         auditor.recheck()
         if codec.identity != SamsoneText(text_dir).identity or binding['code'] != code_identity():
             raise ValueError('tokenizer/code changed during indexing')
         seal_json(stage / 'index.json', dict(status='PASS', binding=binding, rows=count, source_counts=sources,
+            audio_mapping=summary,
             probe_rows=probes, max_sequence_tokens=longest, step_eos=False, answer_eos=True,
             decode_status='NOT_CHECKED', files={name: dict(bytes=(stage / name).stat().st_size, sha256=sha256_file(stage / name))
-            for name in ('records.jsonl', 'offsets.u64', 'audio_audit.jsonl')}))
+            for name in ('records.jsonl', 'offsets.u64', 'audio_audit.jsonl', 'dropped_unmapped.jsonl')}))
         verify_index(stage, binding)
         publish(stage, target)
+        print(json.dumps(dict(event='COT3_INDEX_COMPLETE', index_dir=str(target), **summary)), flush=True)
         return target
     finally:
         lock.unlink()

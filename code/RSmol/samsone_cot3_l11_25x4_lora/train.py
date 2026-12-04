@@ -183,6 +183,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
         if rank == 0:
             write_json(run / f"attempt-{time.time_ns()}.json", config)
             write_json(run / "config_audit.json", {"status": "READY", "geometry": g, "source_probes": audits,
+                "audio_mapping": records.seal['audio_mapping'], "index_dir": config['index_dir'],
                 "model": model_audit, "trainability": model.audit(), "frozen_sha256": initial_frozen,
                 "dtype": "float32", "autocast": False, "tf32": False, "grad_scaler": False})
             (run / "trainable_params.txt").write_text("\n".join(f"{n}\t{p.numel()}\t{list(p.shape)}"
@@ -288,6 +289,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                 write_json(run / "training_report.json", {"status": "PASS", "route": RECIPE["route"],
                     "geometry": g, "optimizer_steps": step, "checkpoint": str(path), "checkpoint_reload": "PASS",
                     "epochs": 2, "complete_two_epoch_coverage": True, "dataset_rows": g["rows"],
+                    "audio_mapping": records.seal['audio_mapping'], "index_dir": config['index_dir'],
                     "total_training_rows": 2*g["rows"], "frozen_sha256": initial_frozen,
                     "precision": "float32", "contract_sha256": digest(contract)})
         collective("final checkpoint reload", final)

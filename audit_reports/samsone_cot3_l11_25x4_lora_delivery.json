@@ -9,5 +9,16 @@
   "bash_scripts": 2,
   "readme_bash_blocks": 4,
   "trailing_whitespace": [],
-  "original_rm_suffix": "PASS"
+  "original_rm_suffix": "PASS",
+  "mapping_update": {
+    "tested_code_identity": "ac3e01b7862b8247585244bcf0724c2768bf28dc77aec50b512976a728d4d0f8",
+    "mapping_policy": "sealed provenance then verified historical TSV exact success; drop unresolved rows with audit; no path guessing",
+    "complete_cpu_tests": 18,
+    "skipped": 0,
+    "rm_before": {
+      "bytes": 939226,
+      "sha256": "b5380d7e1ca6347d9ab20e508fe26b3720038e8e842a256a8f3e8e2cf4c2b52f"
+    },
+    "original_rm_suffix": "PASS"
+  }
 }

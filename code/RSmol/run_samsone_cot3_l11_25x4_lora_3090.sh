@@ -44,7 +44,7 @@ fi
 OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone134m_audiomcq_cot3_l11_25x4_lora8_gate_fp32_2epochs_gbs128_v1/formal_$RUN_TAG}
 if [[ $CHECK == 1 ]]; then
   printf 'queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1\nrecipe=Samsone134M FP32 no_autocast no_TF32 projector_and_LM30 frozen_Whisper_SEP_embedding_tied_head L11-25x4_independent_LoRA8_alpha16_shared_gate_w0_b-2 four_exits_La+0.1meanLc_no_step_EOS epochs2 GBS128 micro1 GA16 warmup5pct_ceil\nlr_loop=4e-5/2e-6 lr_gate=8e-5/4e-6 lr_other=2e-5/1e-6\n'
-  printf 'data_dir=%s\naudio_reference_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nsteps=2*ceil(N/128), N from generated OK manifest; paths only from sealed audio reference\n' "$DATA_DIR" "$AUDIO_REFERENCE" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
+  printf 'data_dir=%s\naudio_reference_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nsteps=2*ceil(N/128), N after dropping unmapped rows from OK manifest; exclusions audited in index/dropped_unmapped.jsonl\n' "$DATA_DIR" "$AUDIO_REFERENCE" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
   exit 0
 fi
 CONDA_BASE=${RSMOL_CONDA_BASE:-${MELLOW_CONDA_BASE:-$BASE/env/miniconda3}}

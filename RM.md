@@ -1,3 +1,17 @@
+## 2026-12-04：CoT四循环训练复用旧AudioMCQ映射，未匹配行直接过滤
+
+用户回传CPU索引对AudioCaps/audiocaps_audios/9T1QT2OQ0iM_560.wav报无精确封存映射，明确允许未mapping行直接丢弃，补充先尝试旧AudioMCQ映射。该异常只说明参考映射未覆盖，不能认定磁盘音频不存在。仅修改隔离samsone_cot3_l11_25x4_lora数据准入/汇总；模型/LoRA/loss/LR/8×3090/GBS128/2epochs保持，未自动stage/commit/push或远程提交。
+
+优先查封存ac_full_avqa_merged_v1/provenance.jsonl；未找到时自动读取其binding.inputs.historical_audit指定的旧resolved_paths.tsv（生产为outputs/RSmol/mizar_s1_audio_audit_s2_hybrid_20261024_170403/resolved_paths.tsv）。核对旧表bytes/SHA256，复用原audit_paths，只接受field=audio_path、原始raw_path精确相等、唯一status=exists绝对路径。旧表不存在则用封存映射并过滤其余；存在但变化拒绝。歧义/失败旧记录不补回，不搜索推断文件名。仍未映射的原行直接排除，原生成manifest/seal不改写，其他schema/token/音频stat/解码损坏保持拒绝。
+
+新增封存index/dropped_unmapped.jsonl逐条记录sample_key/source_manifest_index/source_dataset/id/audio_path/reason/metadata摘要；index.json.audio_mapping及CPU准入/config_audit/最终training_report记录input_rows/retained_rows/dropped_unmapped_rows/dropped_source_counts/retained_by_mapping/旧表状态，校验输入=保留+丢弃及各源/方法计数守恒。保持原序并重编连续索引，probe仅取保留行，全被丢弃则不提交GPU。每10000输入行打印扫描/保留/丢弃数；完成打印COT3_INDEX_COMPLETE和index_dir，缓存复用为COT3_INDEX_REUSED。
+
+旧表身份/可用状态进入数据seal，新代码/过滤policy绑定索引，重跑自动新缓存，无需删旧失败缓存。geometry取保留N，sampling/epochs/warmup/LR/保存点/总更新数按实际重算，不再固定570701条/8918步；完成为training_report PASS且optimizer_steps=geometry.total_steps/日志TRAINING_PASS。README及--check-args更新，远程git pull --ff-only后重跑bash code/RSmol/run_samsone_cot3_l11_25x4_lora_3090.sh即可，无新增必填参数。
+
+最终18/18完整离线CPU验收通过0skip，报告audit_reports/samsone_cot3_l11_25x4_lora_validation.json保留旧15项、过滤17项、旧映射3项定向和最终18项实际执行记录。验证旧表补回/歧义失败排除/缺失退化/变更拒绝、丢弃hash/cache、跨来源消失后probe/原序/原生成字节保持、mapped目标损坏不得过滤、all-unmapped拒绝；129→127使实际准入总updates4→2。两真实CPU Gloo进程用11→9条合成数据执行生产联合训练/尾部空rank/轮内和轮边界恢复，最终模型/AdamW逐值相同及RNG一致，两轮记18条。其余真实native30层/官方tokenizer/576维9:3 GQA/四出口loss梯度等通过。已有依赖离线沙箱外运行，无安装联网；远程过滤数量/原权重/CUDA/NCCL/3090显存吞吐未验证。
+
+交付检查18母本来源、16份Python3.10语法、2个Bash入口与README四块Bash/117同步路径存在未忽略/diff和空白通过。以下原RM全部字节前插保留，交付报告记录本次前插前bytes/SHA，包含此前已有编辑。
+
 ## 2026-12-04：交付Samsone356M S2两个最终checkpoint的四项可比eval
 
 按用户批准方案隔离新增code/RSmol/samsone356m_s2_eval/和run_samsone356m_s2_eval_3090.sh。固定full/formal_20261203_171653358432114与l14_25x3_frozen_adapter/formal_20261204_160943771896231，均为用户指定完整route下model--step-12789.ckpt，不搜索latest。两者为封存S2 StrongAC直接答案＋AVQA，272824条/GBS64/3epochs/4263步每轮/完成[3,0]。继续本地Windows核心代码→GitHub→远程Linux权重/数据/执行，不自动commit/push或提交生产GPU；其他任务已有修改和暂存状态保留。

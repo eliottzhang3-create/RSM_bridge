@@ -4,6 +4,36 @@ from audiomcq_cot3 import common as c
 from samsone_ac_avqa_data_prepare.verify import verify_dataset as verify_audio_reference
 
 
+def historical_audit_info(reference):
+    """Reuse the exact historical TSV already identified by the merged seal."""
+    from mizar_s3_data_prepare.io_utils import identity
+    expected = reference.get('binding', {}).get('inputs', {}).get('historical_audit')
+    if not expected:
+        return dict(status='NOT_RECORDED')
+    path = Path(expected['path'])
+    if not path.exists():
+        return dict(status='NOT_AVAILABLE', **expected)
+    actual = identity(path)
+    if any(actual[key] != expected[key] for key in ('bytes', 'sha256')):
+        raise ValueError('historical audio audit changed from sealed reference: ' + str(path))
+    return dict(status='VERIFIED', **expected)
+
+
+def historical_audio_lookup(info):
+    if info['status'] != 'VERIFIED':
+        return {}
+    from samsone_ac_avqa_data_prepare.prepare import audit_paths
+    # This is the same parser and success/uniqueness rule as the original
+    # AudioMCQ preparation. No recursive search or inferred filenames.
+    result = {}
+    for raw, entries in audit_paths(info['path']).items():
+        if len(entries) == 1:
+            status, resolved = next(iter(entries))
+            if status == 'exists' and resolved and Path(resolved).is_absolute():
+                result[raw] = resolved
+    return result
+
+
 def generation_seal(root):
     root = Path(root)
     value = c.read_json(root / 'manifest.seal.json')
@@ -21,9 +51,11 @@ def verify_dataset(root, audio_reference_dir):
     from .contract import digest
     value = generation_seal(root)
     reference = verify_audio_reference(audio_reference_dir)
+    historical = historical_audit_info(reference)
     return dict(rows=value['counts']['OK'], seal_sha256=digest(dict(
         generation_sha256=value['sha256'], manifest=value['artifacts']['manifest.jsonl'],
-        audio_reference=reference['seal_sha256'])), generation=value, audio_reference=reference)
+        audio_reference=reference['seal_sha256'], historical_audio_audit=historical)),
+        generation=value, audio_reference=reference, historical_audio_audit=historical)
 
 
 def audio_lookup(root):
