@@ -215,6 +215,8 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                 used_lr = used_lrs["other"]
                 if any(group["lr"] != used_lrs[group["lr_group"]] for group in optimizer.param_groups):
                     raise ValueError("actual optimizer LR differs from update schedule")
+                decoder = model.audio_lm.text_model.model.model
+                decoder.collect_diagnostics = step == start_step or (step+1) % 25 == 0
                 loss, gradients = optimizer_update(ddp, batches, [bool(x) for x in indices], optimizer,
                                                    device, detailed=step == start_step)
                 if step == start_step:
@@ -231,6 +233,8 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                           "lr_used_by_group": used_lrs, "lr_next_by_group": lrs_at(step, g),
                           "effective_global_batch": min(g["global_batch_size"], g["rows"]-update*g["global_batch_size"]),
                           "audio_read_mode": "local" if dataset.local else "shared"}
+                if decoder.collect_diagnostics:
+                    record["loop_diagnostics_rank0_last_micro"] = decoder.last_diagnostics
                 def journal():
                     if rank == 0:
                         with (run / "metrics.jsonl").open("a", encoding="utf-8", newline="\n") as handle:

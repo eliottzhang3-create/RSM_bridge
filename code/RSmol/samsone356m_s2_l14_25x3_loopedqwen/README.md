@@ -1,138 +1,131 @@
-# Samsone356M S2：L14–25 ×3 Frozen Adapter
+# Samsone356M S2：LoopQwen gated_workspace 三遍循环训练
 
-本目录从 `samsone356m_s2_l14_25x3_concat_gate` 复制隔离。原训练、评测及共享 vendor 均不改。Windows 本地维护核心代码，经 GitHub 同步；权重、封存数据、音频和训练输出位于远程 Linux。只训练新增参数，**原 Samsone 参数全部冻结，可训练原参数为 0**。
+独立路线 `samsone356m_s2_l14_25x3_loopedqwen`，按已确认的 PLAN.md 实现。原八卡 frozen_adapter、四卡 direct、concat-gate、full训练和共享vendor保持。Windows本地维护代码，经GitHub同步；生产checkpoint、数据、源音频及输出在远程Linux。本轮不自动stage/commit/push或提交GPU。
 
-## 固定架构
+## 架构与训练参数
 
-32 个物理 LM 层不复制：`L1–13 → [L14–25] ×3 → L26–32`，共 56 次 block，final norm 一次。三遍完整 BPTT，不 detach 第一遍；同一组参数的三遍梯度自然相加，不额外除以三。
-
-Whisper、原 projector、SEP、原 LM 的所有矩阵/归一化/embedding/绑定 head 均冻结。原模块保持 eval，原 projector 的 dropout 不生效；只有新增模块进入训练。core 和 coda 保留计算图，冻结权重仍把梯度传给新增参数。
-
-### Whisper 记忆与文本入口
-
-通过局部、用后移除的 hook，读取 Whisper **第1–4个 block 的原始输出**（第4层也取 final LayerNorm 之前）。四层各为 `[B,1500,384]`，使用相同的连续10帧窗口平均池化至150个位置，然后每层独立：
+循环包装器按 `looped_qwen38.py` 的 gated_workspace 数学结构移植为训练用PyTorch模块；保留原Samsone的32层Llama/SmolLM2、Whisper/projector、词表、mask/RoPE，不替换成Qwen物理层或加载Qwen权重。来源、LF SHA256和适配边界见 `loopedqwen_sources.json`；MIT许可证见 `LICENSE.LoopQwen`，Copyright (c) 2026 Jason Titus。
 
 ```text
-Linear(384,384,bias=False) → RMSNorm(384)
+原音频最终输出 → 原pooler/projector → [SEP][audio50][SEP][文本]
+    → 原 L1～13 → 全序列 anchor A
+    → 原 L14～25，core LoRA OFF → M1（冻结）
+    → Entry(A,M1) → 12×[mixer(当前状态,M1) → 原层+core LoRA] → M2
+    → Entry(A,M2) → 12×[mixer(当前状态,M2) → 原层+core LoRA] → M3
+    → 原 L26～32+coda LoRA → 原final norm/绑定head → 最终答案EOS loss
 ```
 
-第2、3遍文本入口共享 FFN/attention/norm 权重，各用一组独立的960维可学习 gate 向量。`H=H13_text`、`S=上一遍L25_text`：
+全序列统一处理音频/SEP/文本，没有模态分支、Whisper中间层hook或记忆、Cross Attention、音频专用projector/alpha、额外FFN或SEP单独重置。正常原Whisper内部层照常运行，只用原最终输出。32个原物理层复用，共56次block，2次entry/24次mixer，coda和final norm各一次。
+
+全部原参数冻结：Whisper、原projector、SEP、所有原LM矩阵/norm、embedding/绑定head。原模块保持eval，原projector dropout关闭。前端/prelude/第一遍core在no_grad执行；M2不detach，第二/三遍及coda正常反向，冻结W仍向新增参数传梯度。仅新增参数进入AdamW，原Parameter对象ID和具名白名单双重排除，每个共享参数仅入组一次。
+
+### Entry、mixer和遍次条件
 
 ```text
-ns = RMSNorm_s(S); nh = RMSNorm_h(H)
-w  = sigmoid(Linear(960,4)(ns))        # 每文本token四个独立sigmoid，非softmax
-M[n,t] = sum_s w[n,s] * Whisper[s,t]   # 聚合后不归一化
-C = CrossAttention(Q=ns, K/V=M)        # 内部384维，6头×64，输出960
-F = SwiGLU(concat(ns,nh))              # 1920 →384 →960，输出回注残差
-X_text = H + tanh(gs[r])*(RMSMatch(ns,H)-H)
-           + tanh(gf[r])*F + tanh(ga[r])*C
+ns=RMSNorm_s(M_previous); na=RMSNorm_a(A)
+delta=Linear(128→960)(Linear(1920→128)(concat(ns,na)))
+X=A+tanh(gs)*(RMSMatch(ns,A)-A)+gm*delta
 ```
 
-仅保留这里原版 per-token RMSMatch（additive eps=1e-6）。FFN 的960维输出是在冻结 core 的损失约束下学习的 H13 入口残差，不声称自动保证与 H13 分布相同。没有整段输入/输出 RMSMatch，也没有 Whisper 聚合后的归一化。
+两个Linear无bias，中间无激活函数。仅gs套tanh；gm按原参数和直接使用。RMSMatch保持原additive eps1e-6的sqrt/ref除sqrt/src计算顺序；新增RMSNorm eps1e-5、scale1。
 
-实现利用共享、无 bias 的 K/V Linear 的线性性质，避免显式展开 `[B,text,150,384]` K/V；先加权求和 attention logits，**只做一次 softmax**，再用相同权重聚合 value。输出与逐 query 先融合四层记忆再做 attention 数学等价，并有逐参数梯度对照测试。
-
-### 音频回注与 SEP
-
-`Ain` 是原 projector 输出、进入L1之前的50个音频 tokens；`A13` 是 prelude 音频输出。新增独立的 `P_in/P_loop: Linear(960,960,bias=False)`，单位阵初始化；一个跨三遍共享的标量 `alpha=sigmoid(a)`，初值0.9：
+每层mixer在原core block之前：
 
 ```text
-第1遍：A = alpha*A13 + (1-alpha)*P_in(Ain)
-第2/3遍：A = alpha*P_loop(上一遍L25_audio) + (1-alpha)*P_in(Ain)
+u=RMSNorm_i(M_previous)
+delta_i=Linear(128→960)(Linear(960→128)(u))
+X_mixed=X+delta_kappa*X+gamma*delta_i
 ```
 
-`P_in(Ain)` 每次完整前向只计算一次，三遍复用；`P_loop` 在第2/3遍共享。两枚 SEP **不进入这两个 projector、不参与 alpha 融合、不使用 mixer**；每次 core 入口恢复 H13 的 SEP 状态。三遍中音频、SEP、文本正常参与同一序列的因果注意力和 core LoRA。最后一遍实际输出的全部 token 进入 coda。
+12层独立mixer，每个读取上一遍最终L25整段状态；权重跨两次额外遍共享。gamma/delta_kappa均不加tanh，delta_kappa初值0。所有有效门控为`base + pass[p_idx] + rem[rem_idx]`；第二遍(0,1)、第三遍(1,0)。门控是静态通道向量广播全部token。保留原max_passes8→7槽，t_max3，仅0/1槽收到任务梯度，不宣称训练到8遍。正常训练固定T3；num_passes1/2仅供控制和已训练范围诊断。
 
-### core 逐层适配与 LoRA
+entry/mixer A按Gaussian std1/sqrt(in)初始化，B std1e-3；全部gate/delta_kappa/条件偏移0。raw gm/gamma/delta_kappa没有硬有界保证，因此保留梯度有限性/clip，并在来源探针、首步及每25更新记录anchor/entry/core的RMS和有效gate/delta_kappa幅度。metrics诊断为rank0最后microbatch，仅作诊断，不是全局状态均值。
 
-- 第2、3遍每个 core block **之前**加一个 text-only mixer；12个物理层各有独立的 `RMSNorm → Linear(960,128) → Linear(128,960)`，其输入记忆是上一遍**最终L25文本**，不是上一遍同层输出。
-- mixer 残差使用每额外遍独立的960维 `tanh(gate)`；无额外 residual-stream scaling，音频/SEP 不进入 mixer。
-- 12层全部 `q/k/v/o/gate/up/down` 挂 LoRA，rank16、alpha32、scale2、dropout0。三遍全序列均启用；三遍共享 A/B。原 W 不更新，prelude/coda 不挂 LoRA。
-- LoRA A 为 Kaiming 初始化、B 为零；entry/mixer gates 为零，其投影分支保持非零（down/up/output std1e-3）。第一步分支参数零梯度是正常的，gate 打开后开始学习；拒绝缺失或非有限梯度。
-- 第一遍已注入 Ain，因此不保证初始化时与原单遍模型逐值相同。
+### LoRA
 
-## 新增参数
+core12层与coda实际七层，**每层六个投影**：q/k/v/o/up/down；不加到MLP gate_proj。rank16、alpha32、scale2、无dropout；A Gaussian std1/sqrt(in)，B0。core第二/三遍启用并共享A/B，第一遍关闭：
 
-所有新增 Linear 无 bias，只有 `depth_selector:960→4` 带 bias；新增 RMSNorm 只有可学习 scale。
+```text
+W_frozen(x)+2*B((A(x))*(1+pass_delta[p_idx]+rem_delta[rem_idx]))
+```
+
+core每个投影有7×16的pass/rem表。coda遵循原min(12,len(coda))，本模型为L26～32七层全部LoRA，无pass/rem表，只执行一次。T1控制同时禁用core/coda LoRA并绕过entry/mixer；即使适配已学习，仍回原单遍。每层调用显式绑定并在finally恢复LoRA context，防异常或控制路径串遍；本路线禁止activation checkpointing重放。
+
+## 精确新增参数
 
 | 模块 | 参数个数 |
 |---|---:|
-| Whisper 四个 Linear + RMSNorm | 591,360 |
-| 文本逐 token 四层选择 head | 3,844 |
-| Cross Attention Q/K/V/O | 1,032,192 |
-| 文本 concat SwiGLU | 1,843,200 |
-| 文本入口两个 norm + 两遍三个 channel gates | 7,680 |
-| 12个 rank128 mixer（含 norm/gates） | 2,983,680 |
-| 两个音频 projector + alpha | 1,843,201 |
-| 12层七投影 rank16 LoRA | 3,256,320 |
-| **总新增/可训练** | **11,561,477（11.561477M）** |
+| WorkspaceEntry，rank128，两个norm及base/pass/rem gates | 399,360 |
+| 12个rank128 mixer，含norm、gamma/delta_kappa和条件表 | 3,306,240 |
+| core六投影LoRA A/B | 2,580,480 |
+| core LoRA pass/rem scales | 16,128 |
+| coda七层六投影LoRA A/B | 1,505,280 |
+| **新增/可训练合计** | **7,807,488（7.807488M）** |
 | **原参数可训练** | **0** |
 
-GQA K/V 宽度按320统计。三遍共享参数不乘三。实际模型构造后 `audit()` 检查该库存，并以原 Parameter 对象 ID 和具名白名单双重限制 optimizer；每个共享参数只入组一次。
+按hidden960/MLP2560/GQA KV320、max_passes8统计，包含未使用的pass槽；共享三遍不乘三。实际构造audit逐项校验；首步部分矩阵/条件表零梯度为正常零初始化门控现象，缺失/非finite梯度拒绝。
 
-## 训练配方
+## 固定训练配方
 
-- `pdgpu-3090`，8GPU /64CPU /256G /1node；microbatch2 ×GA4 ×8=GBS64；3epochs，seed1234。
-- 所有新增参数统一 **max LR1e-4 /min LR5e-6**；ceil5% warmup 从 min 至 max，随后全程 cosine 至最后真实更新使用 min，跨 epoch 不重启。
-- AdamW betas(.9,.999)、eps1e-8；新增矩阵 WD.01，gate/norm/bias WD0。两组 LR 相同。
-- 参数/前向/梯度/AdamW moments 全 FP32；无AMP/TF32/scaler/cache/gradient checkpointing。
-- 每次 GA/DDP 梯度归约后检查有限性，只对新增参数进行全局 norm1.0 clipping，再 optimizer.step；日志记录裁剪前范数。
+- pdgpu-3090，8GPU/64CPU/256G/单节点；micro2×GA4×8=GBS64，3epochs，seed1234。
+- 所有新增参数统一maxLR1e-4/min5e-6，ceil5% min→max warmup后cosine至最后真实更新min，跨epoch不重启。
+- AdamW(.9,.999)/eps1e-8；新增矩阵WD.01，norm/gates/pass-rem偏移WD0（包括二维条件表），两个组LR相同。
+- 参数/前向/梯度/AdamW moments全FP32，无AMP/TF32/scaler/cache/gradient checkpointing；GA/DDP归约后只对新增参数clip global norm1.0。
+- 最终遍原生答案/EOS CE，单次coda；不加KL、MTP、DFlash或LoopCD。原LoopQwen的数据/变深度采样/LoRA独立LR属于其训练实验，不复制到本Samsone对照。
 
-数据只读复用 `/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_paths_filtered_v2` 的封存 S2 StrongAC直接答案＋AVQA。拒绝 merged weak/CoT；不重建清单、不补回剔除行。完整360M tokenizer/BPE、34111词表、原始录音映射和 seal/stat 检查保持。训练按需 SoundFile FP32 →各声道16k →mono →首30秒或右补480000 →Whisper。CPU预检不解码全库音频。
+strict加载 `/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt` 后转FP32，再安装新增模块。只使用本地config/tokenizer，不下载base权重覆盖。使用mellow_c8204d8、原镜像，不安装MLX/vLLM来训练。
 
-原生序列 `[SEP][audio50][SEP][prompt + 精确" answer: "][完整答案][一次EOS]`；仅答案/EOS原生 shifted CE，500上限超长失败。保留母本的 microbatch token均值 →实际GA次数均值 →活跃rank均值。每轮精确shuffle、无补齐或丢尾。后台原字节去重复制、容量余量、完整后切本地、owner/token退出清理沿用母本，并使用独立 tmpfs 前缀。
+只读复用 `/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_paths_filtered_v2` 封存S2 StrongAC直接答案＋AVQA，拒绝merged weak/CoT，不重建清单、不补回剔除行。完整官方360M tokenizer/BPE/34111映射、原录音源路径/seal/stat、SoundFile各声道16k后mono/首30s或补480000保持。序列精确`[SEP][audio50][SEP][prompt + " answer: "][完整答案][一次EOS]`，仅答案/EOS shifted CE，500超限明确失败。microbatch token均值→实际GA次数均值→活跃rank均值，完整shuffle、不补齐、不丢尾。
 
-步数取实际seal。若N仍272824：每轮4263步，总12789，warmup640，尾56每rank按2+2+2+1；半轮保存2132/4263/6395/8526/10658/12789，保留最新4份。
+CPU准入只检查数据/路径/stat和完整模型，不解码全库。训练shared-first后台去重复制原音频字节到独立tmpfs，完整后在更新边界切本地；容量+32GiB余量/跨挂载stat/producer回收/owner-token清理保持。tmpfs前缀为`samsone_s2_loopqwen_356m_l14_25x3_`。实际N取seal；N272824时每轮4263/总12789/warmup640/尾56每rank2+2+2+1，半轮保存2132/4263/6395/8526/10658/12789，keep4。
 
-## GitHub 同步及提交命令
+## 本地同步与远程提交
 
-本地仓库根审阅后自行提交：
+本地仓库根审阅后：
 
 ```powershell
-git add --pathspec-from-file=code/RSmol/samsone356m_s2_l14_25x3_frozen_adapter/sync_files.txt
+git add --pathspec-from-file=code/RSmol/samsone356m_s2_l14_25x3_loopedqwen/sync_files.txt
 git diff --cached --stat
-git commit -m "Add frozen Samsone356M recurrent adapters and core LoRA training"
+git commit -m "Add whole-sequence LoopQwen adapters for frozen Samsone356M"
 git push
 ```
 
-远程仓库根，先预览确认参数，然后正式提交（会先CPU完整预检，再单次vc提交）：
+远程仓库根，正式命令会先CPU完整预检，再单次提交vc作业：
 
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
 git pull --ff-only
-bash code/RSmol/run_samsone356m_s2_l14_25x3_frozen_adapter_3090.sh --check-args
-bash code/RSmol/run_samsone356m_s2_l14_25x3_frozen_adapter_3090.sh
+bash code/RSmol/run_samsone356m_s2_l14_25x3_loopedqwen_3090.sh --check-args
+bash code/RSmol/run_samsone356m_s2_l14_25x3_loopedqwen_3090.sh
 ```
 
 只CPU预检、不提交GPU：
 
 ```bash
-bash code/RSmol/run_samsone356m_s2_l14_25x3_frozen_adapter_3090.sh --preflight-only
+bash code/RSmol/run_samsone356m_s2_l14_25x3_loopedqwen_3090.sh --preflight-only
 ```
 
-默认 strict 加载完整发布 checkpoint：`/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt`，随后安装新增模块。仅使用本地config/tokenizer，不下载或覆盖原权重。沿用 `mellow_c8204d8` 与母本镜像，不安装依赖。
+不需要重新准备已封存S2。默认独立输出根`/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_l14_25x3_loopedqwen_fp32_3epochs_gbs64_v1/`，每次新建`formal_<timestamp>/formal/`。index_cache独立，log/admission在`code/RSmol/log/samsone356m_s2_l14_25x3_loopedqwen/`。输入路径、output/loader/stage-workers可覆盖。
 
-输出根为 `/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_l14_25x3_frozen_adapter_fp32_3epochs_gbs64_v1/`，默认每次新建 `formal_<timestamp>/formal/`。日志和 CPU admission 在 `code/RSmol/log/samsone356m_s2_l14_25x3_frozen_adapter/`。原模型数据仍留在远程。
+## 完整恢复与完成条件
 
-## 完整恢复及输出
-
-schema3 checkpoint 包含全部冻结原模型、全部新增参数、具名AdamW库存和moments、scheduler、epoch/update游标、各rank RNG及代码/数据/初始化/环境合同。只接受本路线相同合同、原outer root的最新完整未完成checkpoint；旧 concat gate 或单遍 checkpoint 不能作为 full-resume。
+schema4完整checkpoint含全部原模型/新增参数/七槽条件表、adapter_config、具名AdamW库存/moments、scheduler、游标/各rank RNG和代码/数据/初始化/资产/环境合同。只接受本路线同合同、原outer root最新完整未完成checkpoint。旧frozen_adapter/concat/full及不同槽位配置不得full-resume。
 
 ```bash
-bash code/RSmol/run_samsone356m_s2_l14_25x3_frozen_adapter_3090.sh \
+bash code/RSmol/run_samsone356m_s2_l14_25x3_loopedqwen_3090.sh \
   --resume-checkpoint /absolute/original_outer_root/formal/checkpoints/model--step-STEP.ckpt
 ```
 
-入口自动定位原outer root，恢复参数/optimizer/LR/RNG；metrics有超前内容则先备份后回退。完成后检查三轮精确覆盖、[3,0]游标、冻结值、最终checkpoint重读与复制结束，才发布 `training_report.json: PASS`。`SUBMITTED`/`READY_FOR_GPU` 只表示提交/准入。
+首次不传resume。恢复自动定位原outer root并恢复所有参数/optimizer/LR/RNG；metrics超前内容先备份后回退。三轮精确覆盖/[3,0]、冻结state不变、最终checkpoint重读一致、原复制完成均通过后才发布training_report.json PASS/TRAINING_PASS。SUBMITTED/READY_FOR_GPU不是完成。
 
-输出另含 `config_audit.json`、`trainable_params.txt`、`first_gradient_rank*.json`、`metrics.jsonl`、各轮各rank覆盖报告。旧单遍 evaluator 不支持此新增结构；评测需使用对应 decoder 和 Whisper memory 路径，不能直接套旧 loader。
+输出另有config_audit.json、trainable_params.txt、first_gradient_rank*.json、metrics.jsonl与各轮rank覆盖报告。旧单遍或旧adapter evaluator不能直接加载本结构；后续生成cache要56个独立逻辑槽，保留原32物理Parameter对象。
 
-## 本地验证边界
-
-运行：
+## 离线验证和生产边界
 
 ```powershell
-.\.hrm_test_runtime\Scripts\python.exe -B tests/validate_samsone356m_s2_frozen_adapter.py --dependency-dir .hrm_test_runtime/Lib/site-packages --dependency-dir .hrm_test_runtime/audio_packages
+.\.hrm_test_runtime\Scripts\python.exe -B tests/validate_samsone356m_s2_loopedqwen.py --dependency-dir .hrm_test_runtime/Lib/site-packages --dependency-dir .hrm_test_runtime/audio_packages
 ```
 
-2026-12-03 完整离线 CPU 验收 **16/16通过、0跳过**，约110秒。两rank连续训练与轮内/轮边界恢复的最终模型、AdamW逐tensor相同，最大差异0；冻结值保持。新增960维GQA真实反向、独立三份core的LoRA共享梯度求和、逐query融合attention输出与全部梯度对照均通过。结果记录在 `audit_reports/samsone356m_s2_frozen_adapter_validation.json`。测试使用真实小四层 Whisper encoder、真实小32层 native Llama、合成 mel 特征和封存S2夹具；生产960维完整库存用meta构造。CPU Gloo 测试使用明确的小批量两rank几何，正式入口固定8卡。Bash 的 vc/conda/CUDA 接口为夹具。本地验证不能证明远程原checkpoint、CUDA/NCCL、3090显存/吞吐或收敛已通过。11.56M减少的是可训练状态，三遍激活仍需要远程实测。
+2026-12-05 完整离线CPU验收 **16/16通过、0跳过**，约167秒。两进程CPU Gloo连续训练与轮内/轮边界恢复的最终全部模型/AdamW逐tensor相同，最大差异0；原冻结值保持。逐公式输出和全部梯度、独立两份适配core梯度求和、全序列/首遍关闭LoRA/初始化T1-T3及已扰动T1原模型等价、真实960维GQA反向和生产meta库存均通过。首批4项数值检查也通过，随后交付检查发现新文件CRLF，规范为LF后完整16项通过；这不是训练数值失败。
+
+报告 `audit_reports/samsone356m_s2_loopedqwen_validation.json` 记录实际执行项和环境。真实小Whisper4/native32 Llama与合成mel/S2夹具用于CPU测试；完整生产库存用meta构造，另有实际960维15:5 GQA及所有分支反向。CPU Gloo恢复测试是明确的小batch两rank几何，正式入口固定8×micro2×GA4；vc/conda/CUDA为接口夹具。本地CPU不代表生产原checkpoint/CUDA/NCCL/3090显存吞吐或收敛通过。

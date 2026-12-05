@@ -28,7 +28,7 @@ RECIPE = {
     "world_size": WORLD_SIZE, "microbatch": MICRO_BATCH, "accumulation": ACCUMULATION,
     "dtype": "float32", "autocast": False, "tf32": False, "grad_scaler": False,
     "gradient_clipping": 1., "use_cache": False, "gradient_checkpointing": False,
-    "trainable": ["new adapters", "new core LoRA A/B"], "original_trainable_parameters": 0,
+    "trainable": ["WorkspaceEntry/mixers/norms/gates", "core LoRA A/B/pass/rem", "coda LoRA A/B"], "original_trainable_parameters": 0,
     "frozen_eval": ["all original Samsone modules"],
     "embedding_trainable": False, "tied_output_head_trainable": False,
     "sep_trainable": False, "physical_layers": 32, "projector_dropout": 0.,
@@ -37,22 +37,19 @@ RECIPE = {
               "foreach": None, "capturable": False, "differentiable": False, "fused": None},
     "recurrence": {"layers_one_based": list(range(14, 26)), "passes": PASSES,
         "schedule_zero_based": list(SCHEDULE), "logical_layers": 56,
-        "entry_calls": [2, 3], "entry_gates": "per-extra-pass static channel vectors, tanh, zero init",
-        "audio_calls": [1, 2, 3], "audio_alpha": "shared scalar sigmoid, initial .9",
-        "audio_projectors": "two bias-free 960x960 identity init; P_in all3, P_loop passes2/3",
-        "audio_first": "alpha*A13+(1-alpha)*P_in(Ain)",
-        "audio_extra": "alpha*P_loop(Aprev_L25)+(1-alpha)*P_in(Ain)",
-        "sep": "reset H13 each entry; excluded from projectors/alpha/mixers",
-        "text_entry": "H13 + tanh(gs)*(RMSMatch(Ns(prev),H13)-H13) + tanh(gf)*SwiGLU(cat(Ns(prev),Nh(H13))) + tanh(ga)*CA",
-        "rms_match": "original per-token FP32 additive eps1e-6, only text entry",
-        "whisper": "raw block1-4 -> same 150 windows -> independent Linear384x384 -> independent RMSNorm; no aggregate norm",
-        "depth_gates": "Linear960x4+bias on Ns(previous text), four independent sigmoid weights",
-        "cross_attention": "Q960x384,K/V384x384,O384x960;6heads; query-specific fused K/V; single softmax",
-        "text_ffn": "SwiGLU concat1920 ->384 ->960; shared passes2/3; down std1e-3",
-        "mixer": "12 text-only modules before each core layer on passes2/3; previous final L25 text; rank128; no stream scaling",
-        "lora": "all3 passes/all positions; rank16 alpha32 dropout0; q/k/v/o/gate/up/down; A kaiming Bzero",
-        "detach": False, "final_norm_calls": 1,
-        "shared_gradient": "full autograd sum across three uses; no pass-count division"},
+        "mode": "gated_workspace", "scope": "entire sequence, no modality branches",
+        "entry_calls": [2,3], "entry_rank": 128,
+        "entry": "A+tanh(gs)*(RMSMatch(Ns(prev),A)-A)+gm*B(A_linear(cat(Ns(prev),Na(A)))); no activation",
+        "mixer": "12 independent rank128 modules before core blocks on passes2/3; x+delta_kappa*x+gamma*B(A_linear(Norm(prev_final_L25)))",
+        "conditioning": "base+pass[p_idx]+remaining[rem_idx]; slots7; max_passes8; t_max3; indices(0,1),(1,0)",
+        "core_lora": "six targets q/k/v/o/up/down; rank16 alpha32 dropout0; first OFF, passes2/3 ON; rank gates1+pass_delta+rem_delta",
+        "coda_lora": "min(12,7)=7 layers; same six targets; rank16 alpha32; no pass scales; ON for T>1",
+        "initialization": "Gaussian A std1/sqrt(in), entry/mixer B std1e-3, LoRA Bzero, gate/dkappa/offsetszero, normsone",
+        "rms_match": "original per-token FP32 sqrt/ref divided by sqrt/src, eps1e-6; new norms eps1e-5",
+        "whisper": "native final output only, no intermediate memory", "first_core_detached": True,
+        "later_pass_detach": False, "final_norm_calls": 1,
+        "supervision": "final pass only, coda once; no KL/MTP/DFlash/LoopCD",
+        "shared_gradient": "natural autograd sum over two adapted uses; no pass-count division"},
     "lr_groups": LR_GROUPS,
     "warmup_ratio": WARMUP_RATIO, "warmup_rounding": "ceil",
     "lr": "first update=min; warmup last=max; cosine last actual update=min",
@@ -110,6 +107,7 @@ def code_identity():
     paths += list((ROOT / "samsone_stage1/assets/whisper-tiny").glob("*.json"))
     paths += list((PACKAGE / "assets").rglob("*.json"))
     paths += [PACKAGE / "upstream_assets.json"]
+    paths += [PACKAGE / "loopedqwen_sources.json", PACKAGE / "LICENSE.LoopQwen"]
     paths += list((ROOT / "samsone_s2_data_prepare").glob("*.py"))
     paths += list((ROOT / "mizar_s3_data_prepare").glob("*.py"))
     paths += [ROOT / "scripts/audit_mizar_s1_raw_audio.py"]

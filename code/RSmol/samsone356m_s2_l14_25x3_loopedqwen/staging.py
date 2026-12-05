@@ -19,9 +19,9 @@ def local_name(path):
 
 def validate_root(root):
     root = Path(root)
-    if (root.parent != Path("/dev/shm") or not root.name.startswith("samsone_s2_frozen_356m_l14_25x3_")
+    if (root.parent != Path("/dev/shm") or not root.name.startswith("samsone_s2_loopqwen_356m_l14_25x3_")
             or root.is_symlink() or root.resolve() != root):
-        raise ValueError("expected owned /dev/shm/samsone_s2_frozen_356m_l14_25x3_<id>")
+        raise ValueError("expected owned /dev/shm/samsone_s2_loopqwen_356m_l14_25x3_<id>")
     return root
 
 

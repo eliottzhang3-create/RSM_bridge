@@ -1,6 +1,6 @@
 # Samsone356M：按 LoopQwen gated_workspace 移植的统一序列循环方案
 
-日期：2026-12-05。状态：调研和设计计划，尚未实现训练模块或提交脚本，未执行模型/GPU测试。
+日期：2026-12-05。状态：用户已确认，本方案已实现并通过16项离线CPU验收；实际训练入口、验证与生产边界见README.md，生产GPU训练尚未执行。
 
 ## 1. 本次理解与参考范围
 
@@ -180,7 +180,7 @@ core scale 表初值0。coda 使用原默认 rank16/coda_lora_layers12，并遵�
 | **总新增/可训练** | | **7,807,488＝7.807488M** |
 | **原参数可训练** | | **0** |
 
-这是解析计算，尚无新模型实例的实际count。后续用完整生产配置meta库存逐项确认；保留的未使用pass槽也计入总参数。若裁剪为max_passes3则会改变原槽位库存，本计划不采用这种简化。
+这是解析计算，现已用完整生产配置meta库存确认实际新增7,807,488；保留的未使用pass槽也计入总参数。若裁剪为max_passes3则会改变原槽位库存，本计划不采用这种简化。
 
 ## 9. 架构复现与训练配方的边界
 
@@ -205,4 +205,4 @@ core scale 表初值0。coda 使用原默认 rank16/coda_lora_layers12，并遵�
 7. CPU Gloo执行连续/轮内/轮边界完整恢复，保存全模型/所有条件表、具名AdamW/LR/游标/每rank RNG及新合同；拒绝旧frozen_adapter/concat/full checkpoint full-resume。
 8. 交付独立README、sync_files与八卡提交入口。后续评测cache须56个逻辑槽，不复用物理32槽；训练先保持use_cache=False。生产checkpoint/3090显存吞吐和收敛要远程验证。
 
-本轮仅写本计划；未创建可运行模型/训练器/提交脚本、未运行GPU、未stage/commit/push。下一步实现应以用户对这版架构的反馈为准。
+本计划确认后已落实训练模块与提交入口。交付状态及命令见README.md；未运行生产GPU，未自动stage/commit/push。

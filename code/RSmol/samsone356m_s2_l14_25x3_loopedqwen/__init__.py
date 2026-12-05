@@ -1,1 +1,1 @@
-"""Isolated Samsone356M S2 training of added recurrent adapters and LoRA only."""
+"""Whole-sequence LoopQwen gated_workspace, frozen Samsone356M, isolated S2 training."""

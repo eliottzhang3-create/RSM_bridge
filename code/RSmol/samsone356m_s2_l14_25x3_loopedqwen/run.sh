@@ -18,7 +18,7 @@ flock -n 9 || { echo "another job owns this output root" >&2; exit 2; }
 python -B -c 'import sys; from pathlib import Path; from samsone356m_s2_l14_25x3_loopedqwen.contract import load_sealed; c=load_sealed(sys.argv[1]); r=Path(c["output_root"])/"formal"; assert c["resume_checkpoint"] or not (r.exists() and any(r.iterdir())), "fresh formal directory is not empty"' "$CONFIG"
 mkdir -p "$OUTPUT_ROOT/formal"
 TOKEN="${SLURM_JOB_ID:-$$}_$(date +%Y%m%d_%H%M%S%N)"
-STAGE_ROOT="/dev/shm/samsone_s2_frozen_356m_l14_25x3_$TOKEN"
+STAGE_ROOT="/dev/shm/samsone_s2_loopqwen_356m_l14_25x3_$TOKEN"
 cleanup() {
   local result=$?
   trap - EXIT

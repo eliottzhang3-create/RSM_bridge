@@ -1,14 +1,17 @@
-"""Frozen native blocks with shared LoRA, audio feedback and text adapters."""
+"""LoopQwen gated_workspace on intact Samsone native32 blocks, whole sequence."""
 from __future__ import annotations
 import torch
 from transformers import __version__ as transformers_version
 from transformers.modeling_outputs import BaseModelOutputWithPast
 from transformers.models.llama.modeling_llama import LlamaModel, LlamaPreTrainedModel, create_causal_mask
-from .adapters import AdapterConfig, FrozenAdapters, LORA_TARGETS, LoRALinear
+from .adapters import AdapterConfig, LoopAdapters, LoRALinear, LORA_TARGETS, lora_context
 from .contract import CORE_START, CORE_END, PASSES, SCHEDULE
 
-AUDIO_SLICE = slice(1, 51)
-TEXT_START = 52
+
+def state_summary(x):
+    with torch.no_grad():
+        rms = x.detach().square().mean(-1).sqrt()
+        return {"rms_mean": float(rms.mean()), "rms_max": float(rms.max())}
 
 
 class RecurrentDecoder(LlamaModel):
@@ -23,28 +26,36 @@ class RecurrentDecoder(LlamaModel):
         self.norm, self.rotary_emb = native.norm, native.rotary_emb
         self.gradient_checkpointing = False
         self.adapter_config = cfg
-        self.adapters = FrozenAdapters(self.config.hidden_size, cfg)
-        for layer in self.layers[CORE_START:CORE_END]:
+        self.adapters = LoopAdapters(self.config.hidden_size, cfg)
+        coda_end = CORE_END + min(cfg.coda_lora_layers, 32-CORE_END)
+        for i in range(CORE_START, coda_end):
+            core = i < CORE_END
             for parent, name in LORA_TARGETS:
-                target = getattr(layer, parent)
-                setattr(target, name, LoRALinear(getattr(target, name), cfg))
-        self.last_layer_trace, self.last_entry_trace, self.last_audio_trace = (), (), ()
-        self.last_mixer_trace, self.last_final_norm_calls = (), 0
+                owner = getattr(self.layers[i], parent)
+                setattr(owner, name, LoRALinear(getattr(owner, name), cfg.lora_rank if core else cfg.coda_lora_rank,
+                                               cfg, conditioned=core))
+        self.collect_diagnostics = False
+        self.last_diagnostics = {}
+        self.last_layer_trace, self.last_entry_trace, self.last_mixer_trace = (), (), ()
+        self.last_lora_trace, self.last_final_norm_calls = (), 0
 
     def forward(self, input_ids=None, attention_mask=None, position_ids=None, past_key_values=None,
-                inputs_embeds=None, cache_position=None, use_cache=None, whisper_memory=None, **kwargs):
+                inputs_embeds=None, cache_position=None, use_cache=None, num_passes=None, **kwargs):
         if self.gradient_checkpointing or use_cache or self.config.use_cache or past_key_values is not None:
-            raise ValueError("frozen adapter route requires no cache and no gradient checkpointing")
+            raise ValueError("loopedqwen training requires no cache and no gradient checkpointing")
         if kwargs.get("output_attentions") or kwargs.get("output_hidden_states"):
             raise ValueError("use explicit recurrence probes rather than HF hidden-state collection")
+        if "whisper_memory" in kwargs:
+            raise ValueError("LoopQwen route has no encoder intermediate memory input")
         if (input_ids is None) == (inputs_embeds is None):
             raise ValueError("specify exactly one of input_ids and inputs_embeds")
         if inputs_embeds is None:
             inputs_embeds = self.embed_tokens(input_ids)
-        if inputs_embeds.dtype != torch.float32 or inputs_embeds.shape[1] <= TEXT_START:
-            raise ValueError("FP32 native audio50/twoSEP/text layout required")
-        if whisper_memory is None or whisper_memory.shape[:2] != (inputs_embeds.shape[0], 4):
-            raise ValueError("explicit aligned Whisper block memory required")
+        if inputs_embeds.dtype != torch.float32:
+            raise ValueError("FP32 residual states required")
+        passes = PASSES if num_passes is None else num_passes
+        if type(passes) is not int or not 1 <= passes <= self.adapter_config.t_max:
+            raise ValueError("only trained depths T1..T3 are supported")
         if cache_position is None:
             cache_position = torch.arange(inputs_embeds.shape[1], device=inputs_embeds.device)
         if position_ids is None:
@@ -52,45 +63,60 @@ class RecurrentDecoder(LlamaModel):
         causal_mask = create_causal_mask(config=self.config, input_embeds=inputs_embeds,
             attention_mask=attention_mask, cache_position=cache_position,
             past_key_values=None, position_ids=position_ids)
-        position_embeddings = self.rotary_emb(inputs_embeds, position_ids)
+        pos_embeddings = self.rotary_emb(inputs_embeds, position_ids)
         block_args = dict(attention_mask=causal_mask, position_ids=position_ids, past_key_value=None,
-                          cache_position=cache_position, position_embeddings=position_embeddings, **kwargs)
-        trace, entries, audio_trace, mixers = [], [], [], []
+                          cache_position=cache_position, position_embeddings=pos_embeddings, **kwargs)
+        trace, entries, mixers, loras = [], [], [], []
+        diagnostics = {}
+        # Frozen input+prelude+first core; LoRA is OFF even after adapters learn.
         with torch.no_grad():
             anchor = inputs_embeds
-            for physical in range(CORE_START):
-                anchor = self.layers[physical](anchor, **block_args)
-                trace.append(physical)
-        memory = self.adapters.whisper(whisper_memory)
-        kv = self.adapters.entry.cross_attention.prepare(memory)
-        original_audio = self.adapters.audio_input(inputs_embeds[:, AUDIO_SLICE])
-        previous = None
-        for pass_index in range(PASSES):
-            text = anchor[:, TEXT_START:] if pass_index == 0 else self.adapters.entry(
-                anchor[:, TEXT_START:], previous[:, TEXT_START:], kv, pass_index - 1)
-            if pass_index:
-                entries.append(pass_index + 1)
-            audio = self.adapters.audio(original_audio,
-                anchor[:, AUDIO_SLICE] if pass_index == 0 else previous[:, AUDIO_SLICE], first=pass_index == 0)
-            audio_trace.append(pass_index + 1)
-            # SEP resets to H13, outside both projectors and alpha fusion.
-            hidden = torch.cat((anchor[:, :1], audio, anchor[:, 51:52], text), 1)
-            for offset, physical in enumerate(range(CORE_START, CORE_END)):
-                if pass_index:
-                    mixed = self.adapters.mixers[offset](hidden[:, TEXT_START:], previous[:, TEXT_START:], pass_index - 1)
-                    hidden = torch.cat((hidden[:, :TEXT_START], mixed), 1)
-                    mixers.append((pass_index + 1, physical))
-                hidden = self.layers[physical](hidden, **block_args)
-                trace.append(physical)
-            previous = hidden  # Full BPTT, including pass1 LoRA/audio feedback.
-        for physical in range(CORE_END, 32):
-            hidden = self.layers[physical](hidden, **block_args)
-            trace.append(physical)
-        hidden = self.norm(hidden)  # Frozen coda/norm still transmit gradients.
-        self.last_layer_trace = tuple(trace)
-        self.last_entry_trace, self.last_audio_trace = tuple(entries), tuple(audio_trace)
-        self.last_mixer_trace, self.last_final_norm_calls = tuple(mixers), 1
-        if self.last_layer_trace != SCHEDULE or self.last_entry_trace != (2, 3):
+            for i in range(CORE_START):
+                anchor = self.layers[i](anchor, **block_args)
+                trace.append(i)
+            previous = anchor
+            for i in range(CORE_START, CORE_END):
+                with lora_context(self.layers[i], active=False):
+                    previous = self.layers[i](previous, **block_args)
+                trace.append(i)
+                loras.append((1, i, False, None, None))
+        if self.collect_diagnostics:
+            diagnostics.update(anchor=state_summary(anchor), pass1=state_summary(previous))
+        for p in range(1, passes):
+            pi, ri = p-1, passes-1-p
+            hidden = self.adapters.workspace_entry(anchor, previous, pi, ri)
+            entries.append((p+1, pi, ri))
+            if self.collect_diagnostics:
+                e = self.adapters.workspace_entry
+                diagnostics[f"entry{p+1}"] = {**state_summary(hidden),
+                    "state_gate_abs_max": float(torch.tanh(e.effective("g_state",pi,ri)).detach().abs().max()),
+                    "mix_gate_abs_max": float(e.effective("g_mix",pi,ri).detach().abs().max())}
+            for j, i in enumerate(range(CORE_START, CORE_END)):
+                mix = self.adapters.mixers[j]
+                hidden = mix(hidden, previous, pi, ri)
+                mixers.append((p+1, i, pi, ri))
+                with lora_context(self.layers[i], active=True, p_idx=pi, rem_idx=ri):
+                    hidden = self.layers[i](hidden, **block_args)
+                trace.append(i)
+                loras.append((p+1, i, True, pi, ri))
+                if self.collect_diagnostics:
+                    g, dk = mix.effective(pi,ri)
+                    diagnostics[f"pass{p+1}_L{i+1}"] = {**state_summary(hidden),
+                        "gamma_abs_max": float(g.detach().abs().max()),
+                        "delta_kappa_abs_max": float(dk.detach().abs().max())}
+            previous = hidden  # M2 remains attached to the final loss.
+        hidden = previous
+        for i in range(CORE_END, 32):
+            with lora_context(self.layers[i], active=passes > 1):
+                hidden = self.layers[i](hidden, **block_args)
+            trace.append(i)
+            loras.append(("coda", i, passes > 1, None, None))
+        hidden = self.norm(hidden)
+        self.last_layer_trace, self.last_entry_trace = tuple(trace), tuple(entries)
+        self.last_mixer_trace, self.last_lora_trace = tuple(mixers), tuple(loras)
+        self.last_final_norm_calls, self.last_diagnostics = 1, diagnostics
+        expected = tuple(range(CORE_START)) + tuple(range(CORE_START,CORE_END))*passes + tuple(range(CORE_END,32))
+        if self.last_layer_trace != expected or (passes == PASSES and expected != SCHEDULE):
             raise RuntimeError("recurrent execution trace differs")
         return BaseModelOutputWithPast(last_hidden_state=hidden, past_key_values=None)
 

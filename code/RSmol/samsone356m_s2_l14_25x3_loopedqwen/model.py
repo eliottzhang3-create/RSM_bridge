@@ -2,7 +2,7 @@
 from __future__ import annotations
 import torch
 from torch import nn
-from .adapters import AdapterConfig, LoRALinear, expected_parameters, pool_blocks
+from .adapters import AdapterConfig, LoRALinear, expected_parameters
 from .contract import MAX_TOKENS, SCHEDULE
 from .recurrent import RecurrentDecoder, install
 
@@ -12,15 +12,15 @@ ADAPTER_PREFIX = "audio_lm.text_model.model.model.adapters."
 def trainable_name(name):
     return name.startswith(ADAPTER_PREFIX) or (
         name.startswith("audio_lm.text_model.model.model.layers.") and
-        name.endswith((".lora_a.weight", ".lora_b.weight")))
+        name.endswith((".lora_a", ".lora_b", ".pass_delta", ".rem_delta")))
 
 
 def parameter_group(name):
     if not trainable_name(name):
         return "frozen"
     # All groups share the same LR; only decay differs.
-    return "no_decay" if (name.endswith(".bias") or ".norm" in name or
-        ".g_" in name or name.endswith((".gate", ".audio_alpha_logit"))) else "other"
+    return "no_decay" if any(part in name for part in
+        (".norm", "g_state", "g_mix", "gamma", "delta_kappa", "dkappa_", "pass_delta", "rem_delta")) else "other"
 
 
 class TrainingModel(nn.Module):
@@ -69,13 +69,17 @@ class TrainingModel(nn.Module):
             if layer.self_attn.layer_idx != i:
                 raise ValueError("native layer identity changed")
             wrappers = [m for m in layer.modules() if isinstance(m, LoRALinear)]
-            if len(wrappers) != (7 if 13 <= i < 25 else 0):
-                raise ValueError("LoRA must cover exactly seven projections of each core layer")
+            if len(wrappers) != (6 if 13 <= i < 25 + min(decoder.adapter_config.coda_lora_layers,7) else 0):
+                raise ValueError("LoRA must cover six projections of core and selected coda layers")
+            if any(m.conditioned != (i < 25) for m in wrappers):
+                raise ValueError("core requires pass scales, coda must not have them")
+            if any(m._context != (False,None,None) for m in wrappers):
+                raise ValueError("LoRA pass context leaked out of forward")
         cfg = decoder.adapter_config
         expected = expected_parameters(native.text_model.model.config.hidden_size,
             native.text_model.model.config.intermediate_size,
             decoder.layers[13].self_attn.k_proj.out_features, cfg)
-        if counts["lora"] != expected["lora"] or counts["adapters"] != sum(expected.values()) - expected["lora"]:
+        if counts["lora"] != sum(v for k,v in expected.items() if k.startswith("core_lora") or k.startswith("coda_lora")) or counts["adapters"] != expected["workspace_entry"]+expected["mixers12"]:
             raise ValueError("added parameter inventory differs from the architecture")
         if any(m.training for m in native.audio_encoder.modules()) or any(m.training for m in native.projector.modules()):
             raise ValueError("original audio encoder/projector must stay eval")
@@ -86,48 +90,29 @@ class TrainingModel(nn.Module):
         return {**counts, "new_total": counts["adapters"] + counts["lora"]}
 
     def prepare_inputs(self, batch):
-        """Frozen upstream executes once; hooks capture raw blocks before final LN."""
+        """Native frozen frontend; final Whisper output only, no intermediate hooks."""
         from samsone.data.constants import AUDIO_TO_SAMPLE_ASSIGNMENT_KEY
         native = self.audio_lm
-        decoder = native.text_model.model.model
         mapping = batch["metadata_batch"][AUDIO_TO_SAMPLE_ASSIGNMENT_KEY]
-        batch_size = batch["post_audio_tokens_batch"]["input_ids"].shape[0]
-        if not torch.equal(mapping, torch.arange(batch_size, device=mapping.device)):
+        size = batch["post_audio_tokens_batch"]["input_ids"].shape[0]
+        if not torch.equal(mapping, torch.arange(size, device=mapping.device)):
             raise ValueError("this S2 route requires one audio per sample in batch order")
-        if batch["pre_audio_tokens_batch"]["attention_mask"].numel():
+        pre, post = batch["pre_audio_tokens_batch"], batch["post_audio_tokens_batch"]
+        if pre["attention_mask"].numel():
             raise ValueError("native S2 pre-audio text must be empty")
-        lengths = batch["post_audio_tokens_batch"]["attention_mask"].sum(-1) + 52
-        if bool((lengths > MAX_TOKENS).any()):
+        if bool((post["attention_mask"].sum(-1)+52 > MAX_TOKENS).any()):
             raise ValueError("native 500-token bound exceeded; truncation forbidden")
-        layers = native.audio_encoder.encoder.encoder.layers
-        if len(layers) != 4:
-            raise ValueError("Whisper blocks1-4 required")
-        captured = []
-        def capture(_module, _args, output):
-            value = output[0] if isinstance(output, tuple) else output
-            captured.append(value.detach())
-        handles = [layer.register_forward_hook(capture) for layer in layers]
-        try:
-            with torch.no_grad():
-                audio, mask = native.audio_encoder(batch["audio_features_batch"])
-                projected, mask = native.projector(audio, mask)
-                if projected.shape[1] != 50 or not bool(mask.bool().all()):
-                    raise ValueError("native audio50/full padded Whisper mask required")
-                memory = pool_blocks(captured, decoder.adapter_config.memory_tokens)
-                if memory.shape[-1] != decoder.adapter_config.audio_width:
-                    raise ValueError("Whisper block width differs")
-                pre = batch["pre_audio_tokens_batch"]
-                post = batch["post_audio_tokens_batch"]
-                embeds, attention, labels = native._combine_embeds_for_lm_input(
-                    projected, mask, batch["metadata_batch"],
-                    native.text_model.get_embeddings_from_tokens(pre["input_ids"]), pre["attention_mask"],
-                    post, native.text_model.get_embeddings_from_tokens(post["input_ids"]),
-                    post["attention_mask"], batch["response_mask_batch"], MAX_TOKENS)
-        finally:
-            for handle in handles:
-                handle.remove()
-        return {"inputs_embeds": embeds, "attention_mask": attention, "labels": labels,
-                "whisper_memory": memory, "use_cache": False}
+        with torch.no_grad():
+            audio, mask = native.audio_encoder(batch["audio_features_batch"])
+            projected, mask = native.projector(audio, mask)
+            if projected.shape[1] != 50 or not bool(mask.bool().all()):
+                raise ValueError("native audio50/full padded Whisper mask required")
+            embeds, attention, labels = native._combine_embeds_for_lm_input(
+                projected, mask, batch["metadata_batch"],
+                native.text_model.get_embeddings_from_tokens(pre["input_ids"]), pre["attention_mask"],
+                post, native.text_model.get_embeddings_from_tokens(post["input_ids"]),
+                post["attention_mask"], batch["response_mask_batch"], MAX_TOKENS)
+        return {"inputs_embeds": embeds, "attention_mask": attention, "labels": labels, "use_cache": False}
 
     def forward(self, batch):
         if torch.is_autocast_enabled() or torch.is_autocast_enabled("cpu"):
@@ -144,7 +129,7 @@ def build(args, device):
     from .initialization import construct
     instance, audit = construct(args, device="cpu", dtype="float32")
     model = TrainingModel(instance.model).to(device)
-    audit = {**audit, "recurrence": "L14-25x3 shared frozen core + LoRA, audio feedback, text adapters",
+    audit = {**audit, "recurrence": "LoopQwen gated_workspace: whole sequence, first core frozen, two adapted passes, coda LoRA",
              "logical_layers": 56, "adapter_config": AdapterConfig().to_dict(), "trainability": model.audit()}
     return model, instance, audit
 
@@ -172,7 +157,7 @@ def gradient_audit(model, detailed=False):
         raise ValueError("nonfinite gradient norm; optimizer not advanced")
     if detailed and not float(norm) > 0:
         raise ValueError("all added parameter gradients are zero")
-    # Zero task gradients behind zero entry/mixer gates and LoRA B are expected
+    # Zero task gradients behind zero entry/mixer gates and LoRA A/scales are expected
     # on update1. Missing gradients are an error; legitimate zeros are recorded.
     return {"l2": float(norm), "dtype": "float32", "roles": roles if detailed else None}
 
@@ -180,20 +165,24 @@ def gradient_audit(model, detailed=False):
 def source_probe(model, batch):
     native = model.audio_lm
     lm, trace = native.text_model.model, []
+    old_collect = lm.model.collect_diagnostics
+    lm.model.collect_diagnostics = True
     handles = [layer.register_forward_pre_hook(lambda _m, _v, i=i: trace.append(i))
                for i, layer in enumerate(lm.model.layers)]
     try:
         with torch.no_grad():
             args = model.prepare_inputs(batch)
             loss = lm(**args).loss
+            diagnostics = lm.model.last_diagnostics
+            lora_trace = lm.model.last_lora_trace
     finally:
+        lm.model.collect_diagnostics = old_collect
         for handle in handles:
             handle.remove()
     decoder = lm.model
-    if (trace != list(SCHEDULE) or decoder.last_entry_trace != (2, 3)
-            or decoder.last_audio_trace != (1, 2, 3) or len(decoder.last_mixer_trace) != 24
+    if (trace != list(SCHEDULE) or decoder.last_entry_trace != ((2,0,1),(3,1,0)) or len(decoder.last_mixer_trace) != 24
             or decoder.last_final_norm_calls != 1):
-        raise ValueError("recurrent audio/entry/mixer trajectory differs")
+        raise ValueError("recurrent entry/mixer trajectory differs")
     labels, embeddings, mask = (args[k] for k in ("labels", "inputs_embeds", "attention_mask"))
     for i in range(labels.shape[0]):
         length = int(mask[i].sum())
@@ -206,7 +195,7 @@ def source_probe(model, batch):
             raise ValueError("native labels/SEP/EOS mismatch")
         def predict(end, values=embeddings):
             return lm(inputs_embeds=values[i:i+1, :end], attention_mask=mask[i:i+1, :end],
-                      whisper_memory=args["whisper_memory"][i:i+1], use_cache=False).logits
+                      use_cache=False).logits
         with torch.no_grad():
             whole = predict(length)
             for end in (start, min(start+1, length)):
@@ -219,5 +208,6 @@ def source_probe(model, batch):
             future = predict(length, altered)
             torch.testing.assert_close(future[:, :start+1], whole[:, :start+1], rtol=0, atol=0)
     return {"loss": float(loss), "layer_trace": trace, "entry_trace": [2, 3],
-            "audio_trace": [1, 2, 3], "mixer_calls": 24, "final_norm_calls": 1,
+            "lora_trace": list(lora_trace), "diagnostics": diagnostics,
+            "scope": "entire sequence", "mixer_calls": 24, "final_norm_calls": 1,
             "native_labels_eos_sep": "PASS", "prefix_logits_and_future_causality": "PASS"}
