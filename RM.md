@@ -1,3 +1,15 @@
+## 2026-12-05：Eureka MMAU/MMAR eval追加用户指定reply-only原句
+
+用户明确要求完整MMAU/MMAR在问题和选项之后追加：Reply only with the correct option's letter and exact text, without any explanation or discussion of other options. 本次新增eureka_eval/prompt.py作为单一指令来源，精确保留大小写/撇号/标点，原问题选项后换行一次追加，放入原生user文本，不加system、不传GT。catalog/raw sample保存benchmark_prompt为追加前原题、prompt为真正传模型的完整文本；CPU提交准备与GPU逐题迭代使用同一构造，重复生成对照也用同一新增题面。
+
+完整eval protocol schema3记录answer_instruction及placement，默认独立outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t512_reply_only_v1/mmau和mmar，旧t512_v2等结果保留、旧protocol拒绝混写续跑。显式100也隔离为t100_reply_only_v1。默认仍512新token、BF16/两处SDPA/原生完整音频chat template/thinking关闭/greedy/单beam/cache/repetition1.05/EOS151645及PAD151643、原官方scorer和完整1000分母；原回复直接评分，不后处理提取或把字母替换正文。新题面需重新生成，不能仅对旧输出重评分。
+
+benchmark及stage1共用submit按mode选择eval专用题面/协议/默认目录，原infer小样本及单音频仍原题面/原目录/原schema2。eureka_audio原模型/输入/生成/data/common和Samsone共享源码未改；eureka_analysis/tracing/angular运行源码也未改，不影响此前v2分析mask修复合同。仅给analysis同步清单补新eval文件依赖，并由eval同步清单一并交付这一txt变更，不改变分析计算源码身份。可选原Samsone成功参考改为核对benchmark_prompt与原prompt一致，同时校验新prompt恰为原题加指定句并记录已知差异，数据/选项/音频摘要/官方metadata/scorer等继续严格对比。
+
+完整27/27离线CPU测试通过0skip，约48秒，audit_reports/eureka_eval_validation.json。新增指定句精确内容与placement、选项空槽/大小写及改GT不改prompt、真实Eureka tokenizer/template/音频mel一致，准备与迭代一致、旧prompt protocol拒绝、原参考题面及篡改后拒绝；原两项各1000合成题用原官方scorer仍25%夹具且250空答保留分母，1001次调用实际含新增句，13+987恢复、无Torch无权重/音频CPU重评分、原cache联合验收/原生小Qwen3/Whisper及真实Bash等继续通过。默认512和显式100/512六个eval提交参数往返通过，资源仍pdgpu-3090/1GPU/8CPU/32G、preview无Torch。测试用合成benchmark/模型准入及vc夹具，本地Py3.13/Torch2.15CPU/TF4.57.6及测试torchaudio ABI适配不代表远程生产权重或新题面GPU分数。
+
+56项eval同步路径存在未忽略、38份Python3.10源码、原10份共享源码LF摘要保持和diff检查通过；audit_reports/eureka_eval_delivery.json更新最新摘要/验证和reply_only_prompt_update。README及两份推理/eval计划更新；未新增额外审计工具、安装依赖或自动stage/commit/push/提交GPU。用户本地git add --pathspec-from-file=code/RSmol/eureka_eval/sync_files.txt后审阅commit/push；远程RSLAM根git pull --ff-only，再bash code/RSmol/run_eureka_eval_3090.sh all --max-new-tokens 512，也可分别mmau/mmar，每项一个单卡3090作业。主要分数继续在evaluation_report.json及official_evaluation.txt。RM仅前插，以下原字节保留。
+
 ## 2026-12-05：修复Eureka tracing的None mask分派差异，分析输出改v2
 
 用户回传旧v1 MMAR四rank和MMAU rank00/01均在screening首题controls抛same-shape prefill/capture/repeat equality failed。调用栈表明已进入实际worker前向对照，旧异常合并四项equal且未保存失败controls，无法仅凭这段确定是cache/no-cache、观察前后还是重复状态。不能把此前完整eval的BF16增量cache数值诊断直接当本次结论，也未认定FA2/环境缺失或OOM。

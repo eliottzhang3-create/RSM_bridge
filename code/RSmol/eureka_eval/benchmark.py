@@ -4,7 +4,10 @@ import os
 import time
 import traceback
 from eureka_audio import common, data, environment, runtime
-from . import storage
+from . import storage, prompt
+
+def run_protocol(mode,limit):
+    return prompt.protocol(limit) if mode=='eval' else common.protocol(limit)
 
 def parse_args(argv=None, mode='eval'):
     p = common.parser(__doc__)
@@ -13,13 +16,13 @@ def parse_args(argv=None, mode='eval'):
     a = p.parse_args(argv)
     if mode != 'eval' and a.score_only:
         p.error('score-only requires full eval')
-    return common.resolve(a, mode)
+    return prompt.resolve(a) if mode=='eval' else common.resolve(a,mode)
 
 def failure_path(args):
     return args.output_dir.parent/(args.output_dir.name+f'.failure-{os.getpid()}-{time.time_ns()}.json')
 
 def binding(args, mode, model, env, catalog, records):
-    return dict(schema=1, benchmark=args.benchmark, mode=mode, protocol=common.protocol(args.max_new_tokens),
+    return dict(schema=1, benchmark=args.benchmark, mode=mode, protocol=run_protocol(mode,args.max_new_tokens),
                 source_sha256=common.source_identity(), model=model,
                 environment=dict(versions=env['versions'], libsndfile=env['libsndfile'],
                                  torch_cuda_build=env['torch_cuda_build']),
@@ -33,7 +36,7 @@ def stored(args):
     catalog = json.loads((directory/'input_catalog.json').read_text(encoding='utf-8'))
     records = json.loads((directory/'official_records.json').read_text(encoding='utf-8'))
     if (bound['mode'] != 'eval' or bound['benchmark'] != args.benchmark
-            or bound['protocol'] != common.protocol(args.max_new_tokens)
+            or bound['protocol'] != prompt.protocol(args.max_new_tokens)
             or bound['source_sha256'] != common.source_identity()
             or bound['scorer_sha256'] != common.file_sha(args.evaluation_script)
             or bound['input_catalog_sha256'] != common.sha(catalog)
@@ -73,9 +76,10 @@ def score_saved(args):
 
 def execute(args, mode):
     from samsone_eval import data as original_data, scoring
+    selected_data=prompt if mode=='eval' else data
     claimed, journal, phase = False, None, 'environment'
     report = dict(status='FAILED', benchmark=args.benchmark, mode=mode, rows_completed=0,
-                  training='NOT_RUN', protocol=common.protocol(args.max_new_tokens))
+                  training='NOT_RUN', protocol=run_protocol(mode,args.max_new_tokens))
     start = time.monotonic()
     try:
         # Complete reruns score saved evidence on CPU, without loading weights.
@@ -89,7 +93,7 @@ def execute(args, mode):
         env = environment.check()
         report['environment'] = env
         phase = 'prepare_data'
-        records, audit, catalog = data.prepare(args, mode)
+        records, audit, catalog = selected_data.prepare(args, mode)
         expected = 1000 if mode == 'eval' else (1 if args.benchmark == 'audio' else args.samples)
         if len(catalog) != expected or len({s['id'] for s in catalog}) != expected:
             raise ValueError('unexpected selected input coverage')
@@ -111,7 +115,7 @@ def execute(args, mode):
         report['rows_reused'] = len(journal.rows)
         phase = 'generation'
         count = 0
-        for sample in data.iterate(args, mode, records):
+        for sample in selected_data.iterate(args, mode, records):
             index = sample['row_index']; count += 1
             if index >= expected or original_data.describe(sample) != catalog[index]:
                 raise ValueError(f'input changed after catalog: {index}')
@@ -193,7 +197,7 @@ def run(args, mode='eval'):
 def main(argv=None, mode='eval'):
     args = parse_args(argv, mode)
     if args.check_args:
-        print(json.dumps(dict(binding=common.printable(args), protocol=common.protocol(args.max_new_tokens))))
+        print(json.dumps(dict(binding=common.printable(args), protocol=run_protocol(mode,args.max_new_tokens))))
         return 0
     report = run(args, mode)
     print(json.dumps(report, ensure_ascii=False), flush=True)

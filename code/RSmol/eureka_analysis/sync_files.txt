@@ -57,6 +57,7 @@ code/RSmol/eureka_audio/upstream/sources.json
 code/RSmol/eureka_eval/__init__.py
 code/RSmol/eureka_eval/benchmark.py
 code/RSmol/eureka_eval/comparison.py
+code/RSmol/eureka_eval/prompt.py
 code/RSmol/eureka_eval/README.md
 code/RSmol/eureka_eval/run.sh
 code/RSmol/eureka_eval/storage.py

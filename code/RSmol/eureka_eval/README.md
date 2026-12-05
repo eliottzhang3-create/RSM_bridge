@@ -1,5 +1,17 @@
 # Eureka-Audio-Instruct：BF16/SDPA 推理与 MMAU/MMAR 完整评测
 
+2026-12-05评测题面更新：MMAU/MMAR完整eval在原问题和原序选项后换行追加用户指定的原句：
+
+```text
+Reply only with the correct option's letter and exact text, without any explanation or discussion of other options.
+```
+
+指令位于原生user文本内，不新加system消息。完整eval protocol schema3记录精确指令及位置，新默认输出`eureka_instruct_eval_bf16_sdpa_t512_reply_only_v1/{mmau,mmar}`。原题面、选项、音频、GT和顺序不改，保存`benchmark_prompt`供原始题面比较，`prompt`是实际包含指令的模型输入。原始回复仍直接交官方scorer，生成上限512、BF16/SDPA/greedy/cache/repetition1.05和原生模板保持。旧输出保留，新题面必须重新生成，不能复用旧行。
+
+本次完整27/27项离线CPU测试通过、0skip，约48秒，包含指定原句/GT隔离、真实原生模板与音频一致、两项各1000题原评分器、13+987恢复、旧题面身份拒绝及原参考题面比较；默认512及显式100/512共六个提交参数往返通过且不导入Torch。当前同步清单56项。真实GPU新题面生成和分数仍待远程运行。
+
+这次修改限于完整eval题面；`run_eureka_infer_3090.sh`的原试跑/自由音频题面以及tracing/angular输入保持原合同。下文2026-12-04记录是旧题面历史；当前完整eval以本段和以下正式命令为准。
+
 2026-12-04生成预算更新：用户要求将生成上限改为512，当前CLI、共享runtime和protocol默认值均为512。完整重新评测命令为 `bash code/RSmol/run_eureka_eval_3090.sh all --max-new-tokens 512`，独立输出t512_v2，原t100_v2结果保留。仅改变输出预算；原生输入、BF16/SDPA、greedy/cache、repetition1.05和官方scorer保持。
 
 2026-12-04验收v2更新：用户回传MMAU/MMAR两组完整采样步的KV/RoPE检查均通过、BF16 top1均相同；BF16默认SDPA和固定math仍超出旧logit阈值，精确升FP32的math对照最大误差分别6.29e-5/4.86e-5且全部满足1e-4，参数对象恢复。证据支持低精度不同计算形状的数值误差；不能据此宣称BF16 logits逐项等价或后续所有无cache生成都相同。选取字段已记录audit_reports/eureka_cache_remote_evidence.json，注明用户提供、未获得原完整JSON。
@@ -26,7 +38,7 @@ CPU preflight仅检查现有依赖、真实PCM解码/重采样、模型小文件
 2. 官方mono→torchaudio重采样16k→波形补1280点倍数→自带mel_filters与NumPy log-Mel→3000帧分块，保持官方末块log-Mel补值。
 3. 完整录音、动态音频token数量；不使用Samsone首30秒/480000点/固定50token。上下文超限或OOM明确失败并保留进度，不改裁剪或精度后继续。
 4. user消息内先 `audio_url` 再text，使用模型原生 `Qwen3OmniMoeProcessor.apply_chat_template`，`enable_thinking=False`、`add_generation_prompt=True`；沿用官方逐段tokenize与音频占位展开，音频token_type=3、文本/边界=0。
-5. eval题面复用原问题和 `a) ... b) ...` 固定原序选项；MMAR空槽原编号保留。大小写不经Samsone归一化，不加Samsone ` answer: `，不增加ASR system或只答字母指令。GT仅存元数据和评分，不传给生成接口。
+5. eval题面复用原问题和 `a) ... b) ...` 固定原序选项；MMAR空槽原编号保留。大小写不经Samsone归一化，不加Samsone ` answer: `；在原问题/选项之后追加页首指定的letter+exact text指令。GT仅存元数据和评分，不传给生成接口。
 
 SoundFile是明确采用的解码适配，不调用TorchCodec/FFmpeg再静默fallback。其余前处理由固定官方函数执行。SDPA内部使用Torch的kernel分派，不依赖外部flash-attn；报告请求后端和实际attention配置，不把kernel可用性当执行证据。
 
@@ -36,9 +48,9 @@ SoundFile是明确采用的解码适配，不调用TorchCodec/FFmpeg再静默fal
 
 temperature1/top_p1/top_k50在greedy下不参与抽样，显式覆盖以免继承不匹配配置；完整generation_config默认值及生效合同记录在报告。原API的skip_special_tokens与生成ID过滤保留，不额外strip/清洗/答案替换。保存完整151936模型词表IDs、decode用IDs、过滤数量及原文；tokenizer仅151676项，不裁logits词表。
 
-与既有eval可比的部分是：相同官方MMAU1000/MMAR1000、原题ID/顺序/选项与源录音、相同原始官方scorer和完整1000分母、greedy与cache。差异明确包括：当前Eureka512而Samsone100新token、Eureka BF16而Samsone FP32、各自tokenizer、原生chat template、完整录音前处理和repetition1.05。旧Eureka100结果独立保留，结果不称为“只换权重”的受控消融。
+与既有eval可比的部分是：相同官方MMAU1000/MMAR1000、原题ID/顺序/选项与源录音、相同原始官方scorer和完整1000分母、greedy与cache。差异明确包括：新增reply-only指令、当前Eureka512而Samsone100新token、Eureka BF16而Samsone FP32、各自tokenizer、原生chat template、完整录音前处理和repetition1.05。旧Eureka结果独立保留，结果不称为“只换权重”的受控消融。
 
-可选 `--reference-root /absolute/samsone356m_eval_fp32_v1/float32` 只读比对旧成功结果，要求该根包含mmau/和mmar/；逐题核对原题/选项/prompt文本/源音频内容SHA、metadata与scorer，记录协议差异。默认独立核对官方数据资产，不要求旧模型checkpoint存在。
+可选 `--reference-root /absolute/samsone356m_eval_fp32_v1/float32` 只读比对旧成功结果，要求该根包含mmau/和mmar/；逐题核对原题/选项/追加指令前的benchmark_prompt/源音频内容SHA、metadata与scorer，并核对实际prompt恰好追加指定指令，记录协议差异。默认独立核对官方数据资产，不要求旧模型checkpoint存在。
 
 ## 同步本地代码
 
@@ -47,7 +59,7 @@ temperature1/top_p1/top_k50在greedy下不参与抽样，显式覆盖以免继�
 ```powershell
 git add --pathspec-from-file=code/RSmol/eureka_eval/sync_files.txt
 git diff --cached --stat
-git commit -m "Add Eureka SDPA inference and MMAU MMAR evaluation"
+git commit -m "Add reply-only instruction to Eureka MMAU and MMAR eval"
 git push
 ```
 
@@ -91,7 +103,7 @@ GPU试跑检查真实完整模型、两类SDPA、每题一次音频编码、28�
 
 ## 完整 eval 提交
 
-确认两项试跑报告 `INFERENCE_PASS`，查看生成原文、截断和显存后，执行：
+已有原生推理已由用户确认通过；本次题面变更直接提交完整评测，不增加独立GPU试跑要求：
 
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
@@ -116,8 +128,8 @@ bash code/RSmol/run_eureka_eval_3090.sh mmar
 正式默认目录：
 
 ```text
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t512_v2/mmau/
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t512_v2/mmar/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t512_reply_only_v1/mmau/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t512_reply_only_v1/mmar/
 ```
 
 每项保存run_config、model_load_report、input_catalog、official_records、逐题raw_generations/progress、首步logits、官方schema预测、official_evaluation及evaluation_report。提交报告和队列日志在远程 `code/RSmol/log/eureka_infer/`、`log/eureka_eval/`。正式每项1000个唯一ID完成且原官方scorer报告完整1000分母，才标记eval PASS；答错/空回答不当作系统失败。

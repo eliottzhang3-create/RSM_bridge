@@ -12,9 +12,9 @@
     "scripts/evaluate_mmau_test_mini_5_10x2_5_mesh_mellow.py": "00daa81270013f7cbe1855cb371670428be844a8427ab2b9a839b2215da1fb3f",
     "scripts/evaluate_mmar_5_10x2_5_mesh_mellow.py": "702d0be1cdf86236487574ac8bb355f5adab3e2dbdc7f4bb3f2ab562529dffe6"
   },
-  "sync_file_count": 54,
-  "production_gpu": "USER_REMOTE_DIAGNOSTICS_SUPPORT_BF16_SHAPE_NUMERICS_V2_INFERENCE_PENDING",
-  "python310_files": 37,
+  "sync_file_count": 56,
+  "production_gpu": "REPLY_ONLY_PROMPT_NOT_RUN",
+  "python310_files": 38,
   "bash_scripts": [
     "code/RSmol/eureka_eval/run.sh",
     "code/RSmol/eureka_stage1/run.sh",
@@ -26,8 +26,9 @@
   "sync_paths_not_ignored": true,
   "final_validation": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 23,
-    "skipped": 0
+    "tests": 27,
+    "skipped": 0,
+    "seconds": 48.40317550000327
   },
   "runtime_and_test_source_lf_sha256": {
     "code/RSmol/eureka_audio/__init__.py": "a4f073f87f105ad50c0948764364b83bba3800dbe86fe90e857c5ddd589a6ab6",
@@ -48,15 +49,16 @@
     "code/RSmol/eureka_audio/upstream/official_api.py": "1fbe1cdae0b2a66caf067db8e4d1ea33d71709d3c6ad1e672281da013cda5876",
     "code/RSmol/eureka_audio/upstream/official_audio.py": "1eb5b88df7b2ede9ceb81e1edf614cbc7c8bcbfb66992ac4eb78a795e0d383f5",
     "code/RSmol/eureka_eval/__init__.py": "fea1fd126fe6dc6f016c4487111ff664a3319432fc4642a59e83b50e6a35633a",
-    "code/RSmol/eureka_eval/benchmark.py": "f4dec5768a24a5527490ea987f0b8101bd7278803732a66b74ab822bd65f70a5",
-    "code/RSmol/eureka_eval/comparison.py": "034c828dceb0dc0931344b86d07ad343388b4c09cc235447d274bf079f1c1812",
+    "code/RSmol/eureka_eval/benchmark.py": "3708f21a819b24ab4fb0a642aa21a29af60f53ad91f8360f0f722711f593664c",
+    "code/RSmol/eureka_eval/comparison.py": "4a62d23c79a5edb487e1c30cdb8a2cf90cacda17cc2838a13f8314059b555c3f",
+    "code/RSmol/eureka_eval/prompt.py": "bacfabec78c129da96679b862f13122cd3648467f97924d3c90bef4a343bb468",
     "code/RSmol/eureka_eval/run.sh": "d0daaba51015560725af2ff96aa4a13dcf12a3a75ae48e218261add71101323d",
     "code/RSmol/eureka_eval/storage.py": "8a5697417a29ae5ed77ddcd9492fb61ec70f497492590fd11a4b6c12c0621d77",
     "code/RSmol/eureka_eval/submit.py": "e47dece74db3e2a46b1f85f8ff18bc65e6ee4c93e6f62d9d8e2a4eeb76399188",
     "code/RSmol/eureka_stage1/__init__.py": "8051f4db39bc768a5a4ca9866b9cf3560c8c603a00830cb55a79b671d7685e33",
     "code/RSmol/eureka_stage1/probe.py": "52855516ef7aec401c087edf2a92db2b872b7dfb7f45b84cd651ed1cc731e73a",
     "code/RSmol/eureka_stage1/run.sh": "b0baaf0455ad84e8e04dbae17276f62a2a990da8539976c2933c01dd14260c41",
-    "code/RSmol/eureka_stage1/submit.py": "e0a7ee30bf97f62a8f4d113727cd716f48d0977871b12e30bcecb0b23ba024c5",
+    "code/RSmol/eureka_stage1/submit.py": "dc1bf9ef06b14487f5931dec93762812e0a8c44d6ef82d4f4d6014b7217e36d2",
     "code/RSmol/run_eureka_eval_3090.sh": "7812e736b8c73195ca1ac53dccd8d43945dee6671591984ebdb8fdfd143f7c25",
     "code/RSmol/run_eureka_infer_3090.sh": "362bbe9a2603bfe3676a38c9b83418b2202930c9df360b434ef1d325d7d4e114",
     "code/RSmol/samsone_eval/__init__.py": "3934867d0b17d2d5fee394a5a81c8e15a216e16b9d2402249f3d37825ac1f68f",
@@ -69,7 +71,7 @@
     "code/RSmol/samsone_stage1/dataset.py": "28401f0303e3830e87b230b2f856f4e201ab63b652912d8bca6b60b3203d01a0",
     "code/RSmol/scripts/evaluate_mmar_5_10x2_5_mesh_mellow.py": "702d0be1cdf86236487574ac8bb355f5adab3e2dbdc7f4bb3f2ab562529dffe6",
     "code/RSmol/scripts/evaluate_mmau_test_mini_5_10x2_5_mesh_mellow.py": "00daa81270013f7cbe1855cb371670428be844a8427ab2b9a839b2215da1fb3f",
-    "tests/test_eureka_eval.py": "88e7c0ba84b77532323c4d8468bfb738fbeb3fbb04449825ae1afce65106aa46",
+    "tests/test_eureka_eval.py": "ce17b5d087cfdf5417c42401efd8899728b035735e36f3097a3ec78512bd1f91",
     "tests/validate_eureka_eval.py": "3986b6e3bab9f757be99514e16d29f46ae710c7e03b60536c4557ce727ada0ab"
   },
   "authored_python_shell_whitespace": "PASS",
@@ -100,5 +102,18 @@
     "local_tests": 23,
     "skipped": 0,
     "seconds": 73.45403449999867
+  },
+  "reply_only_prompt_update": {
+    "date": "2026-12-05",
+    "instruction": "Reply only with the correct option's letter and exact text, without any explanation or discussion of other options.",
+    "placement": "newline_after_original_question_and_options_inside_user_text",
+    "eval_protocol_schema": 3,
+    "default_max_new_tokens": 512,
+    "output_namespace": "eureka_instruct_eval_bf16_sdpa_t512_reply_only_v1",
+    "original_benchmark_and_official_scorer_unchanged": true,
+    "original_prompt_saved_as": "benchmark_prompt",
+    "generation_reply_rewriting": false,
+    "production_gpu": "NOT_RUN",
+    "shared_native_and_analysis_runtime_sources_unchanged": true
   }
 }

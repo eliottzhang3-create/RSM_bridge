@@ -9,6 +9,12 @@ import subprocess
 import traceback
 from eureka_audio import common, data, environment
 
+def run_protocol(mode,limit):
+    if mode=='eval':
+        from eureka_eval import prompt
+        return prompt.protocol(limit)
+    return common.protocol(limit)
+
 def parse_args(argv=None, mode='infer'):
     p = common.parser(__doc__)
     p.add_argument('target', choices=('all', 'mmau', 'mmar') if mode == 'eval' else ('all', 'mmau', 'mmar', 'audio'))
@@ -36,7 +42,10 @@ def planned(a, mode='infer'):
         job = copy.copy(a); job.benchmark = task
         if a.output_root:
             job.output_dir = a.output_root/task
-        job = common.resolve(job, mode)
+        if mode=='eval':
+            from eureka_eval import prompt
+            job=prompt.resolve(job)
+        else: job=common.resolve(job,mode)
         if mode == 'infer' and a.output_dir is None and a.output_root is None:
             job.output_dir = job.output_dir/tag
         jobs.append(job)
@@ -62,10 +71,13 @@ def command(a, tag, mode='infer'):
 def main(argv=None, mode='infer'):
     a = parse_args(argv, mode)
     jobs = planned(a, mode)
+    if mode=='eval':
+        from eureka_eval import prompt as selected_data
+    else: selected_data=data
     tag = datetime.now().strftime('%Y%m%d_%H%M%S_%f')+f'_{os.getpid()}'
     if a.check_args:
         for job in jobs:
-            print(json.dumps(dict(binding=common.printable(job), protocol=common.protocol(job.max_new_tokens),
+            print(json.dumps(dict(binding=common.printable(job), protocol=run_protocol(mode,job.max_new_tokens),
                                   vc_args=command(job, tag, mode))))
         return 0
     folder = common.ROOT/f'log/eureka_{mode}'
@@ -96,7 +108,7 @@ def main(argv=None, mode='infer'):
                 report['preflight'] = preflight
             if preflight['status'] != 'READY_FOR_GPU':
                 raise ValueError('CPU environment/asset preflight failed')
-            _, audit, catalog = data.prepare(job, mode)
+            _, audit, catalog = selected_data.prepare(job, mode)
             item.update(data_audit=audit, selected_rows=len(catalog), input_catalog_sha256=common.sha(catalog))
             if mode == 'eval':
                 from eureka_eval import comparison

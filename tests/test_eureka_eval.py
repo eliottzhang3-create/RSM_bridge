@@ -21,6 +21,7 @@ from eureka_audio import common, assets, audio, data, runtime
 from eureka_audio.model import EurekaAudioConfig, EurekaSDPA, attention_audit
 from eureka_audio.inputs import NativeInputs
 from eureka_eval import benchmark, storage
+from eureka_eval import prompt as eval_prompt, comparison
 from eureka_stage1 import submit
 from eureka_audio.cache_diagnostics import CacheReferenceError, metrics, POLICY, assess
 
@@ -342,6 +343,83 @@ class PersistenceControls(unittest.TestCase):
                 journal.path.write_text(json.dumps(rows[0])+'\n')
                 with self.assertRaises(ValueError):storage.Journal(folder,catalog,100)
 
+class EvaluationPromptControls(unittest.TestCase):
+    def test_exact_user_instruction_after_unchanged_question_options_and_no_gold(self):
+        instruction="Reply only with the correct option's letter and exact text, without any explanation or discussion of other options."
+        self.assertEqual(eval_prompt.INSTRUCTION,instruction)
+        base='Which SOUND? a) A Violin b)  c) A Flute'
+        original=dict(id='fixture',row_index=0,question='Which SOUND?',choices=['A Violin','','A Flute'],
+                      answer='A Violin',prompt=base,audio_source_sha256='fixture')
+        changed=eval_prompt.sample(original)
+        self.assertEqual(changed['prompt'],base+'\n'+instruction)
+        self.assertEqual(changed['benchmark_prompt'],base)
+        self.assertEqual(original['prompt'],base)
+        for key in ('id','row_index','question','choices','answer','audio_source_sha256'):
+            self.assertEqual(changed[key],original[key])
+        alternative={**original,'answer':'A Flute'}
+        self.assertEqual(eval_prompt.sample(alternative)['prompt'],changed['prompt'])
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/'test.wav';sf.write(path,np.zeros(1600,dtype=np.float32),16000)
+            builder=NativeInputs(processor(),REFERENCE)
+            before,old_detail=builder.prepare(path,base)
+            after,new_detail=builder.prepare(path,changed['prompt'])
+            self.assertEqual(new_detail['audio_positions'],old_detail['audio_positions'])
+            self.assertEqual(new_detail['mel_sha256'],old_detail['mel_sha256'])
+            self.assertTrue(torch.equal(before['mels'],after['mels']))
+            text=new_detail['template_text']
+            self.assertEqual(text.count(instruction),1)
+            self.assertLess(text.index(base),text.index(instruction))
+            self.assertLess(text.index(instruction),text.index('<|im_start|>assistant'))
+
+    def test_prepare_iteration_and_default_eval_namespace_agree_for_both_benchmarks(self):
+        from samsone_eval import data as original
+        for task in ('mmau','mmar'):
+            a=benchmark.parse_args(['--benchmark',task])
+            row=dict(id='fixture',row_index=0,prompt='Which? a) Red b) Blue',answer='Red')
+            with patch.object(data,'prepare',return_value=([],{'status':'PASS'},[row])),\
+                 patch.object(data,'iterate',return_value=iter([row])):
+                _,_,catalog=eval_prompt.prepare(a)
+                generated=list(eval_prompt.iterate(a,'eval',[]))
+            self.assertEqual(catalog,generated)
+            self.assertIn('t512_reply_only_v1',str(a.output_dir))
+            self.assertEqual(eval_prompt.protocol()['answer_instruction'],eval_prompt.INSTRUCTION)
+            infer=benchmark.parse_args(['--benchmark',task],mode='infer')
+            self.assertIn('t512_v2',str(infer.output_dir))
+            self.assertNotIn('answer_instruction',benchmark.run_protocol('infer',512))
+            self.assertEqual(common.protocol(512)['schema'],2)
+
+    def test_old_prompt_protocol_cannot_resume_in_new_eval(self):
+        with tempfile.TemporaryDirectory() as temp:
+            a,records=FullEvaluation().fixture(Path(temp)/'mmar','mmar')
+            catalog=[dict(id=str(i),row_index=i,prompt='Question? a) Red b) Blue') for i in range(1000)]
+            env=dict(versions={'fixture':'test'},libsndfile='fixture',torch_cuda_build=None)
+            binding=benchmark.binding(a,'eval',{'fixture':True},env,catalog,records)
+            binding['protocol']=common.protocol(a.max_new_tokens)
+            common.write_json(a.output_dir/'run_config.json',binding)
+            common.write_json(a.output_dir/'input_catalog.json',catalog)
+            common.write_json(a.output_dir/'official_records.json',records)
+            with self.assertRaisesRegex(ValueError,'identity'):benchmark.stored(a)
+
+    def test_reference_compares_original_prompt_and_records_instruction_as_difference(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);metadata=root/'metadata.json';scorer=root/'evaluation.py'
+            metadata.write_text('fixture');scorer.write_text('fixture')
+            folder=root/'reference/mmar'
+            rows=[dict(id=str(i),row_index=i,question='Question?',choices=['Red','Blue'],answer='Red',
+                official_record={'fixture':i},prompt='Question? a) Red b) Blue',audio_source_sha256='fixture') for i in range(1000)]
+            common.write_json(folder/'run_config.json',dict(protocol={'dtype':'float32'},
+                metadata_sha256=common.file_sha(metadata),scorer_sha256=common.file_sha(scorer)))
+            common.write_json(folder/'input_catalog.json',rows)
+            common.write_json(folder/'evaluation_report.json',dict(status='PASS',rows_completed=1000,
+                official_evaluation={'reported_rows':1000,'status':'PASS'}))
+            a=types.SimpleNamespace(reference_root=folder.parent,benchmark='mmar',metadata_json=metadata,evaluation_script=scorer)
+            catalog=[eval_prompt.sample(r) for r in rows]
+            result=comparison.check(a,catalog)
+            self.assertEqual(result['status'],'PASS')
+            self.assertEqual(result['known_protocol_differences']['answer_instruction'],eval_prompt.INSTRUCTION)
+            catalog[0]['prompt']+=' changed'
+            with self.assertRaisesRegex(ValueError,'prompt'):comparison.check(a,catalog)
+
 class FullEvaluation(unittest.TestCase):
     def test_failed_cache_control_saves_generated_text_and_diagnostics_without_journal_row(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -400,7 +478,10 @@ class FullEvaluation(unittest.TestCase):
                 self.assertEqual(report['official_evaluation']['total_accuracy_percent'],25.)
                 self.assertEqual(report['empty_answers'],250)
                 self.assertEqual(len(calls),1001)
+                self.assertTrue(all(p.endswith('\n'+eval_prompt.INSTRUCTION) for p in calls))
                 rows=storage.recover(a.output_dir/'raw_generations.jsonl')
+                self.assertEqual(rows[0]['sample']['prompt'],eval_prompt.build(rows[0]['sample']['benchmark_prompt']))
+                self.assertEqual(report['protocol']['answer_instruction'],eval_prompt.INSTRUCTION)
                 self.assertEqual(rows[0]['sample']['id'],records[-1 if task=='mmau' else 0]['id'])
                 with (patch.object(runtime,'construct',side_effect=AssertionError('must not load')),
                       patch.object(benchmark.environment,'check',side_effect=AssertionError('must not probe')),
@@ -470,7 +551,7 @@ class SubmissionControls(unittest.TestCase):
                 self.assertEqual(cmd[0],'vc')
                 a=benchmark.parse_args(shlex.split(cmd[-1])[3:])
                 self.assertEqual(a.max_new_tokens,512)
-                self.assertIn('t512_v2',str(a.output_dir))
+                self.assertIn('t512_reply_only_v1',str(a.output_dir))
                 self.assertIn(a.benchmark,('mmau','mmar'))
 
     def test_real_bash_wrappers_activate_eureka_and_preserve_arguments(self):
