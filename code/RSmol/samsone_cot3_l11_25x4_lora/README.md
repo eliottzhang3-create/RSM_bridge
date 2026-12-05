@@ -15,7 +15,9 @@
 
 辅助出口的 tail 输出不送入下一次循环。四个分支各调用一次共享 final norm；答案路径共 75 次 block，三个步骤路径分别 30/45/60 次。联合执行按分支退出压缩 batch，共 90 次 block 模块调用，按单条序列计算的总工作量为 210 层。
 
-`Lc=(Lc1+Lc2+Lc3)/3`，总 loss 为 `La+0.1*Lc`。每个分支只在目标位置计算 shifted CE，并按该 microbatch 的目标 token 数取均值。所有可训练基础参数，包括后五层基础权重与 final norm，接受总 loss。步骤 LoRA 仅存在于 Lc 图，最终回答时不使用；第四轮循环 LoRA 只由 La 可达。固定原 Whisper/pooler、SEP、embedding/tied head；projector、原 decoder、共享门控和新增 LoRA 训练。
+`Lc=(Lc1+Lc2+Lc3)/3`，当前 λ=0.01，总 loss 为 `La+0.01*Lc`。每个分支只在目标位置计算 shifted CE，并按该 microbatch 的目标 token 数取均值。所有可训练基础参数，包括后五层基础权重与 final norm，接受总 loss。步骤 LoRA 仅存在于 Lc 图，最终回答时不使用；第四轮循环 LoRA 只由 La 可达。固定原 Whisper/pooler、SEP、embedding/tied head；projector、原 decoder、共享门控和新增 LoRA 训练。
+
+2026-12-05 按用户要求将 λ 从0.1改为0.01。新训练使用独立的 `lambda0p01_v1` 输出/缓存 namespace，从原发布的 Samsone checkpoint 开始；首次提交不传 `--resume-checkpoint`。训练合同保存数值权重，拒绝将旧λ=0.1的checkpoint作为同合同断点恢复。
 
 四套循环 LoRA 与一套步骤 tail LoRA 都覆盖 q/k/v/o、gate/up/down，rank=8、alpha=16、scale=2、dropout=0，A Kaiming/B=0。循环 LoRA 4,884,480 参数，步骤 LoRA 407,040，共 5,291,520；共享门控 664,128。使用原 Linear 的基础权重加可微 LoRA 增量，不更换原基础 Parameter。
 
@@ -85,7 +87,7 @@ bash code/RSmol/run_samsone_cot3_l11_25x4_lora_3090.sh \
   --audio-reference-dir /hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/ac_full_avqa_merged_v1
 ```
 
-输出 namespace：`outputs/RSmol/samsone134m_audiomcq_cot3_l11_25x4_lora8_gate_fp32_2epochs_gbs128_v1/formal_<timestamp>/formal/`。关注 `metrics.jsonl` 的 `losses.La/Lc1/Lc2/Lc3/Lc/total`、分组 LR 和 `effective_global_batch`；每25更新/最终更新打印 loss，checkpoint 写入时可能需要等待。完整完成以 `training_report.json` 的 `status=PASS`、`optimizer_steps=geometry.total_steps` 及日志 `TRAINING_PASS` 为准。READY_FOR_GPU/SUBMITTED 不代表训练完成。
+输出 namespace：`outputs/RSmol/samsone134m_audiomcq_cot3_l11_25x4_lora8_gate_fp32_2epochs_gbs128_lambda0p01_v1/formal_<timestamp>/formal/`。关注 `metrics.jsonl` 的 `losses.La/Lc1/Lc2/Lc3/Lc/total`（total=La+0.01×Lc）、分组 LR 和 `effective_global_batch`；每25更新/最终更新打印 loss，checkpoint 写入时可能需要等待。完整完成以 `training_report.json` 的 `status=PASS`、`optimizer_steps=geometry.total_steps` 及日志 `TRAINING_PASS` 为准。READY_FOR_GPU/SUBMITTED 不代表训练完成。
 
 完整断点续训（替换路径，选最新的未完成 checkpoint）：
 
@@ -101,3 +103,5 @@ bash code/RSmol/run_samsone_cot3_l11_25x4_lora_3090.sh \
 `tests/validate_samsone_cot3_l11_25x4_lora.py` 运行真实小型原生30层 Llama、官方完整 tokenizer、真实 WAV 前端、四出口损失/梯度与独立递推对照，以及两进程 CPU Gloo 生产训练/轮内和轮边界恢复。音频 encoder/features、合成数据与 shell vc/conda 是明确测试夹具；本地不持有生产权重或远程音频。已有本地 torchaudio ABI 适配只在测试进程生效，生产实现没有该适配。验收结果及历史保存在 `audit_reports/samsone_cot3_l11_25x4_lora_validation.json`，不将本地测试当作 CUDA/NCCL/3090 或收敛验证。
 
 初次交付15/15完整CPU验收保留在报告历史。本次增加旧AudioMCQ映射补查与未映射过滤后，**18/18完整CPU验收通过、0 skip**。新增验证旧表精确成功映射补回、歧义/失败记录丢弃、旧表变更拒绝/缺失继续过滤、跨来源丢弃清单/摘要/缓存完整性、保留行原序与连续索引。129条合成输入过滤为127条，CPU准入总更新次数从4改为2；另有11条过滤成9条后执行两个真实Gloo进程两轮训练/轮内及轮边界恢复，最终模型/AdamW/RNG同连续训练一致，两轮记账18条。原576维9:3 GQA/eager/SDPA/四出口损失与梯度等检查保持。18份母本、16份Python3.10语法、2个Bash入口与README四块Bash、117项同步检查通过。生产远程过滤数量、原音频加载及CUDA/3090仍待执行。
+
+2026-12-05 将 λ 改为0.01后的18/18完整CPU复验通过、0skip，包含实际总loss、逐参数梯度 La+0.01Lc、旧λ合同checkpoint拒绝和Bash预览/提交参数；两真实Gloo进程在新权重下轮内/轮边界恢复后模型与AdamW逐值一致，RNG一致。原18项历史保留在验收报告中，远程GPU训练仍待提交。

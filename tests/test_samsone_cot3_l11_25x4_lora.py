@@ -241,7 +241,8 @@ class TrainingTests(unittest.TestCase):
         self.assertEqual(probe['joint_views'], 4)
         values, streams, outputs = wrapped.losses(batch, details=True)
         self.assertEqual(wrapped.audio_lm.text_model.model.model.last_final_norm_calls, 4)
-        torch.testing.assert_close(values['total'], values['La'] + .1 * (values['Lc1']+values['Lc2']+values['Lc3'])/3)
+        self.assertEqual(contract.RECIPE['process_supervision_weight'], .01)
+        torch.testing.assert_close(values['total'], values['La'] + .01 * (values['Lc1']+values['Lc2']+values['Lc3'])/3)
         # Independently compute each branch's whole-vocabulary shifted CE.
         from torch.nn import functional as F
         for label, hidden, (_, _, labels) in zip(('Lc1', 'Lc2', 'Lc3', 'La'), outputs, streams):
@@ -264,7 +265,7 @@ class TrainingTests(unittest.TestCase):
         gc = torch.autograd.grad(values['Lc'], [p for _, p in named], retain_graph=True, allow_unused=True)
         values['total'].backward()
         for (name, p), a, cgrad in zip(named, ga, gc):
-            expected = (a if a is not None else torch.zeros_like(p)) + .1*(cgrad if cgrad is not None else torch.zeros_like(p))
+            expected = (a if a is not None else torch.zeros_like(p)) + .01*(cgrad if cgrad is not None else torch.zeros_like(p))
             torch.testing.assert_close(p.grad, expected, rtol=3e-4, atol=2e-6, msg=name)
             if '.step_loras.' in name: self.assertIsNone(a, name)
             if '.loop_loras.3.' in name: self.assertIsNone(cgrad, name)
@@ -406,10 +407,13 @@ class TrainingTests(unittest.TestCase):
         path=self.folder/'model.ckpt'
         checkpoint.save(path,saved)
         self.assertEqual(checkpoint.validate(torch.load(path,weights_only=True),wrapped,optimizer,contract_value),1)
-        for kind in ('schema','route','inventory','nan','frozen','moment','bank'):
+        for kind in ('schema','route','lambda','inventory','nan','frozen','moment','bank'):
             bad=copy.deepcopy(saved)
             if kind=='schema': bad['schema_version']=3
             if kind=='route': bad['route']='old'
+            if kind=='lambda':
+                bad['contract']['recipe']['process_supervision_weight']=.1
+                bad['contract_sha256']=contract.digest(bad['contract'])
             if kind=='inventory': bad['optimizer_inventory'][0][0]['name']='wrong'
             if kind=='nan': next(iter(bad['state_dict'].values())).flatten()[0]=float('nan')
             if kind=='frozen': bad['state_dict']['audio_lm.sep_token'].add_(1)
@@ -522,7 +526,7 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(len(metrics),4)
             for row in metrics:
                 v=row['losses']
-                self.assertAlmostEqual(v['total'],v['La']+.1*v['Lc'],places=5)
+                self.assertAlmostEqual(v['total'],v['La']+.01*v['Lc'],places=5)
                 self.assertEqual(row['lr_used_by_group'],contract.lrs_at(row['step']-1,g))
 
     def test_real_bash_preview_and_single_submission_cpu_fail_zero_submit(self):
@@ -530,7 +534,8 @@ class TrainingTests(unittest.TestCase):
         wrapper=ROOT/'code/RSmol/run_samsone_cot3_l11_25x4_lora_3090.sh'
         preview=subprocess.run([bash,str(wrapper),'--check-args'],capture_output=True,text=True)
         self.assertEqual(preview.returncode,0,preview.stderr)
-        for value in ('gpus=8','micro1 GA16','epochs2 GBS128','no_step_EOS','LoRA8_alpha16','audio_reference_dir='):
+        for value in ('gpus=8','micro1 GA16','epochs2 GBS128','no_step_EOS','LoRA8_alpha16','audio_reference_dir=',
+                      'La+0.01meanLc','lambda0p01_v1'):
             self.assertIn(value,preview.stdout)
         conda=self.folder/'conda with spaces/etc/profile.d/conda.sh';conda.parent.mkdir(parents=True)
         conda.write_text('conda() { test "$1" = activate && test "$2" = mellow_c8204d8; }\n',newline='\n')

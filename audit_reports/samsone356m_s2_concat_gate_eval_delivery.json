@@ -1,0 +1,50 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 59,
+    "skipped": 0,
+    "seconds": 148.35230899999442,
+    "patterns": [
+      "test_samsone_stage1.py",
+      "test_samsone_eval.py",
+      "test_samsone356m_eval.py",
+      "test_samsone356m_s2_concat_gate_eval.py"
+    ],
+    "failures": []
+  },
+  "validation_report_sha256": "4b8ad6b02968cbf67ef86f66bca311664248270bab30dee719fb1e7a786ccc42",
+  "syntax_python310_files": 11,
+  "bash_files": 2,
+  "readme_bash_blocks": 3,
+  "bash_status": "PASS",
+  "parent_sources_preserved": 111,
+  "sync_files": 327,
+  "rm_at_task_start": {
+    "bytes": 942525,
+    "sha256": "2acb56334201e0dbce96d2237cff7ad90ae58a1097ae2ac900487a412b42587d"
+  },
+  "rm_at_prepend": {
+    "bytes": 944747,
+    "sha256": "c4e180f75fbc2afe0e973df8f39433786d2e9ce228bfc5b9e332d628bb391127",
+    "initial_tail_preserved": true
+  },
+  "rm_previous_bytes_preserved": true,
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "NOT_SUBMITTED",
+  "code_files": {
+    "code/RSmol/samsone356m_s2_concat_gate_eval/__init__.py": "9a24e720c01201c871f07f818c00707a8c7c402f94c1260924a3d54c99b8ae6c",
+    "code/RSmol/samsone356m_s2_concat_gate_eval/arguments.py": "d18b0e915e1229ae46f4211ba5be16de63df2eba7127049016cf12c981ce2112",
+    "code/RSmol/samsone356m_s2_concat_gate_eval/benchmark.py": "7055f8c65cc99450fc325a84587e3284ab5ba11043f92007c31814c1a87b9a60",
+    "code/RSmol/samsone356m_s2_concat_gate_eval/comparison.py": "0df37ddc7470b4f853851971eb24871a0c59a58a4d289eb6968896c1424bc953",
+    "code/RSmol/samsone356m_s2_concat_gate_eval/preflight.py": "a3be788c7d1a2fcc026a1c22dd933a05c47beeb23268e597cf95b85f3c81a258",
+    "code/RSmol/samsone356m_s2_concat_gate_eval/recurrent.py": "9286fe21b9336aec6b6b4a935241591eaaffd5fd75f6a4cc47ac244231b952cf",
+    "code/RSmol/samsone356m_s2_concat_gate_eval/registry.py": "0b615d32809362c027327bf5cac9494d3c20e65633f2f1adcade41bd69c030a5",
+    "code/RSmol/samsone356m_s2_concat_gate_eval/runtime.py": "1520ef2d3802806e93cd5fa40f2317f21a524cd648f60702e3250e0db784e96f",
+    "code/RSmol/samsone356m_s2_concat_gate_eval/submit.py": "a53c6f3e4864eeddfbf4694c3451ddf7806df069b6a09e7f47dd6747a2509b44",
+    "tests/test_samsone356m_s2_concat_gate_eval.py": "1bbaa25d11f5dc43d613fafc5e4bd96d37b098b3d5fd6e27c85068c2867ae361",
+    "tests/validate_samsone356m_s2_concat_gate_eval.py": "5cfdbf3a630029afb6e9408109d4c64d9559e51a03c1e1c49eea4669de68516c"
+  },
+  "unrelated_changes": "Concurrent CoT lambda0p01 code and RM entry preserved; no add/reset/commit/push commands executed by this task."
+}

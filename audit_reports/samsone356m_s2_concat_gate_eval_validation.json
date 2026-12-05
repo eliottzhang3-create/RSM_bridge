@@ -1,0 +1,53 @@
+{
+  "validation_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 16,
+      "skipped": 0,
+      "seconds": 58.86087000000407,
+      "patterns": [
+        "test_samsone356m_s2_concat_gate_eval.py"
+      ],
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 59,
+      "skipped": 0,
+      "seconds": 148.35230899999442,
+      "patterns": [
+        "test_samsone_stage1.py",
+        "test_samsone_eval.py",
+        "test_samsone356m_eval.py",
+        "test_samsone356m_s2_concat_gate_eval.py"
+      ],
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 59,
+    "skipped": 0,
+    "seconds": 148.35230899999442,
+    "patterns": [
+      "test_samsone_stage1.py",
+      "test_samsone_eval.py",
+      "test_samsone356m_eval.py",
+      "test_samsone356m_s2_concat_gate_eval.py"
+    ],
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "test_only_audio_extension_adapter": true,
+  "fixtures": "Real small native32 Llama/56 logical KV slots/shared nonconstant learned gate and original HF generation; real complete tokenizer plus tiny frontend/encoder. Production960 meta inventory and actual960 FP32 gate math. Actual schema2 payload serialization, two full1000 synthetic benchmark inputs and unchanged official scoring subprocesses. Initial model admission, data seals and vc are explicit fixtures.",
+  "syntax_python310_files": 11
+}

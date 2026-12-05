@@ -20,5 +20,18 @@
       "sha256": "b5380d7e1ca6347d9ab20e508fe26b3720038e8e842a256a8f3e8e2cf4c2b52f"
     },
     "original_rm_suffix": "PASS"
+  },
+  "lambda_update": {
+    "process_supervision_weight": 0.01,
+    "route": "samsone134m_audiomcq_cot3_l11_25x4_lora8_gate_fp32_2epochs_gbs128_lambda0p01_v1",
+    "tested_code_identity": "034735254ad8c4003083c986b88711bbd054caed0578f2a43598ab3d419e3330",
+    "complete_cpu_tests": 18,
+    "skipped": 0,
+    "rm_before": {
+      "bytes": 942525,
+      "sha256": "2acb56334201e0dbce96d2237cff7ad90ae58a1097ae2ac900487a412b42587d"
+    },
+    "original_rm_suffix": "PASS",
+    "delivery_checks": "PASS"
   }
 }

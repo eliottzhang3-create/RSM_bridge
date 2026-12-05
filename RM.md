@@ -1,3 +1,29 @@
+## 2026-12-05：交付Samsone356M S2 concat gate最终checkpoint两项可比eval
+
+按用户批准计划隔离新增code/RSmol/samsone356m_s2_concat_gate_eval/及run_samsone356m_s2_concat_gate_eval_3090.sh。固定samsone356m_s2_l14_25x3_concat_gate_frozen_embed_fp32_3epochs_gbs64_v1/formal_20261204_162009193873395/formal/checkpoints/model--step-12789.ckpt，不查找latest。用户原路径.ckptt按讨论暂作笔误，默认.ckpt；如实际确为.ckptt可显式--checkpoint完整路径，无自动改名或回退。本地Windows代码→GitHub→远程Linux权重/数据/执行流程保持；未运行git add/reset/commit/push或提交生产GPU。
+
+schema2，原封存S2 StrongAC直接答案＋AVQA/272824条/GBS64/3epochs/4263步每轮/完成[3,0]；完整原356M初始化转FP32后安装原训练concat gate模块，再严格恢复全部训练值，最后启用cache。L1～13→[L14～25＋共享gate]×3→L26～32，共32物理/56逻辑block。gate为共享Linear1920→960/1,844,160参数，三遍包括第一遍均融合当前完整core输入previous与candidate，gate在逻辑block25/37/49之后，作用所有当前序列位置；末尾norm一次。原projector/全部decoder/norm/gate均恢复，冻结Whisper/pooler/SEP/embedding及绑定head核验。无Frozen Adapter的Whisper记忆/LoRA/额外音频回注。
+
+严格检查固定route/schema/完整recipe/geometry/step/cursor/FP32、保存合同自身checksum、原初始化SHA、全部state键/shape/dtype/finite、冻结参数逐值与冻结checksum、绑定embedding/head别名及恢复后逐值；训练源码SHA仅记历史溯源，不恢复optimizer/scheduler/RNG、不扫描训练集。56独立逻辑KV槽适配三次共享core，参数对象和物理layer_idx不变。首题prefill＋两增量对原训练no-cache完整重算，FP32 atol/rtol1e-4及top1一致；浅copy参考共享不可变权重避免额外复制完整GPU模型。正式原公开Samsone356M/HF生成，有无观察的完整IDs/原文/prefix/文本tokens一致；每步56层/三次gate位置/一次norm/等长cache/有限FP32 logits检查，用后清理hooks。
+
+评测protocol与此前samsone356m_eval逐字段相同：FP32/批1/eval/inference_mode/无AMP和TF32/seed1234，SoundFile各声道16k→mono/首30s或补480000/原Whisper/50audio及两SEP，原题选项顺序/原生归一化/精确answer cue，题后无EOT/固定256补齐。原生greedy/单beam/cache/最多100新token/EOS0/decode-strip，原文直接原官方scorer，不用字母likelihood或答案改写。MMAU1000 Parquet物理序/官方ID及ID.wav优先否则原bytes，MMAR1000原metadata及空选项编号；空答仍计完整1000分母，坏题停止后补缺。
+
+原成功native评测参考核对metadata/scorer/全题序/prompt/音频内容；默认仍134M FP32结果，可reference-root显式选已成功原356M结果，不跳过缺失/失败参考。新包和独立namespace避免影响此前full/Frozen Adapter四项源码身份/输出/续跑。每项pdgpu-3090/1GPU/8CPU/32G/1node、原镜像/mellow_c8204d8/TF4.54.1；all一次CPU准入后提交两个任务，可分别mmau、mmar。默认outputs/RSmol/samsone356m_s2_concat_gate_eval_fp32_step12789_v1/l14_25x3_concat_gate/formal_20261204_162009193873395/step-12789/{mmau,mmar}。原输出锁/checksum/逐题fsync/partial尾备份/身份拒绝/补缺保持，完整后准入模型和输入但不再生成，仅重新官方评分。以evaluation_report PASS及完成1000/原官方1000分母PASS为准，SUBMITTED仅入队。
+
+本地最终完整59/59 CPU验证通过0skip、约148秒，原43项＋新增16项；audit_reports/samsone356m_s2_concat_gate_eval_validation.json保留初轮16项及最终回归。真实小native32/56逻辑槽/nonconstant已学习gate、eager/SDPA三长度六步和多token增量hidden/logits对原训练重算、首轮与三轮gate输入及边界、原公开生成/原完整tokenizer/真实FP32 head/EOS100/异常hook清理、生产960维meta/15:5GQA库存和实际960维gate运算、实际schema2序列化/严格拒绝、两项各1000合成题原官方scorer/25%夹具及250空答分母/13＋987续跑/参考拒绝、实际Bash参数链和无Torch无资产预览通过。音频features/encoder、初始生产模型准入、封存数据检查和vc为明确夹具；本地Python3.13/Torch2.15CPU/TF4.54.1，测试专用torchaudio ABI适配不进入生产。远程checkpoint/CUDA/3090峰值显存吞吐/真实分数尚未运行。
+
+11份Python3.10语法、两个Bash脚本及README三块Bash语法、111份原来源摘要保持、327项sync路径存在未忽略和空白/diff检查通过。沙箱拒读已有torchaudio/Bash信号管道后获准沙箱外离线检查，无联网安装。交付说明/sync_files及audit_reports/samsone356m_s2_concat_gate_eval_delivery.json给完整恢复范围和验证。用户本地审阅后commit/push，远程RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone356m_s2_concat_gate_eval_3090.sh mmau及mmar；也可all一次提交两项。RM仅前插并保留写入前全部字节，包含其他任务刚新增的λ=0.01记录；原任务开始时942525字节仍逐字节为尾部，完整摘要见交付报告。
+
+## 2026-12-05：Samsone四循环过程监督权重改为λ=0.01
+
+按用户要求修改现有隔离训练samsone_cot3_l11_25x4_lora：总loss从La+0.1Lc改为La+0.01Lc，Lc仍为三次步骤loss平均。contract.PROCESS_SUPERVISION_WEIGHT=0.01为生产单一数值来源，model使用该值，RECIPE新增数值process_supervision_weight且loss描述同步。原四循环/LoRA8alpha16/辅助tail仅Lc/最终禁用tailLoRA、其他trainable总loss、无步骤EOS、学习率分组、8×3090/FP32/micro1×GA16/GBS128/2epochs及旧映射补查后未mapping过滤不变。
+
+新route/defaultoutput/indexcache为samsone134m_audiomcq_cot3_l11_25x4_lora8_gate_fp32_2epochs_gbs128_lambda0p01_v1；入口文件名不变，--check-args显示La+0.01meanLc，新时间戳log。首次从原发布checkpoint重新训练，不传旧λ=0.1的resume；旧route/recipe/code不满足完整恢复合同，既有旧checkpoint/日志目录保留，不自动停止旧运行作业。新λ同合同checkpoint仍支持完整续训。CPU索引代码身份改变会自动新缓存，无需删旧目录。
+
+本地18/18完整离线CPU复验通过0skip，audit_reports/samsone_cot3_l11_25x4_lora_validation.json保留所有历史；实际loss与逐参数梯度独立断言用0.01，步骤LoRA仅Lc/第四轮LoRA仅La保持；数值权重旧0.1的checkpoint即便重算自身checksum也拒绝。两真实CPU Gloo进程以过滤后的9条合成数据执行2epochs/尾空rank/轮内与轮边界恢复，最终模型/AdamW逐值一致及RNG一致、两轮18条。旧映射补查/丢弃清单hash、native30层/官方tokenizer、576维GQA/eager/SDPA、真实Bash8卡资源/一次vc/预检失败零提交等通过。未加载生产权重/CUDA/NCCL或远程3090训练，不安装联网。
+
+交付核对原18母本文件保持，16份Python3.10语法、两个Bash入口/README四块Bash、117同步路径及diff/空白通过。README给λ/新namespace/首次不resume说明。用户本地按sync_files.txt审阅git add/commit/push后，远程RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone_cot3_l11_25x4_lora_3090.sh。未自动stage/commit/push、提交GPU或停止旧任务。以下原RM字节前插保留，交付报告附本次原始bytes/SHA。
+
 ## 2026-12-04：CoT四循环训练复用旧AudioMCQ映射，未匹配行直接过滤
 
 用户回传CPU索引对AudioCaps/audiocaps_audios/9T1QT2OQ0iM_560.wav报无精确封存映射，明确允许未mapping行直接丢弃，补充先尝试旧AudioMCQ映射。该异常只说明参考映射未覆盖，不能认定磁盘音频不存在。仅修改隔离samsone_cot3_l11_25x4_lora数据准入/汇总；模型/LoRA/loss/LR/8×3090/GBS128/2epochs保持，未自动stage/commit/push或远程提交。

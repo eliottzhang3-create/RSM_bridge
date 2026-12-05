@@ -4,7 +4,7 @@ from __future__ import annotations
 import torch
 from torch import nn
 from torch.nn import functional as F
-from .contract import MAX_TOKENS
+from .contract import MAX_TOKENS, PROCESS_SUPERVISION_WEIGHT
 from .recurrent import RecurrentDecoder, install
 
 EMBEDDING_ALIASES = {'audio_lm.text_model.' + name for name in
@@ -97,7 +97,7 @@ class TrainingModel(nn.Module):
             logits = native.text_model.model.lm_head(hidden[:, :-1][selected])
             losses.append(F.cross_entropy(logits, target[selected]))
         lc = torch.stack(losses[:3]).mean()
-        total = losses[3] + .1 * lc
+        total = losses[3] + PROCESS_SUPERVISION_WEIGHT * lc
         if total.dtype != torch.float32 or not bool(torch.isfinite(total)):
             raise ValueError('nonfinite/non-FP32 joint loss')
         values = dict(La=losses[3], Lc1=losses[0], Lc2=losses[1], Lc3=losses[2], Lc=lc, total=total)

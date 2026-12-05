@@ -10,7 +10,7 @@ FORMAT = 'samsone_audiomcq_cot3_train_v1'
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = Path(__file__).resolve().parent
 BASE = "/hpc_stor03/sjtu_home/jinwei.zhang"
-ROUTE = "samsone134m_audiomcq_cot3_l11_25x4_lora8_gate_fp32_2epochs_gbs128_v1"
+ROUTE = "samsone134m_audiomcq_cot3_l11_25x4_lora8_gate_fp32_2epochs_gbs128_lambda0p01_v1"
 DEFAULT_DATA = BASE + "/outputs/RSmol/audiomcq_cot3_full_4x4090_v1/run_001"
 DEFAULT_AUDIO_REFERENCE = BASE + "/data/Mizar/ac_full_avqa_merged_v1"
 DEFAULT_CHECKPOINT = BASE + "/models/Samsone/samsone_134m_model_bf16.ckpt"
@@ -24,6 +24,7 @@ LR_GROUPS = {"loop": {"max_lr": 4e-5, "min_lr": 2e-6},
              "other": {"max_lr": MAX_LR, "min_lr": MIN_LR}}
 SCHEDULE = tuple(range(10)) + tuple(range(10, 25)) * 4 + tuple(range(25, 30))
 MAX_TOKENS = 500
+PROCESS_SUPERVISION_WEIGHT = 0.01
 MAPPING_POLICY = 'sealed provenance then verified historical TSV exact success; drop unresolved rows with audit; no path guessing'
 RECIPE = {
     "route": ROUTE, "training_data_format": FORMAT, "epochs": EPOCHS, "seed": SEED,
@@ -51,7 +52,8 @@ RECIPE = {
     "lr": "first update=min; warmup last=max; cosine last actual update=min",
     "sequence": "native AudioLM: empty pretext, SEP/audio50/SEP, normalized question+ordered options+' answer: '; four separate targets: saved step1/2/3 IDs without EOS, complete normalized answer+EOS",
     "max_sequence_tokens": MAX_TOKENS, "truncation": "forbidden",
-    "loss": "La + 0.1 * mean(Lc1,Lc2,Lc3); each branch shifted CE/token mean; one joint forward/backward per source sample; all base params get total; tail LoRA only in Lc",
+    "process_supervision_weight": PROCESS_SUPERVISION_WEIGHT,
+    "loss": f"La + {PROCESS_SUPERVISION_WEIGHT} * mean(Lc1,Lc2,Lc3); each branch shifted CE/token mean; one joint forward/backward per source sample; all base params get total; tail LoRA only in Lc",
     "step_eos": False, "answer_eos": True, "step_body_max_tokens": 60,
     "joint_views": "three independent teacher-forced step streams plus answer; same audio/question/ordered options; no gold CoT in answer input",
     "audio": "SoundFile FP32 -> each-channel16k -> native mono/first30/right-pad480000 -> Whisper features",
