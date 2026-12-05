@@ -346,5 +346,83 @@ class Submission(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest(),sha,name)
 
 
+class IdentityRoundtrip(unittest.TestCase):
+    def real_configs(self, model):
+        from transformers import LlamaConfig, WhisperConfig, WhisperFeatureExtractor
+        return dict(model, text_config=LlamaConfig(hidden_size=960,num_hidden_layers=32,
+                    intermediate_size=2560,num_attention_heads=15,num_key_value_heads=5).to_dict(),
+                    whisper_config=WhisperConfig().to_dict(),
+                    feature_extractor_config=WhisperFeatureExtractor().to_dict())
+
+    def test_real_configs_reproduce_old_failure_fixed_identity_survives_write_read_and_claim(self):
+        with tempfile.TemporaryDirectory() as temp:
+            a,argv,prepared,_,model=fixture(Path(temp),'4');model=self.real_configs(model)
+            raw=dict(text_config=model['text_config'],whisper_config=model['whisper_config'])
+            written=json.loads(json.dumps(raw))
+            self.assertNotEqual(raw,written)
+            self.assertIn(0,raw['text_config']['id2label'])
+            self.assertIn('0',written['text_config']['id2label'])
+            original=copy.deepcopy(model)
+            identity=admission.identity(a,model,prepared)
+            common.write_json(Path(temp)/'identity.json',identity)
+            restored=results.read(Path(temp)/'identity.json')
+            admission.verify_identity(restored,admission.identity(a,model,prepared))
+            self.assertEqual(identity,restored)
+            self.assertEqual(model,original)
+            self.assertIn('0',identity['text_config']['id2label'])
+            self.assertEqual(common.sha(identity),common.sha(restored))
+            with storage.output_lock(a.output_dir):storage.claim_output(a.output_dir,identity)
+            with storage.output_lock(a.output_dir):storage.claim_output(a.output_dir,admission.identity(a,model,prepared))
+            # Even a label value difference remains an admission failure.
+            changed=copy.deepcopy(model);changed['text_config']['id2label'][0]='CHANGED'
+            with self.assertRaises(admission.IdentityMismatch) as caught:
+                admission.verify_identity(restored,admission.identity(a,changed,prepared))
+            self.assertEqual(caught.exception.differences[0]['path'],'/text_config/id2label/0')
+
+    def test_all_bound_fields_still_strict_and_leaf_diagnostics_include_types_missing_and_null(self):
+        with tempfile.TemporaryDirectory() as temp:
+            a,argv,prepared,identity,model=fixture(Path(temp),'8')
+            for field in ('checkpoint_sha256','initial_checkpoint_sha256','layer_bank','source_sha256',
+                          'metadata_sha256','scorer_sha256','input_catalog_sha256','tokenizer','text_config',
+                          'whisper_config','feature_extractor_config','versions','torch_cuda_build','conditions','protocol'):
+                changed=copy.deepcopy(identity);changed[field]={'different':True}
+                with self.assertRaises(admission.IdentityMismatch) as caught:admission.verify_identity(identity,changed)
+                self.assertTrue(all(d['path'].startswith('/'+field) for d in caught.exception.differences),field)
+            values=admission.identity_differences({'list':[1],'null':None,'a/b':{'~':True}},
+                                                 {'list':[1,2],'extra':None,'a/b':{'~':1}})
+            self.assertEqual({d['path'] for d in values},{'/list','/null','/extra','/a~1b/~0'})
+            self.assertEqual(next(d for d in values if d['path']=='/null')['actual_present'],False)
+            self.assertEqual(next(d for d in values if d['path']=='/a~1b/~0')['actual_type'],'int')
+
+    def test_real_worker_main_four_processes_crosses_json_gate_and_saves_precise_mismatch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp);a,argv,prepared,_,model=fixture(folder,'all');model=self.real_configs(model)
+            # Real CPU admission identity is serialized by the same ownership path as evaluate.
+            with patch.object(admission,'prepare',return_value=prepared),patch.object(runtime,'construct',return_value=(object(),model,object())):
+                ready,_=admission.check(a)
+            with storage.output_lock(a.output_dir):storage.claim_output(a.output_dir,ready['binding'])
+            payload=folder/'startup_fixture.json'
+            common.write_json(payload,dict(argv=argv,model=model,prepared=prepared))
+            script=ROOT/'tests/samsone356m_layer_reversion_fixture.py'
+            children=[subprocess.Popen([sys.executable,'-I','-B',str(script),'startup',str(payload),str(rank),'same'],
+                                       stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) for rank in range(4)]
+            for rank,child in enumerate(children):
+                stdout,stderr=child.communicate(timeout=120)
+                self.assertEqual(child.returncode,0,stdout+stderr)
+                report=results.read(a.output_dir/'ranks'/f'rank{rank:02d}'/'worker_report.json')
+                self.assertEqual(report['status'],'PASS',report)
+                self.assertTrue((a.output_dir/'ranks'/f'rank{rank:02d}'/'conditions_entered.json').is_file())
+            # Different checkpoint fails before entering inference and saves actual identity+leaf values.
+            marker=a.output_dir/'ranks/rank00/conditions_entered.json';marker.unlink()
+            changed=subprocess.run([sys.executable,'-I','-B',str(script),'startup',str(payload),'0','changed'],
+                                   capture_output=True,text=True,timeout=120)
+            self.assertEqual(changed.returncode,1,changed.stdout+changed.stderr)
+            report=results.read(a.output_dir/'ranks/rank00/worker_report.json')
+            self.assertEqual(report['identity_mismatches'],[dict(path='/checkpoint_sha256',
+                expected=model['checkpoint_sha256'],actual='explicit_wrong_checkpoint')])
+            self.assertFalse(marker.exists())
+            self.assertEqual(results.read(Path(report['identity_actual']))['checkpoint_sha256'],'explicit_wrong_checkpoint')
+
+
 if __name__ == '__main__':
     unittest.main()

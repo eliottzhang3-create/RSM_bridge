@@ -1,15 +1,33 @@
 {
   "status": "PASS_LOCAL_CPU",
-  "tests": 14,
+  "tests": 17,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "elapsed_seconds": 158.2425235999981,
+  "elapsed_seconds": 148.30882349998865,
   "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
   "torch": "2.15.0+cpu",
   "transformers": "4.54.1",
   "soundfile": "0.14.0",
   "python310_syntax": 15,
   "limitations": "Tiny real native32 numerics; synthetic MMAR/model/GPU/production admission and vc fixtures. No production checkpoints, CUDA or real accuracy.",
-  "test_only_audio_abi_adapter": true
+  "test_only_audio_abi_adapter": true,
+  "identity_regression": "Real Llama/Whisper config integer id2label keys; JSON write/read/claim; four fresh worker.main processes with explicit GPU/model stubs; true mismatch diagnostics",
+  "history": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 158.2425235999981,
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "torch": "2.15.0+cpu",
+      "transformers": "4.54.1",
+      "soundfile": "0.14.0",
+      "python310_syntax": 15,
+      "limitations": "Tiny real native32 numerics; synthetic MMAR/model/GPU/production admission and vc fixtures. No production checkpoints, CUDA or real accuracy.",
+      "test_only_audio_abi_adapter": true
+    }
+  ]
 }

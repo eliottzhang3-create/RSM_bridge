@@ -34,6 +34,45 @@ def generation(prompt, condition='baseline'):
                 prefix={'shape':[1,60,16], 'sha256':'explicit_fixture_prefix'}, stop_reason='eos_token')
 
 
+def startup_main():
+    """Exercise real worker.main and disk identity gate, with explicit GPU/model stubs."""
+    import builtins
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root/'code/RSmol'))
+    from samsone_stage1 import common
+    from samsone356m_layer_reversion import arguments, admission, runtime, worker, config
+    path, rank, changed = Path(sys.argv[2]), int(sys.argv[3]), sys.argv[4] == 'changed'
+    fixture = json.loads(path.read_text(encoding='utf-8'))
+    a = arguments.parse(fixture['argv'])
+    model = fixture['model']
+    # Re-create the actual in-memory HF config representation after transport.
+    for name in ('text_config', 'whisper_config'):
+        model[name]['id2label'] = {int(k): v for k,v in model[name]['id2label'].items()}
+    if changed:
+        model['checkpoint_sha256'] = 'explicit_wrong_checkpoint'
+    marker = a.output_dir/'ranks'/f'rank{rank:02d}'/'conditions_entered.json'
+    def conditions(*args):
+        common.write_json(marker, dict(explicit_fixture=True))
+        return [dict(condition=c['id'],status='PASS') for c in config.conditions(a.target)[rank::4]]
+    fake_torch = types.SimpleNamespace(cuda=types.SimpleNamespace(
+        device_count=lambda:1, get_device_properties=lambda i:types.SimpleNamespace(uuid=f'FIXTURE_GPU_{rank}')))
+    original = builtins.__import__
+    def importing(name, *args, **kw):
+        return fake_torch if name == 'torch' else original(name, *args, **kw)
+    import os
+    def construct(_a, device):
+        if os.environ['CUDA_VISIBLE_DEVICES'] != str(rank) or device != 'cuda:0':
+            raise AssertionError('binding order/device differs')
+        return object(),model,object()
+    with patch.dict(os.environ,dict(RANK=str(rank),LOCAL_RANK=str(rank),WORLD_SIZE='4',
+                                   LOCAL_WORLD_SIZE='4',CUDA_VISIBLE_DEVICES='0,1,2,3')), \
+         patch.object(admission,'prepare',return_value=fixture['prepared']), \
+         patch.object(runtime,'construct',side_effect=construct), \
+         patch.object(worker,'run_conditions',side_effect=conditions), \
+         patch('builtins.__import__',side_effect=importing):
+        return worker.main(fixture['argv'])
+
+
 def main():
     from validate_samsone356m_layer_reversion import bootstrap
     bootstrap()
@@ -66,4 +105,6 @@ def main():
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == 'startup':
+        raise SystemExit(startup_main())
     main()

@@ -49,10 +49,14 @@ def main():
                   elapsed_seconds=time.monotonic()-started, python=sys.version, torch=torch.__version__,
                   transformers=transformers.__version__, soundfile=soundfile.__version__, python310_syntax=len(paths),
                   limitations='Tiny real native32 numerics; synthetic MMAR/model/GPU/production admission and vc fixtures. No production checkpoints, CUDA or real accuracy.',
-                  test_only_audio_abi_adapter=True)
+                  test_only_audio_abi_adapter=True,
+                  identity_regression='Real Llama/Whisper config integer id2label keys; JSON write/read/claim; four fresh worker.main processes with explicit GPU/model stubs; true mismatch diagnostics')
     destination = ROOT/'audit_reports/samsone356m_layer_reversion_validation.json'
     destination.parent.mkdir(exist_ok=True)
-    destination.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    if destination.exists():
+        previous = json.loads(destination.read_text(encoding='utf-8'))
+        report['history'] = previous.pop('history', [])+[previous]
+    destination.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8', newline='\n')
     print(json.dumps(report, ensure_ascii=False))
     return 0 if report['status']=='PASS_LOCAL_CPU' else 1
 

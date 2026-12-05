@@ -1,3 +1,13 @@
+## 2026-12-05：修复Samsone356M层回退实验worker身份JSON误判，输出改v2
+
+用户回传all四rank均在worker加载/准入后、条件生成前报worker input/model/environment/source identity differs from coordinator。旧日志未保存字段差异；本地真实LlamaConfig/WhisperConfig立即复现必现缺陷：to_dict().id2label在内存为整数键0/1，run_config.json落盘读回为字符串键"0"/"1"，旧worker直接Python dict比较必定失败，即使全部权重/数据/环境相同。此前14项CPU测试以简化配置与绕过worker.main的条件调度夹具未覆盖这条边界，不能据其认定远程启动已通过。
+
+admission.identity现在对包含全部字段的binding统一做JSON round-trip，记录identity_format=json_roundtrip_v1，CPU准入返回与GPUworker及保存run_config使用同一表示；不忽略id2label、不去除配置/权重SHA/音频catalog/源码/环境版本校验。新增严格JSON-pointer逐字段比较，保留类型、缺失与null差别；真实不一致仍在推理前拒绝，rank报告保存identity_mismatches的路径/expected/actual，并写identity_actual.json，报错包含字段路径。worker启动回归实际执行生产worker.main，四全新CPU子进程从真实HF配置、CPU准入写入ownership配置再经worker读回，GPU/模型加载/条件计算为明确夹具；同配置跨gate到达条件函数，错checkpoint保持拒绝且不进入推理，结构化诊断落盘。更改配置label值、两checkpoint/层bank/metadata/scorer/catalog/tokenizer/config/版本/源码/协议/窗口等继续拒绝。
+
+默认namespace改samsone356m_full_s2_layer_reversion_mmar_fp32_step12789_v2，保留远程v1失败记录及目录，不删除、不强行续写旧source身份。修复后同一入口all（或4/8）自动新v2，用户原更正的full正式checkpoint与donor、54窗口/共享基线、原MMAR1000/原官方评分、FP32及四3090资源全部保持。README说明原因、新目录、诊断及旧测试限制；同步清单路径无需增加。用户本地审阅git add --pathspec-from-file=code/RSmol/samsone356m_layer_reversion/sync_files.txt后commit/push，远程RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone356m_layer_reversion_4gpu_3090.sh all，不传旧output-root/output-dir。
+
+完整17/17离线CPU回归通过0skip，约148.3秒；旧55×1000四CPU进程/官方scorer/两图/续跑、真实小native32数值等继续通过，新增真实HF配置序列化与4个worker.main启动gate、真实变化拒绝三项。audit_reports/samsone356m_layer_reversion_validation.json保留旧14项历史，delivery更新摘要/修复范围/生产状态与旧交付历史；15份Python3.10语法、279份原来源LF摘要、330同步路径及diff检查通过，两Bash入口与此前验证源码相同。本地测试依赖沙箱拒读后获准离线复验，无安装联网。远程v1已由用户运行且失败；本修复v2实际CUDA/生产权重启动与准确率尚未验证，不声明远程已成功。未自动stage/commit/push或提交远程作业。RM本次只前插并保留写入前全部字节。
+
 ## 2026-12-05：Samsone356M 单程 full S2 MMAR 4/8层参数回退滑窗实验
 
 按用户确认的全部32物理层及更正后的单程full checkpoint，实现独立code/RSmol/samsone356m_layer_reversion/与run_samsone356m_layer_reversion_4gpu_3090.sh。本地Windows只改代码，经GitHub同步远程Linux权重/数据/执行。微调权重固定samsone356m_s2_full_projector_lm_frozen_embed_fp32_3epochs_gbs64_v1/formal_20261203_171653358432114/formal/checkpoints/model--step-12789.ckpt；donor固定models/Samsone/samsone_356m_model_bf16.ckpt。不用循环/concat gate。4层L1–4至L29–32共29窗口，8层L1–8至L25–32共25窗口，stride1。整block全部state含q/k/v/o、MLP与两个RMSNorm恢复发布值转FP32，保留微调projector/其他层/final norm/全部非block状态；原生L1→32与32KV槽。每条件前后及异常退出逐值核对并恢复完整微调基线，无累积回退。

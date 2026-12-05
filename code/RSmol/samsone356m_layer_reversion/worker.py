@@ -46,8 +46,14 @@ def main(argv=None):
         uuid = str(torch.cuda.get_device_properties(0).uuid)
         prepared = admission.prepare(a)
         instance, model, bank = runtime.construct(a, device='cuda:0')
-        if admission.identity(a, model, prepared) != expected:
-            raise ValueError('worker input/model/environment/source identity differs from coordinator')
+        actual = admission.identity(a, model, prepared)
+        try:
+            admission.verify_identity(expected, actual)
+        except admission.IdentityMismatch as exc:
+            report['identity_mismatches'] = exc.differences
+            report['identity_actual'] = str(folder/'identity_actual.json')
+            common.write_json(folder/'identity_actual.json', actual)
+            raise
         report['conditions'] = run_conditions(a, rank, instance, model, bank, prepared, expected)
         if arguments.source_identity() != expected['source_sha256']:
             raise ValueError('source changed during experiment')

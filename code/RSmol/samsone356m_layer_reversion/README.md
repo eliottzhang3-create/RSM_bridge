@@ -83,7 +83,7 @@ bash code/RSmol/run_samsone356m_layer_reversion_4gpu_3090.sh all --preflight-onl
 默认输出根：
 
 ```text
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_full_s2_layer_reversion_mmar_fp32_step12789_v1/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_full_s2_layer_reversion_mmar_fp32_step12789_v2/
 ```
 
 下面按 target 使用 `width4/`、`width8/` 或 `all/`。每套有 `run_config.json`、`admission.json`、`input_catalog.json`、原 scorer 副本、`torchrun.log`、四 rank 报告及 `experiment_report.json`。每条件 `conditions/baseline` 或 `conditions/w4_L01_04` 等包含 raw、progress、原文预测 JSON、官方文本评分及 `evaluation_report.json`。
@@ -98,6 +98,10 @@ bash code/RSmol/run_samsone356m_layer_reversion_4gpu_3090.sh all --preflight-onl
 `all` 会在同一 analysis 下生成两张图；分开运行时各自生成对应一张。只有全条件、官方完整 1000 分母、首题对照、恢复状态、来源与 rank 覆盖全部通过且图成功输出，最终才为 `PASS`。
 
 相同命令可以续跑：身份绑定两 checkpoint SHA、协议、全部窗口、源码、输入 catalog、官方 scorer、tokenizer/config 和环境库版本。逐题 fsync/raw 为准，只补缺行；不完整尾行备份后截尾；完整坏行、progress 冲突、来源变化和错目录身份直接拒绝，不覆盖旧实验。若修改计算源码，应指定全新 `--output-root`。完成后再执行仍做准入和重新官方评分，但不再生成已有 1000 行。
+
+2026-12-05 修复 v1 的 worker 身份误判：Transformers 的 `text_config.id2label` 和 `whisper_config.id2label` 在内存中是整数键，保存 JSON 后是字符串键，直接比较必定不等；这可以在纯 CPU 上复现。所有身份字段现在先经过与落盘一致的 JSON round-trip，`identity_format=json_roundtrip_v1`，再严格比较全部字段，不排除模型配置、权重或数据校验。真实变化仍拒绝，并在 rank 报告保存 `identity_mismatches` 的 JSON-pointer 路径/预期值/实际值及 `identity_actual.json`。
+
+本修复默认改用上面的 **v2** 输出根；同步修复后仍使用原 `4`/`8`/`all` 命令即可。v1 失败发生在条件生成之前，保留原 v1 日志和配置，不指定旧 `--output-root` 或旧 `--output-dir`，不需要删除旧目录。实验参数、权重、MMAR 原始评分及资源保持原方案。
 
 若服务器缺 Matplotlib，数字结果保留，状态为 `PASS_NUMERIC_PLOTS_UNAVAILABLE`，退出码 2；不自动安装。不需要重新推理，可在已有 Matplotlib 的环境对保存结果 CPU 重画：
 
@@ -116,5 +120,7 @@ python -B -m samsone356m_layer_reversion.analyze all --output-dir /实际保存�
 `tests/validate_samsone356m_layer_reversion.py` 验证真实小 native32 的完整 block 回退/异常恢复/Parameter 和 tie 保持、独立逐层加载参考、eager/SDPA 六次增量与多 token chunk、原公开生成/cache/观察 parity、实际 schema1 序列化严格恢复和拒绝。
 
 四个真实 CPU 子进程用显式模型/GPU 准入夹具跑全 55×1000 合成题，实际经过数据遍历/音频指纹、逐题存储、原官方 scorer、配对汇总、两图渲染与完整不再生成续跑。另测真实 fsync 的 13+987 中断续跑、partial 备份、错误身份/progress 拒绝、参考篡改、无模型依赖 CPU 分析和实际 Bash 参数/引用/资源链。测试夹具分数不代表真实 MMAR。
+
+身份修复回归使用真实 LlamaConfig/WhisperConfig/WhisperFeatureExtractor 配置，先复现旧整数键误判，再经过真实 JSON 写入/读取/输出 ownership 核验。四个全新进程实际调用生产 `worker.main` 并跨过身份 gate（GPU、模型加载与后续条件计算为明确夹具），确认到达条件函数；错误 checkpoint/配置值/输入及源码字段继续拒绝，诊断落盘后不进入推理。旧 14 项测试使用简化配置且没有跨过此启动 gate，未覆盖这个缺陷；新报告保留旧验证历史。
 
 最终验证环境、数量与限制见 `audit_reports/samsone356m_layer_reversion_validation.json` 和 `..._delivery.json`。本地不加载生产权重，未运行 CUDA、真实四卡3090、峰值显存/吞吐或生产 MMAR 分数；这些以远程作业报告为准。
