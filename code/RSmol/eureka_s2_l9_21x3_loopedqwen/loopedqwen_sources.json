@@ -1,0 +1,13 @@
+{
+  "upstream": "https://github.com/jasontitus/loopedqwen",
+  "local_reference": "C:\\Xlance\\assets\\LoopQwen\\loopedqwen\\loopedqwen-main",
+  "license": "MIT, Copyright (c) 2026 Jason Titus",
+  "sources_lf_sha256": {
+    "looped_qwen38.py": "7a0cb5a0e6d1d751a003555f74ef5df54156d783a0e09d36479039c1a964d77f",
+    "train_loop.py": "844cbf6937442d0bc6d9c63f55af18f94694607b0cb4d0e4cbf48197da7e74ff",
+    "vllm_looped_qwen38/vllm_looped_qwen38/layers.py": "d861cbb513da48c9017335965c8a3d82378c0a973d724c01442e0fa7a16044b7",
+    "tests/test_v2_coding_and_speculative.py": "ecdb719519f6327dc304cf623b4b0c8c20e010634771ed535e242857e03db100",
+    "LICENSE": "653d377231bdc53f35d0e8a5b38047a45e31c7a580f566576483bc3b0cf96070"
+  },
+  "adaptation": "PyTorch gated_workspace on frozen Eureka Qwen3 full-attention blocks; native full-audio nonthinking chat, fixed L9-21 T3, BF16 autocast/FP32 new parameters, two epochs GBS32; unified LR and final-only CE."
+}

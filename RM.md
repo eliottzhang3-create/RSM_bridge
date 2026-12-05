@@ -1,3 +1,25 @@
+## 2026-12-06：交付Eureka Instruct原生S2冻结底座LoopQwen L9～L21三遍训练，8×5090/2epochs/GBS32
+
+按用户最终确认的配方新增独立code/RSmol/eureka_s2_l9_21x3_loopedqwen/及run_eureka_s2_l9_21x3_loopedqwen_8gpu_5090.sh。本地Windows代码→GitHub→远程Linux模型/封存数据/执行。复制Samsone已验证的LoopQwen可训练公式、DDP、checkpoint、staging基础后隔离改造；parent_sources.json记录六份复制前LF摘要，保留Jason Titus MIT和本地LoopQwen来源摘要。既有Eureka推理/eval/tracing/angular、全部Samsone训练与共享vendor未修改。未自动stage/commit/push、安装依赖或提交远程任务。
+
+初始化固定当前models/Eureka的cslys1999/Eureka-Audio-Instruct；独立训练加载器绕过旧推理runtime的一可见GPU限制，CPU严格核对完整权重/配置/tokenizer/mel和active head别名，计算节点再次校验。原模型先移入目标设备，再记录Parameter身份和安装新增模块。Whisper、原MoE adaptor、embedding/绑定head、全部28层及原norm/QK norm完全冻结，原模块eval；新增可训练参数白名单、实际库存和优化器去重/原参数排除检查保持。
+
+完整原Qwen3 28层，L1～8为Prelude、L9～21含端点为13层共享Core、L22～28为7层Coda；8+13×3+7=54逻辑block。原生全序列音频/模板/题目/答案统一处理。前端/Prelude/第一遍Core no_grad/detach且core LoRA OFF；第二遍Entry(A,M1)+13×Mixer(当前,M1)→原block+core LoRA得到M2；第三遍读取M2同结构得到M3；原Coda+coda LoRA、final norm/head各一次。M2不detach，共享梯度自然求和。直接适配Transformers4.57.6的Qwen3 block/mask/RoPE接口，不引入Qwen3.8混合注意力四层边界限制；不变更原物理层参数，不使用Whisper中间层或模态分支。
+
+Entry/Mixer rank128，core/coda LoRA rank16/alpha32/dropout0，严格q/k/v/o/up/down六投影。保留max_passes8的七槽pass/rem表、t_max3，额外两遍上下文(0,1)/(1,0)；仅0/1槽有任务梯度，不宣称其他槽已训练。新增参数18340928=Entry851968+13Mixer7641088+core LoRA6389760+条件表17472+coda LoRA3440640，原可训练0。保留来源初始化/原始门控公式：state gate有tanh，其余门控无tanh；门控和offset0、LoRA B0、entry/mixer B std1e-3。T1控制绕过新增Entry/Mixer及全部LoRA，训练后仍可对照原单遍。训练禁用activation checkpoint和KV cache。
+
+固定8×pdgpu-5090、64CPU、256G、单节点原镜像docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1及Eureka环境/Transformers4.57.6。micro1×GA4×8=GBS32，2epochs/seed1234。底座BF16，BF16 autocast覆盖新增低秩投影，新增参数/梯度/AdamW moments FP32；norm/RMS/门控融合/CE FP32，残差回BF16，无GradScaler/TF32。统一maxLR1e-4/min5e-6、ceil5% warmup后cosine；矩阵WD.01，新增norm/gate/pass-rem表WD0，新增梯度clip norm1。只在最终遍监督完整S2答案+单EOS；输出head前选择受监督前驱位置，64位置分块CE，避免构造prompt全词表logits。micro token mean→实际GA mean→活跃rank mean，尾批无重复补齐/丢弃。
+
+数据仍为封存data/Mizar/s2_samsone_paths_filtered_v2原S2 StrongAC直接答案/AVQA，使用sample_key到原录音的验证映射及原始input/answer字符串，重新建立Eureka索引，不沿用Samsone小写/ASCII/BPE/30秒/audio50/500token设置。原生SoundFile FP32→mono/16k→pad1280→NumPy mel128→chunk3000完整录音；音频在user文本之前、原processor/chat template且enable_thinking=False。真实模板测试发现Omni对完成assistant历史与多模态user后的generation prefix渲染不同，已固定从原生推理prefix逐token续接答案/EOS151645；空think块及全部音频/user/前缀mask=-100。显式2D全有效mask，经原HF causal mask和位置编码处理，跨遍位置相同；每条loader新建NativeInputs，避免audio_info线程串行状态污染。超原生context带样本/path失败，不静默截断。
+
+N按实际seal；历史272824时8526更新/轮、总17052、warmup853、尾批24各rank实际GA3，半轮保存4263/8526/12789/17052。新namespace为eureka_instruct_s2_l9_21x3_loopedqwen_bf16_2epochs_gbs32_8gpu5090_v1/formal_<timestamp>/formal。完整checkpoint含原/新增全部state、七槽表、具名AdamW、调度游标、各rank RNG及代码/数据/初始化/环境合同；仅同路线同合同原outer root最新完整未完成checkpoint可恢复。输出flock独占，durable metrics恢复保留备份，逐轮精确覆盖，最终冻结state与完整checkpoint重读一致才TRAINING_PASS。metrics含更新耗时、rank0峰值显存、loss/LR/梯度及定期门控RMS。旧28槽单遍evaluator不能直接加载此结构，后续生成需54逻辑cache。
+
+默认共享原始录音读取，不强制消耗tmpfs。--audio-read-mode stage可开启去重原字节后台复制，全部完成后在更新边界切换；tmpfs/cgroup须容纳全量原始文件加64GiB余量，退出仅清理带本作业token的新命名空间。CPU只核metadata/seal/stat和新token索引，不解码全库；计算节点每个来源运行真实输入/T1对原HF/零初始化T3和三遍轨迹探针。
+
+最终12/12离线CPU检查通过、0skip，约117秒，audit_reports/eureka_s2_loopedqwen_validation.json。生产配置meta实际库存/冻结dtype/优化器唯一入组、真实小Qwen3-28/Whisper2/MoE与完整Eureka tokenizer/template及WAV、原生前缀/答案mask/初始化T1=T3、训练后T1对原HF、masked CE独立对照、BF16反向/FP32新增梯度/原值保持/未用槽零梯度、FP64独立Entry/Mixer/条件LoRA公式全部梯度通过。独立复制两份Core展开的输出及共享梯度和/Entry-Mixer/coda梯度对照、因果性和异常上下文恢复通过。两真实CPU Gloo进程使用显式小几何运行生产trainer两轮，包含空rank尾批，轮内和轮边界恢复最终模型及AdamW逐tensor相同；正式CLI仍固定8rank。完整checkpoint/旧路线或精度/冻结值和槽形状损坏拒绝、stat-only预检、staging原字节/owner、真实Bash中CPU失败零提交/一次vc资源/torchrun8和空格路径通过。vc/conda/torchrun为显式夹具，CPU音频ABI适配仅测试使用；未加载生产权重或运行CUDA/NCCL/5090，不报告实际显存、吞吐或收敛。
+
+14份源码Python3.10语法、两Bash入口及README四块Bash语法通过，新增文本LF/无尾空格，60项同步路径存在且未被Git忽略，复制前来源保持。首轮修正真实模板边界假设、warmup端点的浮点尾差和Windows Bash夹具PATH；最终全套通过。沙箱拒读已有测试依赖后获准沙箱外离线验证，无安装联网。用户本地git add --pathspec-from-file=code/RSmol/eureka_s2_l9_21x3_loopedqwen/sync_files.txt后审阅commit/push，远程RSLAM根git pull --ff-only，再bash code/RSmol/run_eureka_s2_l9_21x3_loopedqwen_8gpu_5090.sh。支持--check-args/--preflight-only；恢复--resume-checkpoint原outer_root/formal/checkpoints/model--step-STEP.ckpt自动定位原root。RM只前插，以下写入前全部字节保留。
+
 ## 2026-12-05：交付Samsone356M S2原版LoopQwen gated_workspace全序列三遍训练
 
 用户先要求调研并明确确认前不写训练代码，确认PLAN后授权复制隔离实现。新增code/RSmol/samsone356m_s2_l14_25x3_loopedqwen/及run_samsone356m_s2_l14_25x3_loopedqwen_3090.sh；从原八卡frozen_adapter仅复用资产/原生数据/DDP/staging/完整恢复基础，架构按本地LoopQwen原版looped_qwen38.py移植，不改已有八卡/四卡/concat/full路线和共享vendor。301份来源LF摘要保持。工作区中其他任务已有layer_reversion等修改保持，RM仅前插保留下方当前全部字节。本地Windows核心代码→GitHub→远程Linux权重/数据/训练，未自动stage/commit/push、安装依赖或提交GPU。

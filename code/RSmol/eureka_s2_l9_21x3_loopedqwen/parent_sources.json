@@ -1,0 +1,8 @@
+{
+  "code/RSmol/samsone356m_s2_l14_25x3_loopedqwen/adapters.py": "7918f5295b6a37c93ea7c03defe41fd512543653d73d862388ac46f4b2a8fa4e",
+  "code/RSmol/samsone356m_s2_l14_25x3_loopedqwen/checkpoint.py": "9ee734b9db1ef439ee7ffa0f67c7e6e90e25c346801281cf47fa08bf288a44e9",
+  "code/RSmol/samsone356m_s2_l14_25x3_loopedqwen/staging.py": "654e874c58f73a7f93c3b2c90129a0e92022b846d5b8df7fab941b62e7ebaa06",
+  "code/RSmol/samsone356m_s2_l14_25x3_loopedqwen/train.py": "f6c55d8d566815996ad0a6a0690b12610433f300e00c1f7dc3104fbfb2c245e9",
+  "code/RSmol/samsone356m_s2_l14_25x3_loopedqwen/LICENSE.LoopQwen": "653d377231bdc53f35d0e8a5b38047a45e31c7a580f566576483bc3b0cf96070",
+  "code/RSmol/samsone356m_s2_l14_25x3_loopedqwen/loopedqwen_sources.json": "888b02787472d35816955e5247386602e3d1de62785f9edf09f25d101bb08980"
+}
