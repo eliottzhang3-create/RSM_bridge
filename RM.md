@@ -1,3 +1,15 @@
+## 2026-12-05：Samsone356M 单程 full S2 MMAR 4/8层参数回退滑窗实验
+
+按用户确认的全部32物理层及更正后的单程full checkpoint，实现独立code/RSmol/samsone356m_layer_reversion/与run_samsone356m_layer_reversion_4gpu_3090.sh。本地Windows只改代码，经GitHub同步远程Linux权重/数据/执行。微调权重固定samsone356m_s2_full_projector_lm_frozen_embed_fp32_3epochs_gbs64_v1/formal_20261203_171653358432114/formal/checkpoints/model--step-12789.ckpt；donor固定models/Samsone/samsone_356m_model_bf16.ckpt。不用循环/concat gate。4层L1–4至L29–32共29窗口，8层L1–8至L25–32共25窗口，stride1。整block全部state含q/k/v/o、MLP与两个RMSNorm恢复发布值转FP32，保留微调projector/其他层/final norm/全部非block状态；原生L1→32与32KV槽。每条件前后及异常退出逐值核对并恢复完整微调基线，无累积回退。
+
+原生356M加载后先克隆donor，再用现有schema1/full合同严格恢复step12789/cursor[3,0]/封存272824条3epochs/GBS64/FP32、初始化SHA、合同checksum、完整键/shape/dtype/finite、冻结原值/checksum及embedding/head tie。只恢复模型；训练源码仅历史溯源，不恢复optimizer/RNG或扫描训练集。MMAR原1000题顺序/空槽、SoundFile→各声道16k→mono→首30s/补480000、Whisper50/两SEP、原生题面/精确answer cue、FP32无AMP/TF32/seed1234、greedy/单beam/cache/max100/EOS0保持。每条件首题prefill+两增量对no-cache与有无观察生成一致；原回复直接原官方scorer，空答保留1000分母。成功原native FP32参考严格核对输入，默认134M原成功mmar，也可reference-root指定原356M成功根目录。
+
+每target一个4×pdgpu-3090/32CPU/128G/1node原镜像/mellow_c8204d8作业，四卡各完整模型按条件rank::4独立推理，无梯度同步；导入Torch前绑定scheduler卡，四不同GPU UUID及完整覆盖验收。target4/8各独立width4/width8输出，各测基线，共56条件56000正式生成；all一个作业共用一次基线，55条件55000正式生成，另有首题对照。默认outputs/RSmol/samsone356m_full_s2_layer_reversion_mmar_fp32_step12789_v1/{width4,width8,all}。逐题raw/progress/fsync/partial备份、身份锁/补缺/错身份与坏完整行拒绝；源码变化应新namespace。完整后analysis输出两种宽度各一张准确率+基线虚线/下降pp+零线双面板PNG/SVG，并有CSV/JSON、四分类、排名及correct→wrong/wrong→correct逐题配对。drop=baseline−window，窗口重叠不可相加。CPU分析无Torch/权重/音频且只读raw；缺Matplotlib保留数字、状态PASS_NUMERIC_PLOTS_UNAVAILABLE/退出2，可在已有绘图库环境重画，无自动安装。
+
+本地最终14/14离线CPU验证通过0skip，约158.2秒，audit_reports/samsone356m_layer_reversion_validation.json。真实小native32全54窗口/整层参数及norm/异常恢复/Parameter与tie保持、独立逐层load参考/eager及SDPA六增量与chunk/原公开生成cache与观察对照、真实schema1序列化恢复与拒绝通过。四真实CPU子进程用明确模型/GPU准入夹具跑完整55×1000合成MMAR并实际原官方评分、配对统计、两图PNG/SVG、完成续跑零新生成；真实fsync13+987/partial备份/错误progress与身份/篡改输入参考拒绝，无Torch CPU分析、真实Bash三target/空格参数/4卡资源链和CPU失败零vc、协调器CUDA隐藏/恢复及失败输出保护通过。夹具25%及±25pp不是生产分数。Python3.13.5/Torch2.15.0+cpu/Transformers4.54.1，本地测试专用torchaudio ABI适配不进入生产；未加载生产checkpoint/CUDA或运行远程3090，不报告真实准确率/显存/吞吐。
+
+15份Python3.10语法、两个Bash及README 4块Bash、279份原来源LF摘要保持和同步路径/diff检查交付，详见audit_reports/samsone356m_layer_reversion_delivery.json与独立README/sync_files。本地按该sync_files审阅后git add/commit/push，远程RSLAM根git pull --ff-only；分别bash code/RSmol/run_samsone356m_layer_reversion_4gpu_3090.sh 4及8，或推荐all一个共享基线作业。未自动stage/commit/push或提交生产GPU。RM只前插，以下写入前原字节完整保留。
+
 ## 2026-12-05：Eureka已有raw回复新增纯CPU首选项字母评分
 
 用户报告reply-only题面后很多回复只有选项字母，要求基于outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t512_reply_only_v1/{mmau,mmar}/raw_generations.jsonl，只比较归一化后的第一个输出选项，不比较预测正文。本次独立新增code/RSmol/scripts/rescore_eureka_first_option.py，仅Python标准库，默认同时两项各完整1000题；直接读取raw sample的id/row_index/choices/answer及generation.generated_text，不读权重/音频/官方预测JSON、不导入Torch/Transformers/NumPy/SoundFile，不生成、不用vc、不依赖当前源码身份。脚本位于scripts独立文件，不在eureka_audio.common的生成source_files清单，不改变现有推理/eval或分析运行源码与身份。
