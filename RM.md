@@ -1,3 +1,17 @@
+## 2026-12-05：修复Eureka tracing的None mask分派差异，分析输出改v2
+
+用户回传旧v1 MMAR四rank和MMAU rank00/01均在screening首题controls抛same-shape prefill/capture/repeat equality failed。调用栈表明已进入实际worker前向对照，旧异常合并四项equal且未保存失败controls，无法仅凭这段确定是cache/no-cache、观察前后还是重复状态。不能把此前完整eval的BF16增量cache数值诊断直接当本次结论，也未认定FA2/环境缺失或OOM。
+
+核对实际已安装Transformers4.57.6和官方同版masking_utils/sdpa_attention发现明确问题：attention_mask=None且past_key_values=None时，即使连续position_ids也始终生成packed_sequence_mask并禁止is_causal_skip，no-cache得到显式4D下三角mask；cache prefill有DynamicCache则跳过packed检测，可不传显式mask使用is_causal及GQA。旧CPU真实小模型数值碰巧相等，掩盖了不同GPU分派；现测试直接验证旧首层mask为[1,1,S,S]而cache为None，且实际可见性都是相同因果。这是已复现的实现差异，旧远程没有分项误差，不能断言它是唯一根因或已远程修复成功。
+
+eureka_analysis/runtime统一在原生外层、clean/silence和所有backbone前向传入全1二维attention mask，固定batch1/完整连续序列和因果可见性，仍按原位置RoPE，旧None或含padding0的mask明确拒绝。无改SDPA后端/BF16/音频完整处理/问题/候选/筛选/RR/patch方式，无加allclose阈值/epsilon/clip或FP32替代。controls保留严格dtype/shape/finite/逐值相等，分开记录cache_prefill_logits、capture_logits、repeated_logits、repeated_states、native_prefill_logits、attention_dispatch、layer0_logits和last_layer_logits，首层实际mask/query/causal flag进入报告。AnalysisControlError携具体失败项和结构化误差，tracing/ angular在抛出前保存controls文件，并在rank error.json内嵌报告，避免只返回合并错误。
+
+新protocol记录explicit_all_valid_2D_same_causal_dispatch_v2，四项默认output_name后缀改4gpu5090_v2；保留旧失败v1，不删除/覆盖/把旧源码身份强行续跑。题面/token/音频/顺序未变，完整原生输入manifest及input_protocol保持v1并复用；不要显式--output-dir指回旧v1。三项tracing和angular都通过共享runtime修复。README/两计划更新。原eureka_audio/eval/stage1和Samsone运行代码未改，已有512评测及prompt追加方案本轮不实施。
+
+完整21/21离线CPU回归通过0skip，约142秒，audit_reports/eureka_analysis_validation.json。真实小28层Qwen3/Whisper/MoE/完整tokenizer/template、真实WAV与双mel分块、None mask分派差异及统一二维mask后严格控制通过；缓存logit、观察logit、重复logit/raw状态和native重放分别错误注入均拒绝且失败报告落盘，不通过放宽检查。原四真实CPU Gloo进程的完整筛选/空patchrank/7层中断恢复/56patch/再跑不重复/13题angular、全5000合成输入冻结、Parquet bytes/array、无Torch CPU重算/default2000bootstrap与绘图/真实Bash和vc夹具均继续通过。本地Py3.13/Torch2.15CPU/TF4.57.6，生产5090实际复跑仍待回传，不加载生产权重、不联网安装。102同步路径存在未忽略；变更源码Python3.10及diff检查通过。
+
+本地按code/RSmol/eureka_analysis/sync_files.txt审阅后git add/commit/push；远程RSLAM根git pull --ff-only，再执行run_eureka_mmar_tracing_4gpu_5090.sh和run_eureka_mmau_tracing_4gpu_5090.sh，ReasonAQA/angular原入口也自动用v2。资源仍每项4×pdgpu-5090/32CPU/128G/原镜像/Eureka。未自动stage/commit/push或提交生产GPU；RM仅前插，以下原字节保留。
+
 ## 2026-12-05：交付Samsone356M S2 concat gate最终checkpoint两项可比eval
 
 按用户批准计划隔离新增code/RSmol/samsone356m_s2_concat_gate_eval/及run_samsone356m_s2_concat_gate_eval_3090.sh。固定samsone356m_s2_l14_25x3_concat_gate_frozen_embed_fp32_3epochs_gbs64_v1/formal_20261204_162009193873395/formal/checkpoints/model--step-12789.ckpt，不查找latest。用户原路径.ckptt按讨论暂作笔误，默认.ckpt；如实际确为.ckptt可显式--checkpoint完整路径，无自动改名或回退。本地Windows代码→GitHub→远程Linux权重/数据/执行流程保持；未运行git add/reset/commit/push或提交生产GPU。

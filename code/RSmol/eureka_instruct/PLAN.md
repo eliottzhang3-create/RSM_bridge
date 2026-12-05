@@ -1,5 +1,7 @@
 # Eureka-Audio-Instruct 接入调研与分阶段计划
 
+2026-12-05分析修复：用户远程MMAU/MMAR在合并prefill/capture/repeat检查失败。已修正Transformers4.57.6下None mask造成no-cache显式4D因果mask而cache prefill走is_causal的不同分派：分析统一全1二维mask，继续严格相等并保存具体失败项，默认输出独立v2。原输入manifest仍v1，推理/eval代码与prompt保持。说明见 [eureka_analysis/README.md](../eureka_analysis/README.md)；旧错误没有分项数值，尚不能断言远程唯一根因或GPU已修复通过。
+
 2026-12-04分析实验更新：用户指定三项tracing及ReasonAQA5000 angular各用四张5090，现已隔离实现并通过本地针对性CPU验证，尚未提交生产GPU。设计见 [TRACING_ANGULAR_PLAN.md](TRACING_ANGULAR_PLAN.md)，实际交付和命令见 [eureka_analysis/README.md](../eureka_analysis/README.md)，取代下文暂按4×3090的建议；原生输入、同长静音、28层干预与29边界、单token候选和四进程资源以新实现为准。
 
 2026-12-04预算更新：用户明确要求生成上限512，当前推理/eval默认改为512，独立输出t512_v2；下文初版100-token建议保留为设计历史，当前实际设置以eureka_eval/README.md为准。BF16/SDPA及原生输入/官方scorer保持。

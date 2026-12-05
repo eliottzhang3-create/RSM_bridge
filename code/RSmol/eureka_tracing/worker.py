@@ -57,6 +57,7 @@ def selected_cache(a,rt,identity,record,screen):
 def screening(a,rt,identity,manifest,rank,root):
     from eureka_analysis import audio
     from eureka_analysis.runtime import decision
+    from eureka_analysis.runtime import write_controls
     from eureka_angular.metrics import validate_decision
     from . import results
     records=manifest['records'];own=manifest['shuffle_order'][rank::config.WORLD]
@@ -67,7 +68,7 @@ def screening(a,rt,identity,manifest,rank,root):
             raise ValueError('saved screening qualification differs')
     probe=records[own[0]] if own else records[0]
     with audio.prepared([records[i] for i in own] or [probe]):
-        storage.write_json(root/'controls_screening.json',rt.controls(rt.prefix(probe,reference=True),tracing=True))
+        write_controls(rt,rt.prefix(probe,reference=True),root/'controls_screening.json',tracing=True)
         for i in own:
             if i in done: continue
             record=records[i];value=rt.prefix(record)
@@ -87,6 +88,7 @@ def patches(a,rt,identity,manifest,selection,screen,rank,root):
     import torch
     from eureka_analysis import audio
     from eureka_analysis.runtime import decision,same_decision
+    from eureka_analysis.runtime import write_controls
     from eureka_angular.metrics import validate_decision
     records=manifest['records'];mine=selection['selected_indices'][rank::config.WORLD]
     lookup={r['index']:r for r in screen};done={}
@@ -97,7 +99,7 @@ def patches(a,rt,identity,manifest,selection,screen,rank,root):
             validate_decision(records[row['index']],row['decision'])
     probe=records[mine[0]] if mine else records[selection['selected_indices'][0]]
     with audio.prepared([records[i] for i in mine] or [probe]):
-        storage.write_json(root/'controls_patch.json',rt.controls(rt.prefix(probe,reference=True),tracing=True))
+        write_controls(rt,rt.prefix(probe,reference=True),root/'controls_patch.json',tracing=True)
         for i in mine:
             record=records[i];value=selected_cache(a,rt,identity,record,lookup[i])
             # Recapture one selected cache per rank to verify durable state replay.
@@ -155,7 +157,8 @@ def main(argv=None):
     try: run(a,binding)
     except Exception as exc:
         storage.write_json(a.output_dir/'ranks'/f'rank{binding["rank"]:02d}'/'error.json',
-            dict(status='FAILED',error=repr(exc),traceback=traceback.format_exc()))
+            dict(status='FAILED',error=repr(exc),traceback=traceback.format_exc(),
+                 controls=getattr(exc,'report',None)))
         raise
     return 0
 if __name__=='__main__': raise SystemExit(main())

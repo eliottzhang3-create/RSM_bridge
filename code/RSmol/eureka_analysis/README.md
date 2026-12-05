@@ -2,6 +2,12 @@
 
 四项实验使用原发布 Instruct 模型和已跑通的 `eureka_audio` BF16/SDPA路径。核心代码在本地修改，经GitHub同步；生产权重、数据和结果留在远程Linux。每项单次提交 `pdgpu-5090 / 4GPU / 32CPU / 128G / 1node`，原容器 `docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1`，激活已有 `Eureka` 环境，无自动安装。
 
+2026-12-05修复：用户回传MMAR四rank及MMAU两个rank在筛选首题报`same-shape prefill/capture/repeat equality failed`，原合并异常无法区分失败的比较项。核对Transformers4.57.6实际源码后确认，`attention_mask=None`使no-cache走packed-sequence显式4D因果mask、cache prefill走`is_causal`，连带SDPA/GQA分派不同；原CPU小模型两者恰好逐值相同，未覆盖这一GPU路径差异。现对原生外层、clean/silence及全部backbone重放统一传入全1二维mask，保持原因果可见性及位置，并记录首层实际mask分派。所有prefill/capture/repeat/末层恢复仍严格相等，不放宽阈值；失败比较项及误差会保存到controls文件和rank error.json。mask差异是已复现的实现问题，尚不能仅凭旧合并异常证明它是远程失败的唯一原因，需远程复跑确认。
+
+源码依据：[Transformers v4.57.6 masking_utils](https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/masking_utils.py)的packed检测与causal-skip逻辑，及同版本[SDPA适配](https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/integrations/sdpa_attention.py)对显式mask/GQA的分派。
+
+四项分析默认输出改为`4gpu5090_v2`，保留旧v1失败目录；已有输入manifest继续为v1，因为题面/候选/音频与顺序不变。不要把旧输出通过`--output-dir`强行作为新源码续跑目录。现有推理与完整eval源码、512预算、prompt和官方scorer未修改。
+
 ## 实验定义
 
 | 任务 | 输入与分析 |
@@ -24,6 +30,8 @@ SoundFile FP32解码后沿用Eureka原生mono→16k→pad1280→NumPy mel→3000
 分析在助手生成起点直接读取候选概率，不进行自回归生成。当前512-token完整eval、其原QA题面和官方scorer保持独立；分析准确率不是官方自由生成准确率。
 
 在原生外层forward完成音频注入后捕获真正送入backbone的embeddings。后续直接调用原Qwen3完整前向，避免外层重建embeddings覆盖干预。音频位置由token_type_ids==3确定，其余有效位置全部为文本（包括聊天/音频边界/助手起点），每题记录具体位置。BF16和精度上下文沿用已有Eureka runtime，eval/inference_mode、seed1234、TF32off；正式分析use_cache=False。
+
+所有分析前向都显式使用形状`[1,完整输入长度]`的全1二维attention mask，包括原生外层参考、静音和所有独立patch；无padding、无packed录音，因果遮挡仍由Qwen3/SDPA产生。实际RoPE仍为原完整序列位置。旧`None`mask或包含0的mask在新运行时明确拒绝，不静默改变输入可见性。
 
 静音按每题源采样率、声道和样本数生成全零波形，通过同一原生音频处理、Whisper和MoE；验证重采样/补齐长度、mel分块、token位置和文本embeddings一致。只替换音频位置，不直接清零embeddings。长度相关静音音频embeddings使用最多两个条目的有界缓存。
 
@@ -85,10 +93,10 @@ bash code/RSmol/run_eureka_reasonaqa_tracing500_4gpu_5090.sh --stage select
 独立输出根为`/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/`下：
 
 ```text
-eureka_instruct_tracing_mmar_native_bf16_sdpa_28layers_4gpu5090_v1/
-eureka_instruct_tracing_mmau_native_bf16_sdpa_28layers_4gpu5090_v1/
-eureka_instruct_tracing_reasonaqa_native_bf16_sdpa_28layers_4gpu5090_v1/
-eureka_instruct_angular_reasonaqa_native_bf16_sdpa_28layers_4gpu5090_v1/
+eureka_instruct_tracing_mmar_native_bf16_sdpa_28layers_4gpu5090_v2/
+eureka_instruct_tracing_mmau_native_bf16_sdpa_28layers_4gpu5090_v2/
+eureka_instruct_tracing_reasonaqa_native_bf16_sdpa_28layers_4gpu5090_v2/
+eureka_instruct_angular_reasonaqa_native_bf16_sdpa_28layers_4gpu5090_v2/
 ```
 
 提交日志及报告在远程仓库`code/RSmol/log/eureka_analysis/`；实际运行日志为每项输出下`torchrun.log`，事件`SCREENING_SAMPLE_DONE/TRACING_SAMPLE_DONE/ANGULAR_SAMPLE_DONE`。四rank各保存model_report、controls、progress、done；输出顶层analysis_report.json给最终状态。
@@ -116,7 +124,9 @@ SUBMITTED只是入队；最终以完整筛选/28层或全5000覆盖及analysis_r
 
 ## 本地验证与复用来源
 
-最终完整17/17项CPU测试通过、0skip，约132秒；102项同步路径、33份生产Python3.10源码和五个Bash入口语法检查通过。真实GPU任务尚未提交。
+初交付完整17/17项CPU测试通过、0skip，约132秒；102项同步路径、33份生产Python3.10源码和五个Bash入口语法检查通过。用户随后远程v1筛选首题失败；当前v2修复后的实际GPU结果仍待回传。
+
+本次v2修复完整21/21项CPU回归通过、0skip，约142秒。新增真实HF None-mask分派差异复现、二维mask统一、cache/capture/repeat/raw状态/native重放分别错误注入且严格拒绝、失败报告落盘及旧mask拒绝；原四进程/恢复/原生音频/5000题/CPU重算和绘图检查继续通过。未将CPU结果记为实际5090修复PASS。
 
 ```powershell
 .\.hrm_test_runtime\Scripts\python.exe -B tests\validate_eureka_analysis.py

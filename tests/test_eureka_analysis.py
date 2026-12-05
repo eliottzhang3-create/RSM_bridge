@@ -72,7 +72,7 @@ class NativeAnalysis(unittest.TestCase):
         hook=self.rt.blocks[layer-1].register_forward_hook(manual)
         try:
             with torch.inference_mode():
-                out=self.rt.lm(inputs_embeds=silent['prefix'],attention_mask=None,use_cache=False,output_hidden_states=True)
+                out=self.rt.lm(inputs_embeds=silent['prefix'],attention_mask=silent['mask'],use_cache=False,output_hidden_states=True)
                 expected=out.logits[0,-1]
         finally: hook.remove()
         actual,_=self.rt.forward(silent,patch_layer=layer,patch=states[layer-1].unsqueeze(0))
@@ -89,7 +89,7 @@ class NativeAnalysis(unittest.TestCase):
             hooks.append(b.register_forward_hook(lambda m,a,o:collected.append((o[0] if isinstance(o,tuple) else o)[0,-1].clone())))
         hooks.append(self.rt.lm.model.norm.register_forward_pre_hook(lambda m,a:norm.append(a[0][0,-1].clone())))
         try:
-            with torch.inference_mode(): result=self.rt.lm(inputs_embeds=value['prefix'],use_cache=False,output_hidden_states=True)
+            with torch.inference_mode(): result=self.rt.lm(inputs_embeds=value['prefix'],attention_mask=value['mask'],use_cache=False,output_hidden_states=True)
         finally:
             for h in hooks:h.remove()
         self.assertEqual(states.shape,(29,16));self.assertTrue(torch.equal(states,torch.stack(collected)))
@@ -114,6 +114,76 @@ class NativeAnalysis(unittest.TestCase):
         # A changed position tensor is explicit and reaches Qwen; native parity catches it.
         value['native_logits']=torch.zeros(151936,dtype=torch.bfloat16)
         with self.assertRaisesRegex(ValueError,'RoPE positions'): self.rt.controls(value)
+
+    def test_hf_none_mask_reproduces_cache_dispatch_difference_fixed_by_2d_mask(self):
+        value=self.rt.prefix(self.record,reference=True)
+        self.assertTrue(torch.equal(value['mask'],torch.ones_like(value['input_ids'])))
+        routes=[]
+        def observe(_m,args,kwargs):
+            mask=kwargs['attention_mask']
+            routes.append(None if mask is None else mask.detach().cpu().clone())
+        h=self.rt.blocks[0].self_attn.register_forward_pre_hook(observe,with_kwargs=True)
+        try:
+            with torch.inference_mode():
+                self.rt.lm(inputs_embeds=value['prefix'],attention_mask=None,use_cache=False)
+                self.rt.lm(inputs_embeds=value['prefix'],attention_mask=None,use_cache=True)
+                self.rt.lm(inputs_embeds=value['prefix'],attention_mask=value['mask'],use_cache=False)
+                self.rt.lm(inputs_embeds=value['prefix'],attention_mask=value['mask'],use_cache=True)
+        finally: h.remove()
+        n=value['prefix'].shape[1]
+        self.assertEqual(routes[0].shape,(1,1,n,n))
+        self.assertTrue(torch.equal(routes[0][0,0],torch.ones(n,n,dtype=torch.bool).tril()))
+        self.assertEqual(routes[1:],[None,None,None])
+        report=self.rt.controls(value,tracing=True)
+        self.assertTrue(report['checks']['attention_dispatch']['equal'])
+        for route in report['first_layer_attention'].values():
+            self.assertIsNone(route['attention_mask_shape']);self.assertTrue(route['effective_is_causal'])
+
+    def test_controls_keep_exact_checks_and_save_named_cache_failure(self):
+        value=self.rt.prefix(self.record,reference=True);original=self.rt.forward
+        def changed(*args,**kwargs):
+            logits,states=original(*args,**kwargs)
+            if kwargs.get('use_cache'):
+                logits=logits.clone();logits[0]+=1
+            return logits,states
+        with tempfile.TemporaryDirectory() as folder,patch.object(self.rt,'forward',side_effect=changed):
+            path=Path(folder)/'controls.json'
+            with self.assertRaisesRegex(runtime.AnalysisControlError,'cache_prefill_logits') as caught:
+                runtime.write_controls(self.rt,value,path,tracing=True)
+            report=storage.read_json(path)
+            self.assertEqual(report['status'],'FAILED');self.assertEqual(report,caught.exception.report)
+            check=report['checks']['cache_prefill_logits']
+            self.assertFalse(check['equal']);self.assertGreater(check['max_abs_error'],0)
+            self.assertTrue(report['checks']['capture_logits']['equal'])
+            self.assertTrue(report['checks']['repeated_states']['equal'])
+        self.assertFalse(self.rt.blocks[0].self_attn._forward_pre_hooks)
+
+    def test_observer_state_repeat_and_native_mismatch_are_individually_rejected(self):
+        value=self.rt.prefix(self.record,reference=True);original=self.rt.forward
+        cases=('capture_logits','repeated_logits','repeated_states','native_prefill_logits')
+        for target in cases:
+            captured_calls=0
+            def changed(*args,**kwargs):
+                nonlocal captured_calls
+                logits,states=original(*args,**kwargs)
+                if kwargs.get('capture')=='text':
+                    captured_calls+=1
+                    if target=='capture_logits' and captured_calls==1 or target=='repeated_logits' and captured_calls==2:
+                        logits=logits.clone();logits[0]+=1
+                    if target=='repeated_states' and captured_calls==2:
+                        states=states.clone();states[0,0,0]+=1
+                return logits,states
+            v=copy.deepcopy(value)
+            if target=='native_prefill_logits': v['native_logits'][0]+=1
+            with patch.object(self.rt,'forward',side_effect=changed):
+                with self.assertRaises(runtime.AnalysisControlError) as caught:self.rt.controls(v,tracing=True)
+            self.assertFalse(caught.exception.report['checks'][target]['equal'],target)
+
+    def test_absent_or_padded_mask_is_rejected_instead_of_changing_visibility(self):
+        value=self.rt.prefix(self.record)
+        for mask in (None,torch.zeros_like(value['mask'])):
+            with self.assertRaisesRegex(ValueError,'explicit all-valid 2D'):
+                self.rt.forward({**value,'mask':mask})
 
 class InputsAndMath(unittest.TestCase):
     def test_original_case_null_slots_yesno_and_no_gt_in_prompt(self):
@@ -205,6 +275,8 @@ class InputsAndMath(unittest.TestCase):
             self.assertEqual(vars(a)|{'check_args':False},vars(b));self.assertEqual(vc[vc.index('-p')+1],'pdgpu-5090')
             self.assertEqual(vc[vc.index('-g')+1],'4');self.assertEqual(vc[vc.index('-m')+1],'128G')
             self.assertIn('--nproc_per_node=4',coordinator.launch(a))
+            self.assertTrue(a.output_dir.name.endswith('_v2'))
+            self.assertIn('all_valid_2D',config.protocol(method,task)['attention_mask'])
         value=device_binding(dict(RANK='2',LOCAL_RANK='2',WORLD_SIZE='4',LOCAL_WORLD_SIZE='4',CUDA_VISIBLE_DEVICES='7,4,2,5'))
         self.assertEqual(value['worker_cuda_visible_devices'],'2')
         with self.assertRaises(ValueError):device_binding(dict(RANK='0',LOCAL_RANK='0',WORLD_SIZE='8',LOCAL_WORLD_SIZE='8'))

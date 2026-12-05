@@ -1,5 +1,7 @@
 # Eureka-Audio-Instruct：三项 tracing 与 ReasonAQA5000 angular 计划
 
+2026-12-05运行修复：分析所有原生外层/clean/silence/patch前向统一使用全有效二维mask，使no-cache和cache prefill保持相同SDPA因果分派；仍严格比较logits/状态。默认分析输出改v2、输入manifest保持v1，旧失败输出不覆盖。修复细节及提交命令见 [README](../eureka_analysis/README.md)，生产5090复跑仍待确认。
+
 日期：2026-12-04。状态：已按本方案完成隔离实现，本地针对性CPU验证通过，尚未提交生产GPU。实际命令和结果路径见 [eureka_analysis/README.md](../eureka_analysis/README.md)。每项使用四张5090，取代PLAN.md中分析实验暂按四张3090的资源建议；以下保留实验设计和实现安排。
 
 ## 实验与资源

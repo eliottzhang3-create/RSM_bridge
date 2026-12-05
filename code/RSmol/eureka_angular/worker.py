@@ -51,11 +51,12 @@ def process(a, rt, identity, records, own, root):
     from eureka_analysis import audio as native_inputs
     from .metrics import distances, validate_decision
     from eureka_analysis.runtime import decision
+    from eureka_analysis.runtime import write_controls
     path=root/'samples.jsonl';saved,done=journal(path,identity,records,set(own))
     probe=records[own[0]] if own else records[0]
     with native_inputs.prepared([records[i] for i in own] or [probe]):
         # Additional read-only checks only on each rank's first question.
-        storage.write_json(root/'controls.json',rt.controls(rt.prefix(probe,reference=True)))
+        write_controls(rt,rt.prefix(probe,reference=True),root/'controls.json')
         for i in own:
             if i in done: continue
             value=rt.prefix(records[i]);logits,states=rt.boundaries(value)
@@ -92,7 +93,8 @@ def main(argv=None):
     try: run(a,binding)
     except Exception as exc:
         storage.write_json(a.output_dir/'ranks'/f'rank{binding["rank"]:02d}'/'error.json',
-            dict(status='FAILED',error=repr(exc),traceback=traceback.format_exc()))
+            dict(status='FAILED',error=repr(exc),traceback=traceback.format_exc(),
+                 controls=getattr(exc,'report',None)))
         raise
     return 0
 if __name__=='__main__': raise SystemExit(main())

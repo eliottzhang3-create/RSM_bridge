@@ -25,7 +25,7 @@ def input_name(task):
 
 def output_name(method, task):
     rows(task)
-    return f'eureka_instruct_{method}_{task}_native_bf16_sdpa_28layers_4gpu5090_v1'
+    return f'eureka_instruct_{method}_{task}_native_bf16_sdpa_28layers_4gpu5090_v2'
 
 def input_protocol(task):
     return dict(schema=SCHEMA, task=task, n=rows(task), model='Eureka-Audio-Instruct',
@@ -42,6 +42,7 @@ def protocol(method, task):
     return dict(input_protocol(task), method=method, world=WORLD, partition='pdgpu-5090',
         text_layers=LAYERS, hidden_size=HIDDEN, dtype='bfloat16', attention='sdpa_whisper_and_qwen3',
         precision_context='same_as_eureka_audio.runtime.autocast', tf32=False, use_cache=False,
+        attention_mask='explicit_all_valid_2D_same_causal_dispatch_v2',
         generation=False, selection=('all_original5000' if method == 'angular' else
         'first500_in_fixed_shuffle' if task == 'reasonaqa' else 'all_qualifying'),
         corruption='same_source_rate_channels_samples_zero_wave_through_native_Whisper_MoE',
