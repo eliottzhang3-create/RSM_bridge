@@ -148,7 +148,26 @@ bash code/RSmol/run_eureka_eval_3090.sh all --score-only
 
 CPU重评分读取已冻结official_records/input_catalog/raw与当前相同官方scorer，输出rescore_report，保留原GPU评测报告。scorer、源码或合同变化明确拒绝。GPU系统异常保存failed_phase和原始traceback；claim之前失败写输出旁的独立failure报告，不覆盖已有拥有者。
 
-## 本地验收边界
+## 已有回复的CPU首选项评分
+
+当模型只输出字母时，可对现有`raw_generations.jsonl`额外计算首选项准确率。独立脚本仅用Python标准库，不导入Torch/Transformers/NumPy，不读权重或音频、不生成、不调用vc，也不核对当前生成源码身份。只读取raw中每行的`sample.choices/answer/id/row_index`与`generation.generated_text`，不依赖预测JSON或官方评分输出。
+
+```bash
+cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
+git pull --ff-only
+python code/RSmol/scripts/rescore_eureka_first_option.py \
+  --root /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t512_reply_only_v1
+```
+
+默认同时评分mmau/mmar、每项必须完整1000个唯一ID/连续原行。终端打印`correct/1000`、百分比及无法解析/无效槽/未映射GT计数。结果另存根目录下`first_option_scores_v1/`：`first_option_summary.json`、`mmau_first_option_report.json`、`mmar_first_option_report.json`及两份`*_first_option_details.jsonl`。原始raw、evaluation_report和official_evaluation完全保留。可用`--benchmark mmau`或`--benchmark mmar`单独评分，`--output-dir`可改自定义统计目录。
+
+规则：Unicode NFKC、大小写/空白统一、Markdown标记清理后，在输出开头读取独立字母；支持`B`、`b)`、`(B)`、`[B]`、`Ｂ．`及`Answer: B`、`The correct option is B`、`答案是B`等常见前缀。不在解释正文中搜索后面的字母。后续出现其他选项或任何正文均不影响首项；首项无效也不改取后项。因此`B or A`按B、`A. Definitely not Blue.`只按A，`Because ... b ...`无法解析，`Blue`不被误读为B。
+
+GT仅从已保存answer定位原始choices中的槽：NFKC/大小写/空白及位置匹配的标签规范化后唯一匹配，或明确的GT字母/字母加对应原文。预测正文不与GT比较，MMAR空槽不重编号；选择空槽/超范围、空输出、无法解析或GT歧义/未映射都计错、保持完整分母并记录原因。这个指标明确标为`custom_first_option_accuracy_not_official_text_score`，与原官方文本评分并列保留。
+
+针对性7项CPU测试通过，覆盖两项各1000合成回复、首字母后正文不影响分数、全角/格式归一化、空槽/GT歧义/坏JSON及重复ID拒绝；独立进程禁止导入模型/音频依赖仍能完成评分，原输入/官方文件摘要逐值保持。验证入口：`python -m unittest discover -s tests -p test_eureka_first_option.py -v`。
+
+## 本地验收边界（生成路线）
 
 本地测试使用Transformers4.57.6、完整本地参考tokenizer/template、原始mel工具、真实小Qwen3/Whisper/MoE与显式夹具；不读生产权重tensor payload。生产资产只读小文件和safetensors JSON头，meta库存不分配真实大模型。
 

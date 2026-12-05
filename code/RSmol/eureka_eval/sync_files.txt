@@ -51,6 +51,8 @@ code/RSmol/samsone_stage1/common.py
 code/RSmol/samsone_stage1/dataset.py
 code/RSmol/scripts/evaluate_mmar_5_10x2_5_mesh_mellow.py
 code/RSmol/scripts/evaluate_mmau_test_mini_5_10x2_5_mesh_mellow.py
+code/RSmol/scripts/rescore_eureka_first_option.py
 RM.md
 tests/test_eureka_eval.py
+tests/test_eureka_first_option.py
 tests/validate_eureka_eval.py

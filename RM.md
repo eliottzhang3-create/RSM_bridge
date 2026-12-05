@@ -1,3 +1,15 @@
+## 2026-12-05：Eureka已有raw回复新增纯CPU首选项字母评分
+
+用户报告reply-only题面后很多回复只有选项字母，要求基于outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t512_reply_only_v1/{mmau,mmar}/raw_generations.jsonl，只比较归一化后的第一个输出选项，不比较预测正文。本次独立新增code/RSmol/scripts/rescore_eureka_first_option.py，仅Python标准库，默认同时两项各完整1000题；直接读取raw sample的id/row_index/choices/answer及generation.generated_text，不读权重/音频/官方预测JSON、不导入Torch/Transformers/NumPy/SoundFile，不生成、不用vc、不依赖当前源码身份。脚本位于scripts独立文件，不在eureka_audio.common的生成source_files清单，不改变现有推理/eval或分析运行源码与身份。
+
+预测用Unicode NFKC、casefold、空白和Markdown清理后，只识别开头独立字母及常见Answer/Option/Choice/the correct answer/答案是等前缀；支持B/b)/(B)/[B]/全角字母。只取首项，后面正文或其他字母全部忽略，不在解释正文找后续选项；首项超范围/空槽不改取后项。GT仅为取得原始选项槽，使用保存answer对choices的唯一规范化匹配，或明确GT字母/字母加对应原文；重复歧义不猜。MMAR空槽保留原编号；空输出、无法解析、超范围、空槽、GT歧义/未映射均保持1000分母计错并分别记录。坏JSON/重复ID/非连续行或题数不足直接报错，不修复或改写raw。
+
+指标明确为custom_first_option_accuracy_not_official_text_score，与原官方文本评分并列。输出独立root/first_option_scores_v1/first_option_summary.json、mmau/mmar_first_option_report.json及各details.jsonl；终端打印correct/total和百分比、无法解析/无效槽/未映射GT。原raw_generations、evaluation_report、official_evaluation等文件保持。支持--root/--benchmark all|mmau|mmar/--output-dir，默认root为用户给的reply_only_v1；--expected-rows默认1000。
+
+本地7/7针对性CPU标准库测试通过，约0.9秒：两项各1000合成回复50%及完整分母、首字母后错误正文仍按字母、预测正文不能救错字母、大小写/全角/常见前缀、首无效不改后项、空槽及GT歧义、坏JSON与重复ID拒绝；fresh -I进程用import guard禁止模型/音频依赖仍可完整运行，原输入和官方文件SHA全部不变。沙箱拒绝临时目录写入后获准沙箱外离线复验，无安装联网。两新源码Python3.10语法和58项eval同步路径/diff检查通过。真实远程回复和新准确率未读取或运行，不能报告真实分数。
+
+README补规则/CPU命令/产物说明，eval sync_files补脚本和测试。用户本地按code/RSmol/eureka_eval/sync_files.txt审阅commit/push，远程RSLAM根git pull --ff-only，再python code/RSmol/scripts/rescore_eureka_first_option.py --root /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_eval_bf16_sdpa_t512_reply_only_v1；可在登录节点任意Python3.10+运行，不提交GPU。未自动stage/commit/push或接入覆盖官方scorer。RM仅前插，以下原字节保留。
+
 ## 2026-12-05：Eureka MMAU/MMAR eval追加用户指定reply-only原句
 
 用户明确要求完整MMAU/MMAR在问题和选项之后追加：Reply only with the correct option's letter and exact text, without any explanation or discussion of other options. 本次新增eureka_eval/prompt.py作为单一指令来源，精确保留大小写/撇号/标点，原问题选项后换行一次追加，放入原生user文本，不加system、不传GT。catalog/raw sample保存benchmark_prompt为追加前原题、prompt为真正传模型的完整文本；CPU提交准备与GPU逐题迭代使用同一构造，重复生成对照也用同一新增题面。
