@@ -1,3 +1,17 @@
+## 2026-12-07：MMAR与ReasonAQA注意力敲除按用户要求移除数值一致性硬阈值
+
+用户回传v4 full_s2/MMAR已过输入准入（四类411/404/137/43共995题），torchrun中rank7在原生参考vs显式4D baseline的assert_close(atol=rtol1e-4)失败，33223/34111 logits不满足，最大绝对差0.04169142246246338。rank2已完成到index618/5070条件，故不是完全未启动推理。用户另报告original MMAR已拿analysis，未给确切目录/完整report；随后补充ReasonAQA也有类似问题，并明确要求不要这类阈值检查。本轮按此最新要求覆盖原版/full_s2×MMAR/ReasonAQA四组，不再以数值对照不一致中止任务。
+
+Runtime.controls移除原生参考1e-4 assert_close及top1强制一致、repeat/observer/null/L32/restored逐值相等的硬失败；全部结果仅存diagnostic_only_no_thresholds诊断，原生参考非有限值存finite=false/误差null，其RuntimeError记录ERROR_RECORDED，不改用其作为正式baseline。worker写controls.json及KNOCKOUT_NUMERIC_DIAGNOSTICS日志，PASS只代表正式采集的结构/参数条件有效，不声称全部数值相等。正式forward、mask、route、prefix、初始化和参数/tie校验函数AST与此前交付完全一致；保留正式前向NaN/Inf/shape/mask/token/参数变动等实际错误。没有改kernel/backend、权重或label概率算法；用户已取得的original分析保留，不自动覆盖或伪迁移到新身份。
+
+核对本地Transformers4.54.1 SDPA源码：无mask原生参考可enable_gqa，显式4D路径展开KV；PyTorch文档说明不同backend可有浮点数值差异。此为可能差异来源，远程实际kernel未采集，不据0.041差异断定唯一原因或checkpoint损坏。原生2D参考不进入KO-baseline主指标，正式baseline/KO继续同形4D SDPA。用户新指令覆盖之前PLAN要求数值对照必须通过的规则，文档已统一，不偷偷放宽阈值。
+
+默认数据/输出改samsone356m_attention_knockout_fp32_k9_v6_8gpu_no_audio_hash，schema仍knockout_inputs_v4，协议新增numeric_control_policy。8×pdgpu-3090/64CPU/256G/1node、两个指定checkpoint、FP32/native32/k9/两路径/每题65条件/GT过滤/原5000仅MCQ/paired统计/阶段日志均保持，音频内容hash仍全部关闭、辅助cluster仍按canonical路径。旧v1～v5与已完成original analysis不删改；新目录自动配对仍要求同manifest/协议/源码，未声称跨版本分析已合并。
+
+完整离线CPU25/25、0skip，约91.4秒；真实小32层模型的原生参考注入大于0.04的logits偏移/改变top1/null不同仍记录并继续baseline/两KO，原生参考RuntimeError仅记录；八实际CPUworker两模型两任务夹具带0.041691/top1=false完成65条件、恢复与配对图。原音频hash禁止夹具/完整tokenizer/960GQA独立参考/严格FT恢复/GT/固定5000/两fresh进程挂载/字段诊断均通过。未运行生产GPU，不把CPU/夹具通过称为远程修复PASS。已有Pillow依赖沙箱拒读后获准离线沙箱外验证，无安装。
+
+21份Python3.10 AST、正式计算函数AST保持、324原来源LF、369同步路径存在未忽略及diff通过；三Bash入口和README四Bash块与前次验证版相同，复用语法证据。README/PLAN/validation/delivery保留历史并更新政策/来源证据/生产状态。本地按sync清单审阅commit/push，待旧作业停止或结束后远程git pull --ff-only，仍用run_samsone356m_attention_knockout_8gpu_3090.sh四种model/task；默认v6，不传旧目录。未自动stage/commit/push或提交/取消作业。RM仅前插，以下写入前全部字节保持并核SHA。
+
 ## 2026-12-07：四组注意力敲除按用户要求移除全部音频内容哈希并增加阶段日志
 
 用户报告旧ReasonAQA作业16分钟外层日志空，明确尚未git pull；随后要求四组全部去掉逐个读取音频校验哈希，修改后重新给提交命令。本轮在独立samsone356m_attention_knockout包同时移除：inputs.ensure逐音频file_sha及额外is_file/stat、Runtime.prefix每题音频SHA核对、worker结束对全题音频重复SHA扫描；verify_sources只核元数据文件与清单，不再接受audio选项，manifest不再存audio_source_sha256。原MMAR/ReasonAQA路径解析/必要存在性定位保留，音频在真正该题推理时仍按SoundFile正常解码。模型/checkpoint/源码/metadata/固定5000/tokenizer/GT/span校验保持；没有把元数据hash误说成音频内容hash。四组固定关闭，不增加开关要求用户另传参数。

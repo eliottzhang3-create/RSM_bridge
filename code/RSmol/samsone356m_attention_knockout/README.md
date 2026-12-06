@@ -41,6 +41,10 @@ GT正文采用规范化后的精确匹配，或核对明确字母及其正文；
 
 所有15个query heads同样在softmax前加负无穷，其余允许连接正常归一化；5组KV保持原生GQA。参数不改，不置零音频embedding或V，不把矩阵方向写反。正式baseline与KO均为同形显式4D additive causal mask及SDPA/no-cache，单次prefix前向；不自由生成100token。
 
+按用户2026-12-07最新要求，**四组都取消数值一致性硬门槛**。原生2D/隐式因果参考与本实验显式4D baseline的logits差异、top1是否相同，以及repeat/observer/null/L32/restored的逐值相等性均只记录诊断，不因这些差异结束任务，不设置或放宽atol/rtol。正式baseline/KO的 `Runtime.forward`、mask、backend和概率计算保持原样；无效mask/shape/token、正式前向NaN/Inf、参数被修改等实际错误仍报错。
+
+用户回传v4 full_s2/MMAR在rank7首题原生参考检查失败，最大logits差异0.04169142246246338；rank2已有多题完成。此前1e-4门槛把该差异变成torchrun失败。HF4.54.1的SDPA包装在无mask时可以启用GQA、显式4D mask时会展开KV，原生参考与正式路径的执行条件不同；[PyTorch说明后端可产生不同浮点结果](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html)。具体远程kernel未采集，不据此断言唯一误差来源或checkpoint有问题。原生参考现在仅用于观察，不参与KO−baseline主指标；其RuntimeError也保存为 `ERROR_RECORDED`。controls的PASS表示正式采集所需结构/参数检查通过，不宣称所有数值诊断都相等。
+
 默认 `k=9`，中心L1…L32，两端裁剪：L1→L1–5、L16→L12–20、L32→L28–32。每题baseline1＋两路径各32＝65个条件。`--window-width 1` 可单独追加单层补充，会使用独立k1输入/输出根。原4/8层参数回退实验保持原代码与输出。
 
 主指标 `100*mean(p_KO(gold)-p_baseline(gold))`，其中p在该题有效裸小写字母内重新归一化，空槽不进入softmax。负值表示敲除削弱正确答案支持；符号与旧参数回退drop相反。保存各候选logits/概率、标签accuracy、margin、正确↔错误配对、完整词表正确标签概率和有效标签总质量。它不是原官方MMAR自由生成分数；原scorer只用于MMAR数据artifact核验。
@@ -56,7 +60,7 @@ GT正文采用规范化后的精确匹配，或核对明确字母及其正文；
 ```powershell
 git add --pathspec-from-file=code/RSmol/samsone356m_attention_knockout/sync_files.txt
 git diff --cached --stat
-git commit -m "Remove audio file hashing from all knockout experiments"
+git commit -m "Make knockout numerical comparisons diagnostic only"
 git push
 ```
 
@@ -78,9 +82,9 @@ bash code/RSmol/run_samsone356m_attention_knockout_8gpu_3090.sh full_s2 reasonaq
 
 每作业 `pdgpu-3090 / 8 GPU / 64 CPU / 256G / 1 node`，沿用 `docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1` 和已有 `mellow_c8204d8`，无安装/升级/联网下载。八worker在Torch导入前绑定各自scheduler GPU，各有完整模型，按index%8分题，同题完成全部条件；没有训练DDP。合计正式decoder前向数 `130*(M+R)`，不是生成轮数或GPU小时。原4gpu后缀入口保留为兼容别名，现在也提交8卡；建议使用上面的8gpu入口。
 
-每条先进行登录节点CPU环境/输入/完整模型准入，再只调用一次vc。`SUBMITTED`仅表示入队。GPU作业内每rank第一题先执行原生首步对照、空KO/重复/观察一致、逆向无因果边null、仅L32 Audio→Options不改readout及参数不变控制；失败先保存controls/worker traceback，不继续正式采集。GPU显存峰值及逐题时间进worker/进度日志。
+每条先进行登录节点CPU环境/输入/完整模型准入，再只调用一次vc。`SUBMITTED`仅表示入队。GPU作业内每rank第一题记录原生参考/重复/观察/null/L32/restored数值诊断，logits差异、top1不一致或逐值不等不会中止；参数/输入/mask/正式输出有效性等实际错误保存controls/worker traceback后停止。GPU显存峰值及逐题时间进worker/进度日志。
 
-外层日志现在即时打印 `KNOCKOUT_ADMISSION` 的environment/inputs/model_load/ready阶段；输入token/span每250题打印一次进度。`torchrun.log` 打印各rank模型加载开始/结束、`KNOCKOUT_SAMPLE_BEGIN`及每题65条件完成事件。音频hash关闭不代表跳过模型严格加载，模型加载阶段仍可能耗时；不据此承诺固定启动时长。
+外层日志即时打印 `KNOCKOUT_ADMISSION` 的environment/inputs/model_load/ready阶段；输入token/span每250题打印一次进度。`torchrun.log` 打印各rank模型加载开始/结束、`KNOCKOUT_SAMPLE_BEGIN`、`KNOCKOUT_NUMERIC_DIAGNOSTICS`及每题65条件完成事件。数值诊断写入controls.json，包含diagnostic_only_no_thresholds政策及实际误差/top1/相等性结果。音频hash仍关闭，模型加载阶段不承诺固定耗时。
 
 ```bash
 # 无Torch、无资产的参数预览，不提交
@@ -96,10 +100,10 @@ bash code/RSmol/run_samsone356m_attention_knockout_8gpu_3090.sh full_s2 reasonaq
 默认输出根：
 
 ```text
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v5_8gpu_no_audio_hash/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v6_8gpu_no_audio_hash/
 ```
 
-四组分别位于 `{original,full_s2}/{mmar,reasonaqa_mcq}/`。输入冻结manifest默认在 `data/samsone356m_attention_knockout_fp32_k9_v5_8gpu_no_audio_hash/{mmar,reasonaqa_mcq}/manifest.json`，两模型使用完全相同的筛后输入、排除清单和元数据封存SHA。旧v1～v4保留，不传旧output-root/manifest，不跨版本复用rank日志。运行身份记录workers=8并校验八个不同GPU UUID。schema为 `knockout_inputs_v4`，协议声明音频hash关闭和按canonical路径聚类。
+四组分别位于 `{original,full_s2}/{mmar,reasonaqa_mcq}/`。输入冻结manifest默认在 `data/samsone356m_attention_knockout_fp32_k9_v6_8gpu_no_audio_hash/{mmar,reasonaqa_mcq}/manifest.json`，两模型使用完全相同的筛后输入、排除清单和元数据封存SHA。旧v1～v5保留，不传旧output-root/manifest，不跨版本复用rank日志。运行身份记录workers=8并校验八个不同GPU UUID。schema仍为 `knockout_inputs_v4`，协议另声明numeric_control_policy=diagnostic_only_no_thresholds，音频hash保持关闭。用户已取得的旧original analysis保留，正式forward算法没有因诊断政策改变而变化；当前自动配对仍核对同版本manifest/协议/源码，不冒充旧分析已迁移。
 
 各组包含root run_config/input_manifest/admission、torchrun.log、ranks/rank00…07的模型审计/controls/worker_report、samples/progress，以及 `raw_complete.json`、`experiment_report.json`。`analysis_b10000_seed1234/` 内有：
 
@@ -162,3 +166,5 @@ bash code/RSmol/samsone356m_attention_knockout/run.sh gold original mmar --repor
 GT回归包含用户原始双答案记录按规则排除、合法两选项仍保留、不同选项数量/空槽不限制、混合坏GT仅过滤坏题、两模型题集及原顺序一致、来源metadata字节不变、空题集零vc及fresh无模型依赖的metadata-only审计。尚未读取完整生产metadata，最终M/R和排除ID以服务器审计为准；不预先假定仅有该一道坏GT。
 
 路径回归覆盖两个独立Python进程/不同PYTHONHASHSEED、模拟不同挂载解析结果，实际对同一合成1000题进行token/span/元数据冻结并要求相同manifest；GT/tokenizer/音频路径元数据变化仍给字段诊断/零提交/原文件保留。新增断言：禁止音频后缀调用file_sha的夹具中，完整MMAR冻结、真实小模型WAV prefix以及全部八worker/两模型两任务仍通过；同路径音频字节改变不再阻断重复冻结；统计和row_map明确使用路径而非假造SHA。模拟挂载、合成数据和GPU/model夹具不代表真实集群已通过。
+
+诊断政策回归对真实小32层模型原生参考注入大于0.04的logits差异及top1改变，并使null逐值不等，要求全部记录且继续正式baseline/两KO前向；原生参考RuntimeError只记录。八worker/两模型两任务夹具也带0.041691误差/top1不同并完成采集与分析。测试中的独立数学参考断言用于本地验证，生产不再设原生对照数值门槛。

@@ -17,7 +17,7 @@ MMAR_GROUPS = {'Signal Layer':43, 'Perception Layer':404, 'Semantic Layer':412, 
 
 
 def namespace(width):
-    return f'samsone356m_attention_knockout_fp32_k{width}_v5_8gpu_no_audio_hash'
+    return f'samsone356m_attention_knockout_fp32_k{width}_v6_8gpu_no_audio_hash'
 
 
 def conditions(width=9):
@@ -36,6 +36,7 @@ def protocol(width=9):
     return dict(schema='samsone356m_attention_knockout_v2', width=width, centers=list(range(1,33)),
                 gold_policy='filter_unmatched_gt_v1',input_path_policy=paths.POLICY,
                 audio_hash_verification='disabled_user_requested',cluster_unit='canonical_audio_path',
+                numeric_control_policy='diagnostic_only_no_thresholds',
                 physical_layers=32, hidden=960, query_heads=15, kv_heads=5,
                 parameters='float32', forward='float32_no_autocast', tf32=False, seed=SEED,
                 frontend=dict(common.BACKEND), audio_samples=480000, audio_tokens=50,

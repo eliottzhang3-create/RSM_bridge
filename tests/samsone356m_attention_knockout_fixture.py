@@ -11,7 +11,9 @@ class Engine:
     def __init__(self,rank,model,interrupt=0):
         self.rank=rank;self.model=model;self.calls=0;self.interrupt=interrupt;self.instance=types.SimpleNamespace(model=object())
     def prefix(self,record):return record
-    def controls(self,value,record):return dict(status='PASS',explicit_cpu_fixture=True)
+    def controls(self,value,record):
+        return dict(status='PASS',explicit_cpu_fixture=True,numeric_control_policy='diagnostic_only_no_thresholds',
+                    native_reference_status='RECORDED',native_max_abs_error=.04169142246246338,native_top1_equal=False)
     def forward(self,value,record,condition):
         import numpy as np
         self.calls+=1

@@ -350,6 +350,32 @@ class NativeMask(unittest.TestCase):
                 value=engine.prefix(r)
             self.assertEqual(value['prefix'].shape,(1,r['readout']+1,16));self.assertNotIn('generate',engine.lm.__dict__)
 
+    def test_native_logit_differences_top1_and_numeric_controls_never_gate_formal_inference(self):
+        obj=native_tests.instance();engine=runtime.Runtime(obj);r=record()
+        value=dict(prefix=torch.randn(1,67,16),mask=torch.ones(1,67,dtype=torch.long))
+        native_forward=engine.lm.forward;explicit_forward=engine.forward
+        baseline,_=explicit_forward(value,r,config.conditions()[0])
+        def shifted_native(*args,**kwargs):
+            result=native_forward(*args,**kwargs)
+            result.logits=result.logits+.04169142246246338
+            winner=(int(baseline.argmax())+1)%len(baseline)
+            result.logits[0,-1,winner]=baseline.max()+10
+            return result
+        def shifted_null(v,record,c,observe=True):
+            logits,audit=explicit_forward(v,record,c,observe)
+            return (logits+.01 if c['path']=='reverse_null' else logits),audit
+        with patch.object(engine.lm,'forward',side_effect=shifted_native),patch.object(engine,'forward',side_effect=shifted_null):
+            diagnostics=engine.controls(value,r)
+        self.assertEqual(diagnostics['status'],'PASS')
+        self.assertGreater(diagnostics['native_max_abs_error'],.04)
+        self.assertFalse(diagnostics['native_top1_equal']);self.assertFalse(diagnostics['reverse_null_exact'])
+        self.assertEqual(diagnostics['numeric_control_policy'],'diagnostic_only_no_thresholds')
+        for condition in (config.conditions()[0],config.conditions()[1],config.conditions()[-1]):
+            logits,_=engine.forward(value,r,condition);metrics.decision(logits,r)
+        with patch.object(engine.lm,'forward',side_effect=RuntimeError('diagnostic reference unavailable')):
+            self.assertEqual(engine.controls(value,r)['native_reference_status'],'ERROR_RECORDED')
+        self.assertFalse(engine.active)
+
     def test_real_schema1_full_restore_and_original_fp32_no_parameter_changes(self):
         from samsone356m_s2_full_finetune.model import TrainingModel
         obj=native_tests.instance();wrapped=TrainingModel(obj.model)
@@ -555,7 +581,7 @@ class NumericAndExecution(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             a,_,_,binding,_,_=process_fixture(Path(temp))
             self.assertEqual(binding['workers'],8)
-            self.assertIn('v5_8gpu_no_audio_hash',arguments.parse(['original','mmar']).output_root.name)
+            self.assertIn('v6_8gpu_no_audio_hash',arguments.parse(['original','mmar']).output_root.name)
             old=dict(binding,workers=4)
             with self.assertRaises(admission.IdentityMismatch):admission.verify_identity(old,binding)
             common.write_json(a.output_dir/'run_config.json',old)

@@ -36,6 +36,11 @@ def run_samples(a,rank,runtime,manifest,expected,folder):
                 common.write_json(controls_path,dict(status='FAILED',experiment_sha256=common.sha(expected),error=repr(exc),traceback=traceback.format_exc()))
                 raise
             common.write_json(controls_path,controls)
+            print(json.dumps(dict(event='KNOCKOUT_NUMERIC_DIAGNOSTICS',rank=rank,index=record['index'],
+                                  numeric_control_policy='diagnostic_only_no_thresholds',
+                                  native_reference_status=controls.get('native_reference_status'),
+                                  native_max_abs_error=controls.get('native_max_abs_error'),
+                                  native_top1_equal=controls.get('native_top1_equal'))),flush=True)
         started=time.monotonic()
         for j,condition in enumerate(conditions):
             if first+j<len(journal.rows):continue
