@@ -1,3 +1,11 @@
+## 2026-12-06：LoopedQwen356M与CoT134M四项eval改为每项单4090
+
+用户要求刚交付两模型MMAU/MMAR均改4090单卡。本次仅将samsone356m_loopedqwen_eval/submit.py和samsone134m_cot3_eval/submit.py的vc分区pdgpu-3090改为pdgpu-4090；-g1/-c8/-m32G/-n1、原镜像/mellow_c8204d8、checkpoint/run/step、FP32/原生greedy/max100/题后无EOT/完整1000/原官方评分及默认结果根保持。新增run_samsone356m_loopedqwen_eval_4090.sh与run_samsone134m_cot3_eval_4090.sh入口，原3090后缀兼容入口原字节保留，调用同一模块故现在也提交4090。模型/递归/初始化/协议/评分/存储及18份核心和旧入口LF摘要均保持。
+
+更新两README/sync清单，命令为远程RSLAM根git pull --ff-only后，分别bash code/RSmol/run_samsone356m_loopedqwen_eval_4090.sh mmau、mmar，以及run_samsone134m_cot3_eval_4090.sh mmau、mmar；各入口all也可一次提交该模型两项。四项同时申请四张卡，每项仅一张；可逐项复用。提交器原source身份仍完整检查，旧输出若因代码变化冲突则使用新的output-root保存，不强行绕过或覆盖。未自动stage/commit/push或提交GPU。
+
+已有Entries提交参数/精确checkpoint和协议往返/CPU一次与失败零提交/真实Bash4090入口和无Torch无资产预览/HF身份恢复四项定向检查4/4通过0skip约8秒；不重复与资源修改无关的模型数值全测试，上一轮完整59项验证及历史继续保留。validator新增可选test-filter以记录本次确为Entries范围。两新入口与README六块Bash语法通过，两清单各445路径存在未忽略，diff/空白检查通过。沙箱拒读已有SoundFile和Bash信号管道后获准离线沙箱外检查，无安装联网。audit_reports/samsone_recursive_checkpoint_eval_4090_update.json记录修改前摘要、原交付报告和本次验证，原delivery更新当前摘要与资源范围；远程4090/CUDA/实际权重推理尚未运行。RM仅前插保留写入前全部原字节。
+
 ## 2026-12-06：交付Samsone356M LoopedQwen与134M CoT λ0.01两个checkpoint的四项可比eval
 
 按用户批准方案隔离新增code/RSmol/samsone356m_loopedqwen_eval/和samsone134m_cot3_eval/，入口分别run_samsone356m_loopedqwen_eval_3090.sh、run_samsone134m_cot3_eval_3090.sh。固定356M route samsone356m_s2_l14_25x3_loopedqwen_fp32_3epochs_gbs64_v1/formal_20261205_232636931715154的step12789与134M route samsone134m_audiomcq_cot3_l11_25x4_lora8_gate_fp32_2epochs_gbs128_lambda0p01_v1/formal_20261205_121958817266841的step8912，均formal/checkpoints/model--step-STEP.ckpt，不查latest。继续本地Windows代码→GitHub→远程Linux权重/数据/执行；未自动git add/reset/commit/push、安装依赖或提交生产GPU。原训练、Samsone全套旧eval及共享vendor/存储/评分代码保持。

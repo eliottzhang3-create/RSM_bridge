@@ -35,7 +35,7 @@ def command(job,tag):
     digest=common.sha(dict(tag=tag,model=job.model,task=job.benchmark,checkpoint=str(job.checkpoint)))[:10]
     name=f'356m-loopqwen-{job.model}-{job.benchmark}-{digest}'
     compute=shlex.join(['bash','samsone356m_loopedqwen_eval/run.sh','benchmark',*arguments.forwarded(job)])
-    return ['submit','-p','pdgpu-3090','-i','docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1',
+    return ['submit','-p','pdgpu-4090','-i','docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1',
             '-c','8','-m','32G','-g','1','-n','1','-j',name,'-d',str(common.ROOT),'JOB=1:1',
             str(common.ROOT/'log/samsone356m_loopedqwen_eval'/f'{name}.JOB.log'),'--cmd',compute]
 

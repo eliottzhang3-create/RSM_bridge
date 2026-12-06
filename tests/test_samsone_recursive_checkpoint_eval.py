@@ -392,7 +392,7 @@ class Entries(unittest.TestCase):
             self.assertEqual(m.arguments.protocol(),expected)
             for j in jobs:
                 self.assertEqual(j.checkpoint,m.registry.checkpoint(j.model).absolute());self.assertEqual(j.checkpoint.name,f'model--step-{spec[4]}.ckpt')
-                cmd=m.submit.command(j,'fixture');self.assertEqual([cmd[cmd.index(k)+1] for k in ('-p','-g','-c','-m','-n')],['pdgpu-3090','1','8','32G','1'])
+                cmd=m.submit.command(j,'fixture');self.assertEqual([cmd[cmd.index(k)+1] for k in ('-p','-g','-c','-m','-n')],['pdgpu-4090','1','8','32G','1'])
                 parsed=m.arguments.parse(shlex.split(cmd[-1])[3:]);self.assertEqual(parsed.checkpoint,j.checkpoint);self.assertEqual(parsed.output_dir,j.output_dir)
                 all_outputs.append(str(j.output_dir))
             for argv in (['all','--output-dir','/bad'],['all','--dtype','bfloat16'],['all','--preflight-only','--check-args']):
@@ -428,7 +428,7 @@ class Entries(unittest.TestCase):
                 (folder/'etc/profile.d/conda.sh').write_text('conda() { test "$1" = activate && test "$2" = mellow_c8204d8; }\n'+
                     f'python() {{ "{sys.executable.replace(chr(92),chr(47))}" "$@"; }}\n')
                 env={**os.environ,'RSMOL_CONDA_BASE':folder.as_posix(),'PYTHONPATH':os.pathsep.join(sys.path),'MSYS_NO_PATHCONV':'1'}
-                child=subprocess.run([str(bash),str(common.ROOT/f'run_{spec[0]}_3090.sh'),'all','--check-args','--output-root',str(folder/'space root')],env=env,capture_output=True,text=True)
+                child=subprocess.run([str(bash),str(common.ROOT/f'run_{spec[0]}_4090.sh'),'all','--check-args','--output-root',str(folder/'space root')],env=env,capture_output=True,text=True)
                 self.assertEqual(child.returncode,0,child.stderr);self.assertEqual(len(child.stdout.splitlines()),2)
             script="""import importlib.abc,runpy,sys
 class Block(importlib.abc.MetaPathFinder):

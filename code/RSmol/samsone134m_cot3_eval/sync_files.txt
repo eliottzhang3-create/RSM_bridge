@@ -15,6 +15,7 @@ audit_reports/samsone356m_s2_loopedqwen_validation.json
 audit_reports/samsone_cot3_l11_25x4_lora_delivery.json
 audit_reports/samsone_cot3_l11_25x4_lora_validation.json
 audit_reports/samsone_eval_validation.json
+audit_reports/samsone_recursive_checkpoint_eval_4090_update.json
 audit_reports/samsone_recursive_checkpoint_eval_delivery.json
 audit_reports/samsone_recursive_checkpoint_eval_validation.json
 audit_reports/samsone_stage1_validation.json
@@ -37,8 +38,10 @@ code/RSmol/mizar_s3_data_prepare/prepare.py
 code/RSmol/mizar_s3_data_prepare/sync_files.txt
 code/RSmol/prepare_samsone_s2_data.sh
 code/RSmol/run_samsone134m_cot3_eval_3090.sh
+code/RSmol/run_samsone134m_cot3_eval_4090.sh
 code/RSmol/run_samsone356m_eval_3090.sh
 code/RSmol/run_samsone356m_loopedqwen_eval_3090.sh
+code/RSmol/run_samsone356m_loopedqwen_eval_4090.sh
 code/RSmol/run_samsone356m_mmar_tracing_4gpu_3090.sh
 code/RSmol/run_samsone356m_s2_concat_gate_eval_3090.sh
 code/RSmol/run_samsone356m_s2_eval_3090.sh

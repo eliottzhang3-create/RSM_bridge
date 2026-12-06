@@ -27,19 +27,28 @@
         "test_samsone_recursive_checkpoint_eval.py"
       ],
       "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 4,
+      "skipped": 0,
+      "seconds": 8.31414219999715,
+      "patterns": [
+        "test_samsone_recursive_checkpoint_eval.py"
+      ],
+      "test_filter": "Entries",
+      "failures": []
     }
   ],
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 59,
+    "tests": 4,
     "skipped": 0,
-    "seconds": 259.6974537999995,
+    "seconds": 8.31414219999715,
     "patterns": [
-      "test_samsone_stage1.py",
-      "test_samsone_eval.py",
-      "test_samsone356m_eval.py",
       "test_samsone_recursive_checkpoint_eval.py"
     ],
+    "test_filter": "Entries",
     "failures": []
   },
   "versions": {

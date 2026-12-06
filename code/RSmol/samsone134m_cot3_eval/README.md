@@ -1,6 +1,6 @@
 # Samsone134M AudioMCQ CoT λ=0.01：MMAU/MMAR完整评测
 
-本包隔离新增，Windows本地维护代码→GitHub→远程Linux读取权重/数据/音频和执行。原训练、full/concat/Frozen Adapter及原生评测运行代码和恢复身份不改。提交入口 `run_samsone134m_cot3_eval_3090.sh`，模型key `l11_25x4_cot3_lambda0p01`，不搜索latest。
+本包隔离新增，Windows本地维护代码→GitHub→远程Linux读取权重/数据/音频和执行。原训练、full/concat/Frozen Adapter及原生评测运行代码和恢复身份不改。提交入口 `run_samsone134m_cot3_eval_4090.sh`，模型key `l11_25x4_cot3_lambda0p01`，不搜索latest。
 
 ## 固定 checkpoint 与推理路径
 
@@ -40,21 +40,21 @@ git diff --cached --stat
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
 git pull --ff-only
-bash code/RSmol/run_samsone134m_cot3_eval_3090.sh mmau
-bash code/RSmol/run_samsone134m_cot3_eval_3090.sh mmar
+bash code/RSmol/run_samsone134m_cot3_eval_4090.sh mmau
+bash code/RSmol/run_samsone134m_cot3_eval_4090.sh mmar
 ```
 
 或一次两项（与上面二选一）：
 
 ```bash
-bash code/RSmol/run_samsone134m_cot3_eval_3090.sh all
+bash code/RSmol/run_samsone134m_cot3_eval_4090.sh all
 ```
 
-每项pdgpu-3090/1GPU/8CPU/32G/1node，原镜像docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1，原mellow_c8204d8/Transformers4.54.1。all只做一次本模型CPU准入后独立提交两项。两模型共四项同时提交申请四张卡，也可逐项复用一张卡。
+每项pdgpu-4090/1GPU/8CPU/32G/1node，原镜像docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1，原mellow_c8204d8/Transformers4.54.1。all只做一次本模型CPU准入后独立提交两项。两模型共四项同时提交申请四张卡，也可逐项复用一张卡。
 
 ```bash
-bash code/RSmol/run_samsone134m_cot3_eval_3090.sh all --check-args
-bash code/RSmol/run_samsone134m_cot3_eval_3090.sh all --preflight-only
+bash code/RSmol/run_samsone134m_cot3_eval_4090.sh all --check-args
+bash code/RSmol/run_samsone134m_cot3_eval_4090.sh all --preflight-only
 ```
 
 check-args无Torch导入、无权重/数据读取，仅预览参数和vc命令；preflight-only做CPU完整模型/环境/数据/参考检查，不提交GPU。READY_FOR_GPU只指CPU准入，SUBMITTED只指入队。允许单模型--checkpoint显式覆盖，仍严格校验注册route/step/recipe；--output-root改总根，单任务可--output-dir。
@@ -67,6 +67,10 @@ check-args无Torch导入、无权重/数据读取，仅预览参数和vc命令�
 
 ## 验证边界
 
-两包共用tests/test_samsone_recursive_checkpoint_eval.py和tests/validate_samsone_recursive_checkpoint_eval.py；记录在audit_reports/samsone_recursive_checkpoint_eval_validation.json。真实小30/32层原生Llama、56/75槽、非零LoRA及学得gate、多长度eager/SDPA的增量/分块对原训练完整重算，实际LoRA上下文/逐bank路由及步骤tail排除、完整官方tokenizer/原HF生成、真实schema4序列化及拒绝、实际geometry、生产meta库存、四项各1000合成题原官方scorer、空答分母/续跑、真实Bash参数链/无资产预览。音频encoder/features、原权重准入、封存检查和vc为明确夹具；远程生产checkpoint/CUDA/3090显存吞吐及真实分数尚待远程运行。
+两包共用tests/test_samsone_recursive_checkpoint_eval.py和tests/validate_samsone_recursive_checkpoint_eval.py；记录在audit_reports/samsone_recursive_checkpoint_eval_validation.json。真实小30/32层原生Llama、56/75槽、非零LoRA及学得gate、多长度eager/SDPA的增量/分块对原训练完整重算，实际LoRA上下文/逐bank路由及步骤tail排除、完整官方tokenizer/原HF生成、真实schema4序列化及拒绝、实际geometry、生产meta库存、四项各1000合成题原官方scorer、空答分母/续跑、真实Bash参数链/无资产预览。音频encoder/features、原权重准入、封存检查和vc为明确夹具；远程生产checkpoint/CUDA/4090显存吞吐及真实分数尚待远程运行。
 
 最终完整离线CPU回归 **59/59通过、0skip**（约260秒），原43项及两包新增16项，validation_runs保留首轮测试漏导入storage的失败和最终完整复验。本地Python3.13/Torch2.15CPU/Transformers4.54.1；torchaudio扩展ABI适配仅限测试进程，无生产依赖改动。新增两包对保存身份统一JSON round-trip，覆盖真实HF配置id2label整数键写入后变字符串的续跑边界；真实checkpoint/config变化仍拒绝，不删字段或放宽校验。
+
+2026-12-06：本两包评测改为每项单张4090，8CPU/32G/1node及全部推理/数据/评分设置和默认结果根保持。新入口为上面的_4090.sh；旧_3090.sh兼容入口也调用同一提交器，当前同样提交pdgpu-4090。提交器源码变化受原source身份校验；如已有旧版本输出，遇身份冲突请用新的--output-root保存本次结果，旧记录不会被覆盖。
+
+本次4090资源调整的4/4定向提交/入口/身份测试通过，0skip；此前模型数值及四项评分的59项完整CPU回归记录保留，未重复执行无关模型测试。
