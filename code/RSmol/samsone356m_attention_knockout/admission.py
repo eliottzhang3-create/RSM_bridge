@@ -18,11 +18,16 @@ def identity(a,manifest,model,env):
 
 
 def check(a):
+    print(json.dumps(dict(event='KNOCKOUT_ADMISSION',stage='environment_start',model=a.model,task=a.task)),flush=True)
     env=environment.check()
     if env['status']!='ENVIRONMENT_READY':raise ValueError('existing environment failed: '+str(env))
+    print(json.dumps(dict(event='KNOCKOUT_ADMISSION',stage='inputs_start',audio_hash_verification='disabled')),flush=True)
     manifest=inputs.ensure(a)
     from .runtime import construct
+    print(json.dumps(dict(event='KNOCKOUT_ADMISSION',stage='model_load_start',model=a.model,rows=len(manifest['records']))),flush=True)
     runtime,model=construct(a,'cpu')
+    print(json.dumps(dict(event='KNOCKOUT_ADMISSION',stage='model_load_done',model=a.model)),flush=True)
     value=identity(a,manifest,model,env)
     del runtime
+    print(json.dumps(dict(event='KNOCKOUT_ADMISSION',stage='ready',model=a.model,task=a.task)),flush=True)
     return dict(status='READY_FOR_GPU',binding=value,model_audit=model,environment=env),manifest

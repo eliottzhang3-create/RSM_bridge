@@ -43,9 +43,14 @@ def main():
     def construct(_a,device):
         if os.environ['CUDA_VISIBLE_DEVICES']!=str(rank) or device!='cuda:0':raise AssertionError('late GPU binding')
         return engine,model
+    file_sha=common.file_sha
+    def metadata_only(path):
+        if Path(path).suffix.lower() in ('.wav','.flac','.mp3','.ogg'):raise AssertionError('worker must not hash audio files')
+        return file_sha(path)
     with patch.dict(os.environ,dict(RANK=str(rank),LOCAL_RANK=str(rank),WORLD_SIZE=str(config.WORLD),
                                   LOCAL_WORLD_SIZE=str(config.WORLD),CUDA_VISIBLE_DEVICES=','.join(map(str,range(config.WORLD))))),\
          patch('builtins.__import__',side_effect=importing),patch.object(runtime,'construct',side_effect=construct),\
+         patch.object(common,'file_sha',side_effect=metadata_only),\
          patch.object(runtime,'state_digest',return_value=model['state_sha256']),\
          patch.object(admission.environment,'check',return_value=fixture['env']):
         code=worker.main(fixture['argv'])

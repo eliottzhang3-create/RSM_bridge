@@ -74,8 +74,6 @@ class Runtime:
 
     def prefix(self,record):
         import torch
-        if common.file_sha(record['audio']['path'])!=record['audio_source_sha256']:
-            raise ValueError('audio content changed: '+record['id'])
         captured={};had='generate' in self.lm.__dict__;old=self.lm.__dict__.get('generate')
         def capture(**kw):
             captured.update(prefix=kw['inputs_embeds'].detach().clone(),mask=kw['attention_mask'].detach().clone())

@@ -37,7 +37,7 @@ def tokens():
 
 def record(index=0):
     value=dict(index=index,id=f'id{index}',source_index=index,group='Signal Layer',
-               audio={'path':'fixture'},audio_source_sha256='synthetic',question='sound?',choices=['red','','blue'],
+               audio={'path':'fixture'},question='sound?',choices=['red','','blue'],
                candidate_token_ids=[1,None,2],choice_valid_mask=[True,False,True],gold_index=0,
                option_union=[54,55,58,59],option_positions=[[54,55],[],[58,59]],readout=66)
     value['record_sha256']=common.sha(value)
@@ -51,9 +51,9 @@ def process_fixture(folder,model='original',task='mmar',rows=12):
     audio=folder/'same.wav';audio.parent.mkdir(parents=True,exist_ok=True);audio.write_bytes(b'explicit_fixture_audio')
     for i in range(rows):
         r=record(i);r['group']=('Signal Layer','Perception Layer','Semantic Layer','Cultural Layer')[i%4] if task=='mmar' else ('audiocaps_mcq','clotho_mcq')[i%2]
-        r['audio']={'path':str(audio)};r['audio_source_sha256']=common.file_sha(audio)
+        r['audio']={'path':str(audio)}
         r['record_sha256']=common.sha({k:v for k,v in r.items() if k!='record_sha256'});records.append(r)
-    body=dict(schema='knockout_inputs_v3',task=task,protocol=config.protocol(),sources={},records=records,
+    body=dict(schema='knockout_inputs_v4',task=task,protocol=config.protocol(),sources={},records=records,
               audit=dict(included=rows,excluded=[{'id':'excluded_yesno','reason':'user_excluded_yesno'}] if task!='mmar' else []))
     manifest=dict(body,manifest_sha256=common.sha(body))
     from transformers import LlamaConfig,WhisperConfig
@@ -100,10 +100,18 @@ class SpanAndInputs(unittest.TestCase):
                                '--evaluation-script',str(old.evaluation_script),'--manifest',str(folder/'frozen/manifest.json'),
                                '--output-dir',str(folder/'results')])
             _,mmar=__import__('samsone_stage1.dataset',fromlist=['helpers']).helpers()
-            with patch.object(mmar,'audit_mmar_artifacts',return_value={'status':'PASS'}):
+            real_sha=common.file_sha
+            def metadata_only(path):
+                if Path(path).suffix.lower() in ('.wav','.flac','.mp3','.ogg'):raise AssertionError('audio hashing prohibited')
+                return real_sha(path)
+            with patch.object(mmar,'audit_mmar_artifacts',return_value={'status':'PASS'}),patch.object(common,'file_sha',side_effect=metadata_only):
                 manifest=inputs.ensure(a)
+                (old.audio_root/'shared.wav').write_bytes(b'changed audio bytes are intentionally not verified')
                 self.assertEqual(inputs.ensure(a),manifest)
+                inputs.verify_sources(manifest)
             self.assertEqual(len(manifest['records']),999);inputs.verify(manifest)
+            self.assertTrue(all('audio_source_sha256' not in r for r in manifest['records']))
+            self.assertEqual(manifest['protocol']['audio_hash_verification'],'disabled_user_requested')
             self.assertEqual(manifest['records'][0]['choices'],['red','','blue'])
             self.assertEqual(manifest['records'][-1]['gold_index'],1)
             self.assertEqual(manifest['records'][-1]['original_record']['answer'],'Colombian')
@@ -188,7 +196,7 @@ class SpanAndInputs(unittest.TestCase):
             for mount,seed in ((real,'11'),(alias,'97')):
                 result=subprocess.run([sys.executable,'-I','-B','-c',code,mount],capture_output=True,text=True,
                                       env={**os.environ,'PYTHONHASHSEED':seed,'CUDA_VISIBLE_DEVICES':''})
-                self.assertEqual(result.returncode,0,result.stderr);completed.append(json.loads(result.stdout))
+                self.assertEqual(result.returncode,0,result.stderr);completed.append(json.loads(result.stdout.splitlines()[-1]))
             self.assertEqual(completed[0],completed[1])
             self.assertTrue(completed[0]['audio']['path'].startswith(real+'/'))
             self.assertNotEqual(common.sha({'path':real+'/x.wav'}),common.sha({'path':alias+'/x.wav'}))
@@ -198,11 +206,13 @@ class SpanAndInputs(unittest.TestCase):
             folder=Path(temp);a,_,manifest,_,_,_=process_fixture(folder)
             inputs.freeze(a,manifest);owner=a.manifest.parent/'run_config.json'
             before=(a.manifest.read_bytes(),owner.read_bytes())
-            for field in ('gold_index','tokenizer_backend_sha256','audio_source_sha256'):
+            for field in ('gold_index','tokenizer_backend_sha256','path'):
                 changed=copy.deepcopy(manifest)
                 if field=='tokenizer_backend_sha256':changed[field]='different_backend'
                 else:
-                    r=changed['records'][0];r[field]=2 if field=='gold_index' else 'different_audio_bytes'
+                    r=changed['records'][0]
+                    if field=='path':r['audio']['path']='different_audio_path'
+                    else:r[field]=2
                     r['record_sha256']=common.sha({k:v for k,v in r.items() if k!='record_sha256'})
                 changed['manifest_sha256']=common.sha({k:v for k,v in changed.items() if k!='manifest_sha256'})
                 with self.assertRaises(inputs.InputMismatch) as error:inputs.freeze(a,changed)
@@ -335,8 +345,9 @@ class NativeMask(unittest.TestCase):
             normalized=normalize(prompt)+' answer: '
             ids=obj._tokenize(normalized)['input_ids'][0].tolist()
             r=dict(record(),prompt=prompt,prompt_normalized=normalized,prompt_ids=ids,readout=52+len(ids)-1,
-                   audio={'path':str(path)},audio_source_sha256=common.file_sha(path))
-            value=engine.prefix(r)
+                   audio={'path':str(path)})
+            with patch.object(common,'file_sha',side_effect=AssertionError('prefix must not hash audio')):
+                value=engine.prefix(r)
             self.assertEqual(value['prefix'].shape,(1,r['readout']+1,16));self.assertNotIn('generate',engine.lm.__dict__)
 
     def test_real_schema1_full_restore_and_original_fp32_no_parameter_changes(self):
@@ -387,6 +398,7 @@ class NumericAndExecution(unittest.TestCase):
         self.assertEqual(ci['low'],[-25.,10.]);self.assertEqual(ci['high'],[-25.,10.])
         cluster=metrics.bootstrap(np.tile([[-25.,10.]],(8,1)),64,clusters=['same']*8)
         self.assertEqual(cluster['low'],[-25.,10.])
+        self.assertEqual(cluster['unit'],'audio_path_clusters')
 
     def test_eight_actual_worker_startup_processes_both_models_resume_partial_and_pair_plots(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -419,6 +431,10 @@ class NumericAndExecution(unittest.TestCase):
                                   rows=len(frozen['records']),conditions=len(binding['conditions']),gpu_uuids=uuids))
                 summary=analyze.analyze(a);self.assertEqual(summary['status'],'PASS')
                 self.assertTrue(all(c['mean_delta_pp']<0 for c in summary['conditions']))
+                self.assertEqual(summary['cluster_unit'],'canonical_audio_path')
+                self.assertEqual(summary['cluster_bootstrap']['unit'],'audio_path_clusters')
+                row_map=inputs.read(a.output_dir/f'analysis_b{a.bootstrap_repeats}_seed1234/row_map.json')
+                self.assertTrue(all('audio_path' in r and 'audio_sha256' not in r for r in row_map))
             report=compare.compare(fixtures[0][0]);self.assertEqual(report['status'],'PASS',report)
             svg=next(f for f in report['plots']['files'] if f.endswith('mmar_attention_knockout_k9.svg'))
             self.assertIn('valid GT-to-option mapping; N=12',Path(svg).read_text(encoding='utf-8'))
@@ -539,7 +555,7 @@ class NumericAndExecution(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             a,_,_,binding,_,_=process_fixture(Path(temp))
             self.assertEqual(binding['workers'],8)
-            self.assertIn('v4_8gpu',arguments.parse(['original','mmar']).output_root.name)
+            self.assertIn('v5_8gpu_no_audio_hash',arguments.parse(['original','mmar']).output_root.name)
             old=dict(binding,workers=4)
             with self.assertRaises(admission.IdentityMismatch):admission.verify_identity(old,binding)
             common.write_json(a.output_dir/'run_config.json',old)

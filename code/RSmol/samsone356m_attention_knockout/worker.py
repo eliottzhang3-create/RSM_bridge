@@ -28,6 +28,7 @@ def run_samples(a,rank,runtime,manifest,expected,folder):
     for record in records[rank::config.WORLD]:
         first=(record['index']//config.WORLD)*len(conditions)
         if len(journal.rows)>=first+len(conditions):continue
+        print(json.dumps(dict(event='KNOCKOUT_SAMPLE_BEGIN',rank=rank,index=record['index'],id=record['id'])),flush=True)
         value=runtime.prefix(record)
         if controls is None:
             try:controls=dict(runtime.controls(value,record),experiment_sha256=common.sha(expected),index=record['index'])
@@ -68,7 +69,9 @@ def main(argv=None):
             inputs.verify_sources(manifest)
             env=environment.check()
             if env['status']!='ENVIRONMENT_READY':raise ValueError('worker environment failed')
+            print(json.dumps(dict(event='KNOCKOUT_WORKER',stage='model_load_start',rank=rank)),flush=True)
             engine,model=runtime.construct(a,'cuda:0')
+            print(json.dumps(dict(event='KNOCKOUT_WORKER',stage='model_load_done',rank=rank)),flush=True)
             actual=admission.identity(a,manifest,model,env)
             try:admission.verify_identity(expected,actual)
             except admission.IdentityMismatch as exc:
@@ -78,7 +81,7 @@ def main(argv=None):
             report.update(run_samples(a,rank,engine,manifest,expected,folder))
             if runtime.state_digest(engine.instance.model)!=model['state_sha256']:
                 raise ValueError('model state changed during experiment')
-            inputs.verify_sources(manifest,audio=True)
+            inputs.verify_sources(manifest)
             if arguments.source_identity()!=expected['source_sha256']:raise ValueError('source changed during experiment')
             report.update(status='PASS',experiment_sha256=common.sha(expected),state_unchanged=True,
                           peak_cuda_allocated_bytes=torch.cuda.max_memory_allocated(0))

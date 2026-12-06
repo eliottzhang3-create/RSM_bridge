@@ -22,7 +22,7 @@
 
 例如用户回传的 `BV1NtQuYTELJ_00-00-00_00-00-26`，原GT为 `American\nColombian`、选项为American/Colombian，按同一规则排除。没有题号特例、联网纠正或修改原metadata。完整排除清单写入 `audit.excluded` / `audit.gold_mapping.excluded`，包含原ID/行号/问题/答案/选项/原记录和原因；保留题使用紧凑实验index，同时保留source_index。
 
-GT正文采用规范化后的精确匹配，或核对明确字母及其正文；重复正文若没有唯一标签、空/缺失答案、越界/空槽标签和多答案均排除。选择策略固定，不提供按选项数量过滤的模式。全部被排除时停止提交并保存完整审计。音频缺失、来源ID/分类覆盖、官方scorer、token/span、权重或环境错误仍停止准入；不将系统错误当作坏题跳过。源artifact中的scorer字段格式错误仅在对应题已因GT/选项被排除且其余审计通过时允许，原FAIL审计仍保存，不伪造PASS。
+GT正文采用规范化后的精确匹配，或核对明确字母及其正文；重复正文若没有唯一标签、空/缺失答案、越界/空槽标签和多答案均排除。选择策略固定，不提供按选项数量过滤的模式。全部被排除时停止提交并保存完整审计。来源ID/分类覆盖、官方scorer、token/span、权重或环境错误仍停止准入；源artifact中的scorer字段格式错误仅在对应题已因GT/选项被排除且其余审计通过时允许，原FAIL审计仍保存。
 
 `reasonaqa_mcq` 只从原 `data/reasonaqa/test_close_ended_sample5000_seed1234_v1/manifest.json` 固定题池中保留 `audiocaps_mcq`、`clotho_mcq`，排除全部yes/no及不能匹配合法选项的MCQ GT，**不重新抽样或补题**。由原采样合同验证test.json/SHA/原5000记录；输出完整原ID、保留MCQ和排除清单，实际R以服务器manifest为准。MCQ的原A–D明确标签及其正文核对GT，重复正文有明确标签时不会改槽。
 
@@ -45,7 +45,9 @@ GT正文采用规范化后的精确匹配，或核对明确字母及其正文；
 
 主指标 `100*mean(p_KO(gold)-p_baseline(gold))`，其中p在该题有效裸小写字母内重新归一化，空槽不进入softmax。负值表示敲除削弱正确答案支持；符号与旧参数回退drop相反。保存各候选logits/概率、标签accuracy、margin、正确↔错误配对、完整词表正确标签概率和有效标签总质量。它不是原官方MMAR自由生成分数；原scorer只用于MMAR数据artifact核验。
 
-每数据集分别画Original/FT×两路径四条曲线，并计算FT敲除效应−Original敲除效应。默认10000次、seed1234的逐题paired bootstrap点态95%CI，重复音频另保存audio-SHA cluster bootstrap；分类均值单独报告。无clean正确/静音错误筛选，不把两种敲除解释为唯一中介链或将projector+LM的联合训练变化归因于单一模块。
+每数据集分别画Original/FT×两路径四条曲线，并计算FT敲除效应−Original敲除效应。默认10000次、seed1234的逐题paired bootstrap点态95%CI；相同规范化音频路径的重复题另保存path-cluster bootstrap，单位明确为 `audio_path_clusters`，不再用内容SHA分组，不识别不同路径下的相同文件内容。分类均值单独报告。主paired统计及其科学指标保持。
+
+按用户2026-12-07要求，四组均固定关闭音频文件内容SHA：CPU输入冻结不预读音频做hash、每题prefix不核hash、八worker结束不再扫描全题音频核hash；manifest不存 `audio_source_sha256`。音频只在实际该题推理时按原SoundFile流程解码；保留原路径解析/必要的存在性定位，文件读取或解码错误正常报错。元数据/固定5000清单、模型、代码、tokenizer、GT与span校验仍保留，不提供重新开启音频hash的开关。
 
 ## 本地Git同步
 
@@ -54,7 +56,7 @@ GT正文采用规范化后的精确匹配，或核对明确字母及其正文；
 ```powershell
 git add --pathspec-from-file=code/RSmol/samsone356m_attention_knockout/sync_files.txt
 git diff --cached --stat
-git commit -m "Stabilize knockout input manifests across cluster mount aliases"
+git commit -m "Remove audio file hashing from all knockout experiments"
 git push
 ```
 
@@ -62,7 +64,7 @@ git push
 
 ## 四个提交命令
 
-远程仓库根同步后运行下列四条，每条是一个独立8卡作业：
+先停止仍在运行的旧版本作业，或等其全部结束后再更新共用代码目录，避免旧作业的源码身份中途改变。远程仓库根同步后运行下列四条，每条是一个独立8卡作业：
 
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
@@ -78,6 +80,8 @@ bash code/RSmol/run_samsone356m_attention_knockout_8gpu_3090.sh full_s2 reasonaq
 
 每条先进行登录节点CPU环境/输入/完整模型准入，再只调用一次vc。`SUBMITTED`仅表示入队。GPU作业内每rank第一题先执行原生首步对照、空KO/重复/观察一致、逆向无因果边null、仅L32 Audio→Options不改readout及参数不变控制；失败先保存controls/worker traceback，不继续正式采集。GPU显存峰值及逐题时间进worker/进度日志。
 
+外层日志现在即时打印 `KNOCKOUT_ADMISSION` 的environment/inputs/model_load/ready阶段；输入token/span每250题打印一次进度。`torchrun.log` 打印各rank模型加载开始/结束、`KNOCKOUT_SAMPLE_BEGIN`及每题65条件完成事件。音频hash关闭不代表跳过模型严格加载，模型加载阶段仍可能耗时；不据此承诺固定启动时长。
+
 ```bash
 # 无Torch、无资产的参数预览，不提交
 bash code/RSmol/run_samsone356m_attention_knockout_8gpu_3090.sh original mmar --check-args
@@ -92,10 +96,10 @@ bash code/RSmol/run_samsone356m_attention_knockout_8gpu_3090.sh full_s2 reasonaq
 默认输出根：
 
 ```text
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v4_8gpu/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v5_8gpu_no_audio_hash/
 ```
 
-四组分别位于 `{original,full_s2}/{mmar,reasonaqa_mcq}/`。输入冻结manifest默认在 `data/samsone356m_attention_knockout_fp32_k9_v4_8gpu/{mmar,reasonaqa_mcq}/manifest.json`，两模型使用完全相同的筛后输入、排除清单和封存SHA。v1/v2四卡记录及v3八卡失败记录保留；新路径合同使用v4默认目录，不传旧output-root/manifest，不跨版本复用rank日志。运行身份记录workers=8并校验八个不同GPU UUID。图标题明确GT匹配题集及实际N；submission/experiment report也保存input_audit。
+四组分别位于 `{original,full_s2}/{mmar,reasonaqa_mcq}/`。输入冻结manifest默认在 `data/samsone356m_attention_knockout_fp32_k9_v5_8gpu_no_audio_hash/{mmar,reasonaqa_mcq}/manifest.json`，两模型使用完全相同的筛后输入、排除清单和元数据封存SHA。旧v1～v4保留，不传旧output-root/manifest，不跨版本复用rank日志。运行身份记录workers=8并校验八个不同GPU UUID。schema为 `knockout_inputs_v4`，协议声明音频hash关闭和按canonical路径聚类。
 
 各组包含root run_config/input_manifest/admission、torchrun.log、ranks/rank00…07的模型审计/controls/worker_report、samples/progress，以及 `raw_complete.json`、`experiment_report.json`。`analysis_b10000_seed1234/` 内有：
 
@@ -121,9 +125,9 @@ comparison/reasonaqa_mcq/analysis_b10000_seed1234/reasonaqa_mcq_attention_knocko
 
 2026-12-07用户回传v3在 `inputs.ensure → claim_output` 处失败，尚未启动torchrun。报错中的ReasonAQA来自复用存储组件，并不代表加载了ReasonAQA。回传显示owner和已保存manifest的SHA一致；来源参数为 `/hpc_stor03/...`，音频实路径却为 `/mnt/cloudstorfs/...`。旧错误只比较整SHA，没保存重建manifest，故无法仅凭该日志确认实际变化字段。
 
-v4仅将本用户home的两种已观察到的路径前缀规范到 `/hpc_stor03/sjtu_home/jinwei.zhang`：CLI模型/tokenizer/Whisper/数据路径和MMAR/ReasonAQA解析后的音频路径统一；不改其他home或原记录的题面、GT、URL。音频路径解析仍先做越界检查；内容SHA、tokenizer完整BPE、所有输入token/span和原记录仍严格校验。两种挂载文字不会再改变manifest，但真实文件内容变化继续失败。
+从v4起将本用户home的两种已观察路径前缀规范到 `/hpc_stor03/sjtu_home/jinwei.zhang`：CLI模型/tokenizer/Whisper/数据路径和MMAR/ReasonAQA解析后的音频路径统一；不改其他home或原记录的题面、GT、URL。v5继续该路径规范及原resolver越界检查，但按用户新指示不检查音频内容SHA；tokenizer完整BPE、输入token/span和原记录的校验保持。
 
-清单schema为 `knockout_inputs_v3`，协议声明 `input_path_policy=remote_home_aliases_v1`。冻结时先核对完整已有manifest，再核对owner；相同输入直接复用且不重写原文件。真变化时，在manifest父目录旁创建 `<task>.input-mismatch-<ns>/`，保存 `actual_manifest.json` 与 `diagnostics.json`，后者给差异总数/前64个JSON字段路径及expected/actual。submission/experiment report含 `input_mismatch` 和诊断文件路径，错误文案明确为attention knockout；原manifest/owner不覆盖。
+冻结时先核对完整已有manifest，再核对owner；相同元数据输入直接复用且不重写原文件。元数据/协议真变化时，在manifest父目录旁创建 `<task>.input-mismatch-<ns>/`，保存 `actual_manifest.json` 与 `diagnostics.json`，后者给差异总数/前64个JSON字段路径及expected/actual。submission/experiment report含 `input_mismatch` 和诊断文件路径；原manifest/owner不覆盖。单纯改变同路径音频文件内容不再由清单hash检测。
 
 ```bash
 # 单组CPU分析：无需权重/音频/CUDA
@@ -157,4 +161,4 @@ bash code/RSmol/samsone356m_attention_knockout/run.sh gold original mmar --repor
 
 GT回归包含用户原始双答案记录按规则排除、合法两选项仍保留、不同选项数量/空槽不限制、混合坏GT仅过滤坏题、两模型题集及原顺序一致、来源metadata字节不变、空题集零vc及fresh无模型依赖的metadata-only审计。尚未读取完整生产metadata，最终M/R和排除ID以服务器审计为准；不预先假定仅有该一道坏GT。
 
-路径回归还覆盖两个独立Python进程/不同PYTHONHASHSEED、模拟不同挂载解析结果，实际对同一合成1000题进行完整token/span/音频SHA冻结并要求相同manifest；路径前缀边界和提交参数往返、相同输入重复复用、真实GT/tokenizer/audio SHA变化的字段诊断/零提交/原文件保留。模拟挂载与合成数据是测试夹具，不代表已在真实集群复验通过。
+路径回归覆盖两个独立Python进程/不同PYTHONHASHSEED、模拟不同挂载解析结果，实际对同一合成1000题进行token/span/元数据冻结并要求相同manifest；GT/tokenizer/音频路径元数据变化仍给字段诊断/零提交/原文件保留。新增断言：禁止音频后缀调用file_sha的夹具中，完整MMAR冻结、真实小模型WAV prefix以及全部八worker/两模型两任务仍通过；同路径音频字节改变不再阻断重复冻结；统计和row_map明确使用路径而非假造SHA。模拟挂载、合成数据和GPU/model夹具不代表真实集群已通过。

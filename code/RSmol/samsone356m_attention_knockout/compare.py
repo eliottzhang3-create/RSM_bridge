@@ -21,11 +21,12 @@ def compare(a):
     for model,(binding,manifest,decisions,_) in loaded.items():
         reports[model],deltas[model]=results.statistics(manifest['records'],decisions,binding['conditions'],a.bootstrap_repeats)
     diff=deltas['full_s2']-deltas['original'];ci=metrics.bootstrap(diff,a.bootstrap_repeats)
-    clusters=[r['audio_source_sha256'] for r in left[1]['records']]
+    clusters=[r['audio']['path'] for r in left[1]['records']]
     cluster=metrics.bootstrap(diff,a.bootstrap_repeats,clusters=clusters) if len(set(clusters))<len(clusters) else None
     training=dict(conditions=[dict(path=c['path'],center=c['center'],start=c['start'],end=c['end'],
                                    mean_delta_pp=float(diff[:,j].mean()),ci_low=ci['low'][j],ci_high=ci['high'][j])
-                              for j,c in enumerate(left[0]['conditions'][1:])],bootstrap=ci,cluster_bootstrap=cluster)
+                              for j,c in enumerate(left[0]['conditions'][1:])],bootstrap=ci,cluster_bootstrap=cluster,
+                  cluster_unit='canonical_audio_path')
     destination=a.output_root/'comparison'/a.task/f'analysis_b{a.bootstrap_repeats}_seed1234'
     with storage.output_lock(destination):
         identity=dict(original_sha256=common.sha(left[0]),full_s2_sha256=common.sha(right[0]),repeats=a.bootstrap_repeats)

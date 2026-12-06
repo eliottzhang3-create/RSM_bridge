@@ -1,6 +1,6 @@
 # Samsone356M：Audio→Options / Options→Answer 注意力敲除研究计划
 
-日期：2026-12-07。状态：**每组8×3090；用户回传v3在作业内输入manifest身份校验失败，未启动torchrun。本轮规范已观察的远程home挂载别名并增加字段诊断，24项离线CPU验证通过，使用独立v4_8gpu，真实集群修复效果待验证。仅排除GT无法匹配有效原选项的题，合法两选项保留，无按选项数过滤或题号特例**。此前v1为双答案GT准入失败，v2为四卡GT过滤实现。执行与提交命令见 [README.md](README.md)。下文为当前设计约定及解释边界。
+日期：2026-12-07。状态：**按用户要求四组均移除音频内容SHA准入/每题/结束校验，24项离线CPU验证通过；仍每组8×3090，使用独立v5_8gpu_no_audio_hash。保留GT过滤/固定题集/模型校验和挂载路径规范，补充阶段日志；真实集群效果待验证**。此前v3作业内输入manifest校验失败，v4补路径规范与字段诊断，未在本地验证生产CUDA。执行与提交命令见 [README.md](README.md)。下文为当前设计约定及解释边界。
 
 本地 Windows 仅保存核心代码；经 GitHub 同步远程 Linux。生产 checkpoint、数据和 GPU 运行均在服务器。本实现独立于已有参数回退、tracing、angular 及训练路线，原有运行代码和输出身份保持。
 
@@ -34,7 +34,7 @@
 
 ### MMAR
 
-以 `/hpc_stor03/sjtu_home/jinwei.zhang/data/MMAR/MMAR-meta.json` 和 `mmar-audio` 为权威来源，复用已有完整 MMAR 的官方 artifact 审计、encoded 音频路径与 fingerprint 机制。
+以 `/hpc_stor03/sjtu_home/jinwei.zhang/data/MMAR/MMAR-meta.json` 和 `mmar-audio` 为权威来源，复用已有完整MMAR的官方metadata/scorer审计与encoded音频路径定位，不再计算音频文件fingerprint。
 
 核对全部 1000 唯一 ID、原顺序和四类计数：Signal 43 / Perception 404 / Semantic 412 / Cultural 141。原空选项保留字母槽，空槽不进入有效答案标签 softmax，不能压缩后重新编号。题面、有效性与 GT 映射保留原始及规范化审计。
 
@@ -161,7 +161,7 @@ training_effect_path,ell = DeltaP_FT,path,ell - DeltaP_Original,path,ell
 
 主分析是全纳入题目等题权平均，不按两模型分别答对再过滤。次要按MMAR四类、ReasonAQA两MCQ来源分组；可另报两模型共同clean正确的交集，但它是有条件描述，不能取代主曲线。
 
-新增统计建议：seed1234、10000次逐题paired bootstrap、点态95%CI。每次保持同题baseline/KO及跨模型配对；两数据集各自bootstrap。重复音频题另报按audio SHA聚类bootstrap敏感性，避免误把重复录音当完全独立证据。CI是点态而非32层同时置信区间；最强窗口和连续层段作为探索结果，不据此宣称唯一最优训练层。
+seed1234、10000次逐题paired bootstrap、点态95%CI。每次保持同题baseline/KO及跨模型配对；两数据集各自bootstrap。辅助敏感性统计按相同canonical音频路径聚类，明确unit=audio_path_clusters；不计算音频内容SHA，不检测不同路径下的内容重复。主paired统计不变；CI是点态而非32层同时置信区间。
 
 论文有跨benchmark汇总，此处主图分开MMAR与ReasonAQA-MCQ；如追加汇总，同时明确等题权pool与等benchmark权重的区别，不能只用较大ReasonAQA样本主导一张合并图。
 
@@ -184,9 +184,11 @@ k9主实验正式decoder前向数为 `130*(M+R)`，另有少量controls；这是
 
 ## 10. 结果与恢复
 
-独立输出根 `outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v4_8gpu/`，按original/full_s2和mmar/reasonaqa_mcq分目录。输入冻结清单在独立data命名空间，两模型绑定同一筛后清单及排除审计，旧v1/v2/v3只读。运行身份记录workers=8，结果核验八rank/八不同UUID；不跨版本/卡数复用旧rank日志。
+独立输出根 `outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v5_8gpu_no_audio_hash/`，按original/full_s2和mmar/reasonaqa_mcq分目录。输入冻结清单在独立data命名空间，两模型绑定同一筛后清单及排除审计，旧v1～v4只读。运行身份记录workers=8，结果核验八rank/八不同UUID；不跨版本/卡数复用旧rank日志。
 
-路径合同remote_home_aliases_v1仅统一已观察的本用户home `/hpc_stor03/sjtu_home/jinwei.zhang` 与 `/mnt/cloudstorfs/sjtu_home/jinwei.zhang`，规范CLI资产/数据路径和解析后的音频路径；原记录/GT/URL不改，越界与文件内容SHA/tokenizer/全部span验证保持。manifest schema更新为knockout_inputs_v3，新增协议路径政策。提交与作业内重建采用相同规范；冻结时先比较完整内容再owner，真实变化输出字段expected/actual和actual_manifest诊断，原文件不覆盖。用户回传的已保存owner与manifest SHA一致，旧日志没有重建内容，具体真实差异未确定；挂载视图差异为本地复现并修复的风险，不假称已证实是远程唯一原因。
+路径合同remote_home_aliases_v1仅统一已观察的本用户home `/hpc_stor03/sjtu_home/jinwei.zhang` 与 `/mnt/cloudstorfs/sjtu_home/jinwei.zhang`，规范CLI资产/数据路径和解析后的音频路径，原记录/GT/URL不改。v5按用户新要求移除输入逐音频hash和额外stat、每题prefix hash、worker结束全题音频复核，音频只在推理时正常解码；原路径解析定位保留。模型/源码/metadata/固定5000/tokenizer/全部span验证保持，schema为knockout_inputs_v4，协议明示audio_hash_verification=disabled_user_requested。输入元数据真变化仍输出字段诊断，旧文件不覆盖。旧v3日志未保留重建内容，远程具体真实差异未确定。
+
+为定位静默阶段，CPU准入打印environment/inputs/model_load/ready；token/span每250题进度；worker打印模型加载开始/结束和每题开始/完成。无音频SHA不等于跳过模型严格恢复，不承诺固定初始化时长。
 
 交付至少两张主图：
 

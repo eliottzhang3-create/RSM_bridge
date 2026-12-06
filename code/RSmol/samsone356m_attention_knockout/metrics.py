@@ -66,4 +66,4 @@ def bootstrap(matrix,repeats=10000,seed=1234,clusters=None):
         samples[start:start+n]=(weights@totals)/(weights@counts)[:,None]
     low,high=np.quantile(samples,[.025,.975],axis=0)
     return dict(low=low.tolist(),high=high.tolist(),repeats=repeats,seed=seed,
-                interval='pointwise95_percentile',unit='audio_sha_clusters' if clusters is not None else 'paired_questions')
+                interval='pointwise95_percentile',unit='audio_path_clusters' if clusters is not None else 'paired_questions')

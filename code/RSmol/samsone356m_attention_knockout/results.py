@@ -51,7 +51,7 @@ def statistics(records,decisions,conditions,repeats,seed=1234):
     correct=np.asarray([[d['correct'] for d in row] for row in decisions],dtype=bool)
     delta=100*(probabilities[:,1:]-probabilities[:,:1])
     ci=metrics.bootstrap(delta,repeats,seed)
-    clusters=[r['audio_source_sha256'] for r in records]
+    clusters=[r['audio']['path'] for r in records]
     clustered=metrics.bootstrap(delta,repeats,seed,clusters) if len(set(clusters))<len(clusters) else None
     result=[]
     for j,condition in enumerate(conditions[1:],1):
@@ -70,7 +70,8 @@ def statistics(records,decisions,conditions,repeats,seed=1234):
                   mean_gold_probability=float(probabilities[:,0].mean()),
                   mean_label_mass=float(np.mean([r[0]['label_mass'] for r in decisions])),
                   label_mass_quantiles=np.quantile([r[0]['label_mass'] for r in decisions],[0,.05,.5,.95,1]).tolist())
-    return dict(baseline=baseline,conditions=result,bootstrap=ci,cluster_bootstrap=clustered),delta
+    return dict(baseline=baseline,conditions=result,bootstrap=ci,cluster_bootstrap=clustered,
+                cluster_unit='canonical_audio_path'),delta
 
 
 def write(directory,binding,manifest,decisions,summary,delta,repeats):
@@ -86,7 +87,7 @@ def write(directory,binding,manifest,decisions,summary,delta,repeats):
             writer.writerows({k:r[k] for k in columns} for r in summary['conditions'])
         np.savez_compressed(destination/'paired_deltas.npz',delta_pp=delta)
         common.write_json(destination/'row_map.json',[dict(index=r['index'],id=r['id'],group=r['group'],
-                                                          audio_sha256=r['audio_source_sha256']) for r in manifest['records']])
+                                                          audio_path=r['audio']['path']) for r in manifest['records']])
         with (destination/'paired_probabilities.jsonl').open('w',encoding='utf-8',newline='\n') as stream:
             for record,values in zip(manifest['records'],decisions):
                 for condition,value in zip(binding['conditions'],values):

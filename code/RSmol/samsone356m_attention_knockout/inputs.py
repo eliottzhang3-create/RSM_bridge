@@ -1,4 +1,4 @@
-"""Freeze exact original cohorts, MCQ exclusion audit, native tokens and audio SHA."""
+"""Freeze original cohorts, MCQ exclusions, native tokens and audio paths; no audio hashes."""
 import json
 import re
 import time
@@ -109,16 +109,16 @@ def ensure(a):
     tokenizer=AutoTokenizer.from_pretrained(a.text_model_dir,local_files_only=True)
     mapping={int(v):int(k) for k,v in read(common.PACKAGE/'prune_map.json').items()}
     records,audit,files=raw_records(a)
-    for record in records:
+    print(json.dumps(dict(event='KNOCKOUT_INPUTS',stage='token_spans',task=a.task,rows=len(records),audio_hash_verification='disabled')),flush=True)
+    for number,record in enumerate(records,1):
         try:record.update(spans.build(record['question'],record['choices'],tokenizer,mapping,Samsone356M._normalise_prompt))
         except Exception as exc:raise ValueError(f'token/span audit id={record["id"]}: {exc}') from exc
         if not record['choice_valid_mask'][record['gold_index']]:raise ValueError('gold is empty')
         if record['readout']+1>8192:raise ValueError('native context exceeded; truncation prohibited')
-        path=Path(record['audio']['path'])
-        if not path.is_file() or not path.stat().st_size:raise FileNotFoundError(path)
-        record['audio_source_sha256']=common.file_sha(path)
         record['record_sha256']=common.sha(record)
-    body=dict(schema='knockout_inputs_v3',task=a.task,protocol=config.protocol(a.window_width),
+        if number%250==0 or number==len(records):
+            print(json.dumps(dict(event='KNOCKOUT_INPUTS',stage='token_spans',completed=number,rows=len(records))),flush=True)
+    body=dict(schema='knockout_inputs_v4',task=a.task,protocol=config.protocol(a.window_width),
               tokenizer=asset['tokenizer'],tokenizer_backend_sha256=asset['tokenizer_backend_sha256'],
               sources=files,audit=audit,records=records)
     value=json.loads(json.dumps(dict(body,manifest_sha256=common.sha(body)),allow_nan=False))
@@ -175,10 +175,7 @@ def verify(value):
     return value
 
 
-def verify_sources(value, audio=False):
+def verify_sources(value):
     verify(value)
     for name,sha in value['sources'].items():
         if common.file_sha(name)!=sha:raise ValueError('source changed: '+name)
-    if audio:
-        for r in value['records']:
-            if common.file_sha(r['audio']['path'])!=r['audio_source_sha256']:raise ValueError('audio changed: '+r['id'])
