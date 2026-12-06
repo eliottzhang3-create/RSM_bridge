@@ -1,0 +1,58 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 15,
+      "skipped": 0,
+      "seconds": 129.4107093000057,
+      "patterns": [
+        "test_samsone_recursive_checkpoint_eval.py"
+      ],
+      "failures": [
+        {
+          "test": "test_four_complete1000_official_scorers_empty_denominator_and_completed_resume (test_samsone_recursive_checkpoint_eval.Pipeline.test_four_complete1000_official_scorers_empty_denominator_and_completed_resume)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone_recursive_checkpoint_eval.py\", line 332, in test_four_complete1000_official_scorers_empty_denominator_and_completed_resume\n    rows=storage.recover(a.output_dir/'raw_generations.jsonl')\n         ^^^^^^^\nNameError: name 'storage' is not defined\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 59,
+      "skipped": 0,
+      "seconds": 259.6974537999995,
+      "patterns": [
+        "test_samsone_stage1.py",
+        "test_samsone_eval.py",
+        "test_samsone356m_eval.py",
+        "test_samsone_recursive_checkpoint_eval.py"
+      ],
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 59,
+    "skipped": 0,
+    "seconds": 259.6974537999995,
+    "patterns": [
+      "test_samsone_stage1.py",
+      "test_samsone_eval.py",
+      "test_samsone356m_eval.py",
+      "test_samsone_recursive_checkpoint_eval.py"
+    ],
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "test_only_audio_extension_adapter": true,
+  "fixtures": "Real small native32/30 Llama, learned LoopQwen56-slot and CoT75-slot recursion, original HF generation, complete official tokenizer; tiny frontend/encoder. Actual schema4 payload serialization, production meta inventories, four1000 synthetic benchmark inputs and unchanged official scorers. Initial model admission, data seals, vc are fixtures; no production GPU claims.",
+  "syntax_python310_files": 20
+}

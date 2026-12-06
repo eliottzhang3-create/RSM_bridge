@@ -1,0 +1,59 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 59,
+    "skipped": 0,
+    "seconds": 259.6974537999995,
+    "patterns": [
+      "test_samsone_stage1.py",
+      "test_samsone_eval.py",
+      "test_samsone356m_eval.py",
+      "test_samsone_recursive_checkpoint_eval.py"
+    ],
+    "failures": []
+  },
+  "validation_report_sha256": "ec06ca895bb8aaa0dd791508f232e82925ce154c1abc1371db85900c1b64d4ac",
+  "syntax_python310_files": 20,
+  "shell_files": 4,
+  "readme_bash_blocks": 6,
+  "bash_status": "PASS",
+  "parent_sources_preserved": 131,
+  "sync_files_per_package": 442,
+  "rm_at_task_start": {
+    "bytes": 982955,
+    "sha256": "5680612f4335b454e20730b9831dcd429892e38e26044729047044d2e249f17b"
+  },
+  "rm_at_prepend": {
+    "bytes": 982955,
+    "sha256": "5680612f4335b454e20730b9831dcd429892e38e26044729047044d2e249f17b",
+    "initial_tail_preserved": true
+  },
+  "rm_previous_bytes_preserved": true,
+  "production_checkpoints": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "NOT_SUBMITTED",
+  "code_files": {
+    "code/RSmol/samsone356m_loopedqwen_eval/arguments.py": "9ca52c8e708a1ee02021277f453508ea170fa0558fd8df704b9bc977b9a433ce",
+    "code/RSmol/samsone356m_loopedqwen_eval/benchmark.py": "328b223a86fbe3d57387cf8b0d5d25eefdd503688e58d4ef7347218df62b332e",
+    "code/RSmol/samsone356m_loopedqwen_eval/comparison.py": "0df37ddc7470b4f853851971eb24871a0c59a58a4d289eb6968896c1424bc953",
+    "code/RSmol/samsone356m_loopedqwen_eval/preflight.py": "a3be788c7d1a2fcc026a1c22dd933a05c47beeb23268e597cf95b85f3c81a258",
+    "code/RSmol/samsone356m_loopedqwen_eval/recurrent.py": "4bb8a32d5bffe00f7c8ff1be96b7a3bd02c651869ed1f1c560ad76a1bad5d649",
+    "code/RSmol/samsone356m_loopedqwen_eval/registry.py": "e5a7895ddf9e361917a995c2092b89fd8a505745ca0db0173a522dc7702b4479",
+    "code/RSmol/samsone356m_loopedqwen_eval/runtime.py": "a90486059a9a255fe1357107b7eb41d67050a87a175c369f5b5ebaaa8882574a",
+    "code/RSmol/samsone356m_loopedqwen_eval/submit.py": "ffc1ae7a5315993fb0871f7add6821161b81fccfcc77b45147a864b2f09eb88a",
+    "code/RSmol/samsone356m_loopedqwen_eval/__init__.py": "5cb20bf87f5aa0c3423db16fbdd6430402d839ec9c4246445b9ca8772a92fa1b",
+    "code/RSmol/samsone134m_cot3_eval/arguments.py": "79a82a4b006df3250ea96f212f146293606c8a4bc472907b665a2925100e805f",
+    "code/RSmol/samsone134m_cot3_eval/benchmark.py": "70915c577abf2398d0dbff290e3d1a5c316a852ac98249c57c4efb5ab735a4fc",
+    "code/RSmol/samsone134m_cot3_eval/comparison.py": "66add7159df697ecd23315d825fce31d4d6e2ff957800ce19a42da3f2b7dcead",
+    "code/RSmol/samsone134m_cot3_eval/preflight.py": "a3be788c7d1a2fcc026a1c22dd933a05c47beeb23268e597cf95b85f3c81a258",
+    "code/RSmol/samsone134m_cot3_eval/recurrent.py": "8a97253f301bcb030f8c94c01fd48094242cee9014f80de934d96b3c83b1aa9c",
+    "code/RSmol/samsone134m_cot3_eval/registry.py": "e4a7cc16d4f7033f641d61a0e221d7e6c5f31a1ddd4e62962099ee79c0fbd495",
+    "code/RSmol/samsone134m_cot3_eval/runtime.py": "63f58abb0317f06b1573398a42ae3372e96a79013c7cdd5aeb423fb083330fa8",
+    "code/RSmol/samsone134m_cot3_eval/submit.py": "fc44e0987b5fb8e9d4ae679bdc49866f6913442bd6a6c81f2a1d30b84894a2b1",
+    "code/RSmol/samsone134m_cot3_eval/__init__.py": "5cb20bf87f5aa0c3423db16fbdd6430402d839ec9c4246445b9ca8772a92fa1b",
+    "tests/test_samsone_recursive_checkpoint_eval.py": "50c834d35941aad457f4bc498ebc1991e82c53c5a37bc434e2c73c14f3a782ef",
+    "tests/validate_samsone_recursive_checkpoint_eval.py": "09a277f6907caf9e3bc0078bb1e6858d2a0cd55ed66a7ab3ed0069824c27bfd5"
+  },
+  "git_actions": "No add/reset/commit/push executed; existing workspace changes preserved."
+}
