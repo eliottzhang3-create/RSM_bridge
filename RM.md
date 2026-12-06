@@ -1,3 +1,23 @@
+## 2026-12-06：交付Samsone356M L14～25四循环LoRA与CoT3过程监督，8×3090/GBS64
+
+按用户批准计划从code/RSmol/samsone_cot3_l11_25x4_lora复制隔离新增samsone356m_cot3_l14_25x4_lora/与run_samsone356m_cot3_l14_25x4_lora_3090.sh。仍本地Windows改核心代码、GitHub中转、远程Linux持权重/数据/音频/输出。原134M、356M各训练/评测及共享vendor保持；257份复制前来源LF摘要相符，工作区其他任务既有改动与暂存状态保持，未自动stage/commit/push、安装依赖或提交GPU。
+
+初始化完整models/Samsone/samsone_356m_model_bf16.ckpt strict加载转FP32后安装循环，复用已验证356M的initialization.py与官方360M完整配置/tokenizer原字节。保留32物理层/960维/MLP2560/15:5GQA/原mask/RoPE/绑定embedding-head，L1～13一次，共享L14～25总四遍且每遍一套独立LoRA，L26～32为共享tail。四个出口路径32/44/56/68层；前三分别question_analysis/audio_description_1/audio_description_2，经同一套tail步骤LoRA，第四完整答案关闭tail LoRA。辅助tail结果不回流，完整BPTT不detach，共享基础层/gate梯度自然叠加不额外除4。每条原始记录一次音频编码/投影、四teacher-forcing流、一次联合forward/backward及一次记账，答案不拼gold CoT，不在线生成步骤。联合89次block/四norm，答案68次block/gate25/37/49/61/norm一次。
+
+共享concat channel gate四遍含首遍，g=sigmoid(Linear(cat(candidate,previous)))，hidden=g*candidate+(1-g)*previous，Linear1920→960/W0/b−2。四套core与一套tail LoRA覆盖q/k/v/o/MLP gate/up/down七矩阵，rank8/alpha16/scale2/dropout0、A Kaiming/B0，原基础Parameter对象不替换。循环LoRA6512640、步骤LoRA949760、gate1844160，新增9306560；完整meta库存可训练325233920。冻结Whisper/pooler且eval、SEP、embedding/绑定head，训练projector/全部32基础层/norm/gate/LoRA。首步A任务梯度0为B0初始化正常，第二步学习单测。
+
+loss=La+0.01*(Lc1+Lc2+Lc3)/3，各分支目标token mean CE，head仅监督前驱位置全34111词表。全部基础可训练接受总loss、tail步骤LoRA仅Lc、第四core LoRA仅La。三组AdamW：loop基础L14～25参数117987840/max4e-5/min2e-6，gate+全部LoRA9306560/max8e-5/min4e-6，其余197939520/max2e-5/min1e-6；唯一Parameter只入一次。betas(.9,.999)/eps1e-8/WD.01含bias/norm、ceil5% min→max warmup/cosine至最后实际更新min。2epochs/seed1234/全FP32，无AMP/TF32/scaler/裁剪/cache/activation checkpoint；原projector dropout.5。8×pdgpu-3090/64CPU/256G/1node，micro1×GA8×8=GBS64，原镜像/mellow_c8204d8/TF4.54.1。
+
+只读原audiomcq_cot3_full_4x4090_v1/run_001完成seal/OK manifest；ac_full_avqa_merged_v1仅音频映射，不加AVQA标签样本。保留provenance→已核历史resolved_paths.tsv精确成功补查→未匹配审计过滤，不猜文件名；坏映射目标/标签不静默过滤。index独立且先核完整360M配置/BPE，原生成tokenizer定义相同，逐行核保存步骤1～60 native IDs无EOS，完整答案一次EOS0、50audio两SEP/精确answer cue/动态完整流500上限失败。N取实际保留，2ceil(N/64)更新，保存每半轮、keep4；不硬编码旧8912/12789。仅示例N570701则8918步/轮、17836总、warmup892、尾13。原stat-only CPU索引/SoundFile各声道16k→mono/首30s或补480000、shared-first去重原字节后台复制/tmpfs全量+32GiB余量/统一边界切换/producer回收与owner-token清理保持，新命名空间隔离。
+
+route/output/index为samsone356m_audiomcq_cot3_l14_25x4_lora8_gate_fp32_2epochs_gbs64_lambda0p01_v1，formal_<timestamp>/formal，独立log。schema4完整模型/四core banks/tail bank/gate/三组具名AdamW/moments/scheduler/游标/各rank RNG/代码数据初始化环境合同，拒绝旧134M/三循环/LoopedQwen/错lambda或GBS；仅同合同原outer root最新完整未完成checkpoint可full-resume。最终两轮精确覆盖[2,0]、冻结值保持/完整checkpoint重读/复制完成通过才TRAINING_PASS。
+
+完整离线CPU 41/41、0skip，约268秒。真实小native32/projector/原生CE/完整360M tokenizer与WAV、eager/SDPA四出口独立递推/89调用与68答案、La+0.01Lc逐参数梯度路由/步骤tail扰动不改答案、独立四份core/gate/tail/norm/LoRA展开梯度和、960维15:5 GQA真实LoRA反向与生产meta库存/三组唯一入组、完整BPE错配置拒绝、旧映射补查/审计过滤/原序/原字节/GBS64全尾批覆盖、checkpoint/冻结/别名/坏moments/λ/错bank拒绝通过。两个真实CPU Gloo进程以显式小几何运行生产trainer两轮/空rank尾批，连续、轮内和边界完整恢复全部模型/AdamW/RNG对照通过；保留原134M18项回归。小encoder/features/合成输入/初始模型准入及vc/conda/CUDA为明确夹具，测试专用音频ABI适配不进入生产。不声明生产checkpoint/CUDA/NCCL/3090显存吞吐/收敛通过，后续eval需独立68逻辑KV槽适配。
+
+源码Python3.10语法、两Bash入口/README三块Bash及同步文件存在未忽略/空白检查通过。报告audit_reports/samsone356m_cot3_l14_25x4_lora_validation.json和delivery.json，README/sync_files给完整同步/正式提交/预检与恢复；入口先CPU完整准入后单次vc，支持check-args/preflight-only。用户本地按sync_files审阅git add/commit/push，远程RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone356m_cot3_l14_25x4_lora_3090.sh，首次不传resume。RM本次仅前插，写入前全部字节保持并核验摘要。
+
+首轮41项40过，一项新Gloo子进程在stop1启动等待180秒超时；测试补充无缓冲全rank日志/失败即停，未确定该次超时的具体原因。两项定向复验（恢复及更强的非恒定目标独立梯度对照）通过后完成本轮完整复验，生产实现未为此改变，失败历史保留。
+
 ## 2026-12-06：LoopedQwen356M与CoT134M四项eval改为每项单4090
 
 用户要求刚交付两模型MMAU/MMAR均改4090单卡。本次仅将samsone356m_loopedqwen_eval/submit.py和samsone134m_cot3_eval/submit.py的vc分区pdgpu-3090改为pdgpu-4090；-g1/-c8/-m32G/-n1、原镜像/mellow_c8204d8、checkpoint/run/step、FP32/原生greedy/max100/题后无EOT/完整1000/原官方评分及默认结果根保持。新增run_samsone356m_loopedqwen_eval_4090.sh与run_samsone134m_cot3_eval_4090.sh入口，原3090后缀兼容入口原字节保留，调用同一模块故现在也提交4090。模型/递归/初始化/协议/评分/存储及18份核心和旧入口LF摘要均保持。

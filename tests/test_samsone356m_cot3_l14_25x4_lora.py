@@ -485,12 +485,18 @@ class TrainingTests(unittest.TestCase):
                 for rank in range(2):
                     log=self.folder/f'worker_{time.time_ns()}_{rank}.log'
                     stream=log.open('wb');streams.append((stream,log))
-                    command=[sys.executable,'-B',str(ROOT/'tests/samsone356m_cot3_l14_25x4_lora_cpu_worker.py'),str(path)]
+                    command=[sys.executable,'-B','-u',str(ROOT/'tests/samsone356m_cot3_l14_25x4_lora_cpu_worker.py'),str(path)]
                     if stop is not None: command.append(str(stop))
                     processes.append(subprocess.Popen(command,env={**env,'RANK':str(rank),'LOCAL_RANK':str(rank)},stdout=stream,stderr=subprocess.STDOUT))
+                deadline=time.monotonic()+180
+                while any(p.poll() is None for p in processes):
+                    if any(p.poll() not in (None,0) for p in processes) or time.monotonic()>deadline:
+                        logs='\n'.join(f'RANK {rank}:\n'+log.read_text(encoding='utf-8',errors='replace')[-18000:]
+                            for rank,(_,log) in enumerate(streams))
+                        self.fail('CPU worker failure/timeout; all-rank diagnostics:\n'+logs)
+                    time.sleep(.1)
                 for process,(_,log) in zip(processes,streams):
-                    status=process.wait(timeout=180)
-                    self.assertEqual(status,0,log.read_text(encoding='utf-8',errors='replace')[-18000:])
+                    self.assertEqual(process.returncode,0,log.read_text(encoding='utf-8',errors='replace')[-18000:])
             finally:
                 for process in processes:
                     if process.poll() is None: process.kill()

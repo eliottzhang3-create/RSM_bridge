@@ -85,6 +85,8 @@ bash code/RSmol/run_samsone356m_cot3_l14_25x4_lora_3090.sh \
 
 恢复自动定位原outer root，metrics保留备份再回退；冻结值/别名及完整状态严格校验，不重置LoRA/optimizer/LR/RNG。完成须两轮精确覆盖、最终[2,0]、checkpoint重读逐值一致和复制完成通过，最终`training_report.json` PASS及日志TRAINING_PASS才是完成。READY_FOR_GPU/SUBMITTED仅表示准入/入队。
 
+2026-12-06完整本地CPU **41/41通过、0跳过**，约268秒（新路线及356M补充验收＋原134M18项回归）。实际执行范围、版本和失败历史见验收报告；生产CUDA/3090未运行。
+
 本地验收入口`tests/validate_samsone356m_cot3_l14_25x4_lora.py`；结果及历史在`audit_reports/samsone356m_cot3_l14_25x4_lora_validation.json`，交付范围/原文件摘要见对应delivery报告与parent_sources。数值验收使用真实小native32 LM/原projector与loss、完整官方tokenizer、真实WAV前端和CPU Gloo生产trainer；小encoder/features、合成数据及vc/conda是明确夹具。960维15:5 GQA反向和生产meta库存单测，独立展开验证四出口与共享基础/gate/LoRA梯度和。
 
 本地不持有生产权重/全量音频，CPU结果不代表CUDA/NCCL/3090实际显存、吞吐和收敛。四流及可微有效权重会增加显存开销，保持批准的FP32/micro1，实际以远程作业为准。后续生成需匹配68逻辑KV槽，旧134M75槽或三循环56槽evaluator不能直接加载。

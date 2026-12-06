@@ -113,11 +113,14 @@ class AdaptationTests(unittest.TestCase):
                 exit=block(layer,exit,step_banks[phase][j],kw) if phase<3 else layer(exit,**kw)
             expected.append(norms[phase](exit));h=h[1:]
         for a,b in zip(actual,expected):torch.testing.assert_close(a,b,rtol=2e-5,atol=2e-6)
-        loss=lambda ys:sum((.01/3 if i<3 else 1)*y.square().mean() for i,y in enumerate(ys))
+        probes=[torch.randn_like(y) for y in actual]
+        loss=lambda ys:sum((.01/3 if i<3 else 1)*(y*probes[i]).mean() for i,y in enumerate(ys))
         loss(actual).backward();loss(expected).backward()
         def summed(module, copies):
             for name,p in module.named_parameters():
                 want=sum(dict(c.named_parameters())[name].grad for c in copies)
+                self.assertIsNotNone(p.grad,name)
+                self.assertGreater(float(want.norm()),0,name)
                 torch.testing.assert_close(p.grad,want,rtol=5e-4,atol=2e-7,msg=name)
         summed(d.layers[:13],[prefix]);summed(d.layers[13:25],cores)
         summed(d.layers[25:],tails);summed(d.shared_gate,gates);summed(d.norm,norms)
