@@ -19,6 +19,7 @@ def main():
     a=p.parse_args();bootstrap(a.dependency_dir)
     os.environ['OPENBLAS_NUM_THREADS']=os.environ['OMP_NUM_THREADS']=os.environ['MKL_NUM_THREADS']='1'
     import torch,transformers
+    from samsone356m_attention_knockout import config
     torch.set_num_threads(1)
     started=time.monotonic()
     suite=unittest.defaultTestLoader.loadTestsFromName(a.test) if a.test else unittest.defaultTestLoader.discover(str(ROOT/'tests'),pattern='test_samsone356m_attention_knockout.py')
@@ -29,7 +30,7 @@ def main():
     report=dict(status='PASS_LOCAL_CPU' if result.wasSuccessful() and not result.skipped else 'FAILED',
                 tests=result.testsRun,failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped),
                 python=sys.version,torch=torch.__version__,transformers=transformers.__version__,
-                seconds=time.monotonic()-started,python310_syntax=len(files),
+                seconds=time.monotonic()-started,python310_syntax=len(files),execution_workers=config.WORLD,
                 limitations='Real tiny native32 mask/FP32/strict checkpoint and full tokenizer; synthetic datasets, model/GPU/production admission/vc process fixtures. No production checkpoint/CUDA/accuracy.',
                 test_only_torchaudio_abi_adapter=True,full_suite=a.test is None)
     path=ROOT/'audit_reports/samsone356m_attention_knockout_validation.json'

@@ -1,4 +1,4 @@
-"""Allocated node coordinator; four independent workers then verified CPU analysis."""
+"""Allocated node coordinator; eight independent workers then verified CPU analysis."""
 import json
 import os
 import subprocess
@@ -11,7 +11,7 @@ from . import config,arguments,inputs,storage
 
 def launch(a):
     return [sys.executable,'-u','-B','-m','torch.distributed.run','--standalone','--nnodes=1',
-            '--nproc-per-node=4','--max-restarts=0','-m','samsone356m_attention_knockout.worker',*arguments.forwarded(a)]
+            f'--nproc-per-node={config.WORLD}','--max-restarts=0','-m','samsone356m_attention_knockout.worker',*arguments.forwarded(a)]
 
 
 def main(argv=None):

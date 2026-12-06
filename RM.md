@@ -1,3 +1,15 @@
+## 2026-12-07：Samsone356M注意力敲除四组实验改为每组8×3090
+
+用户要求将刚交付的注意力敲除实验改8卡3090。本轮仅修改独立samsone356m_attention_knockout执行资源/分片与交付记录，新增run_samsone356m_attention_knockout_8gpu_3090.sh；每组8×pdgpu-3090/64CPU/256G/1node，原镜像/mellow_c8204d8。旧4gpu后缀入口原字节保持，调用同一包，现亦为8卡兼容别名；新旧入口均通过四组参数预览。仍本地Windows代码→GitHub→远程Linux权重/数据/执行，未自动stage/commit/push、安装依赖、访问服务器或提交生产GPU。
+
+WORLD=8，torchrun启动8worker，每worker导入Torch前按scheduler可见GPU原顺序绑定独立一张卡，各持完整模型；按index%8分题，同题完整65条件，不训练DDP。旧参数回退的4卡绑定函数未改，注意力包自有8卡绑定实现。journal原stride引用WORLD自然改8，聚合器同步核对rank00～07/stride8/八不同UUID/精确全题全条件覆盖，workers=8进入运行身份和两模型配对。拒绝旧四卡身份/分片；默认新输出和data命名空间samsone356m_attention_knockout_fp32_k9_v3_8gpu，不跨卡数复用v1/v2 rank日志，原目录不删改。
+
+两checkpoint仍为用户指定单程full正式step12789与原发布samsone_356m_model_bf16.ckpt，Original/full_s2×mmar/reasonaqa_mcq四组。native32/FP32/音频50+两SEP、两种注意力路径/k9中心32层/每题65条件、KO-baseline有效标签概率/paired10000 bootstrap及图均保持。GT政策仍filter_unmatched_gt_v1：合法两选项等保留，仅过滤无法唯一映射合法选项的GT，排除原记录和实际M/R落盘，两模型使用完全相同筛后manifest；ReasonAQA仍原5000仅MCQ、排yes/no，不补题。总前向数仍130*(M+R)，未宣称八卡速度翻倍。
+
+完整离线CPU21/21、0skip，约50.5秒；新增scheduler8卡/UUID及乱序映射、world4/重复GPU/错local rank拒绝、workers=8身份和旧分片拒绝。原双模型/两任务真实八CPU子进程穿过生产worker.main，12题按8rank不重不漏、65条件、13条件中断/partial/恢复/完成后零新前向、两数据集配对PNG/SVG与CPU分析均通过；原native32/960GQA/严格恢复/GT过滤与固定5000测试继续通过。合成数据及model/GPU/vc为明确夹具，真实生产权重/CUDA/八3090显存吞吐尚未验证。本地已有Pillow依赖沙箱拒读后获准离线沙箱外验证，无安装联网。
+
+20份Python3.10 AST、三Bash入口/README 4块Bash语法、324份原共享来源LF摘要保持、368条同步路径存在未忽略及diff检查通过。README/PLAN/sync及validation/delivery更新并保留旧历史；新8gpu入口加入源码身份与同步清单。用户本地按sync_files审阅git add/commit/push，远程RSLAM根git pull --ff-only后，四条均用run_samsone356m_attention_knockout_8gpu_3090.sh，分别original mmar、full_s2 mmar、original reasonaqa_mcq、full_s2 reasonaqa_mcq。RM仅前插，以下写入前全部原字节保留并核SHA。
+
 ## 2026-12-06：注意力敲除改为仅过滤GT无法匹配选项的题，保留合法两选项
 
 用户澄清两选项无需过滤后，本轮明确要求删除按选项数过滤的模式，恢复原实验，仅排除GT无法匹配合法原选项的题，并重新交付四个提交命令。code/RSmol/samsone356m_attention_knockout/gold.py现为固定filter_unmatched_gt_v1：规范化精确正文或明确字母及正文唯一匹配；多答案、重复正文无唯一标签、空/非文本GT、越界/空槽标签等排除。合法两/三/四等选项与原空槽继续支持，至少两个非空选项；没有按题号纠正或联网替换答案。用户回传BV1NtQuYTELJ_00-00-00_00-00-26的American换行Colombian按同规则排除，原磁盘metadata不变。

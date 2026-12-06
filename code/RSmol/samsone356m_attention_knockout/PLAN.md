@@ -1,6 +1,6 @@
 # Samsone356M：Audio→Options / Options→Answer 注意力敲除研究计划
 
-日期：2026-12-06。状态：**v1用户回传在CPU的MMAR双答案GT检查处失败，未提交该GPU任务；按用户最新要求去掉按选项数过滤和题号特例，仅排除GT无法匹配有效原选项的题，使用独立v2**。执行与提交命令见 [README.md](README.md)。下文为当前设计约定及解释边界。
+日期：2026-12-07。状态：**按用户最新要求每组改为8×3090，使用独立v3_8gpu；21项离线CPU验证通过，生产八卡GPU尚未运行。仅排除GT无法匹配有效原选项的题，合法两选项保留，无按选项数过滤或题号特例**。此前v1用户回传在CPU的MMAR双答案GT检查处失败，未提交该GPU任务；v2为四卡GT过滤实现。执行与提交命令见 [README.md](README.md)。下文为当前设计约定及解释边界。
 
 本地 Windows 仅保存核心代码；经 GitHub 同步远程 Linux。生产 checkpoint、数据和 GPU 运行均在服务器。本实现独立于已有参数回退、tracing、angular 及训练路线，原有运行代码和输出身份保持。
 
@@ -169,7 +169,7 @@ training_effect_path,ell = DeltaP_FT,path,ell - DeltaP_Original,path,ell
 
 ## 9. 四组作业与开销
 
-计划新增独立包 `samsone356m_attention_knockout/`，模型/数据/干预/统计分模块；原参数回退与tracing源码保持。未来入口按 `model=original|full_s2`、`task=mmar|reasonaqa_mcq` 显式选择，all提交四组，不能将all解释为一个同时占16卡的作业。
+独立包 `samsone356m_attention_knockout/` 按模型/数据/干预/统计分模块；原参数回退与tracing源码保持。入口按 `model=original|full_s2`、`task=mmar|reasonaqa_mcq` 显式选择，每条提交一组8卡任务。
 
 | 作业 | 模型 | 数据 | 题数 | 每题主前向 |
 | --- | --- | --- | --- | --- |
@@ -178,13 +178,13 @@ training_effect_path,ell = DeltaP_FT,path,ell - DeltaP_Original,path,ell
 | 3 | Original | 原ReasonAQA5000内MCQ | R | 65 |
 | 4 | FT | 同一MCQ子集 | R | 65 |
 
-每作业拟4×pdgpu-3090 / 32CPU / 128G / 单节点，沿用原镜像与 `mellow_c8204d8`。每卡完整模型、按题分片，同题完成全部窗口；不训练、不包装DDP。模型/题池固定后每题音频只处理一次，baseline在两路径间共享；不同checkpoint的baseline不混用。
+每作业8×pdgpu-3090 / 64CPU / 256G / 单节点，沿用原镜像与 `mellow_c8204d8`。每卡完整模型、按index%8分题，同题完成全部窗口；不训练、不包装DDP。模型/题池固定后每题音频只处理一次，baseline在两路径间共享；不同checkpoint的baseline不混用。GPU绑定在本包核验8卡，旧参数回退的4卡绑定函数保持。
 
 k9主实验正式decoder前向数为 `130*(M+R)`，另有少量controls；这是单次prefix前向数，**不是生成轮数或GPU小时**。追加全部k1后为 `258*(M+R)`。实际M/R、序列长度、3090 SDPA显存和吞吐本地无法确认，不报虚假时长。每正式作业内先对固定少量代表性长短题做controls、计时/显存后继续全量。
 
 ## 10. 结果与恢复
 
-独立输出根 `outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v2/`，按original/full_s2和mmar/reasonaqa_mcq分目录。输入冻结清单在独立data命名空间，两模型绑定同一筛后清单及排除审计，旧v1 manifest只读。
+独立输出根 `outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v3_8gpu/`，按original/full_s2和mmar/reasonaqa_mcq分目录。输入冻结清单在独立data命名空间，两模型绑定同一筛后清单及排除审计，旧v1/v2只读。运行身份记录workers=8，结果核验八rank/八不同UUID；不跨卡数复用旧rank日志。
 
 交付至少两张主图：
 
@@ -197,7 +197,7 @@ k9主实验正式decoder前向数为 `130*(M+R)`，另有少量controls；这是
 
 逐题/条件fsync与原子元数据写入；按(model,task,source_id,path,width,center)唯一标识，允许同题中断后补缺条件。partial尾先备份，完整坏行、重复、进度超前、错分片、错mask/prompt/checkpoint/source身份拒绝，不静默修复有效行。
 
-吸取上一实验启动问题：CPU准入、落盘JSON和GPUworker统一JSON canonical identity；真实HF配置的id2label整数键序列化回归必须覆盖。每rank在Torch导入前绑定GPU，保存四不同UUID/完整覆盖；身份不等保存实际字段路径/expected/actual。CUDA可见性是执行审计，不当作CPU/GPU身份必须相同的模型字段。
+吸取上一实验启动问题：CPU准入、落盘JSON和GPUworker统一JSON canonical identity；真实HF配置的id2label整数键序列化回归必须覆盖。每rank在Torch导入前绑定GPU，保存八不同UUID/完整覆盖；身份不等保存实际字段路径/expected/actual。CUDA可见性是执行审计，不当作CPU/GPU身份必须相同的模型字段。
 
 CPU analyze/plot只读冻结数值，不加载权重/音频，不再申请GPU；统计参数变化用独立analysis目录。缺绘图库保存数字并明确状态，不能假报图已完成。不自动安装依赖、stage/commit/push或提交作业。
 
@@ -207,7 +207,7 @@ CPU analyze/plot只读冻结数值，不加载权重/音频，不再申请GPU；
 2. **模型恢复**：独立Original/FT完整加载；状态/初始化/FP32/tie审计；没有参数敲除逻辑。
 3. **mask原语**：真实小32层/15:5 GQA形状、独立参考、两路径/边界窗口/无效槽/GT不影响输入、null/末层数学控制。
 4. **首答案读出**：实际完整tokenizer和原生prefix捕获，对照一次原生首步，不喂标签；注意力控制路径一致。
-5. **四进程与恢复**：真实CPU子进程穿过生产worker.main的JSON身份gate；完整条件覆盖、partial/坏行/恢复、真实差异拒绝与诊断、CPU失败零vc、空格路径与资源参数测试。
+5. **八进程与恢复**：真实CPU子进程穿过生产worker.main的JSON身份gate；完整条件覆盖、partial/坏行/恢复、真实差异拒绝与诊断、旧四卡身份拒绝、CPU失败零vc、空格路径与资源参数测试。
 6. **数值统计**：可手算合成logits验证标签归一化/空槽/符号/配对/FT−Original/分组及CI；模型夹具得分明确标记，不能当生产分数。
 7. **完整离线回归和文档**：原共享来源hash保持，Python3.10/Bash检查，图渲染检查、sync清单和RM记录。完成后才交付可执行的本地Git与远程四组提交命令。
 8. **远程正式运行**：服务器GPU作业内controls通过才进行采集；以筛后全部MMAR-M和ReasonAQA-R、两模型、两路径、32窗口覆盖及analysis报告验收。CPU测试不宣称生产CUDA已PASS。

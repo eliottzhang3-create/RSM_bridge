@@ -1,4 +1,4 @@
-"""Admit a single fixed model/dataset on CPU, then submit exactly one four-GPU job."""
+"""Admit a single fixed model/dataset on CPU, then submit exactly one eight-GPU job."""
 from datetime import datetime
 import json
 import os
@@ -13,7 +13,7 @@ def command(a,tag):
     name=f's356-ko-{a.model}-{a.task}-'+common.sha(dict(tag=tag,output=str(a.output_dir)))[:10]
     compute=shlex.join(['bash','samsone356m_attention_knockout/run.sh','evaluate',*arguments.forwarded(a)])
     return ['submit','-p','pdgpu-3090','-i','docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1',
-            '-c','32','-m','128G','-g','4','-n','1','-j',name,'-d',str(config.ROOT),'JOB=1:1',
+            '-c','64','-m','256G','-g',str(config.WORLD),'-n','1','-j',name,'-d',str(config.ROOT),'JOB=1:1',
             str(config.ROOT/'log/samsone356m_attention_knockout'/f'{name}.JOB.log'),'--cmd',compute]
 
 

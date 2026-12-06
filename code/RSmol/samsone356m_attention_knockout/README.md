@@ -1,4 +1,4 @@
-# Samsone356M Layer-Wise Attention Knockout（4×3090）
+# Samsone356M Layer-Wise Attention Knockout（8×3090）
 
 按 [PLAN.md](PLAN.md) 实现的独立实验：原发布356M与用户指定单程full S2，从完整MMAR和原ReasonAQA5000中保留符合GT/选项要求的题，分别屏蔽Audio→Options与Options→Answer注意力连接。代码在本地Windows开发，经GitHub同步；生产权重、数据和GPU作业留在远程Linux。
 
@@ -54,7 +54,7 @@ GT正文采用规范化后的精确匹配，或核对明确字母及其正文；
 ```powershell
 git add --pathspec-from-file=code/RSmol/samsone356m_attention_knockout/sync_files.txt
 git diff --cached --stat
-git commit -m "Filter unmappable GT in Samsone356M attention knockout"
+git commit -m "Run Samsone356M attention knockout on eight 3090 GPUs"
 git push
 ```
 
@@ -62,27 +62,27 @@ git push
 
 ## 四个提交命令
 
-远程仓库根同步后运行下列四条，每条是一个独立4卡作业：
+远程仓库根同步后运行下列四条，每条是一个独立8卡作业：
 
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
 git pull --ff-only
 
-bash code/RSmol/run_samsone356m_attention_knockout_4gpu_3090.sh original mmar
-bash code/RSmol/run_samsone356m_attention_knockout_4gpu_3090.sh full_s2 mmar
-bash code/RSmol/run_samsone356m_attention_knockout_4gpu_3090.sh original reasonaqa_mcq
-bash code/RSmol/run_samsone356m_attention_knockout_4gpu_3090.sh full_s2 reasonaqa_mcq
+bash code/RSmol/run_samsone356m_attention_knockout_8gpu_3090.sh original mmar
+bash code/RSmol/run_samsone356m_attention_knockout_8gpu_3090.sh full_s2 mmar
+bash code/RSmol/run_samsone356m_attention_knockout_8gpu_3090.sh original reasonaqa_mcq
+bash code/RSmol/run_samsone356m_attention_knockout_8gpu_3090.sh full_s2 reasonaqa_mcq
 ```
 
-每作业 `pdgpu-3090 / 4 GPU / 32 CPU / 128G / 1 node`，沿用 `docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1` 和已有 `mellow_c8204d8`，无安装/升级/联网下载。四worker在Torch导入前绑定各自scheduler GPU，各有完整模型，按index%4分题，同题完成全部条件；没有训练DDP。合计正式decoder前向数 `130*(M+R)`，不是生成轮数或GPU小时。
+每作业 `pdgpu-3090 / 8 GPU / 64 CPU / 256G / 1 node`，沿用 `docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1` 和已有 `mellow_c8204d8`，无安装/升级/联网下载。八worker在Torch导入前绑定各自scheduler GPU，各有完整模型，按index%8分题，同题完成全部条件；没有训练DDP。合计正式decoder前向数 `130*(M+R)`，不是生成轮数或GPU小时。原4gpu后缀入口保留为兼容别名，现在也提交8卡；建议使用上面的8gpu入口。
 
 每条先进行登录节点CPU环境/输入/完整模型准入，再只调用一次vc。`SUBMITTED`仅表示入队。GPU作业内每rank第一题先执行原生首步对照、空KO/重复/观察一致、逆向无因果边null、仅L32 Audio→Options不改readout及参数不变控制；失败先保存controls/worker traceback，不继续正式采集。GPU显存峰值及逐题时间进worker/进度日志。
 
 ```bash
 # 无Torch、无资产的参数预览，不提交
-bash code/RSmol/run_samsone356m_attention_knockout_4gpu_3090.sh original mmar --check-args
+bash code/RSmol/run_samsone356m_attention_knockout_8gpu_3090.sh original mmar --check-args
 # 完整CPU准入，不提交
-bash code/RSmol/run_samsone356m_attention_knockout_4gpu_3090.sh full_s2 reasonaqa_mcq --preflight-only
+bash code/RSmol/run_samsone356m_attention_knockout_8gpu_3090.sh full_s2 reasonaqa_mcq --preflight-only
 ```
 
 若指定新 `--output-root`，四条应使用同一根，以便配对汇总；保持两模型的所有数据/tokenizer选项一致。自定义manifest使用新空目录，不能与输出互相包含。修改计算源码或干预协议时使用新输出根及新manifest，不能强行续写旧source身份。
@@ -92,12 +92,12 @@ bash code/RSmol/run_samsone356m_attention_knockout_4gpu_3090.sh full_s2 reasonaq
 默认输出根：
 
 ```text
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v2/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v3_8gpu/
 ```
 
-四组分别位于 `{original,full_s2}/{mmar,reasonaqa_mcq}/`。输入冻结manifest默认在 `data/samsone356m_attention_knockout_fp32_k9_v2/{mmar,reasonaqa_mcq}/manifest.json`，两模型使用完全相同的筛后输入、排除清单和封存SHA。v1失败记录保持，不传旧v1的output-root/manifest强行续写新source身份。图标题明确GT匹配题集及实际N；submission/experiment report也保存input_audit。
+四组分别位于 `{original,full_s2}/{mmar,reasonaqa_mcq}/`。输入冻结manifest默认在 `data/samsone356m_attention_knockout_fp32_k9_v3_8gpu/{mmar,reasonaqa_mcq}/manifest.json`，两模型使用完全相同的筛后输入、排除清单和封存SHA。v1/v2四卡记录保留；八卡分片不同，使用新默认目录，不跨卡数复用原rank日志。运行身份记录workers=8并校验八个不同GPU UUID。图标题明确GT匹配题集及实际N；submission/experiment report也保存input_audit。
 
-各组包含root run_config/input_manifest/admission、torchrun.log、ranks/rank00…03的模型审计/controls/worker_report、samples/progress，以及 `raw_complete.json`、`experiment_report.json`。`analysis_b10000_seed1234/` 内有：
+各组包含root run_config/input_manifest/admission、torchrun.log、ranks/rank00…07的模型审计/controls/worker_report、samples/progress，以及 `raw_complete.json`、`experiment_report.json`。`analysis_b10000_seed1234/` 内有：
 
 - `window_metrics.csv`：64个窗口的真实start/end/width、概率变化/CI、accuracy及配对计数。
 - `summary.json`、`analysis_report.json`：完整分组、baseline与label mass、逐题/cluster bootstrap。
@@ -145,7 +145,7 @@ bash code/RSmol/samsone356m_attention_knockout/run.sh gold original mmar --repor
 
 `tests/validate_samsone356m_attention_knockout.py` 使用已有离线依赖。真实小native32的SDPA干预对独立eager参考、实际960维15:5 GQA手算q/k/v→RoPE→softmax→输出、禁止边权重为0、方向/因果/末层数学控制、恢复及异常hook清理均测试。实际schema1序列化/严格FT恢复、完整官方tokenizer/规范化/选项offset与空槽也覆盖。
 
-合成官方格式MMAR1000经实际GT过滤与冻结/token/span审计；55379条合成ReasonAQA源经真实原采样合同产生固定5000，再检查MCQ/GT筛选、不重抽补样、重复正文有明确标签时不改GT。四个真实CPU子进程实际调用生产worker.main，使用明确GPU/model夹具覆盖四种model/task、65条件、13条件中断/partial备份/完成后0新前向、JSON身份和错误权重拒绝；统计、两数据集配对绘图、无模型依赖CPU分析、真实Bash四入口参数链和CPU失败零vc/协调器保护另测。
+合成官方格式MMAR1000经实际GT过滤与冻结/token/span审计；55379条合成ReasonAQA源经真实原采样合同产生固定5000，再检查MCQ/GT筛选、不重抽补样、重复正文有明确标签时不改GT。八个真实CPU子进程实际调用生产worker.main，使用明确GPU/model夹具覆盖四种model/task、65条件、13条件中断/partial备份/完成后0新前向、JSON身份和错误权重拒绝；八rank分片无遗漏/无重复、scheduler GPU/UUID顺序绑定、旧四卡身份拒绝、统计、两数据集配对绘图、无模型依赖CPU分析、新旧Bash入口四组参数链和CPU失败零vc/协调器保护另测。
 
 验证数量、版本及限制见 `audit_reports/samsone356m_attention_knockout_validation.json` 和delivery报告。合成夹具的题数/分数/图不代表生产；没有加载远程checkpoint或运行CUDA/3090吞吐/真实MMAR和ReasonAQA准确率。本地测试用音频ABI适配不进入生产代码。
 

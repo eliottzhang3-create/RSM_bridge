@@ -8,7 +8,7 @@ ROOT, REMOTE = common.ROOT, common.REMOTE
 MODELS = ('original', 'full_s2')
 TASKS = ('mmar', 'reasonaqa_mcq')
 PATHS = ('audio_to_options', 'options_to_answer')
-WORLD, LAYERS, OFFSET, SEED = 4, 32, 52, 1234
+WORLD, LAYERS, OFFSET, SEED = 8, 32, 52, 1234
 INSTRUCTION = 'Reply only with the correct option letter.'
 INITIAL = REMOTE/'models/Samsone/samsone_356m_model_bf16.ckpt'
 TRAINED = checkpoint('full')
@@ -16,7 +16,7 @@ MMAR_GROUPS = {'Signal Layer':43, 'Perception Layer':404, 'Semantic Layer':412, 
 
 
 def namespace(width):
-    return f'samsone356m_attention_knockout_fp32_k{width}_v2'
+    return f'samsone356m_attention_knockout_fp32_k{width}_v3_8gpu'
 
 
 def conditions(width=9):

@@ -59,7 +59,8 @@ def forwarded(a):
 def source_identity():
     from samsone356m_s2_eval.arguments import source_identity as reference
     paths=[*config.PACKAGE.glob('*.py'),config.PACKAGE/'run.sh',
-           config.ROOT/'run_samsone356m_attention_knockout_4gpu_3090.sh']
+           config.ROOT/'run_samsone356m_attention_knockout_4gpu_3090.sh',
+           config.ROOT/'run_samsone356m_attention_knockout_8gpu_3090.sh']
     from mizar_s1_ced_reasonaqa5000_eval import sample,dataset,storage
     from mizar_layer_pair_search import data
     paths += [Path(m.__file__) for m in (sample,dataset,storage,data)]

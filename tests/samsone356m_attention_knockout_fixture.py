@@ -28,7 +28,7 @@ def main():
     import builtins,os
     root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'code/RSmol'))
     from samsone_stage1 import common
-    from samsone356m_attention_knockout import arguments,inputs,admission,runtime,worker
+    from samsone356m_attention_knockout import config,arguments,inputs,admission,runtime,worker
     file,rank,interrupt=Path(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3])
     fixture=json.loads(file.read_text(encoding='utf-8'));a=arguments.parse(fixture['argv'])
     engine=Engine(rank,a.model,interrupt);model=fixture['model']
@@ -43,7 +43,8 @@ def main():
     def construct(_a,device):
         if os.environ['CUDA_VISIBLE_DEVICES']!=str(rank) or device!='cuda:0':raise AssertionError('late GPU binding')
         return engine,model
-    with patch.dict(os.environ,dict(RANK=str(rank),LOCAL_RANK=str(rank),WORLD_SIZE='4',LOCAL_WORLD_SIZE='4',CUDA_VISIBLE_DEVICES='0,1,2,3')),\
+    with patch.dict(os.environ,dict(RANK=str(rank),LOCAL_RANK=str(rank),WORLD_SIZE=str(config.WORLD),
+                                  LOCAL_WORLD_SIZE=str(config.WORLD),CUDA_VISIBLE_DEVICES=','.join(map(str,range(config.WORLD))))),\
          patch('builtins.__import__',side_effect=importing),patch.object(runtime,'construct',side_effect=construct),\
          patch.object(runtime,'state_digest',return_value=model['state_sha256']),\
          patch.object(admission.environment,'check',return_value=fixture['env']):

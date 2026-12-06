@@ -6,7 +6,7 @@ from . import config,arguments,inputs
 
 
 def identity(a,manifest,model,env):
-    value=dict(protocol=config.protocol(a.window_width),model=a.model,task=a.task,
+    value=dict(protocol=config.protocol(a.window_width),model=a.model,task=a.task,workers=config.WORLD,
                identity_format='json_roundtrip_v1',manifest_sha256=manifest['manifest_sha256'],
                rows=len(manifest['records']),source_sha256=arguments.source_identity(),
                checkpoint_sha256=model['checkpoint_sha256'],initial_checkpoint_sha256=model['initial_checkpoint_sha256'],

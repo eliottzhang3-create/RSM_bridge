@@ -14,7 +14,7 @@ def compare(a):
     loaded={m:results.collect(p) for m,p in folders.items()}
     for model,(binding,_,_,_) in loaded.items():results.check_request(a,binding,model)
     left,right=(loaded[m] for m in config.MODELS)
-    for field in ('manifest_sha256','protocol','source_sha256','initial_checkpoint_sha256','tokenizer','text_config',
+    for field in ('manifest_sha256','protocol','workers','source_sha256','initial_checkpoint_sha256','tokenizer','text_config',
                   'whisper_config','feature_extractor_config','conditions','versions','torch_cuda_build'):
         if left[0][field]!=right[0][field]:raise ValueError('cross-model comparison differs: '+field)
     reports={};deltas={}

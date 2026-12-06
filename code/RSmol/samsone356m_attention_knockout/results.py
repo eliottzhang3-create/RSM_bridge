@@ -11,20 +11,20 @@ def collect(directory):
     manifest=inputs.verify(inputs.read(directory/'input_manifest.json'))
     conditions=config.conditions(binding['protocol']['width']);records=manifest['records']
     if (binding['protocol']!=config.protocol(binding['protocol']['width']) or binding['conditions']!=conditions or
-            binding['rows']!=len(records) or binding['manifest_sha256']!=manifest['manifest_sha256']):
+            binding.get('workers')!=config.WORLD or binding['rows']!=len(records) or binding['manifest_sha256']!=manifest['manifest_sha256']):
         raise ValueError('root input/protocol/condition identity differs')
     decisions=[[None]*len(conditions) for _ in records];uuids=[]
     for rank in range(config.WORLD):
         folder=directory/'ranks'/f'rank{rank:02d}';report=inputs.read(folder/'worker_report.json')
         controls=inputs.read(folder/'controls.json')
         if (report.get('status')!='PASS' or report.get('rank')!=rank or not report.get('state_unchanged') or
-                report.get('experiment_sha256')!=common.sha(binding) or report.get('indices')!=list(range(rank,len(records),4)) or
+                report.get('experiment_sha256')!=common.sha(binding) or report.get('indices')!=list(range(rank,len(records),config.WORLD)) or
                 controls.get('status')!='PASS' or controls.get('experiment_sha256')!=common.sha(binding) or
                 report.get('controls_sha256')!=common.file_sha(folder/'controls.json') or
                 report.get('raw_sha256')!=common.file_sha(folder/'samples.jsonl')):
             raise ValueError('worker/control/raw coverage or identity differs: '+str(rank))
         uuid=report.get('gpu_uuid')
-        if not isinstance(uuid,str) or not uuid or uuid in uuids:raise ValueError('four distinct GPU UUIDs required')
+        if not isinstance(uuid,str) or not uuid or uuid in uuids:raise ValueError(f'{config.WORLD} distinct GPU UUIDs required')
         uuids.append(uuid)
         rows=storage.read_complete(folder/'samples.jsonl',records,conditions,rank)
         if len(rows)!=report['rows']:raise ValueError('worker row count differs')

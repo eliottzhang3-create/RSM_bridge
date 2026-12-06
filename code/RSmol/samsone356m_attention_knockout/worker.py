@@ -5,8 +5,16 @@ import sys
 import time
 import traceback
 from samsone_stage1 import common
-from samsone356m_layer_reversion.worker import binding as device_binding
 from . import config,arguments,inputs,storage,metrics
+
+
+def device_binding(env):
+    rank,local,world,local_world=(int(env[k]) for k in ('RANK','LOCAL_RANK','WORLD_SIZE','LOCAL_WORLD_SIZE'))
+    devices=[v.strip() for v in env.get('CUDA_VISIBLE_DEVICES',','.join(map(str,range(config.WORLD)))).split(',')]
+    if (world!=config.WORLD or local_world!=config.WORLD or rank!=local or not 0<=rank<config.WORLD or
+            len(devices)!=config.WORLD or len(set(devices))!=config.WORLD or any(not v or v=='-1' for v in devices)):
+        raise ValueError(f'{config.WORLD} distinct scheduler-visible GPUs and local workers required')
+    return rank,devices[rank]
 
 
 def run_samples(a,rank,runtime,manifest,expected,folder):

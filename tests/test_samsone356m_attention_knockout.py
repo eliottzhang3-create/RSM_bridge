@@ -317,7 +317,7 @@ class NumericAndExecution(unittest.TestCase):
         cluster=metrics.bootstrap(np.tile([[-25.,10.]],(8,1)),64,clusters=['same']*8)
         self.assertEqual(cluster['low'],[-25.,10.])
 
-    def test_four_actual_worker_startup_processes_both_models_resume_partial_and_pair_plots(self):
+    def test_eight_actual_worker_startup_processes_both_models_resume_partial_and_pair_plots(self):
         with tempfile.TemporaryDirectory() as temp:
             folder=Path(temp);fixtures=[process_fixture(folder,model=m) for m in config.MODELS]
             script=ROOT/'tests/samsone356m_attention_knockout_fixture.py'
@@ -325,7 +325,7 @@ class NumericAndExecution(unittest.TestCase):
                 # One worker stops after 13 durable conditions; other ranks complete.
                 for repeat in (0,1,2):
                     children=[]
-                    for rank in range(4):
+                    for rank in range(config.WORLD):
                         log=(folder/f'{a.model}-{repeat}-{rank}.log').open('w',encoding='utf-8')
                         child=subprocess.Popen([sys.executable,'-I','-B',str(script),str(payload),str(rank),str(13 if repeat==0 and rank==0 else 0)],stdout=log,stderr=subprocess.STDOUT)
                         children.append((child,log))
@@ -335,9 +335,15 @@ class NumericAndExecution(unittest.TestCase):
                     if repeat==0:
                         with (a.output_dir/'ranks/rank00/samples.jsonl').open('ab') as stream:stream.write(b'{"partial":')
                     if repeat==2:
-                        self.assertTrue(all(inputs.read(a.output_dir/'ranks'/f'rank{r:02d}'/'fixture_calls.json')['calls']==0 for r in range(4)))
+                        self.assertTrue(all(inputs.read(a.output_dir/'ranks'/f'rank{r:02d}'/'fixture_calls.json')['calls']==0 for r in range(config.WORLD)))
                 binding,frozen,decisions,uuids=results.collect(a.output_dir)
                 self.assertEqual(len(decisions),12);self.assertEqual(len(decisions[0]),65)
+                self.assertEqual(len(uuids),8)
+                assigned=[]
+                for rank in range(8):
+                    indices=inputs.read(a.output_dir/'ranks'/f'rank{rank:02d}'/'worker_report.json')['indices']
+                    self.assertEqual(indices,list(range(rank,12,8)));assigned.extend(indices)
+                self.assertEqual(sorted(assigned),list(range(12)))
                 common.write_json(a.output_dir/'raw_complete.json',dict(status='PASS',experiment_sha256=common.sha(binding),
                                   rows=len(frozen['records']),conditions=len(binding['conditions']),gpu_uuids=uuids))
                 summary=analyze.analyze(a);self.assertEqual(summary['status'],'PASS')
@@ -365,7 +371,8 @@ class NumericAndExecution(unittest.TestCase):
         for model in config.MODELS:
             for task in config.TASKS:
                 a=arguments.parse([model,task]);cmd=submit.command(a,'fixture')
-                self.assertEqual([cmd[cmd.index(k)+1] for k in ('-p','-g','-c','-m','-n')],['pdgpu-3090','4','32','128G','1'])
+                self.assertEqual([cmd[cmd.index(k)+1] for k in ('-p','-g','-c','-m','-n')],['pdgpu-3090','8','64','256G','1'])
+                self.assertIn('--nproc-per-node=8',evaluate.launch(a))
                 self.assertEqual(arguments.forwarded(a),arguments.forwarded(arguments.parse(shlex.split(cmd[-1])[3:])))
         for status,preflight in (('READY_FOR_GPU',False),('FAILED',False),('READY_FOR_GPU',True)):
             with tempfile.TemporaryDirectory() as temp:
@@ -399,7 +406,7 @@ class NumericAndExecution(unittest.TestCase):
             folder=Path(temp);script=ROOT/'tests/samsone356m_attention_knockout_fixture.py'
             fixtures=[process_fixture(folder,model=m,task='reasonaqa_mcq',rows=8) for m in config.MODELS]
             for a,argv,manifest,binding,model,payload in fixtures:
-                children=[subprocess.Popen([sys.executable,'-I','-B',str(script),str(payload),str(rank),'0'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) for rank in range(4)]
+                children=[subprocess.Popen([sys.executable,'-I','-B',str(script),str(payload),str(rank),'0'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) for rank in range(config.WORLD)]
                 for child in children:
                     stdout,stderr=child.communicate(timeout=120);self.assertEqual(child.returncode,0,stdout+stderr)
                 bound,frozen,_,uuids=results.collect(a.output_dir)
@@ -424,9 +431,9 @@ class NumericAndExecution(unittest.TestCase):
             def check(_a):
                 self.assertEqual(os.environ['CUDA_VISIBLE_DEVICES'],'');return ready,manifest
             def launch(cmd,**kwargs):
-                self.assertEqual(os.environ['CUDA_VISIBLE_DEVICES'],'3,2,1,0')
+                self.assertEqual(os.environ['CUDA_VISIBLE_DEVICES'],'7,6,5,4,3,2,1,0')
                 self.assertEqual(cmd,evaluate.launch(a));return types.SimpleNamespace(returncode=7)
-            with patch.dict(os.environ,{'CUDA_VISIBLE_DEVICES':'3,2,1,0'}),patch.object(admission,'check',side_effect=check),\
+            with patch.dict(os.environ,{'CUDA_VISIBLE_DEVICES':'7,6,5,4,3,2,1,0'}),patch.object(admission,'check',side_effect=check),\
                  patch.object(evaluate.subprocess,'run',side_effect=launch) as called,contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(evaluate.main(argv),1);before=(a.output_dir/'experiment_report.json').read_bytes()
                 ready['binding']=dict(binding,checkpoint_sha256='wrong')
@@ -443,8 +450,29 @@ class NumericAndExecution(unittest.TestCase):
             env={**os.environ,'RSMOL_CONDA_BASE':folder.as_posix(),'PYTHONPATH':os.pathsep.join([str(guard),*sys.path]),'MSYS_NO_PATHCONV':'1'}
             for model in config.MODELS:
                 for task in config.TASKS:
-                    run=subprocess.run([str(bash),str(common.ROOT/'run_samsone356m_attention_knockout_4gpu_3090.sh'),model,task,'--check-args','--output-root',str(folder/'space root')],env=env,capture_output=True,text=True)
-                    self.assertEqual(run.returncode,0,run.stderr);self.assertIn('space root',json.loads(run.stdout)['arguments']['output_dir'])
+                    for entry in ('run_samsone356m_attention_knockout_8gpu_3090.sh','run_samsone356m_attention_knockout_4gpu_3090.sh'):
+                        run=subprocess.run([str(bash),str(common.ROOT/entry),model,task,'--check-args','--output-root',str(folder/'space root')],env=env,capture_output=True,text=True)
+                        self.assertEqual(run.returncode,0,run.stderr)
+                        preview=json.loads(run.stdout)
+                        self.assertIn('space root',preview['arguments']['output_dir'])
+                        self.assertEqual(preview['vc_args'][preview['vc_args'].index('-g')+1],'8')
+
+    def test_eight_device_binding_execution_identity_and_old_shards_refused(self):
+        devices=['GPU-'+str(i) for i in (7,3,5,1,6,2,4,0)]
+        env=dict(RANK='0',LOCAL_RANK='0',WORLD_SIZE='8',LOCAL_WORLD_SIZE='8',CUDA_VISIBLE_DEVICES=','.join(devices))
+        for rank in range(8):
+            self.assertEqual(worker.device_binding(dict(env,RANK=str(rank),LOCAL_RANK=str(rank))),(rank,devices[rank]))
+        for changed in (dict(WORLD_SIZE='4'),dict(LOCAL_WORLD_SIZE='4'),dict(LOCAL_RANK='1'),
+                        dict(CUDA_VISIBLE_DEVICES='0,1,2,3'),dict(CUDA_VISIBLE_DEVICES='0,1,2,3,4,5,6,6')):
+            with self.assertRaises(ValueError):worker.device_binding(dict(env,**changed))
+        with tempfile.TemporaryDirectory() as temp:
+            a,_,_,binding,_,_=process_fixture(Path(temp))
+            self.assertEqual(binding['workers'],8)
+            self.assertIn('v3_8gpu',arguments.parse(['original','mmar']).output_root.name)
+            old=dict(binding,workers=4)
+            with self.assertRaises(admission.IdentityMismatch):admission.verify_identity(old,binding)
+            common.write_json(a.output_dir/'run_config.json',old)
+            with self.assertRaisesRegex(ValueError,'root input/protocol'):results.collect(a.output_dir)
 
     def test_parent_sources_unchanged(self):
         import hashlib
