@@ -1,3 +1,33 @@
+## 2026-12-06：交付Samsone356M原版与full S2的MMAR/ReasonAQA-MCQ注意力敲除四组实验
+
+用户批准上一轮PLAN后授权实现并要求四条提交命令。新增独立code/RSmol/samsone356m_attention_knockout/与run_samsone356m_attention_knockout_4gpu_3090.sh，原版/full_s2×mmar/reasonaqa_mcq四组，每组4×pdgpu-3090/32CPU/128G/1node、原镜像/mellow_c8204d8；本地Windows开发→GitHub→远程Linux权重/数据/执行。固定full正式samsone356m_s2_full_projector_lm_frozen_embed_fp32_3epochs_gbs64_v1/formal_20261203_171653358432114/formal/checkpoints/model--step-12789.ckpt与原发布models/Samsone/samsone_356m_model_bf16.ckpt。原生32层/960维/15:5GQA/FP32全参数eval/noAMP/TF32off/seed1234；FT按原full/schema1/initSHA/完整state及冻结checksum/tie严格恢复，只加载模型。没有循环、参数回退、训练或优化器/RNG恢复，原有324份来源LF摘要保持。
+
+MMAR原官方1000/四类43/404/412/141、原题序和空槽保留，GT唯一有效槽及全部token/span是准入条件；原官方scorer只做artifact审计，不把本实验label accuracy冒称自由生成分数。ReasonAQA使用原test_close_ended_sample5000_seed1234_v1完整采样合同，读取原test.json核验原5000；严格按用户选择仅留audiocaps_mcq/clotho_mcq，排除yes/no清单落盘，不重抽补题，不用tracing入选500。已有同源mizar_tracing_pool5000音频清单核seal/全5000 IDs和原记录后可复用文件引用，否则按原逻辑路径解析；默认audiocaps_v2/clotho_v2_1根与原评测相同。实际R需服务器manifest，不在本地猜。
+
+原音频SoundFile FP32→各声道16k→mono→首30s/补480000、Whisper50及两SEP保持；题后固定Reply only with the correct option letter.再原生规范化及精确answer cue。通过字符来源经lowercase/ASCII/空白/符号压缩后全题offset映射保存选项标签/分隔/正文tokens；空槽原编号，裸小写单token标签及完整pruned IDs核验，GT不影响输入/mask。Ty为最后prompt query，预测下一答案标签，不提前输入GT。Audio→Options屏蔽mask[To,Ta1..50]（不含SEP），Options→Answer屏蔽mask[Ty,To]；选择层上15头统一pre-softmax负无穷，其他因果连接保持且重新归一化。baseline/KO都显式4D mask+SDPA/no-cache，同题一次自身prefix复用全部条件，不跨模型共享学习projector输出。k9中心L1..32，两端裁剪，各题1baseline+64KO=65prefill；k1可显式单独namespace追加，未默认扩其余宽度。
+
+主数值是有效标签内归一化正确概率KO−baseline百分点，另存候选raw logits/probabilities、完整词表正确标签概率/总label mass、argmax/accuracy/margin与correct↔wrong。按数据集独立，默认10000次seed1234 paired bootstrap点态95%CI及重复audio SHA的cluster敏感性；MMAR四类/ReasonAQA两来源另报。第二模型完整后自动同manifest/协议/源码/init/config等配对，输出Original/FT×两路径四曲线两张主PNG/SVG、分组图、FT−Original效应图与comparison报告；首模型PENDING_PEER正常。图明确中心层/边界裁剪，解释不宣称唯一中介链或单模块训练因果。
+
+逐题条件封存journal/fsync/checksum、progress/raw权威、partial尾备份后修复、完整坏行/重复/错分片/错身份拒绝；同题13条件中断可补余下条件。四worker在Torch前绑定各卡，UUID/状态/coverage核验，真实HF配置JSON round-trip对齐CPU/落盘/worker，差异字段与actual identity落盘。每rank首题做原生首步vs显式maskFP32 atol/rtol1e-4和top1、空KO/重复/观察/null、仅L32 Audio→Options读出不变、参数digest不变控制，失败保存controls/traceback后停止。raw_complete经完整验证后重提跳过torchrun；analyze/compare只读数值、无模型/音频依赖，缺Matplotlib保数字并明确非完整绘图状态，无自动安装。默认outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v1/{original,full_s2}/{mmar,reasonaqa_mcq}，配对主图在comparison/{task}/analysis_b10000_seed1234。
+
+最终17/17离线CPU验收通过0skip，约53.8秒，audit_reports/samsone356m_attention_knockout_validation.json。真实小native32 SDPA对独立eager/全部禁止边0、因果/末层控制/异常hook清理，实际960维15:5GQA独立q/k/v→RoPE→softmax输出对照、真实schema1保存严格FT恢复和错误route拒绝，完整官方tokenizer/原生规范化/空槽/offset与GT映射通过。合成MMAR1000冻结全量数据，55379条合成ReasonAQA经真实采样合同成5000再仅排yes/no/不改原ID序/重复正文GT正确通过。四真实CPU子进程实际worker.main覆盖两模型两任务/完整65条件、13条件中断/partial/恢复/完成0新前向、真实config整数键JSON及错checkpoint拒绝；配对统计/两数据集六类PNG/SVG、无Torch CPU分析、真实Bash四种参数/空格路径、CPU失败零vc/一次vc、协调器CUDA隐藏与错目录保护通过。GPU/model准入和官方artifact审计在合成集测试中是明确夹具；Py3.13/Torch2.15.0+cpu/TF4.54.1，本地音频ABI适配不进生产。未读取生产checkpoint/manifest/CUDA或真实分数/显存吞吐，不声称生产GPU PASS。
+
+README给本地sync清单git add/审阅/commit/push及远程RSLAM根git pull --ff-only后的四条bash：run_samsone356m_attention_knockout_4gpu_3090.sh original mmar、full_s2 mmar、original reasonaqa_mcq、full_s2 reasonaqa_mcq。独立PLAN状态更新为实现交付，sync依赖/摘要/delivery报告齐备；19份Python3.10语法、两个Bash/README 3块Bash、366同步路径存在未忽略和diff检查通过。未自动stage/commit/push、安装联网或提交远程GPU；RM只前插，以下写入前全部字节保留（含其他任务已有记录）。
+
+## 2026-12-06：调研Samsone356M两checkpoint的Layer-Wise Attention Knockout计划
+
+用户要求参考https://arxiv.org/pdf/2609.04637，对单程full正式step12789与原发布356M分别用完整MMAR及此前ReasonAQA5000研究Audio→Options / Options→Answer，本轮仅调研严谨计划。已阅读论文§2.1/§2.3/图2及作者项目页https://hyebin-c.github.io/projects/tracing/，并核对其引用Map the Flow官方causal_intervention_tools.py的query行/key列及最后prompt读出实现；未在主论文作者项目页发现实验代码入口，Samsone具体token分组等明确作为适配约定。论文主指标为有效标签内归一化后正确答案概率KO−baseline的百分点，主k9居中窗口/两端裁剪，不沿用旧4/8参数回退滑窗或旧tracing full-vocab概率/RR及合格题筛选。
+
+用户本轮明确答复“只对MCQ做，排除yes/no题目”：ReasonAQA从原test_close_ended_sample5000_seed1234_v1固定5000内仅保留audiocaps_mcq/clotho_mcq，不重抽补样、不用已筛选500；保留原ID/序和排除yes/no清单，实际R在远程读取封存manifest后确定。本地核对采样及tracing转换源码发现yes/no原题面没有显式选项，这也是本轮澄清原因。MMAR完整原1000/四类43/404/412/141及空槽保留；GT唯一合法映射、题面span/全部标签单token是正式准入条件，异常停止审计，不能额外丢题或猜GT。
+
+新增独立code/RSmol/samsone356m_attention_knockout/PLAN.md，固定用户更正的samsone356m_s2_full_projector_lm_frozen_embed_fp32_3epochs_gbs64_v1/formal_20261203_171653358432114/formal/checkpoints/model--step-12789.ckpt与models/Samsone/samsone_356m_model_bf16.ckpt。两者strict完整恢复/FP32/eval/noAMP/TF32off/原native32，FT用full/schema1/initSHA/frozen/tie合同。原音频SoundFile→16k各声道→mono→首30s/补480000/Whisper50/两SEP保持；每模型每题构造一次prefix供所有窗口复用，不能跨模型共享已学习projector输出。题后拟固定Reply only with the correct option letter.再原生规范化和精确answer cue，独立协议及baseline；首小写字母概率/label accuracy不冒称原自由生成官方MMAR得分。用本地实际完整tokenizer静态核对a/b/c/d original81/82/83/84→pruned55/56/57/58为单普通token，带空格label是不同token；仅合成题token检查，不是生产数据或模型测试。
+
+Ta仅位置1..50，不含SEP0/51；文本52起，To为非空选项标签/分隔/正文，问题/新增指令/cue分开。Ty为最后有效prompt query预测下一token的位置L−1，不输入GT答案。全题offset经原生规范化来源映射审计，避免候选正文首次搜索/分词边界猜测。Audio→Options mask[To,Ta]；Options→Answer mask[Ty,To]；选择层上所有15 query heads同样pre-softmax负无穷，其余因果连接保持并正常重归一化。正式no-cache单prefill，baseline/KO统一显式4D mask和固定SDPA，避免None/fastpath差异；小模型独立eager/GQA参考与原生首步、空KO/异常清理/参数不变、反向future边null、仅L32 Audio→Options读出不变等控制列入验收。真实HF config JSON round-trip与四进程worker.main启动gate回归沿用上一故障经验。
+
+主k9中心L1..32共32窗口/路径，各题baseline1+64KO=65次decoder前向。四组=两checkpoint×MMAR/ReasonAQA-MCQ，每组拟4×3090/32CPU/128G，按题分片、同题完成全部窗口，无训练DDP；正式合计130*(1000+R)次prefill，非生成轮数/GPU小时。k1为明确可选补充，未默认扩全部宽度。按数据集独立两张主图，每张Original/FT×两路径四曲线，另报训练前后KO差异、分类、label accuracy及完整词表标签总质量，逐题paired bootstrap10000/seed1234点态CI，重复音频可另聚类敏感性。注意窗口裁剪、效应符号与旧drop相反、绕行/非加性及FT同时更新projector/LM的解释限制。
+
+计划含后续模块/独立namespace、输入seal/GT与span审计、严格恢复、mask数学控制、四进程/JSON身份/续跑/坏行拒绝/CPU重算和最终交付顺序。当前只写计划与本RM记录，未改已有运行源码、未写生产干预实现、未自动stage/commit/push或提交GPU；远程R/真实checkpoint/CUDA/分数/显存吞吐尚未读取或验证。RM仅前插，以下写入前原字节完整保留。
+
 ## 2026-12-06：交付Samsone356M L14～25四循环LoRA与CoT3过程监督，8×3090/GBS64
 
 按用户批准计划从code/RSmol/samsone_cot3_l11_25x4_lora复制隔离新增samsone356m_cot3_l14_25x4_lora/与run_samsone356m_cot3_l14_25x4_lora_3090.sh。仍本地Windows改核心代码、GitHub中转、远程Linux持权重/数据/音频/输出。原134M、356M各训练/评测及共享vendor保持；257份复制前来源LF摘要相符，工作区其他任务既有改动与暂存状态保持，未自动stage/commit/push、安装依赖或提交GPU。

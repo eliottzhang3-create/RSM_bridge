@@ -1,0 +1,119 @@
+{
+  "status": "PASS_DELIVERY_CHECKS",
+  "date": "2026-12-06",
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 17,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "seconds": 53.84352619999845,
+    "python310_syntax": 19,
+    "limitations": "Real tiny native32 mask/FP32/strict checkpoint and full tokenizer; synthetic datasets, model/GPU/production admission/vc process fixtures. No production checkpoint/CUDA/accuracy.",
+    "test_only_torchaudio_abi_adapter": true,
+    "full_suite": true,
+    "history": [
+      {
+        "status": "FAILED",
+        "tests": 13,
+        "failures": 0,
+        "errors": 1,
+        "skipped": 0,
+        "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "seconds": 33.45979969999462,
+        "python310_syntax": 19,
+        "limitations": "Real tiny native32 mask/FP32/strict checkpoint and full tokenizer; synthetic datasets, model/GPU/production admission/vc process fixtures. No production checkpoint/CUDA/accuracy.",
+        "test_only_torchaudio_abi_adapter": true,
+        "full_suite": true
+      },
+      {
+        "status": "FAILED",
+        "tests": 17,
+        "failures": 0,
+        "errors": 1,
+        "skipped": 0,
+        "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "seconds": 43.73519049999595,
+        "python310_syntax": 19,
+        "limitations": "Real tiny native32 mask/FP32/strict checkpoint and full tokenizer; synthetic datasets, model/GPU/production admission/vc process fixtures. No production checkpoint/CUDA/accuracy.",
+        "test_only_torchaudio_abi_adapter": true,
+        "full_suite": true
+      }
+    ]
+  },
+  "model_names": [
+    "original",
+    "full_s2"
+  ],
+  "tasks": [
+    "mmar",
+    "reasonaqa_mcq"
+  ],
+  "checkpoints": {
+    "original": "/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt",
+    "full_s2": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_full_projector_lm_frozen_embed_fp32_3epochs_gbs64_v1/formal_20261203_171653358432114/formal/checkpoints/model--step-12789.ckpt"
+  },
+  "per_job_resources": {
+    "queue": "pdgpu-3090",
+    "gpu": 4,
+    "cpu": 32,
+    "memory": "128G",
+    "nodes": 1
+  },
+  "jobs": 4,
+  "primary_width": 9,
+  "optional_width": 1,
+  "physical_layers": 32,
+  "conditions_per_sample": 65,
+  "mcq_only": "Original fixed5000, exclude yes/no, never resample or refill",
+  "probability": "valid bare single labels renormalized; KO minus baseline pp",
+  "output_namespace": "samsone356m_attention_knockout_fp32_k9_v1",
+  "original_source_files_unchanged": 324,
+  "python310_syntax": 19,
+  "bash_scripts": 2,
+  "readme_bash_blocks": 3,
+  "sync_files": 366,
+  "new_source_sha256": {
+    "code/RSmol/samsone356m_attention_knockout/admission.py": "e8d181cdcc6191f7f058f60a3bd0b719874fd79a834836fbc6d3bc1fe12904c6",
+    "code/RSmol/samsone356m_attention_knockout/analyze.py": "d6efe5e07a4d391d582c0b126464160d62ffc32532d25a171e1fd023fc479ca3",
+    "code/RSmol/samsone356m_attention_knockout/arguments.py": "43acceb9679d0b027d9e645e55663dbb74faa9006a85fc1c3af1b5ada10eff41",
+    "code/RSmol/samsone356m_attention_knockout/compare.py": "563f9df1bff56db73b3434ee4e7fee3102351b10e1bbcf2c92d19b609e01b94e",
+    "code/RSmol/samsone356m_attention_knockout/config.py": "3f13617811c76b309ad20e558807cc428bced85d6727b82666b07f2aa476061f",
+    "code/RSmol/samsone356m_attention_knockout/evaluate.py": "717f7ccfd6b3d88a72d39194c70eb9c5d2161b847491e20fd3d8cf7ec0354369",
+    "code/RSmol/samsone356m_attention_knockout/inputs.py": "3225a762a7f5b76667de672394156045234b1120995a1458065f3b5882c1a7e2",
+    "code/RSmol/samsone356m_attention_knockout/metrics.py": "a35968b9f545905942f0eb5af1a71e5c49d592ded568d8ad3496aa14f2b0705b",
+    "code/RSmol/samsone356m_attention_knockout/plot.py": "bba72cbee2ff300d2501f37dddc14507a74c6433ab572a8ce48281784c3f24cf",
+    "code/RSmol/samsone356m_attention_knockout/results.py": "233a7b91f876f765f79521565a07abbdf53da6ec2965efb2467a62c688effc89",
+    "code/RSmol/samsone356m_attention_knockout/runtime.py": "141e9561e6de3ffbaf1737d50e7320558461306a191baab129a8d8b2a2b50624",
+    "code/RSmol/samsone356m_attention_knockout/spans.py": "374a714fe07e6d5740d813bec7bf507cc201294bd71d89682758b960e1a99797",
+    "code/RSmol/samsone356m_attention_knockout/storage.py": "ec65d485552a11f9ac80fa48583d9aa3fd03c7da532017cbf0ac683074fc62ea",
+    "code/RSmol/samsone356m_attention_knockout/submit.py": "0b6d289988dc25f61f39b92f7999907deabd7b9265877d326af590b50a7acdeb",
+    "code/RSmol/samsone356m_attention_knockout/worker.py": "f91bb1cbc8872367296cfbb30d3f849066621c0080e7573c4441a9f879990d11",
+    "code/RSmol/samsone356m_attention_knockout/__init__.py": "3163b828127c9577d008a61fe1e4ad2d348791ccdcef95a3fb35fad2cb6bd65b",
+    "code/RSmol/samsone356m_attention_knockout/run.sh": "653ca32649b5a05249e6b777a8d2495b82a3a7ed908718779c9e8e1a1676f521",
+    "code/RSmol/samsone356m_attention_knockout/README.md": "0c6cd22a4a9ccec5cfb39d04dcf9dfae5b570c8e38f4d5edce5645139d176379",
+    "code/RSmol/samsone356m_attention_knockout/PLAN.md": "61782ea2cddfed296bbd6be93a5a817b716e15aa3c8733738936c65eae1e249f",
+    "code/RSmol/samsone356m_attention_knockout/parent_sources.json": "875f6d19f08a800218806acd69bd1b3cdce9767ebd57b18421e6a48ec59fd3d4",
+    "code/RSmol/run_samsone356m_attention_knockout_4gpu_3090.sh": "8e571cf3450d9d39e2a68db9d459e815ba2a7d8fcbdaed580e99c006b878b236",
+    "tests/test_samsone356m_attention_knockout.py": "ade45ef4af1f977858b2d3d337f96e5cd27a526c6011956f5e5ce2d91993a118",
+    "tests/validate_samsone356m_attention_knockout.py": "2e8ea4c974759cc0190bba4a54d91c406f2e42d755dcb0b8f233bb7373478c8f",
+    "tests/samsone356m_attention_knockout_fixture.py": "cd2a742b4a78fab0c7331ecaa29a6fff9b2f096293b74e4494b4f9d7e5198520"
+  },
+  "production_weights": "NOT_LOADED",
+  "production_cuda": "NOT_RUN",
+  "production_accuracy": "NOT_MEASURED",
+  "git_and_remote_actions": "No automatic stage/commit/push, remote access, dependency installation or production vc submission",
+  "rm_preservation": {
+    "original_bytes": 1002268,
+    "original_sha256": "fd696a81413169c4283d0c907b1d36df8c77cc1343429c887ece7c940958ef07",
+    "prepended_bytes": 5792,
+    "exact_suffix_preserved": true
+  }
+}
