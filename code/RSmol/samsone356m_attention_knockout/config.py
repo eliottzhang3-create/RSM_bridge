@@ -16,7 +16,7 @@ MMAR_GROUPS = {'Signal Layer':43, 'Perception Layer':404, 'Semantic Layer':412, 
 
 
 def namespace(width):
-    return f'samsone356m_attention_knockout_fp32_k{width}_v1'
+    return f'samsone356m_attention_knockout_fp32_k{width}_v2'
 
 
 def conditions(width=9):
@@ -32,7 +32,8 @@ def conditions(width=9):
 
 
 def protocol(width=9):
-    return dict(schema='samsone356m_attention_knockout_v1', width=width, centers=list(range(1,33)),
+    return dict(schema='samsone356m_attention_knockout_v2', width=width, centers=list(range(1,33)),
+                gold_policy='filter_unmatched_gt_v1',
                 physical_layers=32, hidden=960, query_heads=15, kv_heads=5,
                 parameters='float32', forward='float32_no_autocast', tf32=False, seed=SEED,
                 frontend=dict(common.BACKEND), audio_samples=480000, audio_tokens=50,
@@ -43,4 +44,4 @@ def protocol(width=9):
                 use_cache=False, generation=False, attention='sdpa_explicit_4d_additive_causal_all_heads',
                 knockout='target_query_source_key_pre_softmax_negative_infinity',
                 scoring='valid_bare_lowercase_single_label_renormalized', metric='ko_minus_baseline_probability_pp',
-                cohort='all_mmar1000_or_fixed_reasonaqa5000_only_two_mcq_subtypes_no_screening')
+                cohort='mmar1000_filter_unmatched_gt_or_fixed_reasonaqa5000_only_two_mcq_subtypes_no_performance_screening')

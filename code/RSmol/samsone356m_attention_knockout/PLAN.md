@@ -1,6 +1,6 @@
 # Samsone356M：Audio→Options / Options→Answer 注意力敲除研究计划
 
-日期：2026-12-06。状态：**已按本计划实现并通过17项离线CPU验证；生产GPU实验尚未提交**。执行与四个提交命令见 [README.md](README.md)。下文保留设计约定及解释边界。
+日期：2026-12-06。状态：**v1用户回传在CPU的MMAR双答案GT检查处失败，未提交该GPU任务；按用户最新要求去掉按选项数过滤和题号特例，仅排除GT无法匹配有效原选项的题，使用独立v2**。执行与提交命令见 [README.md](README.md)。下文为当前设计约定及解释边界。
 
 本地 Windows 仅保存核心代码；经 GitHub 同步远程 Linux。生产 checkpoint、数据和 GPU 运行均在服务器。本实现独立于已有参数回退、tracing、angular 及训练路线，原有运行代码和输出身份保持。
 
@@ -15,8 +15,8 @@
 
 两个数据集分别分析，不先混合：
 
-1. **完整 MMAR 1000 题**，原 metadata 顺序、ID、选项次序和空槽保持。
-2. **此前固定 ReasonAQA5000 题池中的 MCQ 子集**。用户在本轮明确选择：只做 MCQ，排除 yes/no；只保留 `audiocaps_mcq` / `clotho_mcq`，不重新抽样、不从池外补题。设保留数量为 `R`，服务器读取原采样 manifest 后确定并封存，不在本地猜测。
+1. **从完整 MMAR 1000 题中保留GT匹配合法选项的题**，记为M；原 metadata 顺序、ID、选项次序和空槽保持，不按选项数量过滤。
+2. **此前固定 ReasonAQA5000 题池中的 MCQ 子集**。只做 `audiocaps_mcq` / `clotho_mcq`，排除yes/no和不能匹配有效选项的GT；不重新抽样、不从池外补题。保留数量R在服务器读取原采样manifest后确定并封存。
 
 每个模型、每个数据集均使用相同题号和题序。没有“clean 答对”“静音答错”“正确答案概率升高”等筛选，也不使用原 tracing 选出的 500/1000 合格子集。
 
@@ -38,7 +38,7 @@
 
 核对全部 1000 唯一 ID、原顺序和四类计数：Signal 43 / Perception 404 / Semantic 412 / Cultural 141。原空选项保留字母槽，空槽不进入有效答案标签 softmax，不能压缩后重新编号。题面、有效性与 GT 映射保留原始及规范化审计。
 
-GT 必须唯一映射到合法原选项槽；不做模糊语义匹配或用模型猜 GT。若出现未映射或歧义，输出明确题号和证据并停止正式准入；不丢题、改分母、编造 GT 或把未定义概率设为零。完整 1000 题 GT 可计算是正式实验准入条件。
+GT 必须唯一映射到合法原选项槽；精确正文或明确标签及其正文核对，不做模糊语义匹配或用模型猜GT。按用户最新授权，对未映射/歧义GT排除并完整记录原ID/行号/问题/答案/选项/原记录和原因，实际M用于统计和图；不补样、不改原metadata、不自动纠正标签。已知ID `BV1NtQuYTELJ_00-00-00_00-00-26` 的American换行Colombian同样排除，没有题号特例。合法两选项等照常保留。全部被排除才停止；来源/音频/scorer/token/span/权重/环境错误仍停止，scorer字段格式异常仅在已排除GT/选项行且其余artifact审计通过时允许，保存原FAIL审计。
 
 ### ReasonAQA
 
@@ -52,7 +52,7 @@ GT 必须唯一映射到合法原选项槽；不做模糊语义匹配或用模�
 
 冻结时保存：原 5000 IDs、源 manifest/hash、原记录 hash、保留 MCQ ID/原始行号、全部排除 yes/no ID/原因、两 MCQ 来源计数、最终 `R` 和 retained inventory SHA。保留原题序；允许另加紧凑实验索引，但原题号不变。
 
-MCQ GT 使用原 `answer` 明确的 A–D 字母确定槽位，重复选项正文不能导致重新推断或更改正确槽。解析题目和选项必须校验唯一合法 A/B/C/D 边界；发现异常停止并报告，不额外过滤其他题。若记录含不同第二音频，先报准入失败，不能擅自忽略。
+MCQ GT使用原 `answer` 明确的A–D字母并核对其正文，重复选项正文有明确标签时不会更改正确槽；不合法GT排除并记录。解析题目和选项必须校验唯一合法A/B/C/D边界，边界歧义仍停止并报告。若记录含不同第二音频，先报准入失败，不能擅自忽略。
 
 本项目旧 Mizar/native tracing manifest 的 token IDs、EOT、PAD17、固定256、筛选分数和 hidden states 不进入本实验。只复用原始题目、选项、GT 槽与音频引用；统一重新分词。
 
@@ -173,18 +173,18 @@ training_effect_path,ell = DeltaP_FT,path,ell - DeltaP_Original,path,ell
 
 | 作业 | 模型 | 数据 | 题数 | 每题主前向 |
 | --- | --- | --- | --- | --- |
-| 1 | Original | MMAR | 1000 | baseline1 + 两路径×32窗口 =65 |
-| 2 | FT | MMAR | 1000 | 65 |
+| 1 | Original | MMAR有效GT题 | M | baseline1 + 两路径×32窗口 =65 |
+| 2 | FT | 同一MMAR子集 | M | 65 |
 | 3 | Original | 原ReasonAQA5000内MCQ | R | 65 |
 | 4 | FT | 同一MCQ子集 | R | 65 |
 
 每作业拟4×pdgpu-3090 / 32CPU / 128G / 单节点，沿用原镜像与 `mellow_c8204d8`。每卡完整模型、按题分片，同题完成全部窗口；不训练、不包装DDP。模型/题池固定后每题音频只处理一次，baseline在两路径间共享；不同checkpoint的baseline不混用。
 
-k9主实验正式decoder前向数为 `130*(1000+R)`，另有少量controls；这是单次prefix前向数，**不是生成轮数或GPU小时**。追加全部k1后为 `258*(1000+R)`。实际R/序列长度、3090 SDPA显存和吞吐本地无法确认，不报虚假时长。每正式作业内先对固定少量代表性长短题做controls、计时/显存后继续全量，不另耗一个独立GPU smoke作业。
+k9主实验正式decoder前向数为 `130*(M+R)`，另有少量controls；这是单次prefix前向数，**不是生成轮数或GPU小时**。追加全部k1后为 `258*(M+R)`。实际M/R、序列长度、3090 SDPA显存和吞吐本地无法确认，不报虚假时长。每正式作业内先对固定少量代表性长短题做controls、计时/显存后继续全量。
 
 ## 10. 结果与恢复
 
-拟独立输出根 `outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v1/`，按original/full_s2和mmar/reasonaqa_mcq分目录。输入冻结清单在独立data命名空间，旧manifest只读。
+独立输出根 `outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v2/`，按original/full_s2和mmar/reasonaqa_mcq分目录。输入冻结清单在独立data命名空间，两模型绑定同一筛后清单及排除审计，旧v1 manifest只读。
 
 交付至少两张主图：
 
@@ -210,6 +210,6 @@ CPU analyze/plot只读冻结数值，不加载权重/音频，不再申请GPU；
 5. **四进程与恢复**：真实CPU子进程穿过生产worker.main的JSON身份gate；完整条件覆盖、partial/坏行/恢复、真实差异拒绝与诊断、CPU失败零vc、空格路径与资源参数测试。
 6. **数值统计**：可手算合成logits验证标签归一化/空槽/符号/配对/FT−Original/分组及CI；模型夹具得分明确标记，不能当生产分数。
 7. **完整离线回归和文档**：原共享来源hash保持，Python3.10/Bash检查，图渲染检查、sync清单和RM记录。完成后才交付可执行的本地Git与远程四组提交命令。
-8. **远程正式运行**：服务器GPU作业内controls通过才进行全量采集；以全部MMAR1000和ReasonAQA-R、两模型、两路径、32窗口覆盖及analysis报告验收。CPU测试不宣称生产CUDA已PASS。
+8. **远程正式运行**：服务器GPU作业内controls通过才进行采集；以筛后全部MMAR-M和ReasonAQA-R、两模型、两路径、32窗口覆盖及analysis报告验收。CPU测试不宣称生产CUDA已PASS。
 
 当前未访问服务器manifest/checkpoint，故R、真实分数、GPU耗时和显存均未测量。独立实现、离线验证与提交入口已交付；本地CPU证据不代表远程生产CUDA已通过。

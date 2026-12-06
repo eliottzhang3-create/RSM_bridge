@@ -25,7 +25,7 @@ def render(directory,task,width,models,training=None):
             ax.plot(x,y,ls=style,color=colors[model],label=label)
             ax.fill_between(x,[r['ci_low'] for r in rows],[r['ci_high'] for r in rows],color=colors[model],alpha=.1)
     count=next(iter(models.values()))['baseline']['rows']
-    title='MMAR' if task=='mmar' else 'Fixed ReasonAQA5000: MCQ only (yes/no excluded)'
+    title='MMAR: valid GT-to-option mapping' if task=='mmar' else 'Fixed ReasonAQA5000: MCQ with valid GT (yes/no excluded)'
     ax.set_title(f'{title}; N={count}; k={width}; native32 FP32')
     ax.axhline(0,color='black',lw=.7);ax.set_xlim(1,32);ax.set_xticks([1,4,8,12,16,20,24,28,32])
     ax.set_xlabel('Window center layer (1-based; window clipped at L1/L32)')

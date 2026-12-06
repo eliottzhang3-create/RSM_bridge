@@ -1,3 +1,17 @@
+## 2026-12-06：注意力敲除改为仅过滤GT无法匹配选项的题，保留合法两选项
+
+用户澄清两选项无需过滤后，本轮明确要求删除按选项数过滤的模式，恢复原实验，仅排除GT无法匹配合法原选项的题，并重新交付四个提交命令。code/RSmol/samsone356m_attention_knockout/gold.py现为固定filter_unmatched_gt_v1：规范化精确正文或明确字母及正文唯一匹配；多答案、重复正文无唯一标签、空/非文本GT、越界/空槽标签等排除。合法两/三/四等选项与原空槽继续支持，至少两个非空选项；没有按题号纠正或联网替换答案。用户回传BV1NtQuYTELJ_00-00-00_00-00-26的American换行Colombian按同规则排除，原磁盘metadata不变。
+
+MMAR先保留完整1000来源/四类43/404/412/141及ID/audio/scorer审计，再按GT保留实际M；排除清单含原ID/source_index/问题/原答案/原选项/完整原记录/原因。保留原题序、原选项编号及source_index，实验index紧凑，不补题、不按模型表现筛题。ReasonAQA仍从原固定5000仅取两MCQ来源，排yes/no，并核对明确A-D标签及正文，坏GT同样排除，实际R远程确定。两模型使用相同筛后manifest及封存SHA；官方artifact仅因已排除GT/选项行存在scorer格式故障可继续，原FAIL报告保存，音频/来源ID/分类/scorer/token/span/权重/环境故障仍停止。全无合法题时保存完整审计、零vc。submission/experiment/analysis/comparison均保存input_audit，图标题标记GT匹配题集及实际N，不冒称筛后分数为完整1000分数。
+
+两个checkpoint仍为用户指定单程full正式step12789与原发布samsone_356m_model_bf16.ckpt；native32/960/15:5GQA/FP32、原音频50+两SEP、Audio→Options及Options→Answer方向、k9中心32窗口/两端裁剪、每题65条件、有效标签概率KO-baseline pp/paired10000 bootstrap均保持。原版/full_s2×mmar/reasonaqa_mcq四组，每组4×pdgpu-3090/32CPU/128G/1node、原镜像/mellow_c8204d8；正式前向数改130*(M+R)，M/R不在本地猜。新增分析请求与冻结model/task/protocol核对，避免错width画错图。
+
+默认输入和输出命名空间改为samsone356m_attention_knockout_fp32_k9_v2，旧v1失败目录只读；命令不传旧output-root/manifest，不添加选项数参数。README提供本地按sync_files审阅git add/commit/push，远程RSLAM根git pull --ff-only后四条run_samsone356m_attention_knockout_4gpu_3090.sh original mmar、full_s2 mmar、original reasonaqa_mcq、full_s2 reasonaqa_mcq；可用run.sh gold original mmar做不读音频/权重、不导入Torch/NumPy、不提交vc的全GT审计。
+
+完整离线CPU回归20/20、0skip，约50.4秒，Py3.13/Torch2.15.0+cpu/TF4.54.1。真实坏行排除且合法两选项保留、合成MMAR1000过滤为999及另混合997/两模型同清单、合成55379来源经原合同5000再MCQ/坏GT筛选、原metadata字节不变、全部排除零vc、来源故障仍拦截、fresh无模型依赖GT审计通过；原真实小native32/960GQA/严格FT恢复、四实际CPUworker/65条件/13条件中断和续跑/配对统计PNG-SVG/Bash四入口均继续通过。合成数据及GPU/model/vc为明确夹具，不是生产分数；未读取生产完整metadata/checkpoint或运行远程CUDA，实际M/R尚未知。已有依赖沙箱拒读后获准离线沙箱外验证，无安装。
+
+20份Python3.10 AST、两Bash与README 4块Bash语法、324份原共享来源LF摘要、367项同步路径存在未忽略和diff检查通过；新gold.py纳入sync清单。validation/delivery保留前次历史并更新当前政策/摘要/生产状态；前轮临时的官方纠正和选项数模式已从当前实现与文档撤去。未自动stage/commit/push或提交生产作业。RM本次仅前插，以下写入前全部原字节保持并核SHA。
+
 ## 2026-12-06：交付Samsone356M原版与full S2的MMAR/ReasonAQA-MCQ注意力敲除四组实验
 
 用户批准上一轮PLAN后授权实现并要求四条提交命令。新增独立code/RSmol/samsone356m_attention_knockout/与run_samsone356m_attention_knockout_4gpu_3090.sh，原版/full_s2×mmar/reasonaqa_mcq四组，每组4×pdgpu-3090/32CPU/128G/1node、原镜像/mellow_c8204d8；本地Windows开发→GitHub→远程Linux权重/数据/执行。固定full正式samsone356m_s2_full_projector_lm_frozen_embed_fp32_3epochs_gbs64_v1/formal_20261203_171653358432114/formal/checkpoints/model--step-12789.ckpt与原发布models/Samsone/samsone_356m_model_bf16.ckpt。原生32层/960维/15:5GQA/FP32全参数eval/noAMP/TF32off/seed1234；FT按原full/schema1/initSHA/完整state及冻结checksum/tie严格恢复，只加载模型。没有循环、参数回退、训练或优化器/RNG恢复，原有324份来源LF摘要保持。

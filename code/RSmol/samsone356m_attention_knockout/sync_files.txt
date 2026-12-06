@@ -58,6 +58,7 @@ code/RSmol/samsone356m_attention_knockout/arguments.py
 code/RSmol/samsone356m_attention_knockout/compare.py
 code/RSmol/samsone356m_attention_knockout/config.py
 code/RSmol/samsone356m_attention_knockout/evaluate.py
+code/RSmol/samsone356m_attention_knockout/gold.py
 code/RSmol/samsone356m_attention_knockout/inputs.py
 code/RSmol/samsone356m_attention_knockout/metrics.py
 code/RSmol/samsone356m_attention_knockout/parent_sources.json

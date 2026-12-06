@@ -30,7 +30,7 @@ def main(argv=None):
         binding=ready['binding']
         with storage.output_lock(a.output_dir):
             storage.claim_output(a.output_dir,binding);owned=True
-            report['experiment_sha256']=common.sha(binding)
+            report.update(experiment_sha256=common.sha(binding),input_audit=manifest.get('audit'))
             common.write_json(a.output_dir/'input_manifest.json',manifest)
             common.write_json(a.output_dir/'admission.json',ready)
             common.write_json(a.output_dir/'experiment_report.json',report)
@@ -55,6 +55,7 @@ def main(argv=None):
         common.write_json(a.output_dir/'experiment_report.json',report)
     except Exception as exc:
         report.update(status='FAILED',error=repr(exc),traceback=traceback.format_exc())
+        if hasattr(exc,'gold_audit'):report['gold_audit']=exc.gold_audit
         path=a.output_dir/'experiment_report.json' if owned else a.output_dir.parent/(a.output_dir.name+f'.failure-{time.time_ns()}.json')
         common.write_json(path,report)
     print(json.dumps(dict(report,output_dir=str(a.output_dir))))

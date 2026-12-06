@@ -30,7 +30,7 @@ def main(argv=None):
         from .admission import check
         ready,manifest=check(a)
         if ready['status']!='READY_FOR_GPU':raise ValueError('CPU admission not ready')
-        report.update(admission=ready,rows=len(manifest['records']))
+        report.update(admission=ready,rows=len(manifest['records']),input_audit=manifest.get('audit'))
         if a.preflight_only:report['status']='READY_FOR_GPU'
         else:
             path.parent.mkdir(parents=True,exist_ok=True)
@@ -38,7 +38,9 @@ def main(argv=None):
             completed=subprocess.run(['vc',*cmd],capture_output=True,text=True,check=False)
             report.update(status='SUBMITTED' if completed.returncode==0 else 'FAILED',
                           returncode=completed.returncode,stdout=completed.stdout,stderr=completed.stderr)
-    except Exception as exc:report.update(error=repr(exc),traceback=traceback.format_exc())
+    except Exception as exc:
+        report.update(error=repr(exc),traceback=traceback.format_exc())
+        if hasattr(exc,'gold_audit'):report['gold_audit']=exc.gold_audit
     common.write_json(path,report);print(json.dumps(dict(report,submission_report=str(path))))
     return int(report['status'] not in ('SUBMITTED','READY_FOR_GPU'))
 

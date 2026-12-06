@@ -16,12 +16,15 @@ import numpy as np
 import torch
 from samsone_stage1 import common
 common.offline();common.vendor()
-from samsone356m_attention_knockout import config,arguments,spans,inputs,runtime,metrics,storage,admission,worker,results,analyze,compare,submit,evaluate
+from samsone356m_attention_knockout import config,arguments,spans,inputs,gold,runtime,metrics,storage,admission,worker,results,analyze,compare,submit,evaluate
 import test_samsone356m_eval as native_tests
 import test_samsone356m_s2_eval as s2_tests
 import test_samsone_eval as original_tests
 
 ROOT=Path(__file__).resolve().parents[1]
+BAD_GT=dict(id='BV1NtQuYTELJ_00-00-00_00-00-26',
+            question='In the video, there is an American and a Colombian, which nationality is answering the question?',
+            choices=['American','Colombian'],answer='American\nColombian')
 
 
 def tokens():
@@ -50,7 +53,7 @@ def process_fixture(folder,model='original',task='mmar',rows=12):
         r=record(i);r['group']=('Signal Layer','Perception Layer','Semantic Layer','Cultural Layer')[i%4] if task=='mmar' else ('audiocaps_mcq','clotho_mcq')[i%2]
         r['audio']={'path':str(audio)};r['audio_source_sha256']=common.file_sha(audio)
         r['record_sha256']=common.sha({k:v for k,v in r.items() if k!='record_sha256'});records.append(r)
-    body=dict(schema='knockout_inputs_v1',task=task,protocol=config.protocol(),sources={},records=records,
+    body=dict(schema='knockout_inputs_v2',task=task,protocol=config.protocol(),sources={},records=records,
               audit=dict(included=rows,excluded=[{'id':'excluded_yesno','reason':'user_excluded_yesno'}] if task!='mmar' else []))
     manifest=dict(body,manifest_sha256=common.sha(body))
     from transformers import LlamaConfig,WhisperConfig
@@ -90,14 +93,22 @@ class SpanAndInputs(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             folder=Path(temp);old,rows=original_tests.FullEvaluation().fixtures(folder/'inputs','mmar')
             for i,r in enumerate(rows):r['category']=next(g for g,n in config.MMAR_GROUPS.items() if i<sum(list(config.MMAR_GROUPS.values())[:list(config.MMAR_GROUPS).index(g)+1]))
+            rows[-1].update(copy.deepcopy(BAD_GT))
+            rows[-2].update(choices=['American','Colombian'],answer='Colombian')
             common.write_json(old.metadata_json,rows)
             a=arguments.parse(['original','mmar','--metadata-json',str(old.metadata_json),'--audio-root',str(old.audio_root),
                                '--evaluation-script',str(old.evaluation_script),'--manifest',str(folder/'frozen/manifest.json'),
                                '--output-dir',str(folder/'results')])
             _,mmar=__import__('samsone_stage1.dataset',fromlist=['helpers']).helpers()
             with patch.object(mmar,'audit_mmar_artifacts',return_value={'status':'PASS'}):manifest=inputs.ensure(a)
-            self.assertEqual(len(manifest['records']),1000);inputs.verify(manifest)
+            self.assertEqual(len(manifest['records']),999);inputs.verify(manifest)
             self.assertEqual(manifest['records'][0]['choices'],['red','','blue'])
+            self.assertEqual(manifest['records'][-1]['gold_index'],1)
+            self.assertEqual(manifest['records'][-1]['original_record']['answer'],'Colombian')
+            self.assertEqual(manifest['audit']['excluded'][0]['id'],BAD_GT['id'])
+            self.assertEqual(manifest['audit']['excluded'][0]['answer'],'American\nColombian')
+            self.assertEqual(manifest['audit']['source_rows'],1000)
+            self.assertEqual(manifest['records'][-1]['candidate_token_ids'],[55,56])
             before=a.manifest.read_bytes()
             rows[0]['question']='Changed question';common.write_json(old.metadata_json,rows)
             with patch.object(mmar,'audit_mmar_artifacts',return_value={'status':'PASS'}),self.assertRaises(ValueError):inputs.ensure(a)
@@ -113,16 +124,88 @@ class SpanAndInputs(unittest.TestCase):
                                 answer='yes' if category=='clotho_aqa_yesno' else 'B) red',
                                 filepath1='clip.wav',filepath2='',subtype=subtype) for _ in range(legacy.POOL_COUNTS[category]))
             source=data/'source.json';test=data/'test.json';common.write_json(test,raw)
+            original=sample.build_manifest(test)
+            bad=next(r for r in original['records'] if r['category']!='clotho_aqa_yesno')
+            raw[bad['source_row_index']]['answer']='B) not an original option'
+            common.write_json(test,raw)
             original=sample.build_manifest(test);common.write_json(source,original);rows=original['records']
             a=arguments.parse(['original','reasonaqa_mcq','--source-manifest',str(source),'--test-json',str(test),
                                '--audio-manifest',str(folder/'absent.json'),'--audiocaps-root',str(data),'--clotho-root',str(data),
                                '--output-dir',str(folder/'out'),'--manifest',str(folder/'frozen/manifest.json')])
             records,audit,_=inputs.raw_records(a)
-            self.assertEqual(len(records),5000-original['sample_category_counts']['clotho_aqa_yesno'])
-            self.assertEqual(len(audit['excluded']),original['sample_category_counts']['clotho_aqa_yesno'])
-            self.assertEqual([r['source_index'] for r in records],[i for i,r in enumerate(rows) if r['category']!='clotho_aqa_yesno'])
+            self.assertEqual(len(records),5000-original['sample_category_counts']['clotho_aqa_yesno']-1)
+            self.assertEqual(len(audit['excluded']),original['sample_category_counts']['clotho_aqa_yesno']+1)
+            self.assertEqual([r['source_index'] for r in records],[i for i,r in enumerate(rows) if r['category']!='clotho_aqa_yesno' and r['id']!=bad['id']])
+            self.assertEqual([r['id'] for r in audit['excluded'] if r['reason']=='gt_not_unique_valid_option'],[bad['id']])
             self.assertTrue(all(r['gold_index']==1 for r in records))
             self.assertEqual(audit['source_ids'],[r['id'] for r in rows])
+
+    def test_real_double_gt_excluded_no_correction_and_valid_two_options_retained(self):
+        rows=[copy.deepcopy(BAD_GT),dict(BAD_GT,id='valid-two',answer='Colombian'),
+              dict(BAD_GT,id='duplicate',choices=['red','red'],answer='red'),
+              dict(BAD_GT,id='empty-gt',answer=''),dict(BAD_GT,id='empty-slot',answer='C')]
+        before=copy.deepcopy(rows)
+        retained,audit=gold.audit_rows(rows)
+        self.assertEqual([(i,r['id'],target) for i,r,target in retained],[(1,'valid-two',1)])
+        self.assertEqual([r['source_index'] for r in audit['excluded']],[0,2,3,4])
+        self.assertEqual(audit['excluded'][0]['original_record'],BAD_GT)
+        self.assertEqual(rows,before);self.assertEqual(audit['retained_rows'],1)
+        self.assertNotIn('corrections',audit)
+
+    def test_all_option_counts_retained_only_invalid_gt_filtered_same_cohort_both_models(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp);old,rows=original_tests.FullEvaluation().fixtures(folder/'inputs','mmar')
+            for i,r in enumerate(rows):
+                r['choices']=(['red','blue'],['red','blue','wind'],['red','blue','wind','rain'],['red','blue','','rain'])[i%4]
+                r['answer']='red';r['category']=next(g for g,n in config.MMAR_GROUPS.items() if i<sum(list(config.MMAR_GROUPS.values())[:list(config.MMAR_GROUPS).index(g)+1]))
+            rows[0]['answer']='red\nblue'
+            rows[4]['answer']='unknown';rows[8]['answer']=''
+            common.write_json(old.metadata_json,rows);before=old.metadata_json.read_bytes()
+            a=arguments.parse(['original','mmar','--metadata-json',str(old.metadata_json),
+                               '--audio-root',str(old.audio_root),'--evaluation-script',str(old.evaluation_script)])
+            _,mmar=__import__('samsone_stage1.dataset',fromlist=['helpers']).helpers()
+            with patch.object(mmar,'audit_mmar_artifacts',return_value={'status':'PASS'}):retained,audit,_=inputs.raw_records(a)
+            self.assertEqual(len(retained),997);self.assertEqual(len(audit['excluded']),3)
+            self.assertEqual([r['source_index'] for r in retained],[i for i in range(1000) if i not in (0,4,8)])
+            self.assertEqual([r['index'] for r in retained],list(range(997)))
+            self.assertEqual(audit['gold_mapping']['retained_rows'],997)
+            self.assertTrue(any(len(r['choices'])==2 for r in retained))
+            self.assertTrue(any(len(r['choices'])==4 and '' in r['choices'] for r in retained))
+            self.assertEqual(old.metadata_json.read_bytes(),before)
+            with patch.object(mmar,'audit_mmar_artifacts',return_value={'status':'PASS'}):
+                a.model='full_s2';second,second_audit,_=inputs.raw_records(a)
+            self.assertEqual(second,retained);self.assertEqual(second_audit,audit)
+            for model in config.MODELS:
+                parsed=arguments.parse([model,'mmar']);cmd=submit.command(parsed,'fixture')
+                self.assertEqual(arguments.forwarded(parsed),arguments.forwarded(arguments.parse(shlex.split(cmd[-1])[3:])))
+            with contextlib.redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):
+                arguments.parse(['original','mmar','--mmar-options','four'])
+
+    def test_exclusion_audit_no_model_imports_empty_cohort_zero_vc_artifact_failures_still_block(self):
+        rows=[dict(id='bad-two',question='Which?',choices=['red','blue'],answer='red\nblue'),
+              dict(id='bad-four',question='Which?',choices=['red','blue','wind','rain'],answer='unknown')]
+        with self.assertRaises(gold.GoldAuditError) as caught:gold.audit_rows(rows)
+        self.assertEqual([r['id'] for r in caught.exception.gold_audit['excluded']],['bad-two','bad-four'])
+        blank=dict(id='empty',question='Which?',choices=['red','blue'],answer='')
+        _,audit=gold.audit_rows([*rows,blank,dict(blank,id='good',answer='red')])
+        official=dict(status='FAIL',failures=['invalid records: scorer shape'],audio_files_resolved=4)
+        self.assertTrue(inputs.source_artifacts_usable(official,[*rows,blank,dict(blank,id='good',answer='red')],audit['excluded']))
+        self.assertFalse(inputs.source_artifacts_usable(dict(official,failures=['missing audio files: count=1']),rows,audit['excluded']))
+        self.assertFalse(inputs.source_artifacts_usable(dict(official,audio_files_resolved=3),rows,audit['excluded']))
+        broken_question=[dict(blank,id='good',answer='red',question='')]
+        self.assertFalse(inputs.source_artifacts_usable(dict(official,audio_files_resolved=1),broken_question,[]))
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp);metadata=folder/'meta.json';common.write_json(metadata,[*rows,dict(blank,id='good',answer='red')])
+            code="import sys,importlib.abc;sys.path.insert(0,"+repr(str(common.ROOT))+")\n"+\
+                "class Guard(importlib.abc.MetaPathFinder):\n def find_spec(self,name,*a):\n  if name.split('.')[0] in ('torch','transformers','torchaudio','soundfile','numpy'): raise AssertionError(name)\n"+\
+                "sys.meta_path.insert(0,Guard());from samsone356m_attention_knockout.gold import main;raise SystemExit(main("+repr(['original','mmar','--metadata-json',str(metadata)])+"))"
+            completed=subprocess.run([sys.executable,'-I','-B','-c',code],capture_output=True,text=True)
+            self.assertEqual(completed.returncode,0,completed.stderr)
+            self.assertEqual(len(json.loads(completed.stdout)['excluded']),2)
+            self.assertEqual(json.loads(completed.stdout)['retained_rows'],1)
+            with patch.object(admission,'check',side_effect=caught.exception),patch.object(submit.subprocess,'run') as vc,contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(submit.main(['original','mmar','--report',str(folder/'report.json')]),1)
+            self.assertEqual(vc.call_count,0);self.assertEqual(len(inputs.read(folder/'report.json')['gold_audit']['excluded']),2)
 
 
 class NativeMask(unittest.TestCase):
@@ -260,6 +343,11 @@ class NumericAndExecution(unittest.TestCase):
                 summary=analyze.analyze(a);self.assertEqual(summary['status'],'PASS')
                 self.assertTrue(all(c['mean_delta_pp']<0 for c in summary['conditions']))
             report=compare.compare(fixtures[0][0]);self.assertEqual(report['status'],'PASS',report)
+            svg=next(f for f in report['plots']['files'] if f.endswith('mmar_attention_knockout_k9.svg'))
+            self.assertIn('valid GT-to-option mapping; N=12',Path(svg).read_text(encoding='utf-8'))
+            wrong=copy.copy(fixtures[0][0]);wrong.window_width=1
+            with self.assertRaisesRegex(ValueError,'analysis request'):analyze.analyze(wrong)
+            with self.assertRaisesRegex(ValueError,'analysis request'):compare.compare(wrong)
             saved=inputs.read(Path(report['directory'])/'comparison.json')
             self.assertTrue(all(c['mean_delta_pp']<0 for c in saved['training_effect']['conditions']))
             self.assertEqual(len(report['plots']['files']),6)

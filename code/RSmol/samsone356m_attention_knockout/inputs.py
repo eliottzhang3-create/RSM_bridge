@@ -1,32 +1,32 @@
 """Freeze exact original cohorts, MCQ exclusion audit, native tokens and audio SHA."""
 import json
 import re
-import unicodedata
 from collections import Counter
 from pathlib import Path
 from samsone_stage1 import common, dataset
 from samsone_eval.storage import output_lock, claim_output
-from . import config, spans
+from . import config, spans, gold
 
 
 def read(path):return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
-def norm(value):return unicodedata.normalize('NFKC',value).strip().casefold()
+gold_slot=gold.slot
 
 
-def gold_slot(answer,choices):
-    if not isinstance(answer,str):raise ValueError('GT must be text')
-    # First use exact option bodies. Do not confuse a body that itself is a letter with a label.
-    matches=[i for i,c in enumerate(choices) if c.strip() and norm(c)==norm(answer)]
-    if len(matches)==1:return matches[0]
-    if matches:raise ValueError('ambiguous duplicate GT bodies')
-    match=re.fullmatch(r'\s*(?:\(([a-zA-Z])\)|([a-zA-Z])(?:[).])?)(?:\s+(.+))?\s*',answer)
-    if match:
-        i=ord((match[1] or match[2]).lower())-97
-        if 0<=i<len(choices) and choices[i].strip() and (match[3] is None or norm(match[3])==norm(choices[i])):
-            return i
-    raise ValueError('GT does not uniquely identify a valid original option')
+def source_artifacts_usable(audit,rows,excluded):
+    if audit['status']=='PASS':return True
+    # Keep the original FAIL audit, but allow scorer-schema faults confined to
+    # excluded GT/options rows. ID/scorer/category/audio failures still block.
+    if (not audit.get('failures') or audit.get('audio_files_resolved')!=len(rows) or
+            any(not error.startswith('invalid records: ') for error in audit['failures'])):
+        return False
+    incompatible={i for i,r in enumerate(rows) if (
+        not str(r.get('id','')).strip() or not str(r.get('question','')).strip() or
+        not isinstance(r.get('choices'),list) or not 2<=len(r['choices'])<=6 or
+        any(not isinstance(c,str) for c in r['choices']) or
+        not isinstance(r.get('answer'),str) or not r['answer'].strip())}
+    return bool(incompatible) and incompatible<={r['source_index'] for r in excluded}
 
 
 def raw_records(a):
@@ -34,19 +34,22 @@ def raw_records(a):
     files={}
     if a.task=='mmar':
         rows=mmar.load_mmar_records(a.metadata_json)
+        retained,gold_audit=gold.audit_rows(rows)
         audit=mmar.audit_mmar_artifacts(a.metadata_json,a.audio_root,a.evaluation_script,rows)
-        if audit['status']!='PASS' or len(rows)!=1000 or dict(Counter(r['category'] for r in rows))!=config.MMAR_GROUPS:
+        if (not source_artifacts_usable(audit,rows,gold_audit['excluded']) or len(rows)!=1000 or
+                dict(Counter(r['category'] for r in rows))!=config.MMAR_GROUPS):
             raise ValueError('complete official MMAR1000 category/artifact audit required')
         records=[]
-        for index,row in enumerate(rows):
-            try:gold=gold_slot(row['answer'],row['choices'])
-            except ValueError as exc:raise ValueError(f'MMAR GT audit failed id={row["id"]}: {exc}') from exc
+        for index,row,target in retained:
             path=mmar.resolve_mmar_audio_path(a.audio_root,row['audio_path'])
-            records.append(dict(index=index,source_index=index,id=str(row['id']),group=row['category'],
-                                question=row['question'],choices=row['choices'],gold_index=gold,
-                                original_record=row,audio={'path':str(path)}))
+            record=dict(index=len(records),source_index=index,id=str(row['id']),group=row['category'],
+                        question=row['question'],choices=row['choices'],gold_index=target,
+                        original_record=row,audio={'path':str(path)})
+            records.append(record)
         files={str(p):common.file_sha(p) for p in (a.metadata_json,a.evaluation_script)}
-        audit=dict(official=audit,included=len(records),excluded=[])
+        audit=dict(official=audit,source_rows=len(rows),included=len(records),excluded=gold_audit['excluded'],gold_mapping=gold_audit,
+                   artifact_eligibility='PASS',
+                   groups=dict(Counter(r['group'] for r in records)))
     else:
         from mizar_s1_ced_reasonaqa5000_eval import sample, dataset as reason
         from mizar_layer_pair_search.data import reasonaqa_mcq
@@ -71,8 +74,15 @@ def raw_records(a):
             if original['filepath2'].strip() and original['filepath2'].strip()!=original['filepath1'].strip():
                 raise ValueError('two distinct recordings cannot be silently ignored: '+row['id'])
             question,choices=reasonaqa_mcq(original)
-            match=re.match(r'^\s*([a-dA-D])[).]\s*',original['answer'])
-            if match is None:raise ValueError('explicit MCQ GT label required: '+row['id'])
+            try:
+                answer=original.get('answer')
+                match=re.match(r'^\s*([a-dA-D])[).]\s*',answer) if isinstance(answer,str) else None
+                if match is None:raise ValueError('explicit MCQ GT label required')
+                target=gold.slot(answer,choices)
+            except ValueError as exc:
+                excluded.append(dict(id=row['id'],source_index=index,reason='gt_not_unique_valid_option',
+                                     error=str(exc),question=question,answer=answer,choices=choices,
+                                     original_record=original));continue
             if refs:
                 ref=refs[row['id']]
                 if ref.get('kind')!='file':raise ValueError('ReasonAQA MCQ requires original encoded file')
@@ -80,7 +90,7 @@ def raw_records(a):
             else:path=Path(resolver.resolve(original['filepath1'],row['category'])['path'])
             records.append(dict(index=len(records),source_index=index,source_row_index=row['source_row_index'],
                                 id=row['id'],group=row['category'],question=question,choices=choices,
-                                gold_index=ord(match[1].lower())-97,original_record=original,audio={'path':str(path)}))
+                                gold_index=target,original_record=original,audio={'path':str(path)}))
         if len(records)+len(excluded)!=5000 or not records:raise ValueError('fixed5000 MCQ partition differs')
         audit=dict(source_rows=5000,source_ids=[r['id'] for r in rows],included=len(records),excluded=excluded,
                    source_manifest_sha256=manifest['manifest_sha256'],groups=dict(Counter(r['group'] for r in records)))
@@ -107,7 +117,7 @@ def ensure(a):
         if not path.is_file() or not path.stat().st_size:raise FileNotFoundError(path)
         record['audio_source_sha256']=common.file_sha(path)
         record['record_sha256']=common.sha(record)
-    body=dict(schema='knockout_inputs_v1',task=a.task,protocol=config.protocol(a.window_width),
+    body=dict(schema='knockout_inputs_v2',task=a.task,protocol=config.protocol(a.window_width),
               tokenizer=asset['tokenizer'],tokenizer_backend_sha256=asset['tokenizer_backend_sha256'],
               sources=files,audit=audit,records=records)
     value=json.loads(json.dumps(dict(body,manifest_sha256=common.sha(body)),allow_nan=False))

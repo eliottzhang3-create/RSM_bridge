@@ -39,6 +39,12 @@ def collect(directory):
     return binding,manifest,decisions,uuids
 
 
+def check_request(a,binding,model=None):
+    if (binding['task']!=a.task or binding['model']!=(model or a.model) or
+            binding['protocol']!=config.protocol(a.window_width)):
+        raise ValueError('analysis request differs from frozen model/task/protocol')
+
+
 def statistics(records,decisions,conditions,repeats,seed=1234):
     import numpy as np
     probabilities=np.asarray([[d['gold_probability'] for d in row] for row in decisions],dtype=np.float64)

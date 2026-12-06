@@ -1,6 +1,6 @@
 # Samsone356M Layer-Wise Attention Knockout（4×3090）
 
-按 [PLAN.md](PLAN.md) 实现的独立实验：原发布356M与用户指定单程full S2，在完整MMAR及原ReasonAQA5000的MCQ子集上，分别屏蔽Audio→Options与Options→Answer注意力连接。代码在本地Windows开发，经GitHub同步；生产权重、数据和GPU作业留在远程Linux。
+按 [PLAN.md](PLAN.md) 实现的独立实验：原发布356M与用户指定单程full S2，从完整MMAR和原ReasonAQA5000中保留符合GT/选项要求的题，分别屏蔽Audio→Options与Options→Answer注意力连接。代码在本地Windows开发，经GitHub同步；生产权重、数据和GPU作业留在远程Linux。
 
 ## 固定模型和数据
 
@@ -18,9 +18,13 @@
 
 原发布权重完整strict加载并转FP32；FT复用既有full/schema1模型恢复，核对初始化SHA、step12789/cursor[3,0]、route/recipe/geometry、合同checksum、全state键/shape/FP32/finite、冻结原值/checksum和embedding/head tie。没有循环/concat gate/参数回退/优化器或RNG恢复，不扫描训练数据。
 
-`mmar` 读取 `data/MMAR/MMAR-meta.json`、`mmar-audio` 和原官方artifact审计，完整1000题/四类43、404、412、141保持，空选项槽不重编号。GT唯一映射到原有效槽；缺失/歧义停止准入并给题号，不丢题或猜答案。
+`mmar` 读取 `data/MMAR/MMAR-meta.json`、`mmar-audio`，先核对完整来源1000题/四类43、404、412、141及原官方artifact，再排除GT无法唯一映射到原有效选项槽的题。两选项、三选项等均保留，空选项槽不重编号；至少两个非空有效选项。原题序/ID保持，不补样、不按模型表现筛题。最终题数记为 `M`，统计和图使用实际M，不再把筛后分数称作完整1000题分数。
 
-`reasonaqa_mcq` 只从原 `data/reasonaqa/test_close_ended_sample5000_seed1234_v1/manifest.json` 固定题池中保留 `audiocaps_mcq`、`clotho_mcq`，排除全部yes/no，**不重新抽样或补题**。由原采样合同验证test.json/SHA/原5000记录；输出完整原ID、保留MCQ和排除清单，实际R以服务器manifest为准。MCQ的原A–D标签确定GT，重复正文不会改槽。
+例如用户回传的 `BV1NtQuYTELJ_00-00-00_00-00-26`，原GT为 `American\nColombian`、选项为American/Colombian，按同一规则排除。没有题号特例、联网纠正或修改原metadata。完整排除清单写入 `audit.excluded` / `audit.gold_mapping.excluded`，包含原ID/行号/问题/答案/选项/原记录和原因；保留题使用紧凑实验index，同时保留source_index。
+
+GT正文采用规范化后的精确匹配，或核对明确字母及其正文；重复正文若没有唯一标签、空/缺失答案、越界/空槽标签和多答案均排除。选择策略固定，不提供按选项数量过滤的模式。全部被排除时停止提交并保存完整审计。音频缺失、来源ID/分类覆盖、官方scorer、token/span、权重或环境错误仍停止准入；不将系统错误当作坏题跳过。源artifact中的scorer字段格式错误仅在对应题已因GT/选项被排除且其余审计通过时允许，原FAIL审计仍保存，不伪造PASS。
+
+`reasonaqa_mcq` 只从原 `data/reasonaqa/test_close_ended_sample5000_seed1234_v1/manifest.json` 固定题池中保留 `audiocaps_mcq`、`clotho_mcq`，排除全部yes/no及不能匹配合法选项的MCQ GT，**不重新抽样或补题**。由原采样合同验证test.json/SHA/原5000记录；输出完整原ID、保留MCQ和排除清单，实际R以服务器manifest为准。MCQ的原A–D明确标签及其正文核对GT，重复正文有明确标签时不会改槽。
 
 若已有原 `data/reasonaqa/mizar_tracing_pool5000_letters_eot_v1/manifest.json`，核对其seal/全5000 ID及原记录后复用encoded音频引用；默认缺失时从原记录解析。默认根目录沿用 `data/audiocaps_v2`、`data/clotho_v2_1`；可显式传 `--audiocaps-root` / `--clotho-root` / `--audio-manifest` / `--test-json` 等。不会重新抽取tracing的合格500，也不用旧模型token IDs或hidden states。
 
@@ -50,7 +54,7 @@
 ```powershell
 git add --pathspec-from-file=code/RSmol/samsone356m_attention_knockout/sync_files.txt
 git diff --cached --stat
-git commit -m "Add Samsone356M layer-wise attention knockout experiments"
+git commit -m "Filter unmappable GT in Samsone356M attention knockout"
 git push
 ```
 
@@ -70,7 +74,7 @@ bash code/RSmol/run_samsone356m_attention_knockout_4gpu_3090.sh original reasona
 bash code/RSmol/run_samsone356m_attention_knockout_4gpu_3090.sh full_s2 reasonaqa_mcq
 ```
 
-每作业 `pdgpu-3090 / 4 GPU / 32 CPU / 128G / 1 node`，沿用 `docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1` 和已有 `mellow_c8204d8`，无安装/升级/联网下载。四worker在Torch导入前绑定各自scheduler GPU，各有完整模型，按index%4分题，同题完成全部条件；没有训练DDP。合计正式decoder前向数 `130*(1000+R)`，不是生成轮数或GPU小时。
+每作业 `pdgpu-3090 / 4 GPU / 32 CPU / 128G / 1 node`，沿用 `docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1` 和已有 `mellow_c8204d8`，无安装/升级/联网下载。四worker在Torch导入前绑定各自scheduler GPU，各有完整模型，按index%4分题，同题完成全部条件；没有训练DDP。合计正式decoder前向数 `130*(M+R)`，不是生成轮数或GPU小时。
 
 每条先进行登录节点CPU环境/输入/完整模型准入，再只调用一次vc。`SUBMITTED`仅表示入队。GPU作业内每rank第一题先执行原生首步对照、空KO/重复/观察一致、逆向无因果边null、仅L32 Audio→Options不改readout及参数不变控制；失败先保存controls/worker traceback，不继续正式采集。GPU显存峰值及逐题时间进worker/进度日志。
 
@@ -88,10 +92,10 @@ bash code/RSmol/run_samsone356m_attention_knockout_4gpu_3090.sh full_s2 reasonaq
 默认输出根：
 
 ```text
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v1/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v2/
 ```
 
-四组分别位于 `{original,full_s2}/{mmar,reasonaqa_mcq}/`。输入冻结manifest默认在 `data/samsone356m_attention_knockout_fp32_k9_v1/{mmar,reasonaqa_mcq}/manifest.json`，两模型只读使用相同输入。
+四组分别位于 `{original,full_s2}/{mmar,reasonaqa_mcq}/`。输入冻结manifest默认在 `data/samsone356m_attention_knockout_fp32_k9_v2/{mmar,reasonaqa_mcq}/manifest.json`，两模型使用完全相同的筛后输入、排除清单和封存SHA。v1失败记录保持，不传旧v1的output-root/manifest强行续写新source身份。图标题明确GT匹配题集及实际N；submission/experiment report也保存input_audit。
 
 各组包含root run_config/input_manifest/admission、torchrun.log、ranks/rank00…03的模型审计/controls/worker_report、samples/progress，以及 `raw_complete.json`、`experiment_report.json`。`analysis_b10000_seed1234/` 内有：
 
@@ -127,10 +131,22 @@ bash code/RSmol/samsone356m_attention_knockout/run.sh compare original mmar --bo
 
 Matplotlib缺失保留数字，状态 `PASS_NUMERIC_PLOTS_UNAVAILABLE` / 退出2，不自动安装；之后在已有绘图库环境重跑analyze/compare。也可在RSmol目录直接 `python -B -m samsone356m_attention_knockout.compare original mmar` 使用自己已配置的Python。CPU分析只读raw，不修复坏输入；最终图与状态以最新analysis/comparison报告为准。
 
+## GT纯CPU审计
+
+以下只读全部metadata，**不读音频/权重、不导入Torch/NumPy、不调用vc**；可在提交前确认全部排除项和实际M，报告不是模型分数：
+
+```bash
+bash code/RSmol/samsone356m_attention_knockout/run.sh gold original mmar --report /tmp/samsone356m_mmar_gold_audit.json
+```
+
+常规CPU准入自动执行相同过滤并冻结manifest，不需要额外参数。全被排除时，完整 `gold_audit` 写入submission/experiment report，零次vc。
+
 ## 本地验证边界
 
 `tests/validate_samsone356m_attention_knockout.py` 使用已有离线依赖。真实小native32的SDPA干预对独立eager参考、实际960维15:5 GQA手算q/k/v→RoPE→softmax→输出、禁止边权重为0、方向/因果/末层数学控制、恢复及异常hook清理均测试。实际schema1序列化/严格FT恢复、完整官方tokenizer/规范化/选项offset与空槽也覆盖。
 
-合成官方格式MMAR1000冻结实际跑全数据/token/span审计；55379条合成ReasonAQA源经真实原采样合同产生固定5000，再检查只排yes/no、不重抽补样、重复正文不改GT。四个真实CPU子进程实际调用生产worker.main，使用明确GPU/model夹具覆盖四种model/task、65条件、13条件中断/partial备份/完成后0新前向、JSON身份和错误权重拒绝；统计、两数据集配对绘图、无模型依赖CPU分析、真实Bash四入口参数链和CPU失败零vc/协调器保护另测。
+合成官方格式MMAR1000经实际GT过滤与冻结/token/span审计；55379条合成ReasonAQA源经真实原采样合同产生固定5000，再检查MCQ/GT筛选、不重抽补样、重复正文有明确标签时不改GT。四个真实CPU子进程实际调用生产worker.main，使用明确GPU/model夹具覆盖四种model/task、65条件、13条件中断/partial备份/完成后0新前向、JSON身份和错误权重拒绝；统计、两数据集配对绘图、无模型依赖CPU分析、真实Bash四入口参数链和CPU失败零vc/协调器保护另测。
 
 验证数量、版本及限制见 `audit_reports/samsone356m_attention_knockout_validation.json` 和delivery报告。合成夹具的题数/分数/图不代表生产；没有加载远程checkpoint或运行CUDA/3090吞吐/真实MMAR和ReasonAQA准确率。本地测试用音频ABI适配不进入生产代码。
+
+GT回归包含用户原始双答案记录按规则排除、合法两选项仍保留、不同选项数量/空槽不限制、混合坏GT仅过滤坏题、两模型题集及原顺序一致、来源metadata字节不变、空题集零vc及fresh无模型依赖的metadata-only审计。尚未读取完整生产metadata，最终M/R和排除ID以服务器审计为准；不预先假定仅有该一道坏GT。

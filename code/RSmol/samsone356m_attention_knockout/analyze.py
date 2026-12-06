@@ -6,6 +6,7 @@ from . import arguments,results,inputs
 
 def analyze(a):
     binding,manifest,decisions,uuids=results.collect(a.output_dir)
+    results.check_request(a,binding)
     summary,delta=results.statistics(manifest['records'],decisions,binding['conditions'],a.bootstrap_repeats)
     summary.update(model=binding['model'],task=binding['task'],protocol=binding['protocol'],gpu_uuids=uuids,
                    experiment_sha256=common.sha(binding),input_audit=manifest['audit'],status='PASS_NUMERIC')

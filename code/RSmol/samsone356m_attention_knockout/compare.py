@@ -12,6 +12,7 @@ def compare(a):
     if any(not (p/'raw_complete.json').is_file() for p in folders.values()):
         return dict(status='PENDING_PEER',required=[str(p) for p in folders.values()])
     loaded={m:results.collect(p) for m,p in folders.items()}
+    for model,(binding,_,_,_) in loaded.items():results.check_request(a,binding,model)
     left,right=(loaded[m] for m in config.MODELS)
     for field in ('manifest_sha256','protocol','source_sha256','initial_checkpoint_sha256','tokenizer','text_config',
                   'whisper_config','feature_extractor_config','conditions','versions','torch_cuda_build'):
