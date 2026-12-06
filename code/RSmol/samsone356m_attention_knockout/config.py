@@ -2,6 +2,7 @@
 from pathlib import Path
 from samsone_stage1 import common
 from samsone356m_s2_eval.registry import checkpoint
+from . import paths
 
 PACKAGE = Path(__file__).resolve().parent
 ROOT, REMOTE = common.ROOT, common.REMOTE
@@ -16,7 +17,7 @@ MMAR_GROUPS = {'Signal Layer':43, 'Perception Layer':404, 'Semantic Layer':412, 
 
 
 def namespace(width):
-    return f'samsone356m_attention_knockout_fp32_k{width}_v3_8gpu'
+    return f'samsone356m_attention_knockout_fp32_k{width}_v4_8gpu'
 
 
 def conditions(width=9):
@@ -33,7 +34,7 @@ def conditions(width=9):
 
 def protocol(width=9):
     return dict(schema='samsone356m_attention_knockout_v2', width=width, centers=list(range(1,33)),
-                gold_policy='filter_unmatched_gt_v1',
+                gold_policy='filter_unmatched_gt_v1',input_path_policy=paths.POLICY,
                 physical_layers=32, hidden=960, query_heads=15, kv_heads=5,
                 parameters='float32', forward='float32_no_autocast', tf32=False, seed=SEED,
                 frontend=dict(common.BACKEND), audio_samples=480000, audio_tokens=50,

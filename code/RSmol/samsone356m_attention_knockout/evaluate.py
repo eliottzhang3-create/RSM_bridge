@@ -56,6 +56,7 @@ def main(argv=None):
     except Exception as exc:
         report.update(status='FAILED',error=repr(exc),traceback=traceback.format_exc())
         if hasattr(exc,'gold_audit'):report['gold_audit']=exc.gold_audit
+        if hasattr(exc,'input_mismatch'):report['input_mismatch']=exc.input_mismatch
         path=a.output_dir/'experiment_report.json' if owned else a.output_dir.parent/(a.output_dir.name+f'.failure-{time.time_ns()}.json')
         common.write_json(path,report)
     print(json.dumps(dict(report,output_dir=str(a.output_dir))))

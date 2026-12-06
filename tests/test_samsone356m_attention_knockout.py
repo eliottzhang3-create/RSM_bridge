@@ -16,7 +16,7 @@ import numpy as np
 import torch
 from samsone_stage1 import common
 common.offline();common.vendor()
-from samsone356m_attention_knockout import config,arguments,spans,inputs,gold,runtime,metrics,storage,admission,worker,results,analyze,compare,submit,evaluate
+from samsone356m_attention_knockout import config,arguments,spans,inputs,gold,paths,runtime,metrics,storage,admission,worker,results,analyze,compare,submit,evaluate
 import test_samsone356m_eval as native_tests
 import test_samsone356m_s2_eval as s2_tests
 import test_samsone_eval as original_tests
@@ -53,7 +53,7 @@ def process_fixture(folder,model='original',task='mmar',rows=12):
         r=record(i);r['group']=('Signal Layer','Perception Layer','Semantic Layer','Cultural Layer')[i%4] if task=='mmar' else ('audiocaps_mcq','clotho_mcq')[i%2]
         r['audio']={'path':str(audio)};r['audio_source_sha256']=common.file_sha(audio)
         r['record_sha256']=common.sha({k:v for k,v in r.items() if k!='record_sha256'});records.append(r)
-    body=dict(schema='knockout_inputs_v2',task=task,protocol=config.protocol(),sources={},records=records,
+    body=dict(schema='knockout_inputs_v3',task=task,protocol=config.protocol(),sources={},records=records,
               audit=dict(included=rows,excluded=[{'id':'excluded_yesno','reason':'user_excluded_yesno'}] if task!='mmar' else []))
     manifest=dict(body,manifest_sha256=common.sha(body))
     from transformers import LlamaConfig,WhisperConfig
@@ -100,7 +100,9 @@ class SpanAndInputs(unittest.TestCase):
                                '--evaluation-script',str(old.evaluation_script),'--manifest',str(folder/'frozen/manifest.json'),
                                '--output-dir',str(folder/'results')])
             _,mmar=__import__('samsone_stage1.dataset',fromlist=['helpers']).helpers()
-            with patch.object(mmar,'audit_mmar_artifacts',return_value={'status':'PASS'}):manifest=inputs.ensure(a)
+            with patch.object(mmar,'audit_mmar_artifacts',return_value={'status':'PASS'}):
+                manifest=inputs.ensure(a)
+                self.assertEqual(inputs.ensure(a),manifest)
             self.assertEqual(len(manifest['records']),999);inputs.verify(manifest)
             self.assertEqual(manifest['records'][0]['choices'],['red','','blue'])
             self.assertEqual(manifest['records'][-1]['gold_index'],1)
@@ -151,6 +153,75 @@ class SpanAndInputs(unittest.TestCase):
         self.assertEqual(audit['excluded'][0]['original_record'],BAD_GT)
         self.assertEqual(rows,before);self.assertEqual(audit['retained_rows'],1)
         self.assertNotIn('corrections',audit)
+
+    def test_remote_aliases_exact_home_boundary_and_forwarded_assets(self):
+        alias='/mnt/cloudstorfs/sjtu_home/jinwei.zhang'
+        for suffix in ('','/data/MMAR/audio.wav','/code/RSLAM/code/RSmol/assets'):
+            self.assertEqual(paths.canonical(alias+suffix),paths.HOME+suffix)
+            self.assertEqual(paths.canonical(paths.HOME+suffix),paths.HOME+suffix)
+        for untouched in (alias+'2/data.wav','/mnt/cloudstorfs/other/data.wav','openai/whisper-tiny','/other/file'):
+            self.assertEqual(paths.canonical(untouched),untouched)
+        a=arguments.parse(['full_s2','mmar','--text-model-dir',alias+'/text','--whisper-dir',alias+'/whisper'])
+        b=arguments.parse(arguments.forwarded(a))
+        self.assertEqual(a.text_model_dir,paths.HOME+'/text');self.assertEqual(a.whisper_dir,paths.HOME+'/whisper')
+        self.assertEqual(arguments.forwarded(a),arguments.forwarded(b))
+
+    def test_two_fresh_processes_freeze_same1000_with_different_mount_views_and_hash_seeds(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp);old,rows=original_tests.FullEvaluation().fixtures(folder/'inputs','mmar')
+            for i,r in enumerate(rows):r['category']=next(g for g,n in config.MMAR_GROUPS.items() if i<sum(list(config.MMAR_GROUPS.values())[:list(config.MMAR_GROUPS).index(g)+1]))
+            common.write_json(old.metadata_json,rows)
+            argv=['original','mmar','--metadata-json',str(old.metadata_json),'--audio-root',str(old.audio_root),
+                  '--evaluation-script',str(old.evaluation_script),'--manifest',str(folder/'frozen/manifest.json'),
+                  '--output-dir',str(folder/'results')]
+            real=old.audio_root.as_posix();alias=(folder/'different_mount').as_posix()
+            code="import sys,json;sys.path[:0]="+repr([str(common.ROOT),*sys.path])+"\n"+\
+                "from validate_samsone356m_layer_reversion import bootstrap;bootstrap()\n"+\
+                "from pathlib import Path\nfrom unittest.mock import patch\nfrom samsone_stage1 import dataset\n"+\
+                "from samsone356m_attention_knockout import arguments,inputs,paths\n"+\
+                "paths.HOME="+repr(real)+";paths.ALIASES=(paths.HOME,"+repr(alias)+")\n"+\
+                "a=arguments.parse("+repr(argv)+");_,mmar=dataset.helpers();resolve=mmar.resolve_mmar_audio_path\n"+\
+                "def observed(root,raw):\n p=resolve(root,raw);return sys.argv[1]+'/'+p.relative_to(Path(paths.HOME)).as_posix()\n"+\
+                "with patch.object(mmar,'audit_mmar_artifacts',return_value={'status':'PASS'}),patch.object(mmar,'resolve_mmar_audio_path',side_effect=observed):\n"+\
+                " m=inputs.ensure(a)\nprint(json.dumps({'sha':m['manifest_sha256'],'audio':m['records'][0]['audio']}))\n"
+            completed=[]
+            for mount,seed in ((real,'11'),(alias,'97')):
+                result=subprocess.run([sys.executable,'-I','-B','-c',code,mount],capture_output=True,text=True,
+                                      env={**os.environ,'PYTHONHASHSEED':seed,'CUDA_VISIBLE_DEVICES':''})
+                self.assertEqual(result.returncode,0,result.stderr);completed.append(json.loads(result.stdout))
+            self.assertEqual(completed[0],completed[1])
+            self.assertTrue(completed[0]['audio']['path'].startswith(real+'/'))
+            self.assertNotEqual(common.sha({'path':real+'/x.wav'}),common.sha({'path':alias+'/x.wav'}))
+
+    def test_input_mismatch_diagnostics_preserve_frozen_files_and_reject_real_changes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp);a,_,manifest,_,_,_=process_fixture(folder)
+            inputs.freeze(a,manifest);owner=a.manifest.parent/'run_config.json'
+            before=(a.manifest.read_bytes(),owner.read_bytes())
+            for field in ('gold_index','tokenizer_backend_sha256','audio_source_sha256'):
+                changed=copy.deepcopy(manifest)
+                if field=='tokenizer_backend_sha256':changed[field]='different_backend'
+                else:
+                    r=changed['records'][0];r[field]=2 if field=='gold_index' else 'different_audio_bytes'
+                    r['record_sha256']=common.sha({k:v for k,v in r.items() if k!='record_sha256'})
+                changed['manifest_sha256']=common.sha({k:v for k,v in changed.items() if k!='manifest_sha256'})
+                with self.assertRaises(inputs.InputMismatch) as error:inputs.freeze(a,changed)
+                diagnostic=error.exception.input_mismatch
+                self.assertTrue(any(d['path'].endswith('/'+field) for d in diagnostic['differences']))
+                self.assertEqual(inputs.read(diagnostic['actual_manifest_path']),changed)
+                self.assertEqual(inputs.read(diagnostic['diagnostics_path']),diagnostic)
+                self.assertEqual((a.manifest.read_bytes(),owner.read_bytes()),before)
+            with patch.object(admission,'check',side_effect=error.exception),patch.object(submit.subprocess,'run') as vc,contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(submit.main(['original','mmar','--report',str(folder/'submission.json')]),1)
+            self.assertEqual(vc.call_count,0)
+            self.assertIn('input_mismatch',inputs.read(folder/'submission.json'))
+            with patch.object(admission,'check',side_effect=error.exception),patch.object(evaluate.subprocess,'run') as gpu,contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(evaluate.main(['original','mmar','--output-dir',str(folder/'gpu_output')]),1)
+            self.assertEqual(gpu.call_count,0)
+            bad_owner=dict(task='mmar',manifest_sha256='different_owner');common.write_json(owner,bad_owner)
+            with self.assertRaises(inputs.InputMismatch) as mismatch:inputs.freeze(a,manifest)
+            self.assertEqual(mismatch.exception.input_mismatch['kind'],'manifest_owner')
+            self.assertEqual(inputs.read(owner),bad_owner);self.assertEqual(a.manifest.read_bytes(),before[0])
 
     def test_all_option_counts_retained_only_invalid_gt_filtered_same_cohort_both_models(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -468,7 +539,7 @@ class NumericAndExecution(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             a,_,_,binding,_,_=process_fixture(Path(temp))
             self.assertEqual(binding['workers'],8)
-            self.assertIn('v3_8gpu',arguments.parse(['original','mmar']).output_root.name)
+            self.assertIn('v4_8gpu',arguments.parse(['original','mmar']).output_root.name)
             old=dict(binding,workers=4)
             with self.assertRaises(admission.IdentityMismatch):admission.verify_identity(old,binding)
             common.write_json(a.output_dir/'run_config.json',old)

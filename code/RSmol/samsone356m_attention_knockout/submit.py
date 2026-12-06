@@ -41,6 +41,7 @@ def main(argv=None):
     except Exception as exc:
         report.update(error=repr(exc),traceback=traceback.format_exc())
         if hasattr(exc,'gold_audit'):report['gold_audit']=exc.gold_audit
+        if hasattr(exc,'input_mismatch'):report['input_mismatch']=exc.input_mismatch
     common.write_json(path,report);print(json.dumps(dict(report,submission_report=str(path))))
     return int(report['status'] not in ('SUBMITTED','READY_FOR_GPU'))
 

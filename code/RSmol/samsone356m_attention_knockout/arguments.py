@@ -2,7 +2,7 @@
 from pathlib import Path
 from samsone_stage1 import common
 from samsone356m_eval import arguments as native
-from . import config
+from . import config,paths
 
 
 def parse(argv=None):
@@ -39,7 +39,8 @@ def parse(argv=None):
     a.output_dir = a.output_dir or a.output_root/a.model/a.task
     a.manifest = a.manifest or config.REMOTE/'data'/config.namespace(a.window_width)/a.task/'manifest.json'
     for key,value in vars(a).items():
-        if isinstance(value,Path):setattr(a,key,value.expanduser().absolute())
+        if isinstance(value,Path):setattr(a,key,Path(paths.canonical(value.expanduser().absolute())))
+    for key in ('text_model_dir','whisper_dir'):setattr(a,key,paths.canonical(getattr(a,key)))
     protected=(a.checkpoint.parent,a.initial_checkpoint.parent,a.metadata_json.parent,a.source_manifest.parent,
                a.audio_root,a.audiocaps_root,a.clotho_root,a.manifest.parent)
     if any(a.output_dir==d or a.output_dir.is_relative_to(d) or d.is_relative_to(a.output_dir) for d in protected):

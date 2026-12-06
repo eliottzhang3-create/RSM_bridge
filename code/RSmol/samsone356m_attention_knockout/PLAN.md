@@ -1,6 +1,6 @@
 # Samsone356M：Audio→Options / Options→Answer 注意力敲除研究计划
 
-日期：2026-12-07。状态：**按用户最新要求每组改为8×3090，使用独立v3_8gpu；21项离线CPU验证通过，生产八卡GPU尚未运行。仅排除GT无法匹配有效原选项的题，合法两选项保留，无按选项数过滤或题号特例**。此前v1用户回传在CPU的MMAR双答案GT检查处失败，未提交该GPU任务；v2为四卡GT过滤实现。执行与提交命令见 [README.md](README.md)。下文为当前设计约定及解释边界。
+日期：2026-12-07。状态：**每组8×3090；用户回传v3在作业内输入manifest身份校验失败，未启动torchrun。本轮规范已观察的远程home挂载别名并增加字段诊断，24项离线CPU验证通过，使用独立v4_8gpu，真实集群修复效果待验证。仅排除GT无法匹配有效原选项的题，合法两选项保留，无按选项数过滤或题号特例**。此前v1为双答案GT准入失败，v2为四卡GT过滤实现。执行与提交命令见 [README.md](README.md)。下文为当前设计约定及解释边界。
 
 本地 Windows 仅保存核心代码；经 GitHub 同步远程 Linux。生产 checkpoint、数据和 GPU 运行均在服务器。本实现独立于已有参数回退、tracing、angular 及训练路线，原有运行代码和输出身份保持。
 
@@ -184,7 +184,9 @@ k9主实验正式decoder前向数为 `130*(M+R)`，另有少量controls；这是
 
 ## 10. 结果与恢复
 
-独立输出根 `outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v3_8gpu/`，按original/full_s2和mmar/reasonaqa_mcq分目录。输入冻结清单在独立data命名空间，两模型绑定同一筛后清单及排除审计，旧v1/v2只读。运行身份记录workers=8，结果核验八rank/八不同UUID；不跨卡数复用旧rank日志。
+独立输出根 `outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v4_8gpu/`，按original/full_s2和mmar/reasonaqa_mcq分目录。输入冻结清单在独立data命名空间，两模型绑定同一筛后清单及排除审计，旧v1/v2/v3只读。运行身份记录workers=8，结果核验八rank/八不同UUID；不跨版本/卡数复用旧rank日志。
+
+路径合同remote_home_aliases_v1仅统一已观察的本用户home `/hpc_stor03/sjtu_home/jinwei.zhang` 与 `/mnt/cloudstorfs/sjtu_home/jinwei.zhang`，规范CLI资产/数据路径和解析后的音频路径；原记录/GT/URL不改，越界与文件内容SHA/tokenizer/全部span验证保持。manifest schema更新为knockout_inputs_v3，新增协议路径政策。提交与作业内重建采用相同规范；冻结时先比较完整内容再owner，真实变化输出字段expected/actual和actual_manifest诊断，原文件不覆盖。用户回传的已保存owner与manifest SHA一致，旧日志没有重建内容，具体真实差异未确定；挂载视图差异为本地复现并修复的风险，不假称已证实是远程唯一原因。
 
 交付至少两张主图：
 

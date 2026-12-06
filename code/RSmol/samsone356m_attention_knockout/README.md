@@ -54,7 +54,7 @@ GT正文采用规范化后的精确匹配，或核对明确字母及其正文；
 ```powershell
 git add --pathspec-from-file=code/RSmol/samsone356m_attention_knockout/sync_files.txt
 git diff --cached --stat
-git commit -m "Run Samsone356M attention knockout on eight 3090 GPUs"
+git commit -m "Stabilize knockout input manifests across cluster mount aliases"
 git push
 ```
 
@@ -92,10 +92,10 @@ bash code/RSmol/run_samsone356m_attention_knockout_8gpu_3090.sh full_s2 reasonaq
 默认输出根：
 
 ```text
-/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v3_8gpu/
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_attention_knockout_fp32_k9_v4_8gpu/
 ```
 
-四组分别位于 `{original,full_s2}/{mmar,reasonaqa_mcq}/`。输入冻结manifest默认在 `data/samsone356m_attention_knockout_fp32_k9_v3_8gpu/{mmar,reasonaqa_mcq}/manifest.json`，两模型使用完全相同的筛后输入、排除清单和封存SHA。v1/v2四卡记录保留；八卡分片不同，使用新默认目录，不跨卡数复用原rank日志。运行身份记录workers=8并校验八个不同GPU UUID。图标题明确GT匹配题集及实际N；submission/experiment report也保存input_audit。
+四组分别位于 `{original,full_s2}/{mmar,reasonaqa_mcq}/`。输入冻结manifest默认在 `data/samsone356m_attention_knockout_fp32_k9_v4_8gpu/{mmar,reasonaqa_mcq}/manifest.json`，两模型使用完全相同的筛后输入、排除清单和封存SHA。v1/v2四卡记录及v3八卡失败记录保留；新路径合同使用v4默认目录，不传旧output-root/manifest，不跨版本复用rank日志。运行身份记录workers=8并校验八个不同GPU UUID。图标题明确GT匹配题集及实际N；submission/experiment report也保存input_audit。
 
 各组包含root run_config/input_manifest/admission、torchrun.log、ranks/rank00…07的模型审计/controls/worker_report、samples/progress，以及 `raw_complete.json`、`experiment_report.json`。`analysis_b10000_seed1234/` 内有：
 
@@ -118,6 +118,12 @@ comparison/reasonaqa_mcq/analysis_b10000_seed1234/reasonaqa_mcq_attention_knocko
 同参数同目录重提只补剩余题/条件；13个条件中断能从第14个接续。raw逐行checksum和fsync，progress不能超前/冲突；partial尾先备份再截尾，完整坏行/重复/错分片/身份不同拒绝。完成marker经完整raw验证，重复正式命令仍做CPU准入但跳过torchrun；若只重算统计或画图直接使用CPU命令。
 
 身份对完整字段统一JSON round-trip，真实HF config整数键落盘不会再误判；真实差异仍拒绝并保存 `identity_mismatches` 和 `identity_actual.json`。checkpoint/state/源码/manifest/环境版本等继续绑定；只读统计不要求重新加载这些外部资产。
+
+2026-12-07用户回传v3在 `inputs.ensure → claim_output` 处失败，尚未启动torchrun。报错中的ReasonAQA来自复用存储组件，并不代表加载了ReasonAQA。回传显示owner和已保存manifest的SHA一致；来源参数为 `/hpc_stor03/...`，音频实路径却为 `/mnt/cloudstorfs/...`。旧错误只比较整SHA，没保存重建manifest，故无法仅凭该日志确认实际变化字段。
+
+v4仅将本用户home的两种已观察到的路径前缀规范到 `/hpc_stor03/sjtu_home/jinwei.zhang`：CLI模型/tokenizer/Whisper/数据路径和MMAR/ReasonAQA解析后的音频路径统一；不改其他home或原记录的题面、GT、URL。音频路径解析仍先做越界检查；内容SHA、tokenizer完整BPE、所有输入token/span和原记录仍严格校验。两种挂载文字不会再改变manifest，但真实文件内容变化继续失败。
+
+清单schema为 `knockout_inputs_v3`，协议声明 `input_path_policy=remote_home_aliases_v1`。冻结时先核对完整已有manifest，再核对owner；相同输入直接复用且不重写原文件。真变化时，在manifest父目录旁创建 `<task>.input-mismatch-<ns>/`，保存 `actual_manifest.json` 与 `diagnostics.json`，后者给差异总数/前64个JSON字段路径及expected/actual。submission/experiment report含 `input_mismatch` 和诊断文件路径，错误文案明确为attention knockout；原manifest/owner不覆盖。
 
 ```bash
 # 单组CPU分析：无需权重/音频/CUDA
@@ -150,3 +156,5 @@ bash code/RSmol/samsone356m_attention_knockout/run.sh gold original mmar --repor
 验证数量、版本及限制见 `audit_reports/samsone356m_attention_knockout_validation.json` 和delivery报告。合成夹具的题数/分数/图不代表生产；没有加载远程checkpoint或运行CUDA/3090吞吐/真实MMAR和ReasonAQA准确率。本地测试用音频ABI适配不进入生产代码。
 
 GT回归包含用户原始双答案记录按规则排除、合法两选项仍保留、不同选项数量/空槽不限制、混合坏GT仅过滤坏题、两模型题集及原顺序一致、来源metadata字节不变、空题集零vc及fresh无模型依赖的metadata-only审计。尚未读取完整生产metadata，最终M/R和排除ID以服务器审计为准；不预先假定仅有该一道坏GT。
+
+路径回归还覆盖两个独立Python进程/不同PYTHONHASHSEED、模拟不同挂载解析结果，实际对同一合成1000题进行完整token/span/音频SHA冻结并要求相同manifest；路径前缀边界和提交参数往返、相同输入重复复用、真实GT/tokenizer/audio SHA变化的字段诊断/零提交/原文件保留。模拟挂载与合成数据是测试夹具，不代表已在真实集群复验通过。

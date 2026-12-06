@@ -1,3 +1,15 @@
+## 2026-12-07：注意力敲除修复挂载别名清单身份风险并保存具体字段诊断
+
+用户回传8×3090的v3 full_s2/mmar在evaluate→admission.check→inputs.ensure→claim_output报ReasonAQA identity changed，发生于输入清单重建，未启动torchrun/模型恢复。ReasonAQA文字来自复用存储组件，不表示任务选错。用户只读回传owner与manifest声明SHA同为f86369fa2dbe5c4b485945698cf4417100868ae347488f2bf1a004083004cd2d，metadata SHA7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee、scorer为原HF封装fb046e16b9c0d2482b5b0698bc242e75a34d24a8165ba2a8f344572e56ee7918。参数来源路径/hpc_stor03，已保存首音频却resolve为/mnt/cloudstorfs，同用户home存在路径别名。旧失败没有保存新重建清单或字段差异，故真实变化字段无法从旧日志确定；挂载视图差异是本地复现并修复的风险，不能断言为远程唯一根因，也未独立读取生产body核seal。
+
+新增独立paths.py，仅将/hpc_stor03/sjtu_home/jinwei.zhang及/mnt/cloudstorfs/sjtu_home/jinwei.zhang统一为前者，严格前缀路径边界，不改其他home、原题/GT/URL。CLI模型/tokenizer/Whisper/输入路径及MMAR/ReasonAQA解析后的音频路径统一，原resolver越界检查、全部文件SHA/完整tokenizer与span/原记录校验继续；不按名称认为不同内容相等。输入schema knockout_inputs_v3，协议声明remote_home_aliases_v1，默认数据/输出命名空间samsone356m_attention_knockout_fp32_k9_v4_8gpu，旧v1/v2/v3不改。
+
+冻结先核已有manifest seal/record seals并比完整重建内容，再核owner，重复同内容直接复用不重写。真实差异不再先抛ReasonAQA泛化错误：创建旁路task.input-mismatch-ns目录，保存actual_manifest.json与diagnostics.json，含总差异数、前64个JSON路径/expected/actual，submission/experiment report挂input_mismatch及文件位置；原owner/manifest完整保留。8卡64CPU/256G/单节点、两个固定checkpoint、原生FP32/k9/两注意力路径/GT过滤/原5000仅MCQ/paired统计均保持，没有按四选项限制或改实验科学定义。
+
+完整离线CPU24/24、0skip，约90.0秒；两个真实fresh Python进程分别模拟两挂载解析和不同PYTHONHASHSEED，对同合成MMAR1000跑实际完整tokenizer/span/音频SHA/冻结，要求同manifest；路径边界/资产参数往返、重复冻结、GT/tokenizer backend/audio SHA与owner真变化字段诊断/零vc及零torchrun/原文件字节保持通过。原native32/960GQA/严格FT恢复/八真实CPUworker/65条件/中断续跑/配对绘图与GT政策继续通过。首轮新跨进程测试漏了本地音频ABI bootstrap而失败，补测试子进程已有适配后完整通过，未为该ABI问题改生产代码；失败历史保留。未加载生产完整权重/metadata或运行真实CUDA，v4集群效果待用户重提证据。
+
+21份Python3.10 AST、324份原共享来源LF保持、369同步路径存在未忽略和diff通过；三Bash脚本字节及README四Bash块与此前验证版本完全相同，核SHA/原文复用静态证据。paths.py纳入sync，README/PLAN/validation/delivery保留历史并更新证据边界。用户本地按sync清单审阅commit/push后，远程RSLAM根git pull --ff-only，仍用run_samsone356m_attention_knockout_8gpu_3090.sh四条original/full_s2×mmar/reasonaqa_mcq，不传旧v3目录。未自动stage/commit/push、安装依赖、访问服务器或提交GPU。RM本次仅前插，以下写入前全部字节保持并核SHA。
+
 ## 2026-12-07：Samsone356M注意力敲除四组实验改为每组8×3090
 
 用户要求将刚交付的注意力敲除实验改8卡3090。本轮仅修改独立samsone356m_attention_knockout执行资源/分片与交付记录，新增run_samsone356m_attention_knockout_8gpu_3090.sh；每组8×pdgpu-3090/64CPU/256G/1node，原镜像/mellow_c8204d8。旧4gpu后缀入口原字节保持，调用同一包，现亦为8卡兼容别名；新旧入口均通过四组参数预览。仍本地Windows代码→GitHub→远程Linux权重/数据/执行，未自动stage/commit/push、安装依赖、访问服务器或提交生产GPU。
