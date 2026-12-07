@@ -1,3 +1,22 @@
+## 2026-12-07：交付Samsone356M L18～28 Prefix-KV固定、Suffix三遍独立LoRA训练及分组LR
+
+按用户确认计划复制隔离新增code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/和run_samsone356m_s2_l18_28x3_suffix_kv_lora_3090.sh。复制前319份来源LF摘要保持；Windows本地代码→GitHub→远程Linux权重/数据/执行，未自动stage/commit/push、安装依赖或提交GPU。原LoopQwen/Frozen Adapter/CoT/注意力敲除等路线与共享vendor保持。RM仅前插，写入前全部字节逐字节保留。
+
+完整strict加载models/Samsone/samsone_356m_model_bf16.ckpt后逐值转FP32，复用原356M初始化器及完整360M配置/BPE；保留32物理层/hidden960/MLP2560/15:5 GQA/原RoPE/绑定embedding-head。冻结Whisper/pooler、SEP、原32层/norm、embedding/head与final norm；原projector全量可训练，保持dropout0.5和LayerNorm。全部32层七投影q/k/v/o/gate/up/down各primary LoRA16/alpha32/drop0；循环零基17～27、人类L18～28各另有独立loop_t2/t3 LoRA8/alpha16/drop0.05。本遍互斥启用一组，不叠加primary；A Kaiming、全部B0，原Parameter对象不替换。
+
+P为原SEP/audio50/SEP/Question；训练S为原序Options/精确answer cue/完整S2答案/EOS0，推理起点不含gold。L1～17全序列一次，L18～28首遍全序列primary并捕获11层已RoPE Prefix KV及出口Hp/S1；两次额外遍仅Suffix，各用新建11层缓存容器和原只读Prefix KV，不detach，不跨forward保存图。回环共享W960×960与RMSNorm(gamma1/eps1e-5)，x+Linear(RMSNorm(x))+e_t，W0及独立e2/e3零；出口Concat(Hp,S1+raw_alpha*(S3-S1))，alpha为1×1×960零向量、不加sigmoid/tanh。L29～32及final norm各一次，共54次block，其中22次仅Suffix。alpha0保证初始出口单遍等价，内部仍计算两遍；loop/reentry首步任务零梯度合法，门控打开后分支学习。原完整32层基础参数冻结、projector例外；预计可训练13886080：primary8683520、两组loop2984960、回环/norm/e/alpha925440、projector1292160。
+
+数据只读封存data/Mizar/s2_samsone_paths_filtered_v2原StrongAC直接答案＋AVQA，不用CoT库或补回过滤行。按完整原生规范化prompt一次BPE和offset精确Question/Options切分，拼回IDs必须原字相同，坏边界明确失败。整个Prefix左填充、Suffix右填充；batch内统一Options物理起点，RoPE按各样本有效token累积位置，后续遍复用首遍Suffix位置。显式因果mask屏蔽pad key，pad query只看自身dummy且每层输出归零，默认路线固定关闭双向Options。每条真实全流上限500，分段填充后的批宽独立上限1000，不截断。只对完整答案及单EOS0的受监督前驱位置计算完整34111词表CE，EOS/PAD以mask区分；micro token mean→实际GA mean→活跃rank mean，尾批无补样丢弃。每条音频一次编码/投影，SoundFile各声道16k→mono→首30s或补480000保持；CPU仅seal/stat/tokens，不全库解码或音频内容哈希。
+
+资源8×pdgpu-3090/64CPU/256G/1node、micro2×GA4×8=GBS64、2epochs/seed1234、mellow_c8204d8/Transformers4.54.1及原镜像。全FP32参数/前向/梯度/AdamW moments，无AMP/TF32/GradScaler/activation checkpoint；内部训练KV保留图。用户最终分组LR：projector从首次2e-5全程cosine至最后2e-6、无warmup；其余参数从首次1e-6、ceil5% warmup至1e-4，再cosine至最后1e-5。按LR与decay分4组，AdamW(.9,.999)/eps1e-8、矩阵WD.01，norm/bias/e/alpha WD0，归约后全可训练clip1。实际N按seal；若272824则4263步/轮、总8526/warmup427/尾56、保存2132/4263/6395/8526、keep4。共享直读先行、去重原字节后台tmpfs staging/全量+32GiB余量/更新边界切换/producer回收与owner清理继承，namespace独立。
+
+route/output/index为samsone356m_s2_l18_28x3_suffix_kv_lora_fp32_2epochs_gbs64_v1，formal_<timestamp>/formal。schema5完整模型/projector/三组LoRA/回环/步数/alpha、具名AdamW/moments、两条LR与游标、各rank RNG及代码/数据/初始化/资产/环境合同；拒绝旧路线/schema/错bank或LR。仅同合同原outer root最新完整未完成checkpoint full-resume；metrics先备份后回退，最终两轮精确覆盖[2,0]、冻结值保持、完整checkpoint重读一致和原复制完成通过才training_report PASS/TRAINING_PASS。
+
+离线CPU共20项全部通过、0skip，分16项主套件与4项生产接口补充执行，运行代码LF身份相同，测试约177秒＋17秒。真实小native32/Whisper4、完整原BPE、WAV前端、独立显式q/k/v→RoPE→因果softmax/完整循环及全部梯度对照、batch与逐条对照、Prefix KV图/只读/新容器、开放门控无未来gold泄漏、零初始化单遍等价/逐步学习/冻结原值、全答案CE/音频一次、两LR全8526端点/尾批覆盖、实际schema5序列化及坏bank/LR/moments/frozen拒绝通过。真实960维15:5 GQA单block三bank/projector反向、生产meta库存、922宽但真实各≤500的split批次、完整配置/同词表错BPE拒绝、CPU准入不解码、实际Bash/一次vc及CPU失败零提交、staging原字节/owner通过。两真实CPU Gloo进程以显式小几何执行生产trainer两轮和空rank尾批，连续、轮内和轮边界恢复最终全部模型/AdamW逐tensor相同，max_abs0。encoder/features/合成S2、初始生产模型准入与vc/conda/GPU是明确夹具；未加载生产checkpoint/CUDA/NCCL，不声明真实3090显存、吞吐、收敛通过。
+
+17份Python3.10 AST、两Bash入口/README三块Bash、351同步路径存在未忽略、319来源LF与diff检查通过。沙箱拒读已有torchaudio及Bash信号管道后获准离线沙箱外验证，无安装联网；交付静态检查发现新__init__.py CRLF后仅规范新文件，运行LF身份不变，历史记录保留。audit_reports/samsone356m_suffix_kv_validation.json汇总分轮证据，delivery.json保存交付与代码摘要。README/sync_files给本地审阅git add/commit/push与远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_s2_l18_28x3_suffix_kv_lora_3090.sh；首次不传resume，支持check-args/preflight-only，恢复传原outer_root/formal/checkpoints/model--step-STEP.ckpt。旧单遍或56槽评测器不能直接加载本路线，后续完整生成需专用共享Prefix/三遍Suffix缓存适配。
+
+
 ## 2026-12-07：MMAR与ReasonAQA注意力敲除按用户要求移除数值一致性硬阈值
 
 用户回传v4 full_s2/MMAR已过输入准入（四类411/404/137/43共995题），torchrun中rank7在原生参考vs显式4D baseline的assert_close(atol=rtol1e-4)失败，33223/34111 logits不满足，最大绝对差0.04169142246246338。rank2已完成到index618/5070条件，故不是完全未启动推理。用户另报告original MMAR已拿analysis，未给确切目录/完整report；随后补充ReasonAQA也有类似问题，并明确要求不要这类阈值检查。本轮按此最新要求覆盖原版/full_s2×MMAR/ReasonAQA四组，不再以数值对照不一致中止任务。

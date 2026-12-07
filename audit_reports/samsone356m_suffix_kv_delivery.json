@@ -1,0 +1,221 @@
+{
+  "status": "CODE_READY_CPU_VALIDATED",
+  "route": "samsone356m_s2_l18_28x3_suffix_kv_lora_fp32_2epochs_gbs64_v1",
+  "recipe": {
+    "route": "samsone356m_s2_l18_28x3_suffix_kv_lora_fp32_2epochs_gbs64_v1",
+    "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
+    "epochs": 2,
+    "seed": 1234,
+    "world_size": 8,
+    "microbatch": 2,
+    "accumulation": 4,
+    "dtype": "float32",
+    "autocast": false,
+    "tf32": false,
+    "grad_scaler": false,
+    "gradient_clipping": 1.0,
+    "gradient_checkpointing": false,
+    "use_cache": "attached prefix KV within each forward; never across batches",
+    "trainable": [
+      "projector.*",
+      "all32 primary LoRA16/32",
+      "core11 independent loop_t2/t3 LoRA8/16",
+      "shared RMSNorm/reentry960x960",
+      "two step vectors",
+      "raw exit channel alpha"
+    ],
+    "frozen": [
+      "Whisper/pooler",
+      "SEP",
+      "all32 original blocks/norm",
+      "embedding/tied head",
+      "final norm"
+    ],
+    "projector_dropout": 0.5,
+    "physical_layers": 32,
+    "logical_calls": 54,
+    "recurrence": {
+      "core_zero_based": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "passes": 3,
+      "prefix": "SEP/audio50/SEP/question",
+      "suffix": "ordered options + answer cue + teacher-forced complete answer/EOS during training",
+      "prefix_kv": "pass1 primary; attached; read-only; fresh per-pass container",
+      "reentry": "x+Linear(RMSNorm(x))+e_t; shared W0/norm1 eps1e-5; independent e2/e3 zero",
+      "exit": "S1+raw_alpha*(S3-S1); alpha zero; no sigmoid/tanh",
+      "detach": false,
+      "lora": "seven targets; primary16/32/drop0 all32; loop2/3 independent8/16/drop.05; exclusive; all B0",
+      "bidirectional_options": false,
+      "final_norm_calls": 1
+    },
+    "lr_groups": {
+      "projector": {
+        "max_lr": 2e-05,
+        "min_lr": 2e-06,
+        "start_lr": 2e-05,
+        "weight_decay": 0.01
+      },
+      "projector_no_decay": {
+        "max_lr": 2e-05,
+        "min_lr": 2e-06,
+        "start_lr": 2e-05,
+        "weight_decay": 0.0
+      },
+      "other": {
+        "max_lr": 0.0001,
+        "min_lr": 1e-05,
+        "start_lr": 1e-06,
+        "weight_decay": 0.01
+      },
+      "no_decay": {
+        "max_lr": 0.0001,
+        "min_lr": 1e-05,
+        "start_lr": 1e-06,
+        "weight_decay": 0.0
+      }
+    },
+    "projector_lr": "cosine first2e-5 to last2e-6; no warmup",
+    "other_lr": "ceil5% warmup first1e-6 to1e-4; cosine last1e-5",
+    "warmup_ratio": 0.05,
+    "adamw": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01
+    },
+    "sequence": "native normalized pruned BPE; prefix left pad + suffix right pad; cumsum real positions",
+    "max_sequence_tokens": 500,
+    "max_padded_tokens": 1000,
+    "truncation": "forbidden",
+    "loss": "complete S2 answer + exactly EOS0; supervised predecessors full34111 CE/token mean; actual GA mean then active-rank mean",
+    "audio": "SoundFile FP32 each-channel16k -> mono/first30/right-pad480000 -> Whisper50; audio once",
+    "sampling": "exact epoch permutation; no replacement, padded rows or dropped tail",
+    "audio_audit": "stat only; no full-audio decoding/content hashing"
+  },
+  "source_route": "samsone356m_s2_l14_25x3_loopedqwen",
+  "preservation": {
+    "files": 319,
+    "changed": [],
+    "original_rm_suffix": "PASS"
+  },
+  "acceptance": {
+    "status": "PASS_LOCAL_CPU",
+    "tests_unique": 20,
+    "skipped": 0,
+    "execution": "20 checks with identical runtime code identity; run grouping recorded below",
+    "runs": [
+      {
+        "status": "PASS_LOCAL_CPU",
+        "tests": 16,
+        "skipped": 0,
+        "seconds": 185.95768159999716,
+        "selected_tests": [
+          "test_samsone356m_suffix_kv"
+        ],
+        "failures": []
+      },
+      {
+        "status": "PASS_LOCAL_CPU",
+        "tests": 4,
+        "skipped": 0,
+        "seconds": 22.945821100001922,
+        "selected_tests": [
+          "test_samsone356m_suffix_kv.SuffixKVTests.test_real960_gqa_three_banks_and_projector_backward",
+          "test_samsone356m_suffix_kv.SuffixKVTests.test_split_padded_width_above500_preserves_real_sequences",
+          "test_samsone356m_suffix_kv.SuffixKVTests.test_cpu_admission_complete_contract_and_no_audit_decode",
+          "test_samsone356m_suffix_kv.SuffixKVTests.test_full_config_and_bpe_identity_reject_same_shape_change"
+        ],
+        "failures": []
+      }
+    ],
+    "resume_comparisons": [
+      {
+        "resume_step": 1,
+        "bitwise_equal": true,
+        "max_abs": {
+          "model": 0.0,
+          "optimizer": 0.0
+        }
+      },
+      {
+        "resume_step": 2,
+        "bitwise_equal": true,
+        "max_abs": {
+          "model": 0.0,
+          "optimizer": 0.0
+        }
+      }
+    ]
+  },
+  "checks": {
+    "status": "PASS",
+    "python310_ast": 17,
+    "bash_scripts": 2,
+    "readme_bash_blocks": 3,
+    "sync_paths": 351,
+    "protected_lf_sources": 319,
+    "original_rm_suffix": "PASS",
+    "missing": [],
+    "ignored": [],
+    "lf_whitespace": "PASS",
+    "diff_check": "PASS",
+    "preview": "queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1\nrecipe=Samsone356M FP32 frozen_base32 all32_primary_LoRA16/32 loop17-27_t2_t3_independent_LoRA8/16_dropout0.05 train_projector suffix_only_T3 prefixKV_attached fresh_cache reentry_W0 steps0 raw_exit_alpha0 epochs2 GBS64 micro2 GA4 clip1\nprojector_lr=cosine_2e-5_to_2e-6 other_lr=warmup_1e-6_to_1e-4_then_cosine_1e-5 warmup5pct_ceil\ntrainable_expected=13886080 original_frozen_trainable=0 split_prefix_left_suffix_right full_answer_EOS_CE\ndata_dir=/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_paths_filtered_v2\ncheckpoint=/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt\ntext_model_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/assets/smollm2-360m\nwhisper_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone_stage1/assets/whisper-tiny\noutput_root=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora_fp32_2epochs_gbs64_v1/formal_20261207_153055909547000\nresume=\nsteps=2*ceil(N/64), N from sealed S2 StrongAC-direct/AVQA\n"
+  },
+  "runtime_code_identity": "873dbf895a8c26213fabfdfa0c1ecbd00508eef1ac4bc866f1a37515d26647ab",
+  "files_sha256": {
+    "code/RSmol/run_samsone356m_s2_l18_28x3_suffix_kv_lora_3090.sh": "18025b35f0f4771c0ff84a0e9e615baf135bdcb4e9c690c45b5f94099cefdd64",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/README.md": "37f09b99110c74300b62e593594f8e8160bbcd2cac5a7b7c571f9447c0da4216",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/__init__.py": "bd7083155fd8936d04104a7ad8669c4f8edb6de39c2a91fdd2e6251bd4c32f3f",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/adapters.py": "d6a1221dca33f594ee12e52cd418dd3b6e1e7e5ff833b40aa16443e6615fc975",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/assets/smollm2-360m/config.json": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/assets/smollm2-360m/tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/assets/smollm2-360m/tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/checkpoint.py": "ddde6ab0c0b3c15848ea591baf2db9d2fbdb8d6710149c10701b42b69d1f2598",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/contract.py": "a326fd7e14c90894a84a77477d55c456cb7b6fdceb5ebf5b70f869678264dc58",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/data.py": "7c71292e4cd5d910ed5094bcba9481b4a154703eb6a0b96ade96a9977e810061",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/initialization.py": "45c80ec61707e34904634faed249656a43f55b8a659710fbba1226a7880b8bf5",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/model.py": "3ac883e0cc4a1767100772bc4aa76e490b4f0198a8933f35a27acceff72fce84",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/native_preprocessing.py": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/native_sources.json": "c5a0115e01a95f91fd0b9e989dc3b100775cd4c73c05adc13b167c543da51430",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/native_template.json": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/native_text.py": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/parent_sources.json": "3ea2a2e95422d5f5a264afe4c593ba8164e13e27107cd13d287e1cbe5418bfad",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/preflight.py": "94292dc67dfbede1cbef3d50bea2cf1aaa28d0f8e3f4397e2e66acbddd6e04df",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/recurrent.py": "8d49aa8bed18fe7f457897c8b7ab3be1d87c859819efdcbb1944a2b0fe5b3fbe",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/rm_before.json": "c9615db566046e302ac75623d213588972fcdd1adb509df1e5815e01176d4553",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/run.sh": "340ae34b3ab7ad0d7f50d3d7083ca26696cb63f637afec43d78caddeafd77384",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/staging.py": "2c1a5a4a3d27ed69fdcb3d6930b761d59ee0b765bf971a3063e7b9c0421fb10f",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/sync_files.txt": "a0ec9b106519f6dc865e0ff2e3d707405b258dbc8dc38b61ab3d205189a9b7e1",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/train.py": "45870003ad40d8414b048991b29e6263954254c06639eea608d90b3bc1a3b9bc",
+    "code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora/upstream_assets.json": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999",
+    "tests/samsone356m_suffix_kv_cpu_worker.py": "77d511e698b2eae8c29db6f41241f7f6d7e82eb0b64034639046a50030eee9fe",
+    "tests/samsone356m_suffix_kv_fixture.py": "374d12d05cf3c7260d92cb28bdab6ae617d27b92c119f8711c4d006c7d7ead8e",
+    "tests/test_samsone356m_suffix_kv.py": "7569975a2098fbd11aaf7ef3de6d3a36112c9bed35e150b116d10f849c3b4a6d",
+    "tests/validate_samsone356m_suffix_kv.py": "168ebf673307c2af7935cee98ec5b31488b6435e7e508543ff2d0aab9644802d"
+  },
+  "original_rm": {
+    "bytes": 1025592,
+    "sha256": "20c17a9e4a029536df56e3bd8ab0039fcc7e45b4136111348a05e8e8fe95a364"
+  },
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "nccl": "NOT_RUN",
+    "gpu_memory_throughput_convergence": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  },
+  "constraints": "Local Windows code -> GitHub -> remote Linux assets/execution; no automatic stage/commit/push/install/submission."
+}
