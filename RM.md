@@ -1,3 +1,26 @@
+## 2026-12-07：隔离交付Samsone356M L14～25三遍的残差RMSNorm与固定H13门控两条消融训练
+
+按用户确认方案依次从原samsone356m_s2_l14_25x3_concat_gate复制，先完成samsone356m_s2_l14_25x3_delta_rms_reentry，再独立从原母本复制samsone356m_s2_l14_25x3_h13_concat_gate；各有run_<包名>_3090.sh。本地Windows代码→GitHub→远程Linux资产/执行边界保持。复制前256份母本/依赖字节及LF摘要均保持，未自动stage/commit/push、安装依赖或提交/取消远程作业。
+
+H0为第13层输出，F为共享L14～25完整十二层。版本1完全去掉新增concat门控，前两遍Ct=F(Ht-1)，Ht=Ht-1+RMSNorm(Ct-Ht-1)，第三遍Z=F(H2)直接送入L26；每次相减及加回均使用该遍入口。前两次共享一个960维可训练scale RMSNorm，gamma1/eps1e-5/无bias，仅第25/37次block后调用；第三遍第49次block后不加回环norm。新增960、可训练315928320=projector1292160+LM314635200+norm960。
+
+版本2三遍均Ct=F(Ht-1)，Gt=sigmoid(Linear(cat(Ct,H0)))，Ht=Gt*Ct+(1-Gt)*H0，最终Z=H3。gate计算拼接与保留分支均引用同一个首次入口H0，H0保留图；第二/三遍core仍输入H1/H2，第三遍仍gate。共享Linear1920→960/W0/b-2/初始sigmoid约.1192，三gate仍位于block25/37/49。新增1844160、可训练317771520；启动来源探针核对三次第二输入与L13输出为同一个tensor对象。
+
+两线均完整strict原models/Samsone/samsone_356m_model_bf16.ckpt逐值转FP32后安装模块，32物理层/56次block/原mask与RoPE/原Parameter及embedding-head绑定/末尾一次final norm。完整音频/SEP/文本统一循环，完整BPTT无detach，共享梯度自然求和。冻结Whisper/pooler且eval、SEP、embedding/绑定head；projector及全部32层/norm继续训练。原projector dropout.5、全FP32参数/前向/梯度/moments、无AMP/TF32/GradScaler/裁剪/cache/activation checkpoint保持。
+
+原封存S2 StrongAC直接答案＋AVQA、完整360M配置/BPE/34111词表/原生50audio两SEP/完整答案+单EOS监督/500上限/无截断保持。CPU仍seal/stat/tokens不全库解码或音频hash，训练按需SoundFile→各声道16k→mono/首30s或补480000→Whisper。shared-first去重原字节后台staging、全量+32GiB余量、更新边界切换、producer先回收与owner-token清理保持，各自tmpfs前缀独立。
+
+资源各8×pdgpu-3090/64CPU/256G/1node，micro2×GA4×8=GBS64，3epochs/seed1234、mellow_c8204d8/TF4.54.1/原镜像。版本1新norm为reentry高LR组，版本2保持gate组，均max4e-5/min2e-6；其余max1e-5/min1e-6，原ceil5% warmup/cosine/AdamW(.9,.999)/eps1e-8/WD.01含bias/norm保持。N按seal；若272824则4263步/轮、12789总、warmup640、尾56，保存2132/4263/6395/8526/10658/12789、keep4。尾批精确覆盖/实际GA与活跃rank归约不变。
+
+两route/output/index分别为各包名加_frozen_embed_fp32_3epochs_gbs64_v1，formal_<timestamp>/formal，log/job/tmpfs独立。schema3完整state/新增模块/显式recurrence公式/具名AdamW/moments/两LR与游标/各rank RNG及代码数据资产环境合同；拒绝原schema2/另一消融/错误公式，固定H13与原concat虽形状相同也不能交叉恢复。仅本路线同合同原outer root最新完整未完成checkpoint可full-resume；首次均从原发布模型重训。最终三轮覆盖/冻结值/完整checkpoint重读/复制完成后才TRAINING_PASS，旧评测入口需本结构适配。
+
+完整离线CPU两线各26/26通过、0skip，另在两包均存在后各补1项跨路线checkpoint拒绝检查通过。覆盖真实小native32/完整官方tokenizer/真实WAV前端，eager与SDPA非平凡参数完整公式/输出及共享梯度对三份独立core与独立额外模块之和、H0反向、56轨迹/正确额外调用位置/因果与padding/跨forward无状态、生产960维15:5GQA与projector反向、生产meta实际库存、全12789处LR与唯一入组、stat-only准入、实际Bash单次vc/失败零提交/owner清理、完整保存和坏合同拒绝。四真实CPU Gloo进程分别运行本路线生产trainer三轮和65条含空rank尾批，连续与轮内/轮边界恢复通过；两线轮内逐位相同，轮边界有极小FP32舍入差异，报告保存逐字段max差异与既有严格容差，未声称全部逐位相同。
+
+版本1首轮26项24过，两项独立参考用除法而生产RMSNorm用rsqrt乘法，FP32差异最大约4.92e-7；参考统一native FP32运算顺序，并保留独立FP64除法公式/梯度对照后完整复验26/26通过，失败历史保存在报告。生产公式未因测试修改。音频encoder/features、合成S2、初始生产模型准入及vc/conda/CUDA为明确夹具，测试专用本地torchaudio ABI适配不进生产。本地现有SoundFile和Bash信号管道沙箱限制后获准离线沙箱外验证，无安装联网；未加载生产checkpoint/CUDA/NCCL或真实3090，不声明实际显存/吞吐/收敛通过。
+
+两包各有README、286项sync_files清单、独立validation/delivery报告。Python3.10 AST、两Bash入口/README三块Bash、路径存在未忽略与空白检查通过；256份来源逐字节保持。用户本地分别审阅两sync清单后git add/commit/push；远程RSLAM根git pull --ff-only，分别bash code/RSmol/run_samsone356m_s2_l14_25x3_delta_rms_reentry_3090.sh及bash code/RSmol/run_samsone356m_s2_l14_25x3_h13_concat_gate_3090.sh。入口支持check-args/preflight-only与本路线resume，先CPU完整准入后单次vc。两项同时提交共申请16卡，每项独立8卡。RM仅前插，以下写入前全部字节完整保留并核验SHA。
+
+
 ## 2026-12-07：交付Samsone356M L18～28增量回环、单位矩阵投影与双sigmoid0门控独立训练
 
 按用户最终确认计划，从code/RSmol/samsone356m_s2_l18_28x3_suffix_kv_lora复制隔离新增samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/和run_samsone356m_s2_l18_28x3_delta_reentry_sigmoid0_3090.sh。350份来源LF摘要保持，12份初始化/S2数据/DDP训练器/CPU准入/native文本/完整配置BPE等复制文件LF相同。原alpha路线及其他训练/评测/vendor保持；Windows本地核心代码→GitHub→远程Linux权重/数据/执行，未自动stage/commit/push、安装依赖、访问/提交/取消远程作业。独立目录/route/index/log/tmpfs及schema6避免改变已有训练。
