@@ -1,0 +1,224 @@
+{
+  "status": "CODE_READY_CPU_VALIDATED",
+  "route": "samsone356m_s2_l18_28x3_delta_reentry_sigmoid0_fp32_2epochs_gbs64_v1",
+  "recipe": {
+    "route": "samsone356m_s2_l18_28x3_delta_reentry_sigmoid0_fp32_2epochs_gbs64_v1",
+    "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
+    "epochs": 2,
+    "seed": 1234,
+    "world_size": 8,
+    "microbatch": 2,
+    "accumulation": 4,
+    "dtype": "float32",
+    "autocast": false,
+    "tf32": false,
+    "grad_scaler": false,
+    "gradient_clipping": 1.0,
+    "gradient_checkpointing": false,
+    "use_cache": "attached prefix KV within each forward; never across batches",
+    "trainable": [
+      "projector.*",
+      "all32 primary LoRA16/32",
+      "core11 independent loop_t2/t3 LoRA8/16",
+      "shared projected-delta RMSNorm/reentry960x960",
+      "two step vectors",
+      "two sigmoid beta channel gates"
+    ],
+    "frozen": [
+      "Whisper/pooler",
+      "SEP",
+      "all32 original blocks/norm",
+      "embedding/tied head",
+      "final norm"
+    ],
+    "projector_dropout": 0.5,
+    "physical_layers": 32,
+    "logical_calls": 54,
+    "recurrence": {
+      "core_zero_based": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "passes": 3,
+      "prefix": "SEP/audio50/SEP/question",
+      "suffix": "ordered options + answer cue + teacher-forced complete answer/EOS during training",
+      "prefix_kv": "pass1 primary; attached; read-only; fresh per-pass container",
+      "reentry": "Delta=S_previous-U_previous; U_next=U_previous+sigmoid(beta_t)*RMSNorm(Linear(Delta))+e_t",
+      "reentry_initialization": "shared W=I960/no bias; shared RMS gamma1 eps1e-5; two beta logits0/effective0.5; e2/e3 zero",
+      "first_suffix_input": "U1=bottom layers0..16 suffix output before first core block",
+      "exit": "Concat(first-pass prefix exit, third-pass suffix exit); no exit gate or S1 mixture",
+      "detach": false,
+      "lora": "seven targets; primary16/32/drop0 all32; loop2/3 independent8/16/drop.05; exclusive; all B0",
+      "bidirectional_options": false,
+      "final_norm_calls": 1
+    },
+    "lr_groups": {
+      "projector": {
+        "max_lr": 2e-05,
+        "min_lr": 2e-06,
+        "start_lr": 2e-05,
+        "weight_decay": 0.01
+      },
+      "projector_no_decay": {
+        "max_lr": 2e-05,
+        "min_lr": 2e-06,
+        "start_lr": 2e-05,
+        "weight_decay": 0.0
+      },
+      "other": {
+        "max_lr": 0.0001,
+        "min_lr": 1e-05,
+        "start_lr": 1e-06,
+        "weight_decay": 0.01
+      },
+      "no_decay": {
+        "max_lr": 0.0001,
+        "min_lr": 1e-05,
+        "start_lr": 1e-06,
+        "weight_decay": 0.0
+      }
+    },
+    "projector_lr": "cosine first2e-5 to last2e-6; no warmup",
+    "other_lr": "ceil5% warmup first1e-6 to1e-4; cosine last1e-5",
+    "warmup_ratio": 0.05,
+    "adamw": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01
+    },
+    "sequence": "native normalized pruned BPE; prefix left pad + suffix right pad; cumsum real positions",
+    "max_sequence_tokens": 500,
+    "max_padded_tokens": 1000,
+    "truncation": "forbidden",
+    "loss": "complete S2 answer + exactly EOS0; supervised predecessors full34111 CE/token mean; actual GA mean then active-rank mean",
+    "audio": "SoundFile FP32 each-channel16k -> mono/first30/right-pad480000 -> Whisper50; audio once",
+    "sampling": "exact epoch permutation; no replacement, padded rows or dropped tail",
+    "audio_audit": "stat only; no full-audio decoding/content hashing"
+  },
+  "source_route": "samsone356m_s2_l18_28x3_suffix_kv_lora",
+  "preservation": {
+    "files": 350,
+    "changed": [],
+    "original_rm_suffix": "PASS"
+  },
+  "acceptance": {
+    "status": "PASS_LOCAL_CPU",
+    "tests_unique": 23,
+    "skipped": 0,
+    "execution": "complete delta-reentry suite with identical runtime code identity",
+    "runs": [
+      {
+        "status": "PASS_LOCAL_CPU",
+        "tests": 23,
+        "skipped": 0,
+        "seconds": 150.91263370000524,
+        "selected_tests": [
+          "test_samsone356m_delta_reentry"
+        ],
+        "failures": []
+      }
+    ],
+    "resume_comparisons": [
+      {
+        "resume_step": 1,
+        "bitwise_equal": true,
+        "max_abs": {
+          "model": 0.0,
+          "optimizer": 0.0
+        }
+      },
+      {
+        "resume_step": 2,
+        "bitwise_equal": true,
+        "max_abs": {
+          "model": 0.0,
+          "optimizer": 0.0
+        }
+      }
+    ]
+  },
+  "checks": {
+    "status": "PASS",
+    "python310_ast": 17,
+    "bash_scripts": 2,
+    "readme_bash_blocks": 3,
+    "sync_paths": 382,
+    "protected_lf_sources": 350,
+    "original_rm_suffix": "PASS",
+    "missing": [],
+    "ignored": [],
+    "lf_whitespace": "PASS",
+    "diff_check": "PASS",
+    "preview": "queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1\nrecipe=Samsone356M FP32 frozen_base32 all32_primary_LoRA16/32 loop17-27_t2_t3_independent_LoRA8/16_dropout0.05 train_projector suffix_only_T3 prefixKV_attached fresh_cache delta=Sprev-Uprev reentry_Widentity Linear_then_RMSNorm beta_logits0_sigmoid0.5 steps0 direct_S3 epochs2 GBS64 micro2 GA4 clip1\nprojector_lr=cosine_2e-5_to_2e-6 other_lr=warmup_1e-6_to_1e-4_then_cosine_1e-5 warmup5pct_ceil\ntrainable_expected=13887040 original_frozen_trainable=0 split_prefix_left_suffix_right full_answer_EOS_CE\ndata_dir=/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_paths_filtered_v2\ncheckpoint=/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt\ntext_model_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/assets/smollm2-360m\nwhisper_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone_stage1/assets/whisper-tiny\noutput_root=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0_fp32_2epochs_gbs64_v1/formal_20261207_223439826901500\nresume=\nsteps=2*ceil(N/64), N from sealed S2 StrongAC-direct/AVQA\n",
+    "unchanged_copied_lf": [
+      "initialization.py",
+      "data.py",
+      "train.py",
+      "preflight.py",
+      "native_text.py",
+      "native_preprocessing.py",
+      "native_sources.json",
+      "native_template.json",
+      "upstream_assets.json",
+      "assets/smollm2-360m/config.json",
+      "assets/smollm2-360m/tokenizer.json",
+      "assets/smollm2-360m/tokenizer_config.json"
+    ]
+  },
+  "runtime_code_identity": "036781143a074e8d91b69a4a4c83b50b88f56f7dcfd81ecaf5d3a3545e5eec5f",
+  "files_sha256": {
+    "code/RSmol/run_samsone356m_s2_l18_28x3_delta_reentry_sigmoid0_3090.sh": "57581d6a606b2ad0730dd7a0ccd923888cdc20d15d6daa9476b7868cba026408",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/README.md": "4b146ae90a4a745ecdd9ec13d0fffc16e8acdf76ad38a9d32ab471dc095cf6ef",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/__init__.py": "7a9af31f0c447d3e613cae022b956abdc23f4cd65067bb1c37ff42551e068e09",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/adapters.py": "8c72c908f0505fad500b97e984f4a385357bc0b496fbf45f013f2d1916bf0312",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/assets/smollm2-360m/config.json": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/assets/smollm2-360m/tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/assets/smollm2-360m/tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/checkpoint.py": "af4410bab3f10eaaa7c6605a7f9987812b57a2eeea10a90a9389cacf4145bbf6",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/contract.py": "a3de9712be7d252d3d52353ea4c0f535a231539d79cd9b9284eac5001ed23c9d",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/data.py": "7c71292e4cd5d910ed5094bcba9481b4a154703eb6a0b96ade96a9977e810061",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/initialization.py": "45c80ec61707e34904634faed249656a43f55b8a659710fbba1226a7880b8bf5",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/model.py": "1c4063566af3ea68063ffddae03b10f3968eb6a3cf868c4ac688adffe934ea63",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/native_preprocessing.py": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/native_sources.json": "c5a0115e01a95f91fd0b9e989dc3b100775cd4c73c05adc13b167c543da51430",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/native_template.json": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/native_text.py": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/parent_sources.json": "09ff99e65d2049ad50a201ac51c16e7e3ea52c5a7f95d71c1d1662e78859ced6",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/preflight.py": "94292dc67dfbede1cbef3d50bea2cf1aaa28d0f8e3f4397e2e66acbddd6e04df",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/recurrent.py": "1bb78c7845df4dcf66497febb639c56f2842e1827fe04b1b06de93bfa30297a4",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/rm_before.json": "62519c7fed80760e4500573ab27e40e37c96c3368bc30ca005cac03c991be88c",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/run.sh": "b6a25a8abe631c225fa22ba9305f77b11069fc0f5caadb93f94a4a06c5e831ef",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/staging.py": "a12f88b28f6a2763777cd962b2fc77031ae46bf9aea80f1dcbfd9568236a8adb",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/sync_files.txt": "cfacbde0cc7092e183b41073a338a3dc5f469b49a3fc10ed0457ea844a0c2eb1",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/train.py": "45870003ad40d8414b048991b29e6263954254c06639eea608d90b3bc1a3b9bc",
+    "code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0/upstream_assets.json": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999",
+    "tests/samsone356m_delta_reentry_cpu_worker.py": "36487949facc5bc011b022c446d455419589c537ba81bffc307a2fe07df325fb",
+    "tests/samsone356m_delta_reentry_fixture.py": "dc93c811bebd8e664fb4c108b7d60f178377c6eced47fef1faf723113122e76d",
+    "tests/test_samsone356m_delta_reentry.py": "28b80fc92b5fa26bd94730ad529d8566a7ce92a7cb79107fcef50bb641e44b00",
+    "tests/validate_samsone356m_delta_reentry.py": "ae9e23ba8f5be30fd34910296e602d8774fb8cf711889bdbe31529492c69ccf4"
+  },
+  "original_rm": {
+    "bytes": 1031924,
+    "sha256": "1fe9fce0025811e51ff35ce5896f1d53be43ef7ffa50f607e2accfd3fc7ea702"
+  },
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "nccl": "NOT_RUN",
+    "gpu_memory_throughput_convergence": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  },
+  "constraints": "Local Windows code -> GitHub -> remote Linux assets/execution; no automatic stage/commit/push/install/submission."
+}
