@@ -1,0 +1,75 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 14,
+  "skipped": 0,
+  "seconds": 37.7262705999965,
+  "failures": [],
+  "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+  "torch": "2.15.0+cpu",
+  "transformers": "4.54.1",
+  "python310_syntax": 13,
+  "full_suite": true,
+  "test_only_torchaudio_abi_adapter": true,
+  "evidence": "Real native32 BF16 Llama960/15:5 (reduced MLP), real Whisper4/384 (reduced FFN), full tokenizer, real WAV/native frontend; independent QK/full attention references; synthetic MMAR1000 and GPU/model/vc execution fixtures.",
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "history": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 14,
+      "skipped": 0,
+      "seconds": 40.93639360000088,
+      "failures": [],
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "torch": "2.15.0+cpu",
+      "transformers": "4.54.1",
+      "python310_syntax": 13,
+      "full_suite": true,
+      "test_only_torchaudio_abi_adapter": true,
+      "evidence": "Real native32 BF16 Llama960/15:5 (reduced MLP), real Whisper4/384 (reduced FFN), full tokenizer, real WAV/native frontend; independent QK/full attention references; synthetic MMAR1000 and GPU/model/vc execution fixtures.",
+      "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+      "cuda": "NOT_RUN",
+      "vc": "MOCK_ONLY"
+    },
+    {
+      "status": "FAILED",
+      "tests": 14,
+      "skipped": 0,
+      "seconds": 41.563378400001966,
+      "failures": [
+        {
+          "test": "test_no_holdout_leakage_bootstrap_layer_totals_and_negative_head (test_samsone356m_audio_specialist_heads.ScientificStatistics.test_no_holdout_leakage_bootstrap_layer_totals_and_negative_head)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_audio_specialist_heads.py\", line 280, in test_no_holdout_leakage_bootstrap_layer_totals_and_negative_head\n    self.assertEqual(result['head_rows'][3]['validity'], 'UNDEFINED_CONSTANT_HEAD_OR_LABEL')\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'VALID' != 'UNDEFINED_CONSTANT_HEAD_OR_LABEL'\n- VALID\n+ UNDEFINED_CONSTANT_HEAD_OR_LABEL\n\n"
+        }
+      ],
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "torch": "2.15.0+cpu",
+      "transformers": "4.54.1",
+      "python310_syntax": 13,
+      "full_suite": true,
+      "test_only_torchaudio_abi_adapter": true,
+      "evidence": "Real native32 BF16 Llama960/15:5 (reduced MLP), real Whisper4/384 (reduced FFN), full tokenizer, real WAV/native frontend; independent QK/full attention references; synthetic MMAR1000 and GPU/model/vc execution fixtures.",
+      "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+      "cuda": "NOT_RUN",
+      "vc": "MOCK_ONLY"
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "skipped": 0,
+      "seconds": 6.004323499997554,
+      "failures": [],
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "torch": "2.15.0+cpu",
+      "transformers": "4.54.1",
+      "python310_syntax": 13,
+      "full_suite": false,
+      "test_only_torchaudio_abi_adapter": true,
+      "evidence": "Real native32 BF16 Llama960/15:5 (reduced MLP), real Whisper4/384 (reduced FFN), full tokenizer, real WAV/native frontend; independent QK/full attention references; synthetic MMAR1000 and GPU/model/vc execution fixtures.",
+      "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+      "cuda": "NOT_RUN",
+      "vc": "MOCK_ONLY"
+    }
+  ]
+}

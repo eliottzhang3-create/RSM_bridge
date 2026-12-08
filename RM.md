@@ -1,3 +1,24 @@
+## 2026-12-08：交付原发布Samsone356M在MMAR上的BF16单卡听觉专家头定位
+
+
+按用户修订后的最终计划，隔离新增code/RSmol/samsone356m_mmar_audio_specialist_heads/与run_samsone356m_mmar_audio_specialist_heads_3090.sh。仍本地Windows核心代码→GitHub→远程Linux权重/数据/执行；未自动stage/commit/push、安装依赖、访问服务器或提交GPU作业。原训练、eval、tracing、attention knockout及共享vendor保持。
+
+只使用原发布models/Samsone/samsone_356m_model_bf16.ckpt，复用原356M模型构造器完整strict加载并逐值FP32核验，再BF16驻留和前向；32物理层/960/15:5GQA/34111词表与embedding-head绑定，全部frozen/eval/inference_mode/batch1/noAMP/TF32off/seed1234。单卡pdgpu-3090/8CPU/32G/1node/单进程，原镜像与mellow_c8204d8；不用torchrun或训练DDP。CPU准入后一次vc，GPU重新核对相同来源身份。
+
+用户明确本次是Samsone356M原生题面：原问题＋原序a)/b)选项，保持空槽，经原生lowercase/ASCII等规范化后精确追加空格answer冒号空格。没有Reply only with the correct option letter附加句、Eureka聊天模板、题面EOT或固定256补齐；未直接复用会添加指令的KO spans.build。SoundFile各声道16k后mono/首30s或补480000/Whisper50/两SEP/动态文本保持，裸小写合法单token标签next-logit argmax，仅为本实验正确性标签，不冒称官方自由生成MMAR分数。
+
+参考arXiv2603.06854 §3/4.1定位方法：480=32×15个query头，最后prompt query对audio位置1..50的注意力总质量，与calibration原音频正确性计算Pearson rho，按abs(rho)全局TopK，主K20、K10/30敏感性，负相关保留。原生2D输入mask/SDPA不改写；只读Q/K+真实RoPE重建最终query行，FP32 softmax覆盖全部可见keys，观测值不回写BF16模型，不开output_attentions切后端、不存S×S矩阵。层计数n及n/15、n/K、正负数量、相关强度和稳定性全部32层输出，主表32行/多K表96行，不预设连续区间或Top-M层数。
+
+MMAR先完整1000来源/四类43/404/412/141审计，沿用filter_unmatched_gt_v1仅排除GT无法唯一匹配合法原槽的题，合法两选项保留，完整排除记录落盘；实际M重新审计，不硬编码历史995。不用旧tracing筛选子集。按canonical音频路径整组seed1234，尽量平衡四类与总数的60%校准/40%验证，IDs先封存；两home挂载别名边界规范化。无逐音频内容SHA预扫描，身份保证范围为canonical路径。metadata/scorer/完整配置BPE/模型/源码校验与JSON往返身份保持，真差异旁路保存具体字段。
+
+每题原音频/匹配静音各一次无cache prefill，静音在该题mono/crop/pad后波形置零且保留原mask，经同特征提取/Whisper/pooler/projector，不清零audio embeddings。主体2M次，首未完成题少量observer/repeat诊断；跨路径数值只记录，不设硬门槛，正式非有限值/shape/布局/层轨迹/参数绑定异常仍停止。逐完整pair校验和fsync，partial先备份、坏完整行/错身份拒绝，同命令只补缺失；全部完成可CPU独立重算且不导入Torch/读原音频权重。
+
+冻结校准头与signed rho后，在独立验证集计算论文听觉分数/AUC，对1000组同K随机有效头；比较原音频与静音预测改变/不变组，类别/校准长度分位诊断。校准录音组bootstrap2000次重选头，验证录音组bootstrap2000次估计AUC/差值区间，保存有效次数、头/层频率、计数区间/Jaccard。采集EXTRACTION_PASS、统计ANALYSIS_COMPLETE和科学SUPPORTED_ON_HOLDOUT/NOT_ESTABLISHED分开；后者按预设AUC高于随机p95且改变组均值更高判断，不当因果证明。常量头/单类别/分母0不伪造结果或凑K。
+
+最终完整离线CPU14/14通过、0skip。真实native32/960/15:5 BF16（测试MLP缩小）、真实Whisper4/384（测试FFN缩小）、完整BPE、真实立体声8k WAV与原生前端/匹配静音；独立完整QK/RoPE/GQA/eager参考、只读输出/异常hook清理、全1000合成MMAR/GT/无音频hash/分组、负相关/holdout无泄漏/常量退化、实际提取控制流中断恢复及完成后零新增、fresh统计进程不导入Torch、真实Bash预览/帮助/零或单次vc夹具通过。补充1000题×480头、2000bootstrap/1000随机组默认统计CPU负载通过，约4.09秒；不代表实际GPU耗时。复验曾发现常量0.2的舍入伪方差，改为显式取值范围检查而非任意方差阈值，定向及完整复验通过，历史失败保留。Pillow已有依赖被沙箱拒读后获准沙箱外离线验证，无安装联网；未加载远程生产checkpoint/CUDA，不声明生产分数或3090通过。
+
+README、sync_files及独立validation/default_statistics/delivery报告交付。用户本地按sync清单审阅git add/commit/push；远程RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone356m_mmar_audio_specialist_heads_3090.sh。支持--check-args/--preflight-only；默认输出outputs/RSmol/samsone356m_mmar_audio_specialist_heads_bf16_1gpu3090_v1，分析完成自动绘图，CPU重算bash code/RSmol/samsone356m_mmar_audio_specialist_heads/run.sh analyze。RM仅前插，以下全部原字节保留并核验SHA。
+
 ## 2026-12-08：交付Samsone356M S2全32层单遍primary LoRA baseline，8×3090/GBS64/2epochs
 
 按用户确认方案从samsone356m_s2_l18_28x3_delta_reentry_sigmoid0复制隔离新增code/RSmol/samsone356m_s2_singlepass_lora_baseline/和run_samsone356m_s2_singlepass_lora_baseline_3090.sh。396份原路线/依赖/已有suffix评测来源LF摘要保持，10份初始化/数据/native文本/完整配置BPE等复用文件LF相同。原两循环路线、已有四项eval及共享vendor保持。仍Windows本地核心代码→GitHub→远程Linux权重/数据/执行，未自动stage/commit/push、安装依赖、访问或提交/取消远程作业。RM仅前插，写入前全部字节完整保留并核验。
