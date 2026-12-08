@@ -1,0 +1,100 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 24,
+      "skipped": 0,
+      "seconds": 275.268819500001,
+      "selected_tests": [
+        "test_samsone356m_adqa_eval"
+      ],
+      "failures": [
+        {
+          "test": "test_13_plus2987_resume_partial_backup_each_model (test_samsone356m_adqa_eval.PipelineTests.test_13_plus2987_resume_partial_backup_each_model)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_adqa_eval.py\", line 342, in test_13_plus2987_resume_partial_backup_each_model\n    self.assertEqual(len(list(a.output_dir.glob('*.partial-*.bin'))),1)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'FAILED' != 'PASS'\n- FAILED\n+ PASS\n : {'status': 'FAILED', 'benchmark': 'adqa', 'model': 'delta_reentry_sigmoid0', 'protocol': {'model': 'Samsone356M', 'dtype': 'float32', 'sample_rate': 16000, 'audio_backend': {'decoder': 'soundfile_libsndfile', 'decode_dtype': 'float32', 'resampler': 'torchaudio.functional.resample', 'resampling_method': 'sinc_interp_hann', 'lowpass_filter_width': 6, 'rolloff': 0.99, 'ordering': 'decode_then_resample_each_channel_then_native_mono_crop_pad'}, 'audio_samples': 480000, 'crop': 'first30s_or_right_zero_pad', 'audio_tokens': 50, 'sep': 'learned_checkpoint_vector_before_and_after_audio', 'prompt': 'fixed_order_choices_then_native_normalization_then_space_answer_colon_space', 'prompt_eos_appended': False, 'fixed_prompt_length': None, 'generation': 'native_hf_generate', 'do_sample': False, 'num_beams': 1, 'use_cache': 'native_config_true', 'max_new_tokens': 100, 'decode_skip_special_tokens': True, 'public_api_strip': True, 'official_scoring': 'local_top1_from_public_ADQA_spec_not_official_script', 'training': 'NOT_RUN', 'benchmark': 'ADQA-Bench_eval', 'expected_rows': 3000, 'batch_size': 1, 'seed': 1234, 'tf32': False, 'autocast': False, 'failed_rows': 'stop_and_resume_no_skips'}, 'expected_rows': 3000, 'rows_completed': 3000, 'rows_reused': 13, 'training': 'NOT_RUN', 'scoring': {'status': 'NOT_RUN'}, 'official_script': False, 'environment': {'status': 'ENVIRONMENT_READY', 'checks': []}, 'dataset_audit': {'status': 'PASS', 'source': {'dataset': 'Harland/ADQA-Bench', 'split': 'eval', 'expected_rows': 3000, 'readme': 'https://huggingface.co/datasets/Harland/ADQA-Bench/blob/main/README.md', 'task': 'https://dcase.community/challenge2026/task-audio-dependent-question-answering'}, 'rows': 3000, 'metadata_sha256': 'aaabfa6985eff8905b47819b5942b11178eecec7b55717f1e83b02d849a48b84', 'catalog_sha256': '0acf7c4cc2183bf41d202b11d03b81b6fcb897124a153b5c43e911fb4c8ebc60', 'choice_count_histogram': {'2': 750, '3': 750, '4': 750, '5': 750}, 'unique_audio_paths': 1, 'audio_decoded': False, 'audio_identity': 'encoded content SHA256', 'order': 'JSONL physical row order'}, 'model_audit': {'checkpoint_sha256': 'explicit_fixture_checkpoint', 'tokenizer': {'fixture': True}, 'whisper_config': {'fixture': True}, 'text_config': {'fixture': True}, 'feature_extractor_config': {'fixture': True}, 'adqa_target': {'model': 'delta_reentry_sigmoid0'}}, 'text_audit': {'status': 'PASS', 'native_prompt_sha256': 'same_tokens'}, 'active_row': {'row_index': 2999, 'id': 'eval_0001'}, 'error': \"ValueError('evaluation source changed during inference')\", 'traceback': 'Traceback (most recent call last):\\n  File \"C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\code\\\\RSmol\\\\samsone356m_adqa_eval\\\\benchmark.py\", line 94, in execute\\n    raise ValueError(\\'evaluation source changed during inference\\')\\nValueError: evaluation source changed during inference\\n', 'failed_phase': 'coverage', 'elapsed_seconds': 32.623944899998605, 'report_path': 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmpmai9av6i\\\\dataset_delta_reentry_sigmoid0_out\\\\evaluation_report.json'}\n"
+        }
+      ],
+      "source_lf_sha256": {
+        "code/RSmol/samsone356m_adqa_eval/arguments.py": "b2583665983c25fc6f890fdf7cc66cd1405e16e176cc80110c60c150007bf126",
+        "code/RSmol/samsone356m_adqa_eval/benchmark.py": "a6e77f0d7d0bc45085014d5e7a607d7d3d9006c6b4187a4c0fdf23c22ec766eb",
+        "code/RSmol/samsone356m_adqa_eval/data.py": "3775c36b9cbe8006a8c11bdd727dada4dd45189fb82cb6da40689c4588e0c5e4",
+        "code/RSmol/samsone356m_adqa_eval/preflight.py": "efee443b8282254057a0ac689f6176ac413ba077f1e8e7b79647c09bcc9c64ae",
+        "code/RSmol/samsone356m_adqa_eval/registry.py": "7e32eb3d31693f07cdb7a2a8c1a637bdb808c5ba16d7eafdc47d5994f56db946",
+        "code/RSmol/samsone356m_adqa_eval/runtime.py": "88a87ab6c8eae0d75da1e5f3ccd17b38413a2bb75d20d12f6534aceaed065582",
+        "code/RSmol/samsone356m_adqa_eval/scoring.py": "98d43b63f3c96ede86f51f395ab79c57b93dcd69de1b7eefa1d17de96bb2123d",
+        "code/RSmol/samsone356m_adqa_eval/submit.py": "18ec32b9a1f80791ef9f347091f1f9d8d649e513fe45c69f2cdeb763ef7fa8db",
+        "code/RSmol/samsone356m_adqa_eval/__init__.py": "f7144527e09afb74f53ff10c009fcd44576c34ebb6cc79b6d97f543858aa85c1",
+        "tests/test_samsone356m_adqa_eval.py": "f6c64aa9b0cb9d021fb859032217188a1152f89b78ef0804e0bf9b2deb431b8c",
+        "tests/validate_samsone356m_adqa_eval.py": "26f89f743c3748d3467a07662ba17fd1ffc692f263963d571616f1aef599da68",
+        "code/RSmol/run_samsone356m_adqa_eval_4090.sh": "b8a109498ad0122665601685e26bb51f38db0071fdaa06775a64e2b19563c914",
+        "code/RSmol/samsone356m_adqa_eval/run.sh": "1893f8bc9b17c5b3054ec879e01262f95febf5839c2ab6cd31830f64a5b55e77"
+      }
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 25,
+      "skipped": 0,
+      "seconds": 350.69673519999924,
+      "selected_tests": [
+        "test_samsone356m_adqa_eval"
+      ],
+      "failures": [],
+      "source_lf_sha256": {
+        "code/RSmol/samsone356m_adqa_eval/arguments.py": "b2583665983c25fc6f890fdf7cc66cd1405e16e176cc80110c60c150007bf126",
+        "code/RSmol/samsone356m_adqa_eval/benchmark.py": "a6e77f0d7d0bc45085014d5e7a607d7d3d9006c6b4187a4c0fdf23c22ec766eb",
+        "code/RSmol/samsone356m_adqa_eval/data.py": "3775c36b9cbe8006a8c11bdd727dada4dd45189fb82cb6da40689c4588e0c5e4",
+        "code/RSmol/samsone356m_adqa_eval/preflight.py": "efee443b8282254057a0ac689f6176ac413ba077f1e8e7b79647c09bcc9c64ae",
+        "code/RSmol/samsone356m_adqa_eval/registry.py": "7e32eb3d31693f07cdb7a2a8c1a637bdb808c5ba16d7eafdc47d5994f56db946",
+        "code/RSmol/samsone356m_adqa_eval/runtime.py": "88a87ab6c8eae0d75da1e5f3ccd17b38413a2bb75d20d12f6534aceaed065582",
+        "code/RSmol/samsone356m_adqa_eval/scoring.py": "98d43b63f3c96ede86f51f395ab79c57b93dcd69de1b7eefa1d17de96bb2123d",
+        "code/RSmol/samsone356m_adqa_eval/submit.py": "18ec32b9a1f80791ef9f347091f1f9d8d649e513fe45c69f2cdeb763ef7fa8db",
+        "code/RSmol/samsone356m_adqa_eval/__init__.py": "f7144527e09afb74f53ff10c009fcd44576c34ebb6cc79b6d97f543858aa85c1",
+        "tests/test_samsone356m_adqa_eval.py": "f6c64aa9b0cb9d021fb859032217188a1152f89b78ef0804e0bf9b2deb431b8c",
+        "tests/validate_samsone356m_adqa_eval.py": "26f89f743c3748d3467a07662ba17fd1ffc692f263963d571616f1aef599da68",
+        "code/RSmol/run_samsone356m_adqa_eval_4090.sh": "b8a109498ad0122665601685e26bb51f38db0071fdaa06775a64e2b19563c914",
+        "code/RSmol/samsone356m_adqa_eval/run.sh": "1893f8bc9b17c5b3054ec879e01262f95febf5839c2ab6cd31830f64a5b55e77"
+      },
+      "source_unchanged_during_run": true
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 25,
+    "skipped": 0,
+    "seconds": 350.69673519999924,
+    "selected_tests": [
+      "test_samsone356m_adqa_eval"
+    ],
+    "failures": [],
+    "source_lf_sha256": {
+      "code/RSmol/samsone356m_adqa_eval/arguments.py": "b2583665983c25fc6f890fdf7cc66cd1405e16e176cc80110c60c150007bf126",
+      "code/RSmol/samsone356m_adqa_eval/benchmark.py": "a6e77f0d7d0bc45085014d5e7a607d7d3d9006c6b4187a4c0fdf23c22ec766eb",
+      "code/RSmol/samsone356m_adqa_eval/data.py": "3775c36b9cbe8006a8c11bdd727dada4dd45189fb82cb6da40689c4588e0c5e4",
+      "code/RSmol/samsone356m_adqa_eval/preflight.py": "efee443b8282254057a0ac689f6176ac413ba077f1e8e7b79647c09bcc9c64ae",
+      "code/RSmol/samsone356m_adqa_eval/registry.py": "7e32eb3d31693f07cdb7a2a8c1a637bdb808c5ba16d7eafdc47d5994f56db946",
+      "code/RSmol/samsone356m_adqa_eval/runtime.py": "88a87ab6c8eae0d75da1e5f3ccd17b38413a2bb75d20d12f6534aceaed065582",
+      "code/RSmol/samsone356m_adqa_eval/scoring.py": "98d43b63f3c96ede86f51f395ab79c57b93dcd69de1b7eefa1d17de96bb2123d",
+      "code/RSmol/samsone356m_adqa_eval/submit.py": "18ec32b9a1f80791ef9f347091f1f9d8d649e513fe45c69f2cdeb763ef7fa8db",
+      "code/RSmol/samsone356m_adqa_eval/__init__.py": "f7144527e09afb74f53ff10c009fcd44576c34ebb6cc79b6d97f543858aa85c1",
+      "tests/test_samsone356m_adqa_eval.py": "f6c64aa9b0cb9d021fb859032217188a1152f89b78ef0804e0bf9b2deb431b8c",
+      "tests/validate_samsone356m_adqa_eval.py": "26f89f743c3748d3467a07662ba17fd1ffc692f263963d571616f1aef599da68",
+      "code/RSmol/run_samsone356m_adqa_eval_4090.sh": "b8a109498ad0122665601685e26bb51f38db0071fdaa06775a64e2b19563c914",
+      "code/RSmol/samsone356m_adqa_eval/run.sh": "1893f8bc9b17c5b3054ec879e01262f95febf5839c2ab6cd31830f64a5b55e77"
+    },
+    "source_unchanged_during_run": true
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "soundfile": "0.14.0",
+    "torchaudio": "2.9.0+cpu"
+  },
+  "production": {
+    "checkpoints": "REMOTE_ONLY_NOT_RUN",
+    "dataset": "SYNTHETIC_LOCAL3000_NOT_REMOTE_ADQA",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  },
+  "scope": "Real small native32 and learned delta54, official full BPE/34111 head, actual backend schema1/6 serialization and BF16-to-FP32 original restore, real WAV/frontend with synthetic features/encoder, original HF greedy/cache/reference probes. Three3000 synthetic JSONL scoring/resume flows. Production initial admission/environment/vc/conda are fixtures; test-only torchaudio ABI shim; no installs/network."
+}

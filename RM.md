@@ -1,3 +1,22 @@
+## 2026-12-08：交付Samsone356M delta/full/原发布三个checkpoint的ADQA3000完整评测
+
+按用户批准计划隔离新增code/RSmol/samsone356m_adqa_eval/与run_samsone356m_adqa_eval_4090.sh。注册delta_reentry_sigmoid0/schema6/step8526/formal_20261207_225158600335252、full/schema1/step12789/formal_20261203_171653358432114及原models/Samsone/samsone_356m_model_bf16.ckpt，各ADQA eval3000，共三项，不搜索latest。Windows本地代码→GitHub→远程Linux权重/数据/音频/执行；未自动stage/commit/push、安装依赖或提交作业。513份既有源码/依赖/报告原字节保持。
+
+delta/full分别直接调用既有samsone356m_suffix_kv_eval.runtime与samsone356m_s2_eval.runtime的对应model分支；original调用samsone356m_eval.runtime，原发布BF16逐值转FP32。保留训练checkpoint严格schema/route/recipe/geometry/实际step/完成游标[2,0]或[3,0]/初始化SHA/完整state/frozen checksum/绑定embedding-head校验，只加载模型，不恢复optimizer/scheduler/RNG或扫描S2。checkpoint加载和SHA期间检查文件变化，历史训练代码摘要仅溯源。delta原54逻辑位置/固定首遍Prefix KV/三独立Suffix历史/原增量回环公式和全部学得模块保持；full/original为32层单遍native cache。
+
+默认data/ADQA/eval.jsonl，要求完整3000题/唯一ID、id/audio_path/question_text/answer/multi_choice，支持2～5原序选项；保留原行序与全部额外metadata。GT必须唯一对应候选，重复空选项/坏字段/行数/路径越界/缺空音频明确失败，不过滤补抽。audio_path相对于ADQA根，保留eval_audios前缀，不重复拼接。CPU只读metadata及音频原字节SHA/长度身份，不解码全库。catalog持久化相对路径，避免login/GPU挂载别名不同误判；当题实际路径独立resolve并核对内容。all只准备一次共用catalog，各模型一次CPU完整加载和全3000原生prompt准入；相同catalog和prompt token摘要传计算节点复核，不要求首次ADQA已有成功参考结果。
+
+推理与MMAR相同：FP32/batch1/eval/inference_mode/seed1234/无AMP或TF32、SoundFile各声道16k后mono/首30s或补480000/Whisper50及两个learned SEP、原固定Question+a)..e)选项序及Samsone规范化/精确 answer: 、无题后EOT/固定256padding/额外reply-only或chat指令、HF greedy单beam/cache/max100/EOS0/原decode-strip。GT不传generate；正常每题音频编码投影一次。首题仍prefill+两增量对完整重算atol/rtol1e-4和top1相同，并比较有无观察的完整token/text/prefix；原后端逐步层/cache/finite及异常清理保持。delta沿用Question/Options完整BPE offset边界和参考decoder1000宽保护，不套训练500上限或截断评测。
+
+独立本地Top1评分版本adqa_choice_exact_text_or_explicit_label_v1遵循公开ADQA选项正文规则，不冒称运行官方脚本，也不使用MMAR词集合匹配。原始回复/IDs原样journal；解析仅response和choices，不读GT，接受strip/casefold/空白归一后的完整候选、独立a～e标签、或一致的标签加完整正文。标点保留、无模糊子串/语义匹配；标签正文冲突/字母歧义/多答/额外解释/未知/空答均计错，固定3000分母。predictions保存原文/解析原因/GT/正确性，CSV为question,answer原候选正文；无效输出保留空answer并csv_submission_ready=false，绝不按GT/随机补选项。报告正确数/百分比/解析与空答统计及2～5选项分组，无官方字段不编造MMAR分类。
+
+三个独立pdgpu-4090/1GPU/8CPU/32G/1node，原镜像/mellow_c8204d8/Transformers4.54.1；all共申请3卡，或target delta_reentry_sigmoid0/full/original分别提交。共同数据失败零vc，模型/提交失败独立记录继续其它目标。check-args无ML/资产/提交，preflight-only只CPU；CPU score只读完整保存结果/身份/checksum，不需音频权重或ML依赖，写rescore_<policy>子目录。默认输出outputs/RSmol/samsone356m_adqa_eval_fp32_v1/model/run/step/adqa，原发布为original/released/released/adqa；log/samsone356m_adqa_eval独立。沿用逐题fsync/checksum/输出锁/身份拒绝/partial先备份/同命令补缺，完整3000后不再生成，只重新准入评分。PASS只代表完整有效流程；分数和CSV有效性单独报告。
+
+最终完整离线CPU25/25通过、0skip，生产代码/入口运行前后和交付摘要相同。真实小native32/学得delta54、完整官方BPE与34111head、真实WAV前端/HF generate/三个后端对原MMAR生成和cache完整重算、EOS/max100/异常清理、实际schema1/6及BF16原发布加载/错误schema-route-recipe-frozen拒绝、三模型prompt token一致/无gold输入通过。三个3000合成JSONL真实解析/60%固定参考/空答和冲突完整分母、各13+2987中断及partial补跑、完整续跑不生成、坏行/progress/身份/提交catalog-token变拒绝、跨挂载根目录相同内容catalog一致、实际Bash参数链/每模型一次CPU/失败独立/无ML预览及CPU重评通过。开发期验证和诊断记录保留在audit_reports/samsone356m_adqa_eval_validation.json，不将未稳定源码运行作为最终证据。
+
+沙箱拒读现有SoundFile后获准沙箱外离线验证，无联网安装；测试仅本地已有依赖，torchaudio ABI适配仅测试进程。音频features/encoder、原生产初始化准入、环境、vc/conda是明确夹具；未读取远程ADQA或生产checkpoint/CUDA，不声明真实分数/显存/吞吐通过。README/sync_files/validation/delivery随包交付；用户本地审阅清单git add/commit/push，远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_adqa_eval_4090.sh all。最终须evaluation_report PASS、rows_completed3000、scoring PASS/total3000。RM仅前插，原全部字节保持并核验SHA。
+
+
 ## 2026-12-08：交付原发布Samsone356M在MMAR上的BF16单卡听觉专家头定位
 
 

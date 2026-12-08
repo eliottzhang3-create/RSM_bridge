@@ -1,0 +1,50 @@
+{
+  "status": "CODE_READY_CPU_VALIDATED",
+  "checks": {
+    "status": "PASS",
+    "python310_ast_files": 12,
+    "bash_scripts": 2,
+    "readme_bash_blocks": 4,
+    "protected_files": 513,
+    "old_rm_bytes": 1063700,
+    "sync_paths": 534
+  },
+  "acceptance": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 25,
+    "skipped": 0,
+    "seconds": 350.69673519999924,
+    "selected_tests": [
+      "test_samsone356m_adqa_eval"
+    ],
+    "failures": [],
+    "source_unchanged_during_run": true
+  },
+  "files_raw_sha256": {
+    "code/RSmol/samsone356m_adqa_eval/arguments.py": "b2583665983c25fc6f890fdf7cc66cd1405e16e176cc80110c60c150007bf126",
+    "code/RSmol/samsone356m_adqa_eval/benchmark.py": "a6e77f0d7d0bc45085014d5e7a607d7d3d9006c6b4187a4c0fdf23c22ec766eb",
+    "code/RSmol/samsone356m_adqa_eval/data.py": "3775c36b9cbe8006a8c11bdd727dada4dd45189fb82cb6da40689c4588e0c5e4",
+    "code/RSmol/samsone356m_adqa_eval/preflight.py": "efee443b8282254057a0ac689f6176ac413ba077f1e8e7b79647c09bcc9c64ae",
+    "code/RSmol/samsone356m_adqa_eval/registry.py": "7e32eb3d31693f07cdb7a2a8c1a637bdb808c5ba16d7eafdc47d5994f56db946",
+    "code/RSmol/samsone356m_adqa_eval/runtime.py": "88a87ab6c8eae0d75da1e5f3ccd17b38413a2bb75d20d12f6534aceaed065582",
+    "code/RSmol/samsone356m_adqa_eval/scoring.py": "98d43b63f3c96ede86f51f395ab79c57b93dcd69de1b7eefa1d17de96bb2123d",
+    "code/RSmol/samsone356m_adqa_eval/submit.py": "18ec32b9a1f80791ef9f347091f1f9d8d649e513fe45c69f2cdeb763ef7fa8db",
+    "code/RSmol/samsone356m_adqa_eval/__init__.py": "f7144527e09afb74f53ff10c009fcd44576c34ebb6cc79b6d97f543858aa85c1",
+    "tests/test_samsone356m_adqa_eval.py": "f6c64aa9b0cb9d021fb859032217188a1152f89b78ef0804e0bf9b2deb431b8c",
+    "tests/validate_samsone356m_adqa_eval.py": "26f89f743c3748d3467a07662ba17fd1ffc692f263963d571616f1aef599da68",
+    "tests/check_samsone356m_adqa_eval_delivery.py": "f18c34587dfa0d86d3d1ea6657dcfb9eb5dc756fb44f456705c1284c22fc1dcf",
+    "code/RSmol/samsone356m_adqa_eval/run.sh": "1893f8bc9b17c5b3054ec879e01262f95febf5839c2ab6cd31830f64a5b55e77",
+    "code/RSmol/run_samsone356m_adqa_eval_4090.sh": "b8a109498ad0122665601685e26bb51f38db0071fdaa06775a64e2b19563c914",
+    "code/RSmol/samsone356m_adqa_eval/README.md": "469cdbc39c78056f6818e7f5f834b8a9ee6bf8a109c791d6186332fe982a03ac",
+    "code/RSmol/samsone356m_adqa_eval/parent_sources.json": "9c6567039083a224f2911eea9300ca196c8604df418e2db0e9c61090c1eb2054",
+    "code/RSmol/samsone356m_adqa_eval/rm_before.json": "d318f455f7403078e832ab511b82ee6cb85597e9ff9cd270b690eadb5435b49e",
+    "code/RSmol/samsone356m_adqa_eval/sync_files.txt": "4cb045efcd118bc74607ca37675d6f917b572f36d8b418d5ecdaa3f8ad776e0e"
+  },
+  "production": {
+    "dataset": "REMOTE_ADQA_NOT_RUN",
+    "checkpoints": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  },
+  "constraints": "Windows local code -> GitHub -> Linux remote assets/execution. No automatic stage/commit/push/install/submission."
+}
