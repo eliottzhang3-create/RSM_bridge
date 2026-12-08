@@ -1,0 +1,122 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 21,
+      "skipped": 0,
+      "seconds": 242.0000652000017,
+      "selected_tests": [
+        "test_samsone356m_suffix_kv_eval"
+      ],
+      "failures": [
+        {
+          "test": "test_native_public_generation_complete_bpe_cache_reference_and_hook_cleanup (test_samsone356m_suffix_kv_eval.Numerics.test_native_public_generation_complete_bpe_cache_reference_and_hook_cleanup)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_suffix_kv_eval.py\", line 211, in test_native_public_generation_complete_bpe_cache_reference_and_hook_cleanup\n    got=runtime.generate(obj,[wave],'Which SOUND? a) rain b) wind',question='Which SOUND?',verify_cache=True)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_suffix_kv_eval\\runtime.py\", line 160, in generate\n    description=split.for_instance(instance,prompt,question)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_suffix_kv_eval\\split.py\", line 39, in for_instance\n    actual = instance._tokenize(result['prompt_normalized'])['input_ids'][0].cpu().tolist()\n             ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\inference\\models.py\", line 202, in _tokenize\n    tokens = self.model.text_model.tokenizer(\n        [text], return_tensors=\"pt\", padding=True\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\tokenization_utils_base.py\", line 2854, in __call__\n    encodings = self._call_one(text=text, text_pair=text_pair, **all_kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\tokenization_utils_base.py\", line 2942, in _call_one\n    return self.batch_encode_plus(\n           ~~~~~~~~~~~~~~~~~~~~~~^\n        batch_text_or_text_pairs=batch_text_or_text_pairs,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<17 lines>...\n        **kwargs,\n        ^^^^^^^^^\n    )\n    ^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\tokenization_utils_base.py\", line 3134, in batch_encode_plus\n    padding_strategy, truncation_strategy, max_length, kwargs = self._get_padding_truncation_strategies(\n                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        padding=padding,\n        ^^^^^^^^^^^^^^^^\n    ...<4 lines>...\n        **kwargs,\n        ^^^^^^^^^\n    )\n    ^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\tokenization_utils_base.py\", line 2750, in _get_padding_truncation_strategies\n    raise ValueError(\n    ...<3 lines>...\n    )\nValueError: Asking to pad but the tokenizer does not have a padding token. Please select a token to use as `pad_token` `(tokenizer.pad_token = tokenizer.eos_token e.g.)` or add a new pad token via `tokenizer.add_special_tokens({'pad_token': '[PAD]'})`.\n"
+        },
+        {
+          "test": "test_public_eos_and_max100_boundaries (test_samsone356m_suffix_kv_eval.Numerics.test_public_eos_and_max100_boundaries)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_suffix_kv_eval.py\", line 234, in test_public_eos_and_max100_boundaries\n    got=runtime.generate(obj,[p],'What? a) red b) blue',question='What?',verify_cache=True)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_suffix_kv_eval\\runtime.py\", line 160, in generate\n    description=split.for_instance(instance,prompt,question)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_suffix_kv_eval\\split.py\", line 39, in for_instance\n    actual = instance._tokenize(result['prompt_normalized'])['input_ids'][0].cpu().tolist()\n             ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\inference\\models.py\", line 202, in _tokenize\n    tokens = self.model.text_model.tokenizer(\n        [text], return_tensors=\"pt\", padding=True\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\tokenization_utils_base.py\", line 2854, in __call__\n    encodings = self._call_one(text=text, text_pair=text_pair, **all_kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\tokenization_utils_base.py\", line 2942, in _call_one\n    return self.batch_encode_plus(\n           ~~~~~~~~~~~~~~~~~~~~~~^\n        batch_text_or_text_pairs=batch_text_or_text_pairs,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<17 lines>...\n        **kwargs,\n        ^^^^^^^^^\n    )\n    ^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\tokenization_utils_base.py\", line 3134, in batch_encode_plus\n    padding_strategy, truncation_strategy, max_length, kwargs = self._get_padding_truncation_strategies(\n                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        padding=padding,\n        ^^^^^^^^^^^^^^^^\n    ...<4 lines>...\n        **kwargs,\n        ^^^^^^^^^\n    )\n    ^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\tokenization_utils_base.py\", line 2750, in _get_padding_truncation_strategies\n    raise ValueError(\n    ...<3 lines>...\n    )\nValueError: Asking to pad but the tokenizer does not have a padding token. Please select a token to use as `pad_token` `(tokenizer.pad_token = tokenizer.eos_token e.g.)` or add a new pad token via `tokenizer.add_special_tokens({'pad_token': '[PAD]'})`.\n"
+        }
+      ],
+      "source_sha256": {
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\arguments.py": "266d9dc160574a0066805868415e9e4204225cdc64300f9eb3b86e95dd834e98",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\benchmark.py": "17fe61df0ca6ba583b4f017ad419cc4fff4e5b396f2fc1d5ba2b3e4058e39898",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\comparison.py": "0df37ddc7470b4f853851971eb24871a0c59a58a4d289eb6968896c1424bc953",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\preflight.py": "a3be788c7d1a2fcc026a1c22dd933a05c47beeb23268e597cf95b85f3c81a258",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\recurrent.py": "34af8dd74bce4c5466d62ef411924ee522f5b2875ab5ad2142d7e3a9af8be21f",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\registry.py": "b234ca72003d2b6bbdc4110c50aac1cf8a324d73ebe42b2e4624ecfad5cb6b9d",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\runtime.py": "8a42b4e75f07e9c29258610cd5c308ecf026f37ee2acc1e73bf36f7271ad4656",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\split.py": "0603f86e1a6b5ee5093115acc45ed29388acec8ebed49922cc31c5d8b8547d3c",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\submit.py": "2a553a8e549c4d518ec4c428e08c1c0e916f26b640182386535a4becc3c70825",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\__init__.py": "176447226e2fa6527eb670be2dab6a9f9dbad716cfb3bd8fca5e9e71a7c490bc",
+        "tests\\test_samsone356m_suffix_kv_eval.py": "c6b38d823f5142358edbbe85c4f2a87863d62e41c170a8d12ead5b8ef20afa9d",
+        "tests\\validate_samsone356m_suffix_kv_eval.py": "6829213527a9cb0ec479638731f871c4dcecbf71e4ae97bd409e8e53d908cca5"
+      }
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 2,
+      "skipped": 0,
+      "seconds": 89.60720089999813,
+      "selected_tests": [
+        "test_samsone356m_suffix_kv_eval.Numerics.test_native_public_generation_complete_bpe_cache_reference_and_hook_cleanup",
+        "test_samsone356m_suffix_kv_eval.Numerics.test_public_eos_and_max100_boundaries"
+      ],
+      "failures": [],
+      "source_sha256": {
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\arguments.py": "266d9dc160574a0066805868415e9e4204225cdc64300f9eb3b86e95dd834e98",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\benchmark.py": "17fe61df0ca6ba583b4f017ad419cc4fff4e5b396f2fc1d5ba2b3e4058e39898",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\comparison.py": "0df37ddc7470b4f853851971eb24871a0c59a58a4d289eb6968896c1424bc953",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\preflight.py": "a3be788c7d1a2fcc026a1c22dd933a05c47beeb23268e597cf95b85f3c81a258",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\recurrent.py": "34af8dd74bce4c5466d62ef411924ee522f5b2875ab5ad2142d7e3a9af8be21f",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\registry.py": "b234ca72003d2b6bbdc4110c50aac1cf8a324d73ebe42b2e4624ecfad5cb6b9d",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\runtime.py": "8a42b4e75f07e9c29258610cd5c308ecf026f37ee2acc1e73bf36f7271ad4656",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\split.py": "0603f86e1a6b5ee5093115acc45ed29388acec8ebed49922cc31c5d8b8547d3c",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\submit.py": "d31eb95e19dd49074ab16c5b9542c33ceb69993b4c1eac7b11773f78bc4d4df0",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\__init__.py": "176447226e2fa6527eb670be2dab6a9f9dbad716cfb3bd8fca5e9e71a7c490bc",
+        "tests\\test_samsone356m_suffix_kv_eval.py": "a4a7a9cf0d4e55330a4985101d2152bff883bb96986143b96c8974fe299049fd",
+        "tests\\validate_samsone356m_suffix_kv_eval.py": "6829213527a9cb0ec479638731f871c4dcecbf71e4ae97bd409e8e53d908cca5"
+      }
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 21,
+      "skipped": 0,
+      "seconds": 320.841156100003,
+      "selected_tests": [
+        "test_samsone356m_suffix_kv_eval"
+      ],
+      "failures": [],
+      "source_sha256": {
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\arguments.py": "266d9dc160574a0066805868415e9e4204225cdc64300f9eb3b86e95dd834e98",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\benchmark.py": "17fe61df0ca6ba583b4f017ad419cc4fff4e5b396f2fc1d5ba2b3e4058e39898",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\comparison.py": "0df37ddc7470b4f853851971eb24871a0c59a58a4d289eb6968896c1424bc953",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\preflight.py": "a3be788c7d1a2fcc026a1c22dd933a05c47beeb23268e597cf95b85f3c81a258",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\recurrent.py": "34af8dd74bce4c5466d62ef411924ee522f5b2875ab5ad2142d7e3a9af8be21f",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\registry.py": "b234ca72003d2b6bbdc4110c50aac1cf8a324d73ebe42b2e4624ecfad5cb6b9d",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\runtime.py": "8a42b4e75f07e9c29258610cd5c308ecf026f37ee2acc1e73bf36f7271ad4656",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\split.py": "0603f86e1a6b5ee5093115acc45ed29388acec8ebed49922cc31c5d8b8547d3c",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\submit.py": "d31eb95e19dd49074ab16c5b9542c33ceb69993b4c1eac7b11773f78bc4d4df0",
+        "code\\RSmol\\samsone356m_suffix_kv_eval\\__init__.py": "176447226e2fa6527eb670be2dab6a9f9dbad716cfb3bd8fca5e9e71a7c490bc",
+        "tests\\test_samsone356m_suffix_kv_eval.py": "a4a7a9cf0d4e55330a4985101d2152bff883bb96986143b96c8974fe299049fd",
+        "tests\\validate_samsone356m_suffix_kv_eval.py": "6829213527a9cb0ec479638731f871c4dcecbf71e4ae97bd409e8e53d908cca5"
+      }
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 21,
+    "skipped": 0,
+    "seconds": 320.841156100003,
+    "selected_tests": [
+      "test_samsone356m_suffix_kv_eval"
+    ],
+    "failures": [],
+    "source_sha256": {
+      "code\\RSmol\\samsone356m_suffix_kv_eval\\arguments.py": "266d9dc160574a0066805868415e9e4204225cdc64300f9eb3b86e95dd834e98",
+      "code\\RSmol\\samsone356m_suffix_kv_eval\\benchmark.py": "17fe61df0ca6ba583b4f017ad419cc4fff4e5b396f2fc1d5ba2b3e4058e39898",
+      "code\\RSmol\\samsone356m_suffix_kv_eval\\comparison.py": "0df37ddc7470b4f853851971eb24871a0c59a58a4d289eb6968896c1424bc953",
+      "code\\RSmol\\samsone356m_suffix_kv_eval\\preflight.py": "a3be788c7d1a2fcc026a1c22dd933a05c47beeb23268e597cf95b85f3c81a258",
+      "code\\RSmol\\samsone356m_suffix_kv_eval\\recurrent.py": "34af8dd74bce4c5466d62ef411924ee522f5b2875ab5ad2142d7e3a9af8be21f",
+      "code\\RSmol\\samsone356m_suffix_kv_eval\\registry.py": "b234ca72003d2b6bbdc4110c50aac1cf8a324d73ebe42b2e4624ecfad5cb6b9d",
+      "code\\RSmol\\samsone356m_suffix_kv_eval\\runtime.py": "8a42b4e75f07e9c29258610cd5c308ecf026f37ee2acc1e73bf36f7271ad4656",
+      "code\\RSmol\\samsone356m_suffix_kv_eval\\split.py": "0603f86e1a6b5ee5093115acc45ed29388acec8ebed49922cc31c5d8b8547d3c",
+      "code\\RSmol\\samsone356m_suffix_kv_eval\\submit.py": "d31eb95e19dd49074ab16c5b9542c33ceb69993b4c1eac7b11773f78bc4d4df0",
+      "code\\RSmol\\samsone356m_suffix_kv_eval\\__init__.py": "176447226e2fa6527eb670be2dab6a9f9dbad716cfb3bd8fca5e9e71a7c490bc",
+      "tests\\test_samsone356m_suffix_kv_eval.py": "a4a7a9cf0d4e55330a4985101d2152bff883bb96986143b96c8974fe299049fd",
+      "tests\\validate_samsone356m_suffix_kv_eval.py": "6829213527a9cb0ec479638731f871c4dcecbf71e4ae97bd409e8e53d908cca5"
+    }
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "soundfile": "0.14.0",
+    "torchaudio": "2.9.0+cpu"
+  },
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "remote_submission": "NOT_RUN",
+  "test_only_audio_extension_adapter": true,
+  "fixtures": "Real small native32 Llama, learned schema5/6 recurrence, complete official BPE/full34111 head, real WAV frontend with synthetic features/audio encoder, real54-slot cache and HF generate. Production meta inventory plus real960/15:5 GQA attention/cache. Synthetic four1000 datasets with unchanged official scorers; original-weight admission/environment/seals/vc/conda are explicit fixtures."
+}

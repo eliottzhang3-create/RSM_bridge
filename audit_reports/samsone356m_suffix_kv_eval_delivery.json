@@ -1,0 +1,50 @@
+{
+  "status": "CODE_READY_CPU_VALIDATED",
+  "checks": {
+    "status": "PASS",
+    "python310_ast_files": 13,
+    "bash_scripts": 2,
+    "readme_bash_blocks": 3,
+    "preserved_sources": 492,
+    "old_rm_bytes_preserved": 1045114,
+    "sync_paths": 514
+  },
+  "acceptance": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 21,
+    "skipped": 0,
+    "seconds": 320.841156100003,
+    "selected_tests": [
+      "test_samsone356m_suffix_kv_eval"
+    ],
+    "failures": []
+  },
+  "files_raw_sha256": {
+    "code/RSmol/samsone356m_suffix_kv_eval/arguments.py": "266d9dc160574a0066805868415e9e4204225cdc64300f9eb3b86e95dd834e98",
+    "code/RSmol/samsone356m_suffix_kv_eval/benchmark.py": "17fe61df0ca6ba583b4f017ad419cc4fff4e5b396f2fc1d5ba2b3e4058e39898",
+    "code/RSmol/samsone356m_suffix_kv_eval/comparison.py": "0df37ddc7470b4f853851971eb24871a0c59a58a4d289eb6968896c1424bc953",
+    "code/RSmol/samsone356m_suffix_kv_eval/preflight.py": "a3be788c7d1a2fcc026a1c22dd933a05c47beeb23268e597cf95b85f3c81a258",
+    "code/RSmol/samsone356m_suffix_kv_eval/recurrent.py": "34af8dd74bce4c5466d62ef411924ee522f5b2875ab5ad2142d7e3a9af8be21f",
+    "code/RSmol/samsone356m_suffix_kv_eval/registry.py": "b234ca72003d2b6bbdc4110c50aac1cf8a324d73ebe42b2e4624ecfad5cb6b9d",
+    "code/RSmol/samsone356m_suffix_kv_eval/runtime.py": "8a42b4e75f07e9c29258610cd5c308ecf026f37ee2acc1e73bf36f7271ad4656",
+    "code/RSmol/samsone356m_suffix_kv_eval/split.py": "0603f86e1a6b5ee5093115acc45ed29388acec8ebed49922cc31c5d8b8547d3c",
+    "code/RSmol/samsone356m_suffix_kv_eval/submit.py": "d31eb95e19dd49074ab16c5b9542c33ceb69993b4c1eac7b11773f78bc4d4df0",
+    "code/RSmol/samsone356m_suffix_kv_eval/__init__.py": "176447226e2fa6527eb670be2dab6a9f9dbad716cfb3bd8fca5e9e71a7c490bc",
+    "tests/test_samsone356m_suffix_kv_eval.py": "a4a7a9cf0d4e55330a4985101d2152bff883bb96986143b96c8974fe299049fd",
+    "tests/validate_samsone356m_suffix_kv_eval.py": "6829213527a9cb0ec479638731f871c4dcecbf71e4ae97bd409e8e53d908cca5",
+    "tests/check_samsone356m_suffix_kv_eval_delivery.py": "1a8f365adf5a5bfceb44e03afa730bd3c19a81921505f4b173e216a2126f685f",
+    "code/RSmol/samsone356m_suffix_kv_eval/run.sh": "5df3a279285a8fd28197cb75b9cd284d68fb9be09067f663892e4f37cc5b5ba9",
+    "code/RSmol/run_samsone356m_suffix_kv_eval_4090.sh": "462fd86af892519f96c466e666dab76e84e5c39dba227768bd540a0a94a676ff",
+    "code/RSmol/samsone356m_suffix_kv_eval/README.md": "e47314d038ca7b1af73d20ce7b0ae59dd97da408ca98a7a3b7c724ea6dcceb2f",
+    "code/RSmol/samsone356m_suffix_kv_eval/sync_files.txt": "4af15788d0f73deca341cfea06ff4ea72f30d937cebbfe66f5d4e0404646a0a6",
+    "code/RSmol/samsone356m_suffix_kv_eval/parent_sources.json": "b764a56e6d1120b8f9fd7ac461dbae973e12d26ebcb3b5575fa35c52d77cb9ce",
+    "code/RSmol/samsone356m_suffix_kv_eval/rm_before.json": "6ebaf89db74b8a9d9081293c91b5c149d3adf241d66c26ecaab01443877243f1"
+  },
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "gpu_memory_throughput_scores": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  },
+  "constraints": "Local Windows code -> GitHub -> remote Linux assets/execution. No automatic stage/commit/push/install/submission."
+}

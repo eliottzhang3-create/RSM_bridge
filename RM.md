@@ -1,3 +1,26 @@
+## 2026-12-08：交付Samsone356M两条L18～28 Suffix三遍最终step8526的MMAU/MMAR评测
+
+按用户确认计划隔离新增code/RSmol/samsone356m_suffix_kv_eval/及run_samsone356m_suffix_kv_eval_4090.sh。精确注册delta_reentry_sigmoid0/schema6/formal_20261207_225158600335252与suffix_kv_lora/schema5/formal_20261207_153305552219468，均为原route下formal/checkpoints/model--step-8526.ckpt；分别MMAU test-mini1000/MMAR1000，共四项，不扫描latest。Windows本地代码→GitHub→远程Linux资产和执行；未自动stage/commit/push、安装依赖或提交远程作业。492份母本、训练和依赖原字节摘要保持。
+
+先strict原发布Samsone356M转FP32、安装对应原训练结构、strict覆盖完整训练state，再仅适配推理cache。核对注册schema/route/AdapterConfig及精确公式/两轮recipe/按实际N重算geometry/8526及最终[2,0]/合同自身checksum/初始化SHA/全部state键形状类型有限值/冻结值与checksum/embedding-head三别名和Parameter绑定/加载后逐值相同。历史训练源码SHA及S2 seal仅溯源；不读取训练全库或恢复optimizer/scheduler/RNG。checkpoint加载及SHA期间检测文件变化。
+
+P为SEP/audio50/SEP/Question，推理S仅原序Options/精确answer cue/已生成token；无gold输入。完整原生prompt一次BPE，按question字段和offset确定边界，拼回ID与原公开API相同，Question内a)不误切。CPU逐题预检split/长度，坏边界或跨token明确失败，不截断过滤。首题原训练decoder的+2-token完整重算参考沿用其1000批宽保护，不新增训练500-token准入；记录具体题号。
+
+32物理层、54次block；L1～17一次，L18～28首遍完整primary，第二/三遍只Suffix各loop_t2/t3，L29～32及final norm一次。每题cache经HF标准past_key_values携带split，32个primary槽和22个独立Suffix槽；后者只保存本遍Suffix历史，并共同引用首遍11层只读已RoPE Prefix KV，attention时拼接。原physical layer_idx和Parameter保持，各pass复用原global RoPE位置，后续新token逐54逻辑位置增量；音频每题编码/投影一次。delta直接复用原U+sigmoid(beta)*RMSNorm(W*(S-U))+e、保存上一U/S、直接S3；suffix复用原S+W*RMSNorm(S)+e及S1+raw_alpha*(S3-S1)，使用全部学得参数，不重置初始化值或改变alpha范围。
+
+评测外层沿用原LoopedQwen/原生FP32协议：batch1/eval/inference_mode/无AMP或TF32/seed1234、SoundFile各声道16k后mono/首30s或补480000/Whisper50/两SEP、原题和选项顺序/原规范化/精确 answer: 、题后无EOT或固定256padding、HF greedy单beam/cache/max100/EOS0、原decode/strip，生成原文直接原官方evaluation.py。MMAU Parquet物理顺序/官方ID/WAV优先bytes回退，MMAR metadata原序/空槽编号保持；空答计1000分母，不跳题。复用成功原生1000题reference的题面/选项/prompt/实际音频内容身份及metadata/scorer/协议核对，默认原134M FP32，可显式原356M成功reference-root。
+
+首题prefill+两增量对未改训练decoder完整重算，保持atol/rtol1e-4及top1一致并保存max差异；另核对有无观察完整生成ID/原文/prefix/token。正式每步审计54层/三互斥bank/两reentry/一次norm/有效KV长度和Prefix来源/有限FP32 logits；异常finally清理hook和bank。逐题fsync/checksum、输出锁/身份拒绝/partial备份和同命令补缺沿用；完整1000后不重新生成，只重新准入及官方评分。
+
+两模型各两项、每项pdgpu-4090/1GPU/8CPU/32G/单节点、原镜像/mellow_c8204d8/TF4.54.1，四项同时申请4卡。参考_3090旧入口实际也为4090，此次明确新入口_4090。all默认四项；--model delta_reentry_sigmoid0或suffix_kv_lora各两项，mmau/mmar加单模型各一项。每模型CPU完整加载一次，再分别任务准入后vc；失败独立记录并继续其它任务。check-args无Torch/资产/提交，preflight-only只CPU。输出根samsone356m_suffix_kv_eval_fp32_step8526_v1/model/run/step-8526/benchmark，log/samsone356m_suffix_kv_eval独立。
+
+完整离线CPU21/21通过、0skip。真实小native32/eager和SDPA/非零LoRA及非平凡W/norm/beta/alpha、多长度6步增量和分块对原训练完整重算；Prefix只读/三Suffix独立、实际bank/RoPE/仅Suffix形状、因果与各学得参数影响、完整官方BPE/34111head/真实WAV前端/HF公开生成/EOS及max100/异常清理、生产meta库存及真实960维15:5GQA/cache通过。真实schema5/6序列化及错route/公式/配置/游标/geometry/frozen/tie/dtype拒绝、恢复再cache顺序和冻结保持、4×1000合成题原官方scorer/空答分母/完整续跑、两路线13+987 partial恢复/参考音频冲突、JSON身份round-trip、实际Bash四任务参数/无资产无Torch预览、CPU每模型一次/失败零vc及其它任务独立继续通过。
+
+首轮21项19过，2个公开生成夹具缺正式构造器的EOS/PAD绑定；补齐测试夹具并明确真实BPE下max100的非EOS tied-head构造后定向2/2及最终完整21/21通过，历史失败保留在audit_reports/samsone356m_suffix_kv_eval_validation.json。生产模型公式及容差未因此放宽。现有torchaudio被Windows沙箱拒读后获准沙箱外离线验收，无安装联网；音频features/encoder、生产初始化准入、环境/seal/vc/conda为明确夹具。未加载远程生产checkpoint/CUDA，不声明4090显存吞吐或真实分数通过。
+
+README/sync_files及独立validation/delivery报告随包交付；本地用户审阅sync_files后git add/commit/push，远程RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone356m_suffix_kv_eval_4090.sh all提交四项。可先all --check-args或all --preflight-only。最终完成须evaluation_report PASS、rows_completed1000、official_evaluation PASS及reported_rows1000。RM仅前插，原全部字节保持并核验SHA。
+
+
 ## 2026-12-07：隔离交付Samsone356M L14～25三遍的残差RMSNorm与固定H13门控两条消融训练
 
 按用户确认方案依次从原samsone356m_s2_l14_25x3_concat_gate复制，先完成samsone356m_s2_l14_25x3_delta_rms_reentry，再独立从原母本复制samsone356m_s2_l14_25x3_h13_concat_gate；各有run_<包名>_3090.sh。本地Windows代码→GitHub→远程Linux资产/执行边界保持。复制前256份母本/依赖字节及LF摘要均保持，未自动stage/commit/push、安装依赖或提交/取消远程作业。
