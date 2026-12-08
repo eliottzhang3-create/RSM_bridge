@@ -1,3 +1,26 @@
+## 2026-12-08：交付Samsone356M S2全32层单遍primary LoRA baseline，8×3090/GBS64/2epochs
+
+按用户确认方案从samsone356m_s2_l18_28x3_delta_reentry_sigmoid0复制隔离新增code/RSmol/samsone356m_s2_singlepass_lora_baseline/和run_samsone356m_s2_singlepass_lora_baseline_3090.sh。396份原路线/依赖/已有suffix评测来源LF摘要保持，10份初始化/数据/native文本/完整配置BPE等复用文件LF相同。原两循环路线、已有四项eval及共享vendor保持。仍Windows本地核心代码→GitHub→远程Linux权重/数据/执行，未自动stage/commit/push、安装依赖、访问或提交/取消远程作业。RM仅前插，写入前全部字节完整保留并核验。
+
+固定strict完整加载models/Samsone/samsone_356m_model_bf16.ckpt转FP32后安装LoRA，保持32不同物理层/960维/MLP2560/15:5GQA/原RoPE/34111裁剪词表/绑定embedding-head。全序列仅顺序layers0..31一次、32次block/一次final norm；无循环/Prefix KV/loop_t2/t3/回环W或norm/e/beta/出口门控，模型state与optimizer中不保留未用循环参数。每层七投影q/k/v/o/gate/up/down仅一组primary LoRA16/alpha32/scale2/drop0，A Kaiming/B0；冻结原32层全部基础矩阵/norm、final norm、Whisper/pooler、SEP、embedding/绑定head，原projector全部可训练含LayerNorm并保持dropout0.5。原Parameter对象/physical layer_idx/tie保持。可训练9975680=LoRA8683520+projector1292160。该对照同时减少循环计算与新增参数，不称参数量匹配对照或单独分离两种因素。
+
+为确保初始primary A/B逐值相同，CPU安装显式用临时张量复现delta源模型共享Linear构造及每个core primary之后两loop A的Kaiming随机数消耗；临时张量立即释放，不注册模块/Parameter/buffer，不进入forward/optimizer/checkpoint。参考rank8只用于初始化顺序，正式模型不含loop bank。独立构造核对小native32两路线全部baseline state/primary摘要/安装后CPU RNG逐值相同，实际rank16/8也通过。构建audit记录primary_initialization_sha256。训练seed与样本序相同，但两种forward随机运算数量不同，不宣称全过程dropout掩码相同。
+
+S2仍只读data/Mizar/s2_samsone_paths_filtered_v2封存StrongAC直接答案＋AVQA，保留原过滤、录音映射、原规范化/选项序/精确answer cue/完整答案＋一次EOS0，不加CoT库或补行。复用完整prompt一次BPE/offset精确Question-Options分界及拼回IDs核验；Prefix整体左填充/Suffix右填充保持比较输入一致，单遍始终处理全序列。所有32层原position_ids按有效mask累计位置、排除左pad；标准因果/pad key屏蔽、pad query自身dummy且每层输出归零，无双向Options。真实流500和填充批宽1000分别保护，不截断。head仅受监督前驱位置全34111词表CE，完整答案/EOS监督，其余label=-100；EOS/PAD同0按mask区分。micro监督token mean→实际GA mean→活跃rank mean，尾批无补样/丢弃、空rank零贡献。
+
+8×pdgpu-3090/64CPU/256G/1node，micro2×GA4×8=GBS64、2epochs/seed1234，原镜像/mellow_c8204d8/Transformers4.54.1。全FP32参数/前向/梯度/AdamW moments，禁AMP/TF32/GradScaler/cache/activation checkpoint。LoRA完整曲线与delta源other组逐update相同：首次1e-6、ceil5% warmup到1e-4、cosine至最后1e-5；projector首次2e-5全程cosine至最后2e-6、无warmup。AdamW(.9,.999)/eps1e-8，矩阵WD.01、projector norm/bias WD0，归约后全可训练clip1。因baseline没有新增norm/gate，优化器只设3个非空组projector/projector_no_decay/other，不保留空no_decay组，共享唯一入组且冻结原值排除。N按seal实际计算；若272824则4263步/轮、总8526/warmup427/尾56，半轮保存2132/4263/6395/8526、keep4。
+
+SoundFile各声道16k→mono→首30s或右补480000→原Whisper50，音频每条一次编码/投影；CPU准入只seal/stat/tokens，不全库解码或音频内容哈希。原shared-first后台去重原字节tmpfs staging/全量+32GiB余量/全部完成后更新边界切换/producer回收后owner清理保持，新前缀samsone_s2_singlepass_lora_356m_。metrics记录实际3组LR、全rank聚合loss和clip前gradient_l2，singlepass_diagnostics_rank0_last_micro为rank0最后micro的32层/一次norm及仅有效Suffix输出RMS，不沿用循环门控诊断字段。
+
+新route/output/index为samsone356m_s2_singlepass_lora_baseline_fp32_2epochs_gbs64_v1，formal_<timestamp>/formal，log独立。schema7完整原模型/projector/32层primary LoRA、具名AdamW/moments、两条LR/游标/各rank RNG及代码/数据/初始化/配置BPE/环境合同，绑定单遍和初始化RNG策略。拒绝schema6循环/schema5 alpha路线、错rank/LR/游标、缺/额外bank/gate、坏moments/冻结值/tie。首次原发布权重重新训练，不用循环最终checkpoint初始化或resume。仅同路线同合同原outer root最新完整未完成checkpoint恢复；metrics先备份后回退。最终两轮精确覆盖[2,0]、冻结值保持、完整checkpoint重读一致/staging完成才training_report PASS/TRAINING_PASS。
+
+完整离线CPU22/22通过、0skip、测试约181.2秒，报告audit_reports/samsone356m_singlepass_lora_validation.json。真实小native32/Whisper4、完整BPE/真实WAV前端；primary初始化和原state/RNG对齐delta参考、原生B0单遍eager/SDPA等价、已学习LoRA有效矩阵合并对原生32层、独立显式七投影/qkv→RoPE→因果softmax全输出与全部梯度、32次全序列/一次norm/无cache/原position及有效token诊断、首步B/projector与后续A学习/冻结原值、batch与单条/无未来gold泄漏/922宽真实≤500组装、完整答案EOS/音频一次、完整配置和同词表错BPE拒绝、生产meta库存、实际960维15:5GQA七LoRA/projector反向、全部8526步LR对源曲线/尾批精确覆盖、schema7完整序列化与错误合同拒绝、CPU stat-only准入及实际Bash预览/一次vc/CPU失败零提交/异常owner清理、staging原字节保持通过。
+
+两个真实CPU Gloo进程用显式小几何跑生产trainer两轮和尾部空rank，连续、轮内和轮边界完整恢复最终全部模型/AdamW逐tensor相同，max_abs0；scheduler/游标/各rank Python/NumPy/Torch RNG一致。模型几何、合成mel/S2、初始生产checkpoint准入及vc/conda/GPU是明确夹具；本地Py3.13/Torch2.15CPU/TF4.54.1与测试专用音频ABI适配不进生产。首轮沙箱拒读既有SoundFile后获准离线沙箱外验证，无安装联网；完整测试首轮全部通过。未读取生产checkpoint或运行CUDA/NCCL/3090，不声明实际显存、吞吐、收敛、真实评分通过。
+
+17份Python3.10语法、两Bash入口/README三块Bash、413同步路径存在未忽略、396来源LF/10复用文件保持、LF/空白/diff交付检查通过。README/sync_files和audit_reports/samsone356m_singlepass_lora_delivery.json保存配方/初始化对照口径/模型摘要/同步/提交/完整恢复。用户本地按code/RSmol/samsone356m_s2_singlepass_lora_baseline/sync_files.txt审阅git add/commit/push，远程RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone356m_s2_singlepass_lora_baseline_3090.sh。支持check-args/preflight-only，入口先CPU完整准入后一次vc；首次不传resume，恢复传原outer_root/formal/checkpoints/model--step-STEP.ckpt。后续评测需为baseline schema7注册加载，不能直接套schema6循环注册。
+
+
 ## 2026-12-08：交付Samsone356M两条L18～28 Suffix三遍最终step8526的MMAU/MMAR评测
 
 按用户确认计划隔离新增code/RSmol/samsone356m_suffix_kv_eval/及run_samsone356m_suffix_kv_eval_4090.sh。精确注册delta_reentry_sigmoid0/schema6/formal_20261207_225158600335252与suffix_kv_lora/schema5/formal_20261207_153305552219468，均为原route下formal/checkpoints/model--step-8526.ckpt；分别MMAU test-mini1000/MMAR1000，共四项，不扫描latest。Windows本地代码→GitHub→远程Linux资产和执行；未自动stage/commit/push、安装依赖或提交远程作业。492份母本、训练和依赖原字节摘要保持。

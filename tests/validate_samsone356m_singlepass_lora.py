@@ -1,0 +1,158 @@
+"""Offline CPU acceptance; explicit small-model/GPU-interface fixtures only."""
+import argparse
+import ast
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import sysconfig
+import time
+import unittest
+import re
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def delivery_checks():
+    sys.path.insert(0, str(ROOT/'code/RSmol'))
+    from samsone356m_s2_singlepass_lora_baseline import contract
+    package = contract.PACKAGE
+    report_path = ROOT/'audit_reports/samsone356m_singlepass_lora_validation.json'
+    report = json.loads(report_path.read_text(encoding='utf-8'))
+    runs = [*report.get('previous_runs', []), {k: v for k, v in report.items() if k != 'previous_runs'}]
+    cpu_runs = [r for r in runs if r['latest']['status'] == 'PASS_LOCAL_CPU'
+                and r['tested_code_identity'] == contract.code_identity()]
+    complete = [r for r in cpu_runs if r['latest']['tests'] == 22 and r['latest']['selected_tests'] == ['test_samsone356m_singlepass_lora']]
+    if not complete:
+        raise ValueError('this delivery requires a complete successful 22-check CPU run')
+    cpu_runs = complete[-1:]
+    report['acceptance'] = dict(status='PASS_LOCAL_CPU', tests_unique=22, skipped=0,
+        execution='complete single-pass baseline suite with identical runtime code identity',
+        runs=[r['latest'] for r in cpu_runs],
+        resume_comparisons=[x for r in cpu_runs for x in r.get('resume_comparisons', [])])
+    files = [*package.glob('*.py'), ROOT/'tests/test_samsone356m_singlepass_lora.py',
+             ROOT/'tests/samsone356m_singlepass_lora_fixture.py', ROOT/'tests/samsone356m_singlepass_lora_cpu_worker.py', Path(__file__)]
+    for path in files:
+        ast.parse(path.read_text(encoding='utf-8'), feature_version=(3, 10))
+    bash = 'C:/Program Files/Git/bin/bash.exe' if os.name == 'nt' else 'bash'
+    scripts = [package/'run.sh', contract.ROOT/'run_samsone356m_s2_singlepass_lora_baseline_3090.sh']
+    for path in scripts:
+        subprocess.run([bash, '-n', str(path)], check=True)
+    blocks = re.findall(r'```bash\n(.*?)```', (package/'README.md').read_text(encoding='utf-8'), re.S)
+    for block in blocks:
+        subprocess.run([bash, '-n'], input=block, text=True, check=True)
+    parents = json.loads((package/'parent_sources.json').read_text())
+    changed = [n for n, sha in parents['sources_lf_sha256'].items()
+               if hashlib.sha256((ROOT/n).read_bytes().replace(b'\r\n', b'\n')).hexdigest() != sha]
+    if changed:
+        raise ValueError('protected files changed: '+repr(changed))
+    source = package.parent/parents['source_route']
+    copied = ['initialization.py', 'data.py', 'native_text.py',
+              'native_preprocessing.py', 'native_sources.json', 'native_template.json', 'upstream_assets.json',
+              'assets/smollm2-360m/config.json', 'assets/smollm2-360m/tokenizer.json',
+              'assets/smollm2-360m/tokenizer_config.json']
+    for name in copied:
+        if (source/name).read_bytes().replace(b'\r\n', b'\n') != (package/name).read_bytes().replace(b'\r\n', b'\n'):
+            raise ValueError('reused source changed beyond isolation scope: '+name)
+    before = json.loads((package/'rm_before.json').read_text())
+    if hashlib.sha256((ROOT/'RM.md').read_bytes()[-before['bytes']:]).hexdigest() != before['sha256']:
+        raise ValueError('original RM suffix changed')
+    sync = (package/'sync_files.txt').read_text().splitlines()
+    missing = [p for p in sync if not (ROOT/p).is_file()]
+    ignored = subprocess.run(['git', 'check-ignore', '--stdin'], input='\n'.join(sync)+'\n',
+        capture_output=True, text=True, cwd=ROOT)
+    if missing or ignored.returncode not in (0, 1) or ignored.stdout.strip():
+        raise ValueError(f'missing/ignored sync files: {missing}; {ignored.stdout}')
+    whitespace = [str(p) for p in [*files, *scripts, package/'README.md', package/'sync_files.txt']
+                  if b'\r\n' in p.read_bytes() or any(x.rstrip() != x for x in p.read_text(encoding='utf-8').splitlines())]
+    if whitespace:
+        raise ValueError('LF/whitespace error: '+repr(whitespace))
+    subprocess.run(['git', 'diff', '--check', '--', str(package), str(scripts[-1]), 'RM.md',
+                    *[str(p) for p in files if p.is_relative_to(ROOT/'tests')]], cwd=ROOT, check=True)
+    preview = subprocess.run([bash, str(scripts[-1]), '--check-args'], capture_output=True, text=True, check=True).stdout
+    for value in ('single_pass32', 'no_loop_parameters', 'no_KV', 'primary_init_matches_delta_reference',
+                  'trainable_expected=9975680', 'epochs2 GBS64 micro2 GA4',
+                  'projector_lr=cosine_2e-5_to_2e-6', 'other_lr=warmup_1e-6_to_1e-4_then_cosine_1e-5'):
+        if value not in preview:
+            raise ValueError('missing single-pass CLI preview field: '+value)
+    report['delivery'] = dict(status='PASS', python310_ast=len(files), bash_scripts=2, readme_bash_blocks=len(blocks),
+        sync_paths=len(sync), protected_lf_sources=len(parents['sources_lf_sha256']), original_rm_suffix='PASS',
+        missing=[], ignored=[], lf_whitespace='PASS', diff_check='PASS', preview=preview, unchanged_copied_lf=copied)
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    output = ROOT/'audit_reports/samsone356m_singlepass_lora_delivery.json'
+    new_files = [p for p in sync if p.startswith(package.relative_to(ROOT).as_posix()+'/') or
+        p.startswith('tests/') and 'singlepass_lora' in p or p == scripts[-1].relative_to(ROOT).as_posix()]
+    delivery = dict(status='CODE_READY_CPU_VALIDATED', route=contract.ROUTE, recipe=contract.RECIPE,
+        source_route=parents['source_route'], preservation=report['preservation'], acceptance=report['acceptance'],
+        checks=report['delivery'], runtime_code_identity=contract.code_identity(),
+        files_sha256={p: hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in new_files},
+        original_rm=before, production=dict(checkpoint='REMOTE_ONLY_NOT_RUN', cuda='NOT_RUN',
+        nccl='NOT_RUN', gpu_memory_throughput_convergence='NOT_RUN', remote_submission='NOT_RUN'),
+        constraints='Local Windows code -> GitHub -> remote Linux assets/execution; no automatic stage/commit/push/install/submission.')
+    output.write_text(json.dumps(delivery, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    print(json.dumps(dict(acceptance=report['acceptance']['status'], tests_unique=22, checks=report['delivery'])), flush=True)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--dependency-dir', type=Path, action='append', default=[])
+    p.add_argument('--test', action='append', default=[])
+    p.add_argument('--delivery-only', action='store_true')
+    args = p.parse_args()
+    if args.delivery_only:
+        delivery_checks()
+        return 0
+    os.environ['CUDA_VISIBLE_DEVICES'] = ''
+    sys.path[:0] = [str(x.resolve()) for x in args.dependency_dir] + [str(ROOT/'tests'), str(ROOT/'code/RSmol')]
+    spec = importlib.util.spec_from_file_location('code', Path(sysconfig.get_path('stdlib'))/'code.py')
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); sys.modules['code'] = mod
+    original = importlib.util.find_spec
+    with patch('importlib.util.find_spec', lambda name, *a, **kw: None if name == 'torchaudio.lib._torchaudio' else original(name, *a, **kw)):
+        import torchaudio  # Existing local ABI adaptation, test-only.
+    import torch, transformers, soundfile
+    started = time.monotonic()
+    names = args.test or ['test_samsone356m_singlepass_lora']
+    suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromName(n) for n in names)
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    from samsone356m_s2_singlepass_lora_baseline import contract
+    import test_samsone356m_singlepass_lora as tests
+    files = [*contract.PACKAGE.glob('*.py'), ROOT/'tests/test_samsone356m_singlepass_lora.py',
+             ROOT/'tests/samsone356m_singlepass_lora_fixture.py', ROOT/'tests/samsone356m_singlepass_lora_cpu_worker.py', Path(__file__)]
+    for file in files:
+        ast.parse(file.read_text(encoding='utf-8'), feature_version=(3, 10))
+    bash = 'C:/Program Files/Git/bin/bash.exe' if os.name == 'nt' else 'bash'
+    for file in (contract.PACKAGE/'run.sh', contract.ROOT/'run_samsone356m_s2_singlepass_lora_baseline_3090.sh'):
+        subprocess.run([bash, '-n', str(file)], check=True)
+    parents = json.loads((contract.PACKAGE/'parent_sources.json').read_text())
+    changed = [n for n, sha in parents['sources_lf_sha256'].items()
+               if hashlib.sha256((ROOT/n).read_bytes().replace(b'\r\n', b'\n')).hexdigest() != sha]
+    if changed:
+        raise ValueError('protected source changed: '+repr(changed))
+    before = json.loads((contract.PACKAGE/'rm_before.json').read_text())
+    if hashlib.sha256((ROOT/'RM.md').read_bytes()[-before['bytes']:]).hexdigest() != before['sha256']:
+        raise ValueError('original RM suffix changed')
+    report = dict(latest=dict(status='PASS_LOCAL_CPU' if result.wasSuccessful() and not result.skipped else 'FAILED',
+        tests=result.testsRun, skipped=len(result.skipped), seconds=time.monotonic()-started, selected_tests=names,
+        failures=[dict(test=str(t), traceback=v) for t, v in result.errors+result.failures]),
+        versions=dict(python=sys.version, torch=str(torch.__version__), transformers=transformers.__version__,
+            torchaudio=torchaudio.__version__, soundfile=soundfile.__version__),
+        recipe=contract.RECIPE, tested_code_identity=contract.code_identity(),
+        preservation=dict(files=len(parents['sources_lf_sha256']), changed=changed, original_rm_suffix='PASS'),
+        resume_comparisons=tests.LAST_RESUME_COMPARISONS,
+        scope='Real small native32 Llama/Whisper4, complete original BPE and WAV frontend; synthetic mel/S2 and GPU/vc/conda fixtures. Independent literal attention/seven-projection LoRA forward and all gradients; exact initialization/state/RNG parity with delta reference; native32 merged weights parity, single-pass32/no KV; real960 GQA/projector backward, meta production inventory and two-rank production trainer full-state/RNG resume. No remote production weights/CUDA/NCCL/3090.',
+        production_checkpoint='REMOTE_ONLY_NOT_RUN', cuda='NOT_RUN', remote_submission='NOT_RUN')
+    path = ROOT/'audit_reports/samsone356m_singlepass_lora_validation.json'
+    if path.exists():
+        old = json.loads(path.read_text(encoding='utf-8'))
+        report['previous_runs'] = old.get('previous_runs', []) + [{k: v for k, v in old.items() if k != 'previous_runs'}]
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    print(json.dumps(report['latest']), flush=True)
+    return int(report['latest']['status'] != 'PASS_LOCAL_CPU')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
