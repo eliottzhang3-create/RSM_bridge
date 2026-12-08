@@ -82,28 +82,59 @@
         "code/RSmol/samsone356m_adqa_eval/run.sh": "1893f8bc9b17c5b3054ec879e01262f95febf5839c2ab6cd31830f64a5b55e77"
       },
       "source_unchanged_during_run": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 11,
+      "skipped": 0,
+      "seconds": 183.48728490000212,
+      "selected_tests": [
+        "test_samsone356m_adqa_eval.DataTests",
+        "test_samsone356m_adqa_eval.ScoringTests",
+        "test_samsone356m_adqa_eval.PipelineTests.test_three_full3000_duplicate_gold_and_public_line17_scoring_resume"
+      ],
+      "failures": [],
+      "source_lf_sha256": {
+        "code/RSmol/samsone356m_adqa_eval/arguments.py": "98e14b20d552e81cecdf789b4cc6213fba31fc63c51d03bfd97d3f0e47901f03",
+        "code/RSmol/samsone356m_adqa_eval/benchmark.py": "a6e77f0d7d0bc45085014d5e7a607d7d3d9006c6b4187a4c0fdf23c22ec766eb",
+        "code/RSmol/samsone356m_adqa_eval/data.py": "df43e7238d0e5182df87d37b1230f31bc7e033758d496e0468854b7be862d010",
+        "code/RSmol/samsone356m_adqa_eval/preflight.py": "efee443b8282254057a0ac689f6176ac413ba077f1e8e7b79647c09bcc9c64ae",
+        "code/RSmol/samsone356m_adqa_eval/registry.py": "7e32eb3d31693f07cdb7a2a8c1a637bdb808c5ba16d7eafdc47d5994f56db946",
+        "code/RSmol/samsone356m_adqa_eval/runtime.py": "88a87ab6c8eae0d75da1e5f3ccd17b38413a2bb75d20d12f6534aceaed065582",
+        "code/RSmol/samsone356m_adqa_eval/scoring.py": "6b79cb78d1a5d2f89fe2d603a6695c54d04180f3abf79d1d6182cdb9ef66aae5",
+        "code/RSmol/samsone356m_adqa_eval/submit.py": "106e8a3229b186392271eeda9297db23db38148c647b382b2ade2b559554e9bf",
+        "code/RSmol/samsone356m_adqa_eval/__init__.py": "f7144527e09afb74f53ff10c009fcd44576c34ebb6cc79b6d97f543858aa85c1",
+        "tests/test_samsone356m_adqa_eval.py": "c040601f15a9f9a023af05b17dc9be07a849b3cc21f885cecca4adceb75aac8b",
+        "tests/validate_samsone356m_adqa_eval.py": "c867a099a8aacf3338da05426f38bd380a73d0fbc16e5861bf31c5bb0b10175a",
+        "code/RSmol/run_samsone356m_adqa_eval_3090.sh": "b8a109498ad0122665601685e26bb51f38db0071fdaa06775a64e2b19563c914",
+        "code/RSmol/run_samsone356m_adqa_eval_4090.sh": "72d44a923a309f0026ee0d86bc6d372bf6aff99428ee186cb836b5028c0c055f",
+        "code/RSmol/samsone356m_adqa_eval/run.sh": "1893f8bc9b17c5b3054ec879e01262f95febf5839c2ab6cd31830f64a5b55e77"
+      },
+      "source_unchanged_during_run": true
     }
   ],
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 5,
+    "tests": 11,
     "skipped": 0,
-    "seconds": 6.345049999996263,
+    "seconds": 183.48728490000212,
     "selected_tests": [
-      "test_samsone356m_adqa_eval.EntryTests"
+      "test_samsone356m_adqa_eval.DataTests",
+      "test_samsone356m_adqa_eval.ScoringTests",
+      "test_samsone356m_adqa_eval.PipelineTests.test_three_full3000_duplicate_gold_and_public_line17_scoring_resume"
     ],
     "failures": [],
     "source_lf_sha256": {
       "code/RSmol/samsone356m_adqa_eval/arguments.py": "98e14b20d552e81cecdf789b4cc6213fba31fc63c51d03bfd97d3f0e47901f03",
       "code/RSmol/samsone356m_adqa_eval/benchmark.py": "a6e77f0d7d0bc45085014d5e7a607d7d3d9006c6b4187a4c0fdf23c22ec766eb",
-      "code/RSmol/samsone356m_adqa_eval/data.py": "3775c36b9cbe8006a8c11bdd727dada4dd45189fb82cb6da40689c4588e0c5e4",
+      "code/RSmol/samsone356m_adqa_eval/data.py": "df43e7238d0e5182df87d37b1230f31bc7e033758d496e0468854b7be862d010",
       "code/RSmol/samsone356m_adqa_eval/preflight.py": "efee443b8282254057a0ac689f6176ac413ba077f1e8e7b79647c09bcc9c64ae",
       "code/RSmol/samsone356m_adqa_eval/registry.py": "7e32eb3d31693f07cdb7a2a8c1a637bdb808c5ba16d7eafdc47d5994f56db946",
       "code/RSmol/samsone356m_adqa_eval/runtime.py": "88a87ab6c8eae0d75da1e5f3ccd17b38413a2bb75d20d12f6534aceaed065582",
-      "code/RSmol/samsone356m_adqa_eval/scoring.py": "98d43b63f3c96ede86f51f395ab79c57b93dcd69de1b7eefa1d17de96bb2123d",
+      "code/RSmol/samsone356m_adqa_eval/scoring.py": "6b79cb78d1a5d2f89fe2d603a6695c54d04180f3abf79d1d6182cdb9ef66aae5",
       "code/RSmol/samsone356m_adqa_eval/submit.py": "106e8a3229b186392271eeda9297db23db38148c647b382b2ade2b559554e9bf",
       "code/RSmol/samsone356m_adqa_eval/__init__.py": "f7144527e09afb74f53ff10c009fcd44576c34ebb6cc79b6d97f543858aa85c1",
-      "tests/test_samsone356m_adqa_eval.py": "604468425f4439ab5e5ebd77297088d192dd8b699549e5de8345ce7b2265f19c",
+      "tests/test_samsone356m_adqa_eval.py": "c040601f15a9f9a023af05b17dc9be07a849b3cc21f885cecca4adceb75aac8b",
       "tests/validate_samsone356m_adqa_eval.py": "c867a099a8aacf3338da05426f38bd380a73d0fbc16e5861bf31c5bb0b10175a",
       "code/RSmol/run_samsone356m_adqa_eval_3090.sh": "b8a109498ad0122665601685e26bb51f38db0071fdaa06775a64e2b19563c914",
       "code/RSmol/run_samsone356m_adqa_eval_4090.sh": "72d44a923a309f0026ee0d86bc6d372bf6aff99428ee186cb836b5028c0c055f",
@@ -137,5 +168,19 @@
     "full_numerical_suite": "historical25_checks_preserved_not_repeated",
     "previous_rm_bytes": 1069528,
     "previous_rm_sha256": "d82b5489373535b3ede8feb3a84884663ca25686706e7041de39c070d3ca540e"
+  },
+  "duplicate_choice_fix": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 11,
+    "skipped": 0,
+    "policy": "adqa_choice_exact_text_or_explicit_label_v2",
+    "rows_filtered": 0,
+    "options_removed": 0,
+    "remote_failure_vc_attempted": false,
+    "upstream_sample": "eval_0017",
+    "upstream_url": "https://huggingface.co/datasets/Harland/ADQA-Bench/viewer/default/eval",
+    "production_dataset": "REMOTE_NOT_READ",
+    "prior_rm_bytes": 1070792,
+    "prior_rm_sha256": "08d914bf07cf0df8176b8cefeadd04817bebe49e775aeb264c9f007b4d86dea6"
   }
 }

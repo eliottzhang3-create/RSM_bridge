@@ -1,3 +1,14 @@
+## 2026-12-08：修复ADQA原始重复候选被准入拒绝及重复答案位置评分
+
+用户远程运行三个ADQA3090任务时，共同CPU准入在eval.jsonl第17行duplicate/ambiguous normalized choices失败，三项vc_attempted=false，未提交GPU。核对公开Harland/ADQA-Bench，eval_0017确有原序None/None/Unreleased stop/Fully released、GT Fully released；原唯一选项硬校验不符合数据事实。
+
+修复data.py允许重复原候选，保留全部3000题、原选项位置/文本/顺序及prompt，不去重/过滤/改GT；GT须至少对应一个候选正文。dataset_audit增加重复行数和具体ID/位置组。评分解析同步支持同规范化正文的多位置候选，policy升级adqa_choice_exact_text_or_explicit_label_v2：正文回复保存全部choice_indices，不虚构唯一index；标签保留所选实际位置，标签正文比较按同文内容而非第一个index。评分按解析答案正文与GT正文比较，保存全部gold_choice_indices；GT仍不参与parse，冲突/未知/空答保持计错，分母3000不变。
+
+本轮11/11定向离线CPU检查通过、0skip，运行期间源码保持。覆盖原第17题重复干扰项、重复正确答案、大小写空白同文、两重复标签均正确/独立正文多位置、冲突仍拒绝；三个3000合成完整评分和完成后续跑不重生成通过。既有25项完整模型/缓存/评分和5项3090资源证据保留，本次未重跑模型数值部分；交付检查确认模型/后端/推理/资源等未受本修复改变。现有SoundFile被沙箱拒读后获准离线沙箱外验证，无安装联网或远程资产读取/提交。
+
+保持三个模型每项pdgpu-3090/1GPU/8CPU/32G/单节点。首次远程失败未生成数据，用户同步后仍执行bash code/RSmol/run_samsone356m_adqa_eval_3090.sh all。README、sync_files及validation/delivery报告同步；不自动stage/commit/push。原RM全部字节仅前插保留。
+
+
 ## 2026-12-08：三个Samsone356M ADQA评测任务统一改为每项单张3090
 
 用户要求三个ADQA模型（delta step8526、full step12789、原发布356M）全部改为每项pdgpu-3090/1GPU，8CPU/32G/1node保持。新增run_samsone356m_adqa_eval_3090.sh为明确入口；旧_4090.sh兼容入口调用同一提交器，也只申请单张3090。all共申请3张卡。checkpoint注册、FP32推理、ADQA3000、评分、输出和恢复规则保持。

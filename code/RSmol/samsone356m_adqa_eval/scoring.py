@@ -9,34 +9,38 @@ import re
 from samsone_stage1 import common
 from . import data, registry
 
-VERSION = 'adqa_choice_exact_text_or_explicit_label_v1'
+VERSION = 'adqa_choice_exact_text_or_explicit_label_v2'
 POLICY = dict(version=VERSION, metric='top1_accuracy', denominator=registry.ROWS,
     normalize='strip + Unicode casefold + collapse whitespace; punctuation retained',
     accepted='exact complete choice text, standalone a..e label, or matching label + exact complete choice text',
-    ambiguous='conflicting text/label or multiple/unknown answers are incorrect',
+    duplicate_choices='retain all original positions; score normalized selected answer text against gold text',
+    ambiguous='conflicting text/label content or multiple distinct/unknown answers are incorrect',
     gold_used_for_parsing=False, official_script=False, source=data.SOURCE['task'])
 
 
 def parse(text, choices):
     """No answer/GT argument: a parser cannot select the choice using the gold."""
     values = [data.normalized(x) for x in choices]
-    if not 2 <= len(values) <= 5 or len(set(values)) != len(values) or not all(values):
-        raise ValueError('ambiguous or invalid choices')
+    if not 2 <= len(values) <= 5 or not all(values):
+        raise ValueError('invalid choices')
     value = data.normalized(text)
-    result = dict(status='INVALID', choice_index=None, answer=None, method=None, reason=None)
+    result = dict(status='INVALID', choice_index=None, choice_indices=[], answer=None, method=None, reason=None)
     if not value:
         return dict(result, reason='empty')
     # Handle exact text before label syntax, but refuse a bare letter that
     # simultaneously means a different literal candidate and a label.
-    exact = values.index(value) if value in values else None
+    exact = [i for i, candidate in enumerate(values) if candidate == value]
     match = re.fullmatch(r'(?:\(([a-z])\)|([a-z])[.)])\s*(.*)', value)
     bare = re.fullmatch(r'([a-z])', value)
     label = (ord((match[1] or match[2]) if match else bare[1])-ord('a')) if match or bare else None
     body = match[3].strip() if match else ''
-    if exact is not None:
-        if label is not None and not body and label != exact:
+    if exact:
+        if label is not None and not body and label not in exact:
             return dict(result, reason='ambiguous_literal_text_and_label')
-        return dict(status='RESOLVED', choice_index=exact, answer=choices[exact], method='exact_text', reason=None)
+        # A text-only response can identify several equivalent original slots.
+        # Do not invent a unique predicted index. CSV needs only candidate text.
+        return dict(status='RESOLVED', choice_index=exact[0] if len(exact) == 1 else None,
+                    choice_indices=exact, answer=choices[exact[0]], method='exact_text', reason=None)
     if label is None:
         return dict(result, reason='not_one_complete_choice_or_label')
     if not 0 <= label < len(choices):
@@ -44,9 +48,10 @@ def parse(text, choices):
     if body:
         if body not in values:
             return dict(result, reason='label_body_not_one_complete_choice')
-        if values.index(body) != label:
+        if values[label] != body:
             return dict(result, reason='label_text_conflict')
-    return dict(status='RESOLVED', choice_index=label, answer=choices[label],
+    return dict(status='RESOLVED', choice_index=label,
+                choice_indices=[i for i, candidate in enumerate(values) if candidate == values[label]], answer=choices[label],
                 method='label_and_text' if body else 'label_only', reason=None)
 
 
@@ -64,15 +69,19 @@ def evaluate(catalog, rows):
         generation = row['generation']
         validate_generation(generation)
         parsed = parse(generation['generated_text'], sample['choices'])
-        gold = [data.normalized(c) for c in sample['choices']].index(data.normalized(sample['answer']))
-        good = parsed['status'] == 'RESOLVED' and parsed['choice_index'] == gold
+        gold_text = data.normalized(sample['answer'])
+        gold = [i for i, c in enumerate(sample['choices']) if data.normalized(c) == gold_text]
+        if not gold:
+            raise ValueError(f'gold text does not match a listed choice: row{i}')
+        good = parsed['status'] == 'RESOLVED' and data.normalized(parsed['answer']) == gold_text
         correct += int(good)
         reasons[parsed['reason'] or 'resolved'] += 1
         methods[parsed['method'] or 'invalid'] += 1
         group = groups.setdefault(str(len(sample['choices'])), dict(correct=0, total=0))
         group['correct'] += int(good); group['total'] += 1
         predictions.append(dict(id=sample['id'], row_index=i, generated_text=generation['generated_text'],
-            parsed=parsed, gold_choice_index=gold, correct=good))
+            parsed=parsed, gold_choice_index=gold[0] if len(gold) == 1 else None,
+            gold_choice_indices=gold, correct=good))
     for group in groups.values():
         group['accuracy_percent'] = 100*group['correct']/group['total']
     return dict(status='PASS', metric='top1_accuracy', correct=correct, total=registry.ROWS,

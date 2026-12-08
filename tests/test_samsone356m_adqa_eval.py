@@ -103,6 +103,21 @@ def native_public(key):
 
 
 class DataTests(unittest.TestCase):
+    def test_public_line17_duplicate_distractors_and_duplicate_gold_are_retained(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)/'dataset';records=fixture(folder);a=args_for('original',folder)
+            records[16].update(question_text='At the end of the word, what kind of stop release do you perceive?',
+                answer='Fully released',multi_choice=['None','None','Unreleased stop','Fully released'])
+            records[0].update(answer='blue',multi_choice=['blue',' BLUE ','wind'])
+            a.metadata_json.write_text(''.join(json.dumps(r)+'\n' for r in records),encoding='utf-8')
+            with contextlib.redirect_stdout(io.StringIO()):loaded,audit,catalog=data.prepare(a)
+            self.assertEqual(loaded,records);self.assertEqual(len(catalog),3000)
+            self.assertEqual(catalog[16]['choices'],['None','None','Unreleased stop','Fully released'])
+            self.assertEqual(catalog[16]['prompt'],records[16]['question_text']+' a) None b) None c) Unreleased stop d) Fully released')
+            self.assertEqual(audit['duplicate_choice_rows'],2)
+            self.assertEqual(audit['duplicate_choice_audit'][1]['row_index'],16)
+            self.assertEqual(audit['duplicate_choice_audit'][1]['groups'][0]['choice_indices'],[0,1])
+
     def test_mount_alias_different_roots_preserve_logical_content_catalog(self):
         import shutil
         with tempfile.TemporaryDirectory() as temp:
@@ -129,7 +144,7 @@ class DataTests(unittest.TestCase):
 
     def test_malformed_missing_duplicate_labels_choices_gold_and_count_rejected(self):
         base=dict(id='eval_0001',audio_path='eval_audios/a.wav',question_text='what?',answer='blue',multi_choice=['red','blue'])
-        for change in ({'id':1},{'answer':'missing'},{'multi_choice':['red',' RED ']},{'multi_choice':['one']},
+        for change in ({'id':1},{'answer':'missing'},{'multi_choice':['one']},
                        {'multi_choice':['red','']},{'question_text':''},{'audio_path':'../outside.wav'},
                        {'audio_path':'/absolute.wav'},{'audio_path':'C:\\a.wav'}):
             with self.assertRaises(ValueError):data.validate_record({**base,**change})
@@ -176,8 +191,28 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(tuple(inspect.signature(scoring.parse).parameters),('text','choices'))
         self.assertEqual(scoring.parse('a.m.',['a.m.','p.m.'])['choice_index'],0)
         self.assertEqual(scoring.parse('B) word',['B) word','other'])['choice_index'],0)
-        for choices in (['same','SAME'],[''],['x']*6):
+        self.assertEqual(scoring.parse('SAME',['same','SAME'])['choice_indices'],[0,1])
+        for choices in ([''],['x']*6):
             with self.assertRaises(ValueError):scoring.parse('x',choices)
+
+    def test_duplicate_text_and_labels_resolve_content_without_first_index_bias(self):
+        choices=['None','None','Unreleased stop','Fully released']
+        for text,good,indices in [('None',False,[0,1]),('a)',False,[0,1]),('b) None',False,[0,1]),
+                                  ('c) Unreleased stop',False,[2]),('D',True,[3]),('Fully released',True,[3])]:
+            result=scoring.parse(text,choices)
+            self.assertEqual(result['status'],'RESOLVED')
+            self.assertEqual(result['choice_indices'],indices)
+            self.assertEqual(data.normalized(result['answer'])=='fully released',good)
+        repeated_gold=['blue',' BLUE ','wind']
+        for text in ('blue','a)','b)','a) BLUE','b) blue'):
+            result=scoring.parse(text,repeated_gold)
+            self.assertEqual(result['status'],'RESOLVED',(text,result))
+            self.assertEqual(result['choice_indices'],[0,1])
+            self.assertEqual(data.normalized(result['answer']),'blue')
+        self.assertIsNone(scoring.parse('blue',repeated_gold)['choice_index'])
+        self.assertEqual(scoring.parse('b)',repeated_gold)['choice_index'],1)
+        self.assertEqual(scoring.parse('c) blue',repeated_gold)['reason'],'label_text_conflict')
+        self.assertEqual(scoring.parse('blue or wind',repeated_gold)['status'],'INVALID')
 
     def test_full3000_denominator_prediction_csv_and_wrong_order_checksum_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -332,6 +367,38 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(raw,(a.output_dir/'raw_generations.jsonl').read_bytes())
                 binding=json.loads((a.output_dir/'run_config.json').read_text())
                 self.assertEqual(binding['model'],key);self.assertEqual(binding['scoring_policy'],scoring.POLICY)
+
+    def test_three_full3000_duplicate_gold_and_public_line17_scoring_resume(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)/'dataset';records=fixture(folder)
+            records[0].update(multi_choice=['blue',' BLUE ','wind'])
+            records[1].update(multi_choice=['red','blue','blue'])
+            records[16].update(question_text='At the end of the word, what kind of stop release do you perceive?',
+                answer='Fully released',multi_choice=['None','None','Unreleased stop','Fully released'])
+            (folder/'eval.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in records),encoding='utf-8')
+            for key in KEYS:
+                a=args_for(key,folder);calls=[]
+                def generate(_m,_p,prompt,**kw):
+                    calls.append(prompt)
+                    if kw['question']==records[16]['question_text']:
+                        out={**raw_generation('question 16?'),'generated_text':'d) Fully released'}
+                    else:out=raw_generation(prompt)
+                    if kw.get('verify_cache'):out['cache_reference']={'status':'PASS'}
+                    return out
+                with self.admitted(a,generate):report=benchmark.run(a)
+                self.assertEqual(report['status'],'PASS',report)
+                self.assertEqual(report['scoring']['correct'],1800);self.assertEqual(report['scoring']['total'],3000)
+                self.assertEqual(report['dataset_audit']['duplicate_choice_rows'],3)
+                predictions=json.loads((a.output_dir/'predictions.json').read_text())
+                self.assertTrue(predictions[0]['correct']);self.assertEqual(predictions[0]['parsed']['choice_index'],1)
+                self.assertEqual(predictions[0]['gold_choice_indices'],[0,1])
+                self.assertTrue(predictions[1]['correct']);self.assertEqual(predictions[1]['parsed']['choice_indices'],[1,2])
+                self.assertIsNone(predictions[1]['parsed']['choice_index'])
+                self.assertTrue(predictions[16]['correct']);self.assertEqual(predictions[16]['parsed']['choice_index'],3)
+                self.assertEqual(len(calls),3001)
+                with self.admitted(a,lambda *args,**kw:self.fail('completed rows regenerated')):
+                    again=benchmark.run(a)
+                self.assertEqual(again['status'],'PASS',again);self.assertEqual(again['rows_reused'],3000)
 
     def test_13_plus2987_resume_partial_backup_each_model(self):
         with tempfile.TemporaryDirectory() as temp:

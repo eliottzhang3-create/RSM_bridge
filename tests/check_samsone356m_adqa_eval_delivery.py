@@ -20,15 +20,18 @@ def main():
     evidence=json.loads(validation.read_text(encoding='utf-8'))
     latest=evidence['latest']
     resource_update = latest['selected_tests']==['test_samsone356m_adqa_eval.EntryTests']
-    required_count = 5 if resource_update else 25
+    duplicate_update = latest['selected_tests']==[
+        'test_samsone356m_adqa_eval.DataTests','test_samsone356m_adqa_eval.ScoringTests',
+        'test_samsone356m_adqa_eval.PipelineTests.test_three_full3000_duplicate_gold_and_public_line17_scoring_resume']
+    required_count = 5 if resource_update else 11 if duplicate_update else 28
     if (latest['status']!='PASS_LOCAL_CPU' or latest['tests']!=required_count or latest['skipped']
             or not latest.get('source_unchanged_during_run')):
-        raise ValueError('requires stable complete25 or targeted5 resource checks, no skips')
-    full_runs=[r for r in evidence['validation_runs'] if r['status']=='PASS_LOCAL_CPU' and r['tests']==25
+        raise ValueError('requires stable complete28, targeted11 duplicate or targeted5 resource checks, no skips')
+    full_runs=[r for r in evidence['validation_runs'] if r['status']=='PASS_LOCAL_CPU' and r['tests'] in (25,28)
                and r.get('source_unchanged_during_run')]
-    if not full_runs:raise ValueError('original full25-check evidence missing')
+    if not full_runs:raise ValueError('complete ADQA CPU evidence missing')
     historical=full_runs[-1]
-    if resource_update:
+    if resource_update or duplicate_update:
         changed=[]
         for name,expected in historical['source_lf_sha256'].items():
             path=ROOT/name
@@ -36,6 +39,8 @@ def main():
         allowed={'code/RSmol/samsone356m_adqa_eval/arguments.py','code/RSmol/samsone356m_adqa_eval/submit.py',
                  'code/RSmol/run_samsone356m_adqa_eval_4090.sh','tests/test_samsone356m_adqa_eval.py',
                  'tests/validate_samsone356m_adqa_eval.py'}
+        if duplicate_update:
+            allowed.update(('code/RSmol/samsone356m_adqa_eval/data.py','code/RSmol/samsone356m_adqa_eval/scoring.py'))
         if set(changed)-allowed:raise ValueError('unrelated change since full validation: '+repr(changed))
         # Reconstruct the exact previously tested production source; numerical
         # model/data/scoring semantics must not change for this resource update.

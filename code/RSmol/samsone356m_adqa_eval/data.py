@@ -24,10 +24,8 @@ def validate_record(row):
             or any(not isinstance(x, str) or not x.strip() for x in choices)):
         raise ValueError('multi_choice must have2..5 nonempty strings')
     values = [normalized(x) for x in choices]
-    if len(set(values)) != len(values):
-        raise ValueError('duplicate/ambiguous normalized choices')
     if normalized(row['answer']) not in values:
-        raise ValueError('ground-truth answer must identify exactly one listed choice')
+        raise ValueError('ground-truth answer must match at least one listed choice text')
     path = PurePosixPath(row['audio_path'])
     if path.is_absolute() or '..' in path.parts or '\\' in row['audio_path'] or ':' in row['audio_path']:
         raise ValueError('audio_path must be a safe relative POSIX path below DATASET_DIR')
@@ -99,7 +97,18 @@ def prepare(args):
     if len(catalog) != ROWS or common.file_sha(args.metadata_json) != sha:
         raise ValueError('ADQA coverage or metadata changed during preparation')
     histogram = {str(n):sum(len(r['multi_choice']) == n for r in records) for n in range(2, 6)}
+    duplicates = []
+    for i, row in enumerate(records):
+        groups = {}
+        for index, choice in enumerate(row['multi_choice']):
+            groups.setdefault(normalized(choice), []).append(index)
+        repeated = [dict(normalized_text=text, choice_indices=indices)
+                    for text, indices in groups.items() if len(indices) > 1]
+        if repeated:
+            duplicates.append(dict(row_index=i, id=row['id'], groups=repeated))
+    print(f'[adqa] duplicate-choice rows retained: {len(duplicates)}; no option removal/reordering', flush=True)
     return records, dict(status='PASS', source=SOURCE, rows=ROWS, metadata_sha256=sha,
         catalog_sha256=common.sha(catalog), choice_count_histogram=histogram,
+        duplicate_choice_rows=len(duplicates), duplicate_choice_audit=duplicates,
         unique_audio_paths=len({r['audio_path'] for r in records}),
         audio_decoded=False, audio_identity='encoded content SHA256', order='JSONL physical row order'), catalog

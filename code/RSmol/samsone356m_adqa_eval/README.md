@@ -14,7 +14,7 @@
 
 ## ADQA输入
 
-默认 `/hpc_stor03/sjtu_home/jinwei.zhang/data/ADQA`，读取其 `eval.jsonl`。按原JSONL物理顺序遍历，要求完整3000题/唯一ID，字段为 `id`、`audio_path`、`question_text`、`answer`、`multi_choice`。支持2～5选项，保留顺序和额外原始元数据；重复/空选项、GT不对应唯一候选、缺音频/越界路径或行数错误明确失败，记录行号，不静默删行或补抽。
+默认 `/hpc_stor03/sjtu_home/jinwei.zhang/data/ADQA`，读取其 `eval.jsonl`。按原JSONL物理顺序遍历，要求完整3000题/唯一ID，字段为 `id`、`audio_path`、`question_text`、`answer`、`multi_choice`。支持2～5选项，保留顺序和额外原始元数据；空选项、GT不对应任何候选、缺音频/越界路径或行数错误明确失败，记录行号，不静默删行或补抽。
 
 `audio_path`相对于ADQA根目录，例如 `eval_audios/eval_0001.wav`，不会重复拼接eval_audios。CPU阶段只读metadata/音频原始字节身份，不解码全库。音频内容SHA256和长度纳入共享catalog；保存相对路径，实际挂载绝对路径只在处理当题时解析，避免登录节点和计算节点挂载别名不同而误判。metadata在读取/prepare/推理结束时复核，音频在实际遍历时重新核对。
 
@@ -40,7 +40,7 @@ all提交时只准备一次共同3000题catalog，每模型只做一次CPU完整
 
 ## 本地Top-1评分与可审计解析
 
-ADQA公开规范要求Top-1 Accuracy及候选答案正文。此实现使用固定版本 `adqa_choice_exact_text_or_explicit_label_v1` 本地评分，**不是调用ADQA官方评分脚本，也不使用MMAR的词集合匹配**。
+ADQA公开规范要求Top-1 Accuracy及候选答案正文。此实现使用固定版本 `adqa_choice_exact_text_or_explicit_label_v2` 本地评分，**不是调用ADQA官方评分脚本，也不使用MMAR的词集合匹配**。
 
 原始生成文本/IDs原样存入journal，评分单独解析，且解析函数只有response和全部choices两个输入，不读取GT：
 
@@ -48,7 +48,8 @@ ADQA公开规范要求Top-1 Accuracy及候选答案正文。此实现使用固�
 2. 接受与某个完整候选正文精确对应的输出。
 3. 接受独立的选项字母或标签，如 `B`、`b)`、`B.`、`(B)`，映射至原序候选正文，支持实际选项范围内的a～e。
 4. 接受标签加完整正文，如 `b) Blue`，要求标签和正文指向同一项。
-5. 标签/正文冲突、越界标签、多答案、附加解释、未知文本、空答均计错；若一个裸字母同时能表示不同的字面候选和选项标签，也按歧义计错。无GT兜底，不猜选项。
+5. 标签/正文冲突、越界标签、多种不同答案、附加解释、未知文本、空答均计错；若一个裸字母同时能表示不同的字面候选和选项标签，也按歧义计错。无GT兜底，不猜选项。
+6. 官方数据包含重复选项（如eval_0017的两个None）。全部保留原编号、文本和题目，不去重、不重排。相同规范化正文的选项视为同文候选组；正文回复保存全部对应位置、不虚构唯一index，标签回复保存实际选择位置。评分按解析得到的正文与GT正文比较，任一同文位置都按同一答案计分，不把GT武断绑定到第一个重复位置。重复行/位置写入dataset_audit，predictions保留choice_indices/gold_choice_indices。
 
 固定分母为3000，保存正确数、accuracy/accuracy_percent、解析方法/失败原因、空答数和按2/3/4/5选项数量分组。源数据没有的MMAR modality/category不编造。
 
@@ -117,7 +118,7 @@ bash code/RSmol/samsone356m_adqa_eval/run.sh score \
   --source-output-dir /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_adqa_eval_fp32_v1/original/released/released/adqa
 ```
 
-重评分验证catalog/3000行/行checksum/既有评分policy，并写入 `rescore_adqa_choice_exact_text_or_explicit_label_v1/`，保留原raw。未完成或partial尾拒绝评分。
+重评分验证catalog/3000行/行checksum/既有评分policy，并写入 `rescore_adqa_choice_exact_text_or_explicit_label_v2/`，保留原raw。未完成或partial尾拒绝评分。
 
 完成标准：`evaluation_report.status=PASS`、`rows_completed=3000`、`scoring.status=PASS`、`scoring.total=3000`。PASS表示流程完整有效，准确率可低、可有解析失败；`csv_submission_ready`单独表示全部输出是否都解析为合法候选。READY_FOR_GPU只表示CPU准入；SUBMITTED只表示入队。
 
@@ -134,3 +135,7 @@ bash code/RSmol/samsone356m_adqa_eval/run.sh score \
 最终完整离线CPU验收 **25/25通过、0skip**，所有生产代码与入口在运行期间和交付时摘要一致。513份已有文件原字节保持，原RM全部字节前插保留。完整运行和开发期诊断见validation报告；交付语法/同步检查见delivery报告。
 
 2026-12-08资源更新：三个模型统一每项单张pdgpu-3090，8CPU/32G/单节点。新入口为`run_samsone356m_adqa_eval_3090.sh`；旧`_4090.sh`作为兼容入口也提交单张3090。模型、数据、推理与评分设置保持，原25项完整CPU验证作为历史证据，本次只做资源/入口定向检查。若旧版本结果目录出现源码身份冲突，请使用新的`--output-root`。
+
+2026-12-08重复选项修复：旧版本在metadata第17行被过严的唯一选项校验拦截，三个作业均未vc。现允许原始重复候选并按正文评分，policy升为v2。此前失败没有生成记录，同样3090命令可直接重跑；原先25项完整和5项资源检查保留为历史证据，最新修复检查见validation/delivery报告。
+
+重复选项修复的11项定向离线CPU检查全部通过、0skip，包含三个3000题完整合成评分和完成后续跑；模型数值和3090资源验证保留此前记录。
