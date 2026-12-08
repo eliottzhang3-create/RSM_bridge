@@ -128,6 +128,7 @@ class InputContract(unittest.TestCase):
                 return real_sha(path)
             with patch.object(common, 'file_sha', side_effect=protected_sha):
                 value = prepare.ensure(a)
+                self.assertEqual(value['dataset_root'], config.canonical(a.dataset_dir))
                 (a.dataset_dir/'eval_audios/clip0.wav').write_bytes(b'changed nonempty audio bytes are intentionally not hashed')
                 self.assertEqual(prepare.ensure(a), value)
                 self.assertEqual(len(value['records']), 2998)
@@ -153,6 +154,19 @@ class InputContract(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'differences saved'):
                     prepare.ensure(a)
                 self.assertEqual(saved, a.manifest.read_bytes())
+                # A shared external metadata file must not let a different dataset
+                # root silently reuse old pairs, even with identical relative names.
+                raw[0]['question_text'] = 'What SOUND?'; write_source(a, raw)
+                other = Path(tmp)/'ADQA_other'; (other/'eval_audios').mkdir(parents=True)
+                for i in range(8):
+                    (other/f'eval_audios/clip{i}.wav').write_bytes(b'explicit second data root')
+                a.dataset_dir = other
+                with self.assertRaisesRegex(ValueError, 'differences saved'):
+                    prepare.ensure(a)
+                self.assertEqual(saved, a.manifest.read_bytes())
+                changes = [d for p in a.manifest.parent.glob('*.mismatch-*.json')
+                           for d in storage.read(p)['differences']]
+                self.assertTrue(any(d['path'] == '$.dataset_root' for d in changes))
 
     def test_metadata_structure_paths_and_coverage_errors_stop(self):
         with tempfile.TemporaryDirectory() as tmp:

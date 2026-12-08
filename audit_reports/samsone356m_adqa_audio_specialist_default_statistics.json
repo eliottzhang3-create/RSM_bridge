@@ -1,0 +1,17 @@
+{
+  "status": "PASS_SYNTHETIC_DEFAULT_STATISTICS",
+  "rows": 3000,
+  "heads": 480,
+  "ks": [
+    10,
+    20,
+    30
+  ],
+  "bootstrap_repeats": 2000,
+  "random_repeats": 1000,
+  "seconds": 18.460953800000425,
+  "torch_imported": false,
+  "production_data": false,
+  "calibration_rows": 1800,
+  "evaluation_rows": 1200
+}

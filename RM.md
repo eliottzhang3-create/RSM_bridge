@@ -1,3 +1,22 @@
+## 2026-12-08：隔离交付原发布Samsone356M的ADQA听觉专家头分析，BF16单卡3090
+
+
+按用户已确认计划从code/RSmol/samsone356m_mmar_audio_specialist_heads复制隔离新增samsone356m_adqa_audio_specialist_heads/及run_samsone356m_adqa_audio_specialist_heads_3090.sh。本包未修改原MMAR分析、已有三checkpoint ADQA完整生成评测及共享训练/vendor；工作期间另一项工作修复ADQA完整评测重复候选，交付检查单独记录其5份外部变更并原样保留，本包不依赖其评分模块。仍Windows本地核心代码→GitHub→远程Linux权重/数据/执行。本代理未自动stage/commit/push、安装依赖、读取远程资产或提交GPU作业。runtime/storage/admission文本与母本一致，原生prompt及Pearson/TopK/signed score/AUC/重采样核心函数AST保持。
+
+只使用原发布models/Samsone/samsone_356m_model_bf16.ckpt，原完整strict构造器逐值FP32加载核验再BF16驻留和前向，32物理层/960/15:5GQA/34111词表/绑定embedding-head，全部frozen/eval/inference_mode/batch1/无AMP或TF32/seed1234。单pdgpu-3090/1GPU/8CPU/32G/1node/单进程，原镜像和mellow_c8204d8。原题+原序选项经原生规范化后精确追加空格answer冒号空格，无reply-only/Eureka模板/EOT/固定256补齐；采集的是最后空格token query对audio1..50的质量，不是冒号。原生SDPA/2D输入mask不改写，BF16 Q/K+真实RoPE在FP32重建最后行，不存S×S、不回写模型。
+
+默认data/ADQA/eval.jsonl，要求完整3000原始JSONL及唯一ID；读取id/audio_path/question_text/answer/multi_choice，支持2～5原槽，全部额外metadata原样保留。JSONL/字段/ID/路径越界/缺失空音频等结构资产错误停止。GT沿用filter_unmatched_gt_v1，保留合法两选项、空槽原编号和非GT重复干扰项；例如None/None/Unreleased stop/Fully released在GT唯一时保留。只排除GT无法唯一映射有效原槽的题，完整原始行/物理行号/原因落盘，实际M重新计算、不补抽或按模型表现筛题。未直接调用ADQA完整生成评测的全选项去重验证、全音频hash、FP32后端或正文解析评分。
+
+音频路径直接相对ADQA根拼接，保留eval_audios前缀，不重复拼接。逐题清单只存解析后的dataset-relative路径，另绑定规范化dataset_root和metadata摘要；推理时才解析真实挂载绝对路径，已知两home别名严格边界规范化。即使使用同一外部metadata，切换dataset root也拒绝混用。CPU只metadata和必要路径/非空检查，无全库解码或音频内容SHA；同路径音频内容改动不在身份保证范围。完整BPE/配置/checkpoint/源码身份、JSON往返、差异字段旁路和旧owner/manifest保留。
+
+按dataset-relative录音路径整组、seed1234、有效选项数2/3/4/5及总量平衡约60%校准/40%验证；若M3000且录音独立则1800/1200，实际按组。没有MMAR四层级假分类；报告choice_count、slot_count、校准长度分位诊断，原metadata明确有category/source字符串才额外报告覆盖和分组，超过100不同值不展开。每题原音频与保留其mask的匹配零波形各一次同前端/Whisper50/projector prefill，主体2M次（3000则6000），只用原音频校准数据选480头，主K20及K10/30按abs(rho)全局排名、保留负相关。冻结后独立验证AUC/1000随机头/静音改变组，校准和验证录音组各2000bootstrap；层统计全32、主表32行/多K96行，不预设Top-M或连续区间，采集完成与科学支持分开。
+
+完整离线CPU20/20通过、0skip，最终完整约69.6秒。真实native32/960/15:5 BF16（测试MLP缩小）、Whisper4/384（测试FFN缩小）、完整官方BPE和真实立体声WAV前端/匹配静音，独立QK/RoPE/GQA/eager及只读hooks/清理通过；3000合成JSONL保留重复干扰/排除重复GT及未知GT、2998实际有效、空槽、路径/坏行/错覆盖/全无GT、无音频hash、数据根真变拒绝和相对路径运行期解析通过。相同观测与MMAR母本rho/TopK/层表/随机对照一致；holdout无泄漏/退化统计、实际提取控制流中断恢复/完成后零新增、fresh无Torch统计、Bash链/预览和零或单次vc均通过。独立纯CPU3000×480默认2000bootstrap/1000随机负载约18.46秒通过，1800/1200且不导入Torch，非生产GPU耗时。沙箱拒读已有Pillow后获准沙箱外离线测试，无联网安装；真实ADQA/权重/CUDA/3090/vc未运行，GPU/model/vc编排为明确夹具，不声明真实分数或显存吞吐PASS。
+
+默认输出outputs/RSmol/samsone356m_adqa_audio_specialist_heads_bf16_1gpu3090_v1，manifest独立于output，log独立。CPU完整准入后一次vc，GPU复核身份，逐完整pair fsync/checksum/输出锁，partial先备份，坏完整行或错身份拒绝；同命令只补缺失，完成后自动统计绘图。CPU analyze不读取原始数据或模型且不导入Torch，统计参数/源码变更使用独立analysis-id。
+
+README/sync_files及validation/default_statistics/delivery报告交付。用户本地按sync清单审阅git add/commit/push，远程RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone356m_adqa_audio_specialist_heads_3090.sh；支持--check-args/--preflight-only，CPU重算bash code/RSmol/samsone356m_adqa_audio_specialist_heads/run.sh analyze。最终读取extraction_report的EXTRACTION_PASS与实际M覆盖、analysis_report的ANALYSIS_COMPLETE及独立scientific_status。ADQA来源包含MMAR，只做描述性两集排名比较，不冒称完全独立泛化。RM本次仅前插，以下所有原字节保留并核验SHA。
+
 ## 2026-12-08：修复ADQA原始重复候选被准入拒绝及重复答案位置评分
 
 用户远程运行三个ADQA3090任务时，共同CPU准入在eval.jsonl第17行duplicate/ambiguous normalized choices失败，三项vc_attempted=false，未提交GPU。核对公开Harland/ADQA-Bench，eval_0017确有原序None/None/Unreleased stop/Fully released、GT Fully released；原唯一选项硬校验不符合数据事实。

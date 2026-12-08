@@ -190,6 +190,7 @@ def ensure(a):
     for r in records:
         r['record_sha256'] = common.sha(r)
     body = dict(schema=config.NAME+'_inputs_v1', protocol=config.protocol(), records=records,
+                dataset_root=config.canonical(a.dataset_dir),
                 split=partition, gold_audit=audit,
                 source_audit=dict(dataset='Harland/ADQA-Bench', split='eval', source_rows=len(rows),
                     unique_ids=len({r['id'] for r in rows}), unique_audio_paths=len(set(audio_keys)),

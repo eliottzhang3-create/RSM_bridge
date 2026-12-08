@@ -1,0 +1,36 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 20,
+  "skipped": 0,
+  "seconds": 69.5843939999977,
+  "failures": [],
+  "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+  "torch": "2.15.0+cpu",
+  "transformers": "4.54.1",
+  "python310_syntax": 14,
+  "full_suite": true,
+  "test_only_torchaudio_abi_adapter": true,
+  "evidence": "Real native32 BF16 Llama960/15:5 (reduced MLP), real Whisper4/384 (reduced FFN), full tokenizer, real WAV/native frontend; independent QK/full attention references; synthetic ADQA3000 and GPU/model/vc execution fixtures.",
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "vc": "MOCK_ONLY",
+  "history": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 20,
+      "skipped": 0,
+      "seconds": 51.555059600003005,
+      "failures": [],
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "torch": "2.15.0+cpu",
+      "transformers": "4.54.1",
+      "python310_syntax": 14,
+      "full_suite": true,
+      "test_only_torchaudio_abi_adapter": true,
+      "evidence": "Real native32 BF16 Llama960/15:5 (reduced MLP), real Whisper4/384 (reduced FFN), full tokenizer, real WAV/native frontend; independent QK/full attention references; synthetic ADQA3000 and GPU/model/vc execution fixtures.",
+      "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+      "cuda": "NOT_RUN",
+      "vc": "MOCK_ONLY"
+    }
+  ]
+}
