@@ -72,7 +72,7 @@ def forwarded(a):
 def source_identity(model):
     from samsone356m_eval import arguments as native
     paths = [*registry.PACKAGE.glob('*.py'), registry.PACKAGE/'run.sh',
-             common.ROOT/'run_samsone356m_adqa_eval_4090.sh']
+             common.ROOT/'run_samsone356m_adqa_eval_3090.sh', common.ROOT/'run_samsone356m_adqa_eval_4090.sh']
     if model == 'delta_reentry_sigmoid0':
         from samsone356m_suffix_kv_eval.arguments import source_identity as backend_identity
         backend = backend_identity(model)

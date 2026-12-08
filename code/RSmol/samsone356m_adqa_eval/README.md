@@ -1,6 +1,6 @@
 # Samsone356M：三个指定checkpoint的ADQA-Bench完整评测
 
-本地Windows维护代码，经GitHub同步到远程Linux；权重、数据集、音频和生产执行仍在服务器。本包独立新增，复用既有严格模型加载与公开推理后端。每个模型完整评测3000题，共三个独立单4090作业。
+本地Windows维护代码，经GitHub同步到远程Linux；权重、数据集、音频和生产执行仍在服务器。本包独立新增，复用既有严格模型加载与公开推理后端。每个模型完整评测3000题，共三个独立单3090作业。
 
 ## 精确注册目标
 
@@ -67,22 +67,22 @@ git push
 
 ## 远程提交
 
-每项 `pdgpu-4090 / 1GPU / 8CPU / 32G / 1node`；原镜像 `docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1`，既有 `mellow_c8204d8` / Transformers4.54.1。通过vc wrapper提交，不在登录节点直接运行CUDA。
+每项 `pdgpu-3090 / 1GPU / 8CPU / 32G / 1node`；原镜像 `docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1`，既有 `mellow_c8204d8` / Transformers4.54.1。通过vc wrapper提交，不在登录节点直接运行CUDA。
 
 远程RSLAM根一次提交三个模型：
 
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
 git pull --ff-only
-bash code/RSmol/run_samsone356m_adqa_eval_4090.sh all
+bash code/RSmol/run_samsone356m_adqa_eval_3090.sh all
 ```
 
 或分别提交（与上面的all二选一，避免重复排队）：
 
 ```bash
-bash code/RSmol/run_samsone356m_adqa_eval_4090.sh delta_reentry_sigmoid0
-bash code/RSmol/run_samsone356m_adqa_eval_4090.sh full
-bash code/RSmol/run_samsone356m_adqa_eval_4090.sh original
+bash code/RSmol/run_samsone356m_adqa_eval_3090.sh delta_reentry_sigmoid0
+bash code/RSmol/run_samsone356m_adqa_eval_3090.sh full
+bash code/RSmol/run_samsone356m_adqa_eval_3090.sh original
 ```
 
 all同时申请3张卡，也可按单模型命令依次使用。模型准入/提交失败独立记录，继续其它模型；共同数据准入失败时零vc。
@@ -90,8 +90,8 @@ all同时申请3张卡，也可按单模型命令依次使用。模型准入/提
 预览无需Torch/资产，不提交；CPU预检完成模型、metadata、音频身份和全部原生prompt准入，不提交：
 
 ```bash
-bash code/RSmol/run_samsone356m_adqa_eval_4090.sh all --check-args
-bash code/RSmol/run_samsone356m_adqa_eval_4090.sh all --preflight-only
+bash code/RSmol/run_samsone356m_adqa_eval_3090.sh all --check-args
+bash code/RSmol/run_samsone356m_adqa_eval_3090.sh all --preflight-only
 ```
 
 支持 `--dataset-dir`、`--metadata-json`、`--output-root`，单模型支持 `--checkpoint`、`--output-dir`。训练checkpoint覆盖仍需通过各自后端的注册route/step等严格检查。输出与数据和权重目录必须分离。
@@ -132,3 +132,5 @@ bash code/RSmol/samsone356m_adqa_eval/run.sh score \
 验证包含真实小native32/delta54、完整官方BPE/34111词表、真实WAV前端及HF公开生成、缓存对完整重算和MMAR后端对照、schema1/6及原发布BF16转FP32加载、三个3000题合成数据完整评分/恢复/拒绝、实际Bash链和无ML预览/CPU重评分。音频features/encoder、原初始化准入、环境和vc/conda为明确夹具；本地torchaudio ABI适配只在测试进程。未访问远程ADQA/生产checkpoint、运行CUDA或提交真实作业，不声明生产分数/显存/吞吐通过。
 
 最终完整离线CPU验收 **25/25通过、0skip**，所有生产代码与入口在运行期间和交付时摘要一致。513份已有文件原字节保持，原RM全部字节前插保留。完整运行和开发期诊断见validation报告；交付语法/同步检查见delivery报告。
+
+2026-12-08资源更新：三个模型统一每项单张pdgpu-3090，8CPU/32G/单节点。新入口为`run_samsone356m_adqa_eval_3090.sh`；旧`_4090.sh`作为兼容入口也提交单张3090。模型、数据、推理与评分设置保持，原25项完整CPU验证作为历史证据，本次只做资源/入口定向检查。若旧版本结果目录出现源码身份冲突，请使用新的`--output-root`。

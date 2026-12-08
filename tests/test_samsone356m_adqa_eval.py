@@ -418,7 +418,7 @@ class EntryTests(unittest.TestCase):
         for j in jobs:
             self.assertEqual(j.checkpoint,registry.checkpoint(j.model).absolute())
             cmd=submit.command(j,'fixture');self.assertLess(len(cmd[cmd.index('-j')+1]),60)
-            self.assertEqual([cmd[cmd.index(k)+1] for k in ('-p','-g','-c','-m','-n')],['pdgpu-4090','1','8','32G','1'])
+            self.assertEqual([cmd[cmd.index(k)+1] for k in ('-p','-g','-c','-m','-n')],['pdgpu-3090','1','8','32G','1'])
             parsed=arguments.parse(shlex.split(cmd[-1])[3:]);self.assertEqual(parsed.checkpoint,j.checkpoint);self.assertEqual(parsed.output_dir,j.output_dir)
         for argv in (['all','--checkpoint','/bad'],['all','--output-dir','/bad'],['all','--check-args','--preflight-only'],['all','--dtype','bfloat16']):
             with contextlib.redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):submit.parse_args(argv)
@@ -462,8 +462,12 @@ class EntryTests(unittest.TestCase):
             (folder/'etc/profile.d/conda.sh').write_text('conda() { test "$1" = activate && test "$2" = mellow_c8204d8; }\n'+
                 f'python() {{ "{sys.executable.replace(chr(92),chr(47))}" "$@"; }}\n')
             env={**os.environ,'RSMOL_CONDA_BASE':folder.as_posix(),'PYTHONPATH':os.pathsep.join(sys.path),'MSYS_NO_PATHCONV':'1'}
-            child=subprocess.run([bash,str(common.ROOT/'run_samsone356m_adqa_eval_4090.sh'),'all','--check-args','--output-root',str(folder/'space root')],env=env,capture_output=True,text=True)
-            self.assertEqual(child.returncode,0,child.stderr);self.assertEqual(len(child.stdout.splitlines()),3)
+            for name in ('run_samsone356m_adqa_eval_3090.sh','run_samsone356m_adqa_eval_4090.sh'):
+                child=subprocess.run([bash,str(common.ROOT/name),'all','--check-args','--output-root',str(folder/'space root')],env=env,capture_output=True,text=True)
+                self.assertEqual(child.returncode,0,child.stderr);self.assertEqual(len(child.stdout.splitlines()),3)
+                for line in child.stdout.splitlines():
+                    cmd=json.loads(line)['vc_args']
+                    self.assertEqual((cmd[cmd.index('-p')+1],cmd[cmd.index('-g')+1]),('pdgpu-3090','1'))
         script="""import importlib.abc,runpy,sys
 class Block(importlib.abc.MetaPathFinder):
     def find_spec(self,name,path=None,target=None):

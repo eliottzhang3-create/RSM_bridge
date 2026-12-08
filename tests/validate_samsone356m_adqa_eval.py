@@ -28,7 +28,7 @@ def main():
     import torch,transformers,soundfile
     torch.set_num_threads(1)
     pkg=ROOT/'code/RSmol/samsone356m_adqa_eval'
-    files=[*pkg.glob('*.py'),ROOT/'tests/test_samsone356m_adqa_eval.py',Path(__file__),ROOT/'code/RSmol/run_samsone356m_adqa_eval_4090.sh',pkg/'run.sh']
+    files=[*pkg.glob('*.py'),ROOT/'tests/test_samsone356m_adqa_eval.py',Path(__file__),ROOT/'code/RSmol/run_samsone356m_adqa_eval_3090.sh',ROOT/'code/RSmol/run_samsone356m_adqa_eval_4090.sh',pkg/'run.sh']
     before_sha={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in files}
     names=a.test or ['test_samsone356m_adqa_eval'];start=time.monotonic()
     suite=unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromName(n) for n in names)

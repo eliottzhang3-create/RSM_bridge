@@ -19,10 +19,33 @@ def main():
     validation=ROOT/'audit_reports/samsone356m_adqa_eval_validation.json'
     evidence=json.loads(validation.read_text(encoding='utf-8'))
     latest=evidence['latest']
-    if (latest['status']!='PASS_LOCAL_CPU' or latest['tests']!=25 or latest['skipped']
-            or latest['selected_tests']!=['test_samsone356m_adqa_eval']
+    resource_update = latest['selected_tests']==['test_samsone356m_adqa_eval.EntryTests']
+    required_count = 5 if resource_update else 25
+    if (latest['status']!='PASS_LOCAL_CPU' or latest['tests']!=required_count or latest['skipped']
             or not latest.get('source_unchanged_during_run')):
-        raise ValueError('requires a stable complete25-check ADQA CPU run, no skips')
+        raise ValueError('requires stable complete25 or targeted5 resource checks, no skips')
+    full_runs=[r for r in evidence['validation_runs'] if r['status']=='PASS_LOCAL_CPU' and r['tests']==25
+               and r.get('source_unchanged_during_run')]
+    if not full_runs:raise ValueError('original full25-check evidence missing')
+    historical=full_runs[-1]
+    if resource_update:
+        changed=[]
+        for name,expected in historical['source_lf_sha256'].items():
+            path=ROOT/name
+            if hashlib.sha256(path.read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=expected:changed.append(name)
+        allowed={'code/RSmol/samsone356m_adqa_eval/arguments.py','code/RSmol/samsone356m_adqa_eval/submit.py',
+                 'code/RSmol/run_samsone356m_adqa_eval_4090.sh','tests/test_samsone356m_adqa_eval.py',
+                 'tests/validate_samsone356m_adqa_eval.py'}
+        if set(changed)-allowed:raise ValueError('unrelated change since full validation: '+repr(changed))
+        # Reconstruct the exact previously tested production source; numerical
+        # model/data/scoring semantics must not change for this resource update.
+        originals={
+            'code/RSmol/samsone356m_adqa_eval/submit.py':(PACKAGE/'submit.py').read_text().replace('pdgpu-3090','pdgpu-4090').replace('single3090','single4090'),
+            'code/RSmol/samsone356m_adqa_eval/arguments.py':(PACKAGE/'arguments.py').read_text().replace("common.ROOT/'run_samsone356m_adqa_eval_3090.sh', ",''),
+            'code/RSmol/run_samsone356m_adqa_eval_4090.sh':(ROOT/'code/RSmol/run_samsone356m_adqa_eval_4090.sh').read_text().replace('# Compatibility entry: the shared submitter now requests one pdgpu-3090.\n','')}
+        for name,text in originals.items():
+            if hashlib.sha256(text.encode()).hexdigest()!=historical['source_lf_sha256'][name]:
+                raise ValueError('resource change exceeds intended queue/identity edits: '+name)
     for name,expected in latest['source_lf_sha256'].items():
         if hashlib.sha256((ROOT/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=expected:
             raise ValueError('source changed after CPU validation: '+name)
@@ -36,7 +59,7 @@ def main():
              ROOT/'tests/validate_samsone356m_adqa_eval.py',Path(__file__)]
     for p in pyfiles:ast.parse(p.read_text(encoding='utf-8'),feature_version=(3,10))
     bash='C:/Program Files/Git/bin/bash.exe' if os.name=='nt' else 'bash'
-    scripts=[PACKAGE/'run.sh',ROOT/'code/RSmol/run_samsone356m_adqa_eval_4090.sh']
+    scripts=[PACKAGE/'run.sh',ROOT/'code/RSmol/run_samsone356m_adqa_eval_3090.sh',ROOT/'code/RSmol/run_samsone356m_adqa_eval_4090.sh']
     for p in scripts:subprocess.run([bash,'-n',str(p)],check=True)
     readme=PACKAGE/'README.md'
     blocks=re.findall(r'```bash\n(.*?)```',readme.read_text(encoding='utf-8'),re.S)
@@ -78,6 +101,7 @@ delta/full分别直接调用既有samsone356m_suffix_kv_eval.runtime与samsone35
     checks=dict(status='PASS',python310_ast_files=len(pyfiles),bash_scripts=len(scripts),readme_bash_blocks=len(blocks),
                 protected_files=len(parents),old_rm_bytes=before['bytes'],sync_paths=len(sync))
     output=dict(status='CODE_READY_CPU_VALIDATED',checks=checks,acceptance={k:v for k,v in latest.items() if k!='source_lf_sha256'},
+        historical_full_validation={k:v for k,v in historical.items() if k!='source_lf_sha256'},
         files_raw_sha256={p.relative_to(ROOT).as_posix():sha(p) for p in new_files},
         production=dict(dataset='REMOTE_ADQA_NOT_RUN',checkpoints='REMOTE_ONLY_NOT_RUN',cuda='NOT_RUN',remote_submission='NOT_RUN'),
         constraints='Windows local code -> GitHub -> Linux remote assets/execution. No automatic stage/commit/push/install/submission.')

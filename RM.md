@@ -1,3 +1,12 @@
+## 2026-12-08：三个Samsone356M ADQA评测任务统一改为每项单张3090
+
+用户要求三个ADQA模型（delta step8526、full step12789、原发布356M）全部改为每项pdgpu-3090/1GPU，8CPU/32G/1node保持。新增run_samsone356m_adqa_eval_3090.sh为明确入口；旧_4090.sh兼容入口调用同一提交器，也只申请单张3090。all共申请3张卡。checkpoint注册、FP32推理、ADQA3000、评分、输出和恢复规则保持。
+
+同步README、资源断言、双入口Bash检查、source identity和sync清单。5/5定向资源/入口/协议/独立提交/来源保留检查通过、0skip；旧25/25完整CPU数值与评分验证保留为历史证据，本次未重跑模型数值套件。交付检查重构原submit/arguments/兼容入口字节摘要，确认生产改动限于队列和入口身份，其他模型/数据/评分文件摘要相同。原RM全部字节前插保留。
+
+本地按code/RSmol/samsone356m_adqa_eval/sync_files.txt审阅git add/commit/push；远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_adqa_eval_3090.sh all，或分别target delta_reentry_sigmoid0/full/original。未自动stage/commit/push、安装依赖或提交GPU；未运行真实3090，不声明显存吞吐或远程分数通过。
+
+
 ## 2026-12-08：交付Samsone356M delta/full/原发布三个checkpoint的ADQA3000完整评测
 
 按用户批准计划隔离新增code/RSmol/samsone356m_adqa_eval/与run_samsone356m_adqa_eval_4090.sh。注册delta_reentry_sigmoid0/schema6/step8526/formal_20261207_225158600335252、full/schema1/step12789/formal_20261203_171653358432114及原models/Samsone/samsone_356m_model_bf16.ckpt，各ADQA eval3000，共三项，不搜索latest。Windows本地代码→GitHub→远程Linux权重/数据/音频/执行；未自动stage/commit/push、安装依赖或提交作业。513份既有源码/依赖/报告原字节保持。

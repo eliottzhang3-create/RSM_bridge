@@ -1,4 +1,4 @@
-"""Three independent single4090 jobs; admit one common input catalog before dispatch."""
+"""Three independent single3090 jobs; admit one common input catalog before dispatch."""
 import copy
 from datetime import datetime
 import json
@@ -34,7 +34,7 @@ def command(job, tag):
     digest = common.sha(dict(tag=tag, model=job.model, checkpoint=str(job.checkpoint)))[:10]
     name = f'356m-adqa-{job.model}-{digest}'
     compute = shlex.join(['bash', 'samsone356m_adqa_eval/run.sh', 'benchmark', *arguments.forwarded(job)])
-    return ['submit', '-p', 'pdgpu-4090', '-i', 'docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1',
+    return ['submit', '-p', 'pdgpu-3090', '-i', 'docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1',
             '-c', '8', '-m', '32G', '-g', '1', '-n', '1', '-j', name, '-d', str(common.ROOT), 'JOB=1:1',
             str(common.ROOT/'log/samsone356m_adqa_eval'/f'{name}.JOB.log'), '--cmd', compute]
 
