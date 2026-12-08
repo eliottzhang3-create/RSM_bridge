@@ -1,3 +1,23 @@
+## 2026-12-08：隔离交付Samsone356M L18～28完整序列三遍delta-reentry训练
+
+按用户确认计划，从code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0复制隔离新增samsone356m_s2_l18_28x3_fullseq_delta_reentry_sigmoid0/及run_samsone356m_s2_l18_28x3_fullseq_delta_reentry_sigmoid0_3090.sh。Windows本地代码→GitHub→远程Linux权重/S2/音频/执行保持。381份母本及依赖LF来源摘要保护；原Suffix循环、单遍baseline、17层内双attention及已有评测/vendor不修改。未自动stage/commit/push、安装依赖、访问远程生产资产或提交GPU。RM仅前插，以下原1087547字节保持并核验SHA。
+
+底层layers[0..16]单遍，layers[17..27]完整序列三遍，顶层layers[28..31]单遍，共54次完整block（Attention+FFN）及一次final norm。不分Prefix/Suffix，不冻结上下文潜状态、不保留Prefix KV、不拼接首遍Prefix；每个block均past_key_value=None/use_cache=False，三遍全部Q/K/V由当前完整状态重算。U1为完整底层输出，Y1=F_primary(U1)；t2/3为Delta=Yprev-Uprev，Unext=Uprev+sigmoid(beta_t)*RMSNorm(Linear(Delta))+e_t，再Yt=F_loop_t(Unext)。第三遍完整Y3直接进顶层，全部Audio/Question/Options/Answer参与回环，但仍标准因果，早token不能看后token。共享W单位阵/无bias、RMS gamma1 eps1e-5、两beta logits0/effective0.5、两e0和LoRA B0保持。音频encoder/projector每样本仍一次。
+
+从原models/Samsone/samsone_356m_model_bf16.ckpt完整strict加载转FP32，32物理层/960/MLP2560/15:5GQA/原RoPE/34111词表/绑定embedding-head保持。全32层七投影primary LoRA16/alpha32/drop0，core11七投影另有独立loop_t2/t3 LoRA8/alpha16/drop.05，各遍独占对应bank。冻结原底座全部矩阵/norm、final norm、Whisper/pooler、SEP、embedding/head；projector全量含LayerNorm/drop.5及新增W/RMS/beta/e训练。可训练13887040=primary8683520+loop2984960+回环926400+projector1292160，初始所有state tensor及安装后CPU RNG与母本逐值相同，实际rank16/8的小几何也核验；不声称计算量或训练全过程dropout mask匹配。
+
+封存s2_samsone_paths_filtered_v2原StrongAC直接答案＋AVQA/原S2 schema、选项序和问题答案一致性校验保持。直接复用完整原生post_audio_tokens/response_mask，不额外Question/Options offset切分；有效token和完整答案文本加单EOS0监督与母本相同。Collator改text_ids/text_lengths/response_mask，模型拼SEP/audio50/SEP/完整文本后统一右pad，无prefix_length参数。三遍复用相同原完整position_ids/RoPE，真实token位置连续、pad按mask累计；标准因果/pad key屏蔽、pad query仅自身dummy，每个block和回环入口及final norm后pad清零。真实流/批宽均≤500、禁止截断，不保留1000宽分段pad限制。完整34111词表监督前驱CE/其余label=-100、EOS/PAD同0按mask区分保持。
+
+8×pdgpu-3090/64CPU/256G/1node、micro2×GA4×8=GBS64、2epochs/seed1234、全FP32/noAMP/TF32/GradScaler/activation checkpoint保持。projector无warmup从2e-5全程cosine到2e-6；所有其他可训练参数从1e-6、ceil5% warmup到1e-4、cosine到1e-5，对应4组完整曲线逐update与母本相同。AdamW(.9,.999)/eps1e-8、矩阵WD.01/norm-bias-beta-e WD0、归约后clip1、精确无补样无丢尾/空rank零贡献和半轮保存keep4保持。SoundFile各声道16k→mono→首30s或补480000→Whisper50及shared-first后台原字节tmpfs staging保持，CPU只seal/stat/tokens无全库解码或音频内容hash；全量+32GiB/更新边界切换/owner清理保持，前缀samsone_s2_fullseq_delta_356m_l18_28x3_。
+
+独立route/output/index=samsone356m_s2_l18_28x3_fullseq_delta_reentry_sigmoid0_fp32_2epochs_gbs64_v1，log独立。schema9绑定完整序列/右pad/无cache/第三全输出合同，完整原模型/projector/三组LoRA/回环参数、具名AdamW/moments、LR/游标/各rank RNG及代码数据初始化环境身份。拒绝Suffix schema6及其他路线，不拿旧最终checkpoint改装续训；首次原发布初始化，恢复仅同路线同合同原outer root最新完整未完成checkpoint，metrics先备份后回退。loop_diagnostics_rank0_last_micro改整个有效序列的RMS与两遍delta/门控统计，sequence_width/valid_tokens/block_calls54/prefix_cache_layers0/use_cachefalse；rank0末micro诊断非全局平均。
+
+完整离线CPU25/25通过、0skip，约338.3秒；另对增加显式各rank RNG断言的两进程恢复做专项复验，两种恢复位置均模型/AdamW逐tensor相同max_abs0、scheduler/游标及各rank Python/NumPy/Torch RNG一致。初始4项定向检查里模型公式/所有梯度、初始state/RNG、meta库存通过；数据测试错误期待接受不符合S2 schema的metadata被正确拒绝，仅修正测试保留准入强度，失败历史保留。独立有效矩阵七投影/RMS/RoPE/因果softmax/完整T3公式及所有可训练梯度、FP64回环、两beta与三bank作用、54全序列调用/无KV/原位置/一次norm、Audio/Question循环与全图梯度、batch-vs-single/pad扰动无效/未来gold无泄漏、真实960维15:5GQA/MLP2560/三bank/回环/projector反向、完整原BPE/答案EOS/音频一次/500边界、原schema/tokenizer身份、LR全曲线/尾批、schema9错route/bank/gate/frozen/LR/moments拒绝、CPU准入/Bash单次vc/失败零提交/owner清理通过。
+
+真实小native32/Whisper4、完整原BPE和真实WAV前端，合成mel/S2、生产初始化准入和GPU/vc/conda为明确夹具；两个实际Gloo CPU进程跑生产trainer、两轮含空rank尾批。沙箱拒读已有SoundFile后获准沙箱外离线验收，无联网安装。未运行远程checkpoint/CUDA/NCCL/3090，不声明生产显存/吞吐/收敛/真实评分PASS。共享trainer除docstring外AST与母本一致、runtime/staging除新route/prefix外相同，复用初始化/CPU准入/native文本/完整配置BPE等LF相同，交付检查与报告随包。
+
+README/sync_files与audit_reports/samsone356m_fullseq_delta_reentry_validation.json及delivery.json交付。用户本地按sync清单审阅git add/commit/push；远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_s2_l18_28x3_fullseq_delta_reentry_sigmoid0_3090.sh。支持--check-args/--preflight-only，先CPU完整准入再一次vc；首次不传resume，正式结束须training_report PASS/TRAINING_PASS。后续生成评测需schema9与完整序列三遍专用恢复/缓存适配，旧Suffix评测器不能直接用。
+
 ## 2026-12-08：隔离交付Samsone356M指定17层内Suffix attention双遍与sigmoid(-2)门控训练
 
 按用户确认计划，从code/RSmol/samsone356m_s2_singlepass_lora_baseline复制隔离新增samsone356m_s2_layer_attn2_suffix_kv_gate_m2/及run_samsone356m_s2_layer_attn2_suffix_kv_gate_m2_3090.sh。仍Windows本地核心代码→GitHub→远程Linux权重/封存S2/音频/执行。427份母本及依赖来源LF摘要保护；原baseline、两条L18～28循环及已有评测/vendor不修改。未自动stage/commit/push、安装依赖或提交远程作业。RM仅前插，以下全部原1081561字节保留并核验SHA。
