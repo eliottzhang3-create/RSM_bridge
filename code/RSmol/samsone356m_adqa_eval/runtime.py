@@ -29,9 +29,10 @@ def construct(args, device='cpu', dtype='float32'):
 
 
 def audit_inputs(instance, args, catalog):
+    from .data import AdmissionError
     from samsone356m_suffix_kv_eval import split
     model = args.model
-    lengths, fingerprints = [], []
+    lengths, fingerprints, errors = [], [], []
     for row in catalog:
         try:
             normalized = instance._normalise_prompt(row['prompt'])+' answer: '
@@ -46,7 +47,9 @@ def audit_inputs(instance, args, catalog):
             lengths.append(length)
             fingerprints.append(dict(id=row['id'], prompt_normalized=normalized, prompt_token_ids=ids))
         except Exception as exc:
-            raise ValueError(f'ADQA text admission row{row["row_index"]}, id={row["id"]}: {exc}') from exc
+            errors.append(dict(line=row['row_index']+1, id=row['id'], error=str(exc)))
+    if errors:
+        raise AdmissionError('native_text', errors)
     return dict(status='PASS', rows=len(catalog), prompt_width_min=min(lengths), prompt_width_max=max(lengths),
                 native_prompt_sha256=common.sha(fingerprints), gold_used=False, truncation=False,
                 question_options_split=model == 'delta_reentry_sigmoid0')

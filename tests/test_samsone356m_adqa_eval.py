@@ -103,6 +103,42 @@ def native_public(key):
 
 
 class DataTests(unittest.TestCase):
+    def test_real_empty_slot_keeps_original_prompt_and_gold_numbering(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)/'dataset';records=fixture(folder);a=args_for('original',folder)
+            records[370].update(question_text='In the video skit, after the man knocked on the door, did he go inside?',
+                answer='Entered',multi_choice=['','Entered','Did not enter'])
+            a.metadata_json.write_text(''.join(json.dumps(r)+'\n' for r in records),encoding='utf-8')
+            with contextlib.redirect_stdout(io.StringIO()):got,audit,catalog=data.prepare(a)
+            self.assertEqual(got,records)
+            self.assertEqual(catalog[370]['choices'],['','Entered','Did not enter'])
+            self.assertEqual(catalog[370]['prompt'],records[370]['question_text']+' a)  b) Entered c) Did not enter')
+            self.assertEqual(audit['empty_choice_audit'],[dict(row_index=370,id=records[370]['id'],choice_indices=[0])])
+            self.assertEqual(scoring.parse('b)',catalog[370]['choices'])['choice_index'],1)
+
+    def test_full_metadata_and_audio_error_lists_block_all_vc_submissions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)/'dataset';records=fixture(folder);a=args_for('original',folder)
+            lines=[json.dumps(r)+'\n' for r in records]
+            lines[16]='{bad json}\n'
+            lines[370]=json.dumps({**records[370],'answer':'unknown'})+'\n'
+            lines[1000]=json.dumps({**records[1000],'id':records[0]['id']})+'\n'
+            a.metadata_json.write_text(''.join(lines),encoding='utf-8')
+            with self.assertRaises(data.AdmissionError) as error:data.load(a)
+            self.assertEqual([e['line'] for e in error.exception.errors],[17,371,1001])
+            self.assertEqual(error.exception.phase,'metadata')
+            records[16]['audio_path']='eval_audios/missing17.wav'
+            records[370]['audio_path']='eval_audios/missing371.wav'
+            a.metadata_json.write_text(''.join(json.dumps(r)+'\n' for r in records),encoding='utf-8')
+            report_path=Path(temp)/'submission.json'
+            with patch.object(preflight,'check') as check,patch.object(submit.subprocess,'run') as vc,contextlib.redirect_stdout(io.StringIO()):
+                code=submit.main(['all','--dataset-dir',str(folder),'--report',str(report_path)])
+            report=json.loads(report_path.read_text())
+            self.assertEqual(code,1);self.assertFalse(check.called);self.assertFalse(vc.called)
+            self.assertEqual(report['admission_phase'],'audio')
+            self.assertEqual([e['line'] for e in report['admission_errors']],[17,371])
+            self.assertTrue(all(not j['vc_attempted'] for j in report['jobs']))
+
     def test_public_line17_duplicate_distractors_and_duplicate_gold_are_retained(self):
         with tempfile.TemporaryDirectory() as temp:
             folder=Path(temp)/'dataset';records=fixture(folder);a=args_for('original',folder)
@@ -183,8 +219,42 @@ class ScoringTests(unittest.TestCase):
         choices=['red','blue','wind']
         for text in ('','a) blue','b) red','d)','red or blue','blue because I hear water','blue.','answer: blue','B) blue\nA) red'):
             result=scoring.parse(text,choices);self.assertEqual(result['status'],'INVALID',(text,result))
-        self.assertEqual(scoring.parse('a',['red','a'])['reason'],'ambiguous_literal_text_and_label')
+        self.assertEqual(scoring.parse('a',['red','a'])['choice_index'],1)
         self.assertEqual(scoring.parse('a',['a','red'])['choice_index'],0)
+
+    def test_real_musical_notes_exact_body_priority_and_explicit_labels(self):
+        choices=['G','D','E','A#']
+        for text,index in [('D',1),('d',1),('G',0),('d)',3),('b) D',1),('a) G',0)]:
+            self.assertEqual(scoring.parse(text,choices)['choice_index'],index,text)
+        self.assertEqual(scoring.parse('G',['Em','C','F#m','G'])['choice_index'],3)
+        self.assertEqual(scoring.parse('d) D',choices)['reason'],'label_text_conflict')
+
+    def test_empty_slot_answers_do_not_crash_or_shift_labels(self):
+        choices=['','Entered','Did not enter']
+        for text in ('','a','a)','(A)','a) Entered'):
+            self.assertEqual(scoring.parse(text,choices)['status'],'INVALID',text)
+        for text in ('Entered','B','b) Entered'):
+            self.assertEqual(scoring.parse(text,choices)['choice_index'],1,text)
+        self.assertEqual(scoring.parse('c)',choices)['choice_index'],2)
+
+    def test_native_alias_restores_original_text_without_guessing_or_collisions(self):
+        choices=['vowel (/a\u028a/)','vile (/a\u026a/)','vote (/o\u028a/)','vein (/e\u026a/)']
+        for text in ('vowel (/a/)','a) vowel (/a/)'):
+            result=scoring.parse(text,choices)
+            self.assertEqual(result['answer'],choices[0]);self.assertEqual(result['choice_index'],0)
+        choices=['I\u2019ve been to London.','Another answer']
+        self.assertEqual(scoring.parse('ive been to london.',choices)['answer'],choices[0])
+        self.assertEqual(scoring.parse('I\u2019ve been to London.',choices)['method'],'exact_text')
+        self.assertEqual(scoring.parse('ive been to london. \u2603',choices)['status'],'INVALID')
+        self.assertEqual(scoring.parse('blue\u2603',['blue','red'])['status'],'INVALID')
+        collision=['hat (/\u00e6/)','hat (/\u026a/)']
+        self.assertEqual(scoring.parse('hat (//)',collision)['reason'],'ambiguous_native_choice_alias')
+        self.assertEqual(scoring.parse('a) hat (//)',collision)['reason'],'ambiguous_native_choice_alias')
+        self.assertEqual(scoring.parse('hat (/\u00e6/)',collision)['choice_index'],0)
+        self.assertEqual(scoring.parse('b)',collision)['choice_index'],1)
+        duplicate=['I\u2019ve','I\u2019VE','other']
+        self.assertEqual(scoring.parse('ive',duplicate)['choice_indices'],[0,1])
+        self.assertIsNone(scoring.parse('ive',duplicate)['choice_index'])
 
     def test_parser_is_gold_blind_and_literal_options_with_label_punctuation(self):
         import inspect
@@ -235,6 +305,19 @@ class ScoringTests(unittest.TestCase):
 class RuntimeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):torch.set_num_threads(1)
+
+    def test_text_admission_collects_every_bad_row(self):
+        from samsone.inference.models import Samsone356M
+        tokenizer,reverse,_=suffix_tests.real_tokens();tokenizer.add_special_tokens({'pad_token':tokenizer.eos_token})
+        obj=Samsone356M.__new__(Samsone356M);obj.device=torch.device('cpu')
+        obj._original_to_pruned_token_id=reverse
+        obj.model=types.SimpleNamespace(text_model=types.SimpleNamespace(tokenizer=tokenizer,
+            model=types.SimpleNamespace(config=types.SimpleNamespace(max_position_embeddings=8192))))
+        catalog=[dict(id=f'bad{i}',row_index=i,prompt=tokenizer.eos_token+' a) red b) blue') for i in range(2)]
+        with self.assertRaises(data.AdmissionError) as error:
+            runtime.audit_inputs(obj,types.SimpleNamespace(model='original'),catalog)
+        self.assertEqual(error.exception.phase,'native_text')
+        self.assertEqual([r['line'] for r in error.exception.errors],[1,2])
 
     def test_three_exact_backend_dispatch_released_fp32_and_strict_schema1_6_loads(self):
         for key in KEYS:
@@ -375,6 +458,10 @@ class PipelineTests(unittest.TestCase):
             records[1].update(multi_choice=['red','blue','blue'])
             records[16].update(question_text='At the end of the word, what kind of stop release do you perceive?',
                 answer='Fully released',multi_choice=['None','None','Unreleased stop','Fully released'])
+            records[145].update(answer='vowel (/a\u028a/)',multi_choice=['vowel (/a\u028a/)','other'])
+            records[370].update(answer='Entered',multi_choice=['','Entered','Did not enter'])
+            records[415].update(answer='D',multi_choice=['G','D','E','A#'])
+            records[1879].update(answer='G',multi_choice=['Em','C','F#m','G'])
             (folder/'eval.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in records),encoding='utf-8')
             for key in KEYS:
                 a=args_for(key,folder);calls=[]
@@ -382,19 +469,27 @@ class PipelineTests(unittest.TestCase):
                     calls.append(prompt)
                     if kw['question']==records[16]['question_text']:
                         out={**raw_generation('question 16?'),'generated_text':'d) Fully released'}
-                    else:out=raw_generation(prompt)
+                    else:
+                        out=raw_generation(prompt)
+                        index=int(prompt.split('question ')[1].split('?')[0])
+                        special={145:'vowel (/a/)',370:'b) Entered',415:'D',1879:'G'}
+                        if index in special:out['generated_text']=special[index]
                     if kw.get('verify_cache'):out['cache_reference']={'status':'PASS'}
                     return out
                 with self.admitted(a,generate):report=benchmark.run(a)
                 self.assertEqual(report['status'],'PASS',report)
-                self.assertEqual(report['scoring']['correct'],1800);self.assertEqual(report['scoring']['total'],3000)
+                self.assertEqual(report['scoring']['correct'],1801);self.assertEqual(report['scoring']['total'],3000)
                 self.assertEqual(report['dataset_audit']['duplicate_choice_rows'],3)
+                self.assertEqual(report['dataset_audit']['empty_choice_rows'],1)
                 predictions=json.loads((a.output_dir/'predictions.json').read_text())
                 self.assertTrue(predictions[0]['correct']);self.assertEqual(predictions[0]['parsed']['choice_index'],1)
                 self.assertEqual(predictions[0]['gold_choice_indices'],[0,1])
                 self.assertTrue(predictions[1]['correct']);self.assertEqual(predictions[1]['parsed']['choice_indices'],[1,2])
                 self.assertIsNone(predictions[1]['parsed']['choice_index'])
                 self.assertTrue(predictions[16]['correct']);self.assertEqual(predictions[16]['parsed']['choice_index'],3)
+                for index,choice in ((145,0),(370,1),(415,1),(1879,3)):
+                    self.assertTrue(predictions[index]['correct'],predictions[index])
+                    self.assertEqual(predictions[index]['parsed']['choice_index'],choice)
                 self.assertEqual(len(calls),3001)
                 with self.admitted(a,lambda *args,**kw:self.fail('completed rows regenerated')):
                     again=benchmark.run(a)

@@ -57,6 +57,8 @@ def main(argv=None):
         report['common_dataset'] = audit
     except Exception as exc:
         report.update(status='FAILED', error=repr(exc), traceback=traceback.format_exc())
+        if isinstance(exc, data.AdmissionError):
+            report.update(admission_phase=exc.phase, admission_errors=exc.errors)
         report['jobs'] = [dict(model=j.model, status='FAILED', vc_attempted=False, error='common ADQA admission failed') for j in jobs]
         common.write_json(path, report)
         print(json.dumps(report, ensure_ascii=False), flush=True)
@@ -87,6 +89,8 @@ def main(argv=None):
                             stdout=result.stdout, stderr=result.stderr)
         except Exception as exc:
             item.update(error=repr(exc), traceback=traceback.format_exc())
+            if isinstance(exc, data.AdmissionError):
+                item.update(admission_phase=exc.phase, admission_errors=exc.errors)
         report['jobs'].append(item); common.write_json(path, report)
         print(json.dumps(item, ensure_ascii=False), flush=True)
     expected = 'READY_FOR_GPU' if a.preflight_only else 'SUBMITTED'

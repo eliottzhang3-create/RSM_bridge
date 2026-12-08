@@ -1,6 +1,16 @@
 RM.md
+audit_reports/adqa_local_20261208/SUMMARY.md
+audit_reports/adqa_local_20261208/audit_local.py
+audit_reports/adqa_local_20261208/decoded_audio_details.json
+audit_reports/adqa_local_20261208/encoded_audio_catalog.json
+audit_reports/adqa_local_20261208/findings.json
+audit_reports/adqa_local_20261208/report.json
+audit_reports/adqa_local_20261208/summarize.py
 audit_reports/samsone356m_adqa_eval_delivery.json
+audit_reports/samsone356m_adqa_eval_fix_note.md
+audit_reports/samsone356m_adqa_eval_fix_preservation.json
 audit_reports/samsone356m_adqa_eval_validation.json
+audit_reports/samsone356m_adqa_real_corpus_validation.json
 audit_reports/samsone356m_eval_validation.json
 audit_reports/samsone356m_s2_concat_gate_eval_delivery.json
 audit_reports/samsone356m_s2_concat_gate_eval_validation.json
@@ -521,6 +531,7 @@ tests/test_samsone_s2_l9_12x3_concat_gate.py
 tests/test_samsone_s2_l9_12x3_concat_gate_recurrence.py
 tests/test_samsone_stage1.py
 tests/validate_samsone356m_adqa_eval.py
+tests/validate_samsone356m_adqa_real_corpus.py
 tests/validate_samsone356m_eval.py
 tests/validate_samsone356m_s2_concat_gate_eval.py
 tests/validate_samsone356m_s2_eval.py

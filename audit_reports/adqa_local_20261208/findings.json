@@ -1,0 +1,323 @@
+{
+  "status": "AUDIT_COMPLETE_EVALUATOR_NEEDS_CHANGES",
+  "metadata_sha256": "ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3",
+  "metadata_rows": 3000,
+  "current_admission_failure_rows": [
+    {
+      "line": 371,
+      "id": "eval_0371",
+      "error": "multi_choice must have2..5 nonempty strings",
+      "record": {
+        "id": "eval_0371",
+        "audio_path": "eval_audios/eval_0371.wav",
+        "question_text": "In the video skit, after the man knocked on the door, did he go inside?",
+        "answer": "Entered",
+        "multi_choice": [
+          "",
+          "Entered",
+          "Did not enter"
+        ]
+      }
+    }
+  ],
+  "repeated_choice_rows": 75,
+  "repeated_gold_rows": 4,
+  "gold_text_parser_failures": [
+    {
+      "id": "eval_0371",
+      "kind": "gold_text",
+      "response": "Entered",
+      "error": "ValueError('invalid choices')"
+    },
+    {
+      "id": "eval_0416",
+      "kind": "gold_text",
+      "response": "D",
+      "parsed": {
+        "status": "INVALID",
+        "choice_index": null,
+        "choice_indices": [],
+        "answer": null,
+        "method": null,
+        "reason": "ambiguous_literal_text_and_label"
+      }
+    },
+    {
+      "id": "eval_1880",
+      "kind": "gold_text",
+      "response": "G",
+      "parsed": {
+        "status": "INVALID",
+        "choice_index": null,
+        "choice_indices": [],
+        "answer": null,
+        "method": null,
+        "reason": "ambiguous_literal_text_and_label"
+      }
+    }
+  ],
+  "native_normalization_scoring_risk_rows": 50,
+  "native_normalization_scoring_risk_ids": [
+    "eval_0146",
+    "eval_0365",
+    "eval_0473",
+    "eval_0498",
+    "eval_0557",
+    "eval_0560",
+    "eval_0598",
+    "eval_0633",
+    "eval_0784",
+    "eval_0829",
+    "eval_0865",
+    "eval_0881",
+    "eval_0922",
+    "eval_0943",
+    "eval_0964",
+    "eval_0975",
+    "eval_1004",
+    "eval_1068",
+    "eval_1097",
+    "eval_1155",
+    "eval_1288",
+    "eval_1297",
+    "eval_1302",
+    "eval_1425",
+    "eval_1433",
+    "eval_1467",
+    "eval_1468",
+    "eval_1554",
+    "eval_1590",
+    "eval_1617",
+    "eval_1647",
+    "eval_1802",
+    "eval_1834",
+    "eval_1847",
+    "eval_1855",
+    "eval_2025",
+    "eval_2059",
+    "eval_2177",
+    "eval_2195",
+    "eval_2268",
+    "eval_2323",
+    "eval_2631",
+    "eval_2697",
+    "eval_2713",
+    "eval_2805",
+    "eval_2892",
+    "eval_2924",
+    "eval_2931",
+    "eval_2960",
+    "eval_2972"
+  ],
+  "prompt_normalization_new_choice_collisions": 0,
+  "full_audio_preprocessing_passed": 3000,
+  "actual_audio_formats": {
+    "WAV/PCM_16": 2788,
+    "MP3/MPEG_LAYER_III": 123,
+    "WAV/PCM_32": 7,
+    "FLAC/PCM_16": 63,
+    "WAV/FLOAT": 17,
+    "WAV/PCM_24": 2
+  },
+  "encoded_unique_content_hashes": 2956,
+  "duplicate_encoded_content_groups": 44,
+  "duplicate_encoded_content_ids": [
+    [
+      "eval_0007",
+      "eval_1221"
+    ],
+    [
+      "eval_0013",
+      "eval_0172"
+    ],
+    [
+      "eval_0110",
+      "eval_2838"
+    ],
+    [
+      "eval_0112",
+      "eval_0709"
+    ],
+    [
+      "eval_0141",
+      "eval_1003"
+    ],
+    [
+      "eval_0202",
+      "eval_1591"
+    ],
+    [
+      "eval_0204",
+      "eval_1792"
+    ],
+    [
+      "eval_0207",
+      "eval_2750"
+    ],
+    [
+      "eval_0227",
+      "eval_2508"
+    ],
+    [
+      "eval_0308",
+      "eval_1809"
+    ],
+    [
+      "eval_0330",
+      "eval_2288"
+    ],
+    [
+      "eval_0372",
+      "eval_2388"
+    ],
+    [
+      "eval_0391",
+      "eval_1514"
+    ],
+    [
+      "eval_0403",
+      "eval_2016"
+    ],
+    [
+      "eval_0411",
+      "eval_2711"
+    ],
+    [
+      "eval_0452",
+      "eval_1180"
+    ],
+    [
+      "eval_0473",
+      "eval_2627"
+    ],
+    [
+      "eval_0512",
+      "eval_2950"
+    ],
+    [
+      "eval_0532",
+      "eval_1130"
+    ],
+    [
+      "eval_0579",
+      "eval_1559"
+    ],
+    [
+      "eval_0688",
+      "eval_1602"
+    ],
+    [
+      "eval_0755",
+      "eval_1870"
+    ],
+    [
+      "eval_0818",
+      "eval_1695"
+    ],
+    [
+      "eval_0970",
+      "eval_1899"
+    ],
+    [
+      "eval_1009",
+      "eval_1290"
+    ],
+    [
+      "eval_1053",
+      "eval_2695"
+    ],
+    [
+      "eval_1229",
+      "eval_1952"
+    ],
+    [
+      "eval_1230",
+      "eval_1951"
+    ],
+    [
+      "eval_1384",
+      "eval_1737"
+    ],
+    [
+      "eval_1398",
+      "eval_1715"
+    ],
+    [
+      "eval_1469",
+      "eval_2065"
+    ],
+    [
+      "eval_1526",
+      "eval_1615"
+    ],
+    [
+      "eval_1532",
+      "eval_1751"
+    ],
+    [
+      "eval_1535",
+      "eval_2808"
+    ],
+    [
+      "eval_1567",
+      "eval_2466"
+    ],
+    [
+      "eval_1608",
+      "eval_2144"
+    ],
+    [
+      "eval_1679",
+      "eval_2198"
+    ],
+    [
+      "eval_1882",
+      "eval_1897"
+    ],
+    [
+      "eval_1922",
+      "eval_2017"
+    ],
+    [
+      "eval_1961",
+      "eval_2839"
+    ],
+    [
+      "eval_2045",
+      "eval_2878"
+    ],
+    [
+      "eval_2192",
+      "eval_2544"
+    ],
+    [
+      "eval_2206",
+      "eval_2769"
+    ],
+    [
+      "eval_2395",
+      "eval_2779"
+    ]
+  ],
+  "duplicate_content_policy": "Diagnostic only: retain all3000 original questions and paths",
+  "header_length_diagnostics": 123,
+  "header_diagnostics_by_format": {
+    "MP3": 122,
+    "WAV": 1
+  },
+  "text_admission_all_three_models": "PASS_ON_PARAMETER_FREE_NATIVE_TOKENIZER_SHELL",
+  "model_weights_loaded": false,
+  "inference_run": false,
+  "gpu_run": false,
+  "remote_submission": false,
+  "production_source_unchanged": true,
+  "local_dataset_unchanged": true,
+  "limitations": "Local installed decoder/resampler tested; remote environment, actual checkpoints, Whisper encoder, generation and GPU memory/performance not run",
+  "next_changes_proposed_only": [
+    "Preserve empty physical option slots and original labels; allow >=2 valid nonempty choices; an empty selected slot must be INVALID rather than an exception.",
+    "Aggregate all admission errors over the full corpus before any GPU submission.",
+    "Define candidate-text precedence for literal musical note names and explicit option-label syntax; keep parsing gold-blind.",
+    "Version the parser policy and consider an unambiguous native-normalized alias-to-original-choice mapping for Unicode choices; keep raw choices/GT and generation unchanged.",
+    "Revalidate all3000 real rows, blank/duplicate/note/Unicode cases and common three-model prompt identity before resubmission."
+  ]
+}

@@ -9,50 +9,75 @@ import re
 from samsone_stage1 import common
 from . import data, registry
 
-VERSION = 'adqa_choice_exact_text_or_explicit_label_v2'
+VERSION = 'adqa_choice_exact_text_or_explicit_label_v3'
 POLICY = dict(version=VERSION, metric='top1_accuracy', denominator=registry.ROWS,
     normalize='strip + Unicode casefold + collapse whitespace; punctuation retained',
-    accepted='exact complete choice text, standalone a..e label, or matching label + exact complete choice text',
+    accepted='exact complete choice text first, unique native-normalized choice alias, or original-slot label with optional matching complete text',
+    text_precedence='whole original candidate text, then unique native alias, then label syntax; literal musical notes are candidate text',
+    native_alias='lowercase, remove non-ASCII, collapse >=4 whitespace, collapse >=3 hyphens/hashes as native Samsone; then base normalization; never normalize arbitrary response into a match',
+    alias_ambiguity='require one distinct base-normalized original answer text; equivalent duplicate slots allowed',
+    empty_slots='preserve original numbering; selecting an empty slot is invalid, not an exception',
     duplicate_choices='retain all original positions; score normalized selected answer text against gold text',
     ambiguous='conflicting text/label content or multiple distinct/unknown answers are incorrect',
     gold_used_for_parsing=False, official_script=False, source=data.SOURCE['task'])
 
 
+def native_choice_alias(text):
+    """Dependency-light equivalent of native _normalise_prompt, checked on real data.
+
+    Apply only to candidate texts. Outputs must equal a whole resulting alias;
+    stripping arbitrary output punctuation/Unicode would create false matches.
+    """
+    text = re.sub(r'[^\x00-\x7F]', '', text.lower())
+    text = re.sub(r'\s{4,}', ' ', text)
+    text = re.sub(r'#{3,}', '#', re.sub(r'-{3,}', '-', text))
+    return data.normalized(text)
+
+
 def parse(text, choices):
     """No answer/GT argument: a parser cannot select the choice using the gold."""
-    values = [data.normalized(x) for x in choices]
-    if not 2 <= len(values) <= 5 or not all(values):
-        raise ValueError('invalid choices')
+    values = data.choice_values(choices)
+    aliases = [native_choice_alias(x) for x in choices]
     value = data.normalized(text)
     result = dict(status='INVALID', choice_index=None, choice_indices=[], answer=None, method=None, reason=None)
     if not value:
         return dict(result, reason='empty')
-    # Handle exact text before label syntax, but refuse a bare letter that
-    # simultaneously means a different literal candidate and a label.
-    exact = [i for i, candidate in enumerate(values) if candidate == value]
+    def match_text(body):
+        exact = [i for i, candidate in enumerate(values) if candidate and candidate == body]
+        if exact:
+            return exact, 'exact_text', None
+        alias = [i for i, candidate in enumerate(aliases) if candidate and candidate == body]
+        if len({values[i] for i in alias}) > 1:
+            return [], None, 'ambiguous_native_choice_alias'
+        return alias, 'native_choice_alias', None
+
+    indices, method, error = match_text(value)
+    if error:
+        return dict(result, reason=error)
+    if indices:
+        return dict(status='RESOLVED', choice_index=indices[0] if len(indices) == 1 else None,
+                    choice_indices=indices, answer=choices[indices[0]], method=method, reason=None)
     match = re.fullmatch(r'(?:\(([a-z])\)|([a-z])[.)])\s*(.*)', value)
     bare = re.fullmatch(r'([a-z])', value)
     label = (ord((match[1] or match[2]) if match else bare[1])-ord('a')) if match or bare else None
     body = match[3].strip() if match else ''
-    if exact:
-        if label is not None and not body and label not in exact:
-            return dict(result, reason='ambiguous_literal_text_and_label')
-        # A text-only response can identify several equivalent original slots.
-        # Do not invent a unique predicted index. CSV needs only candidate text.
-        return dict(status='RESOLVED', choice_index=exact[0] if len(exact) == 1 else None,
-                    choice_indices=exact, answer=choices[exact[0]], method='exact_text', reason=None)
     if label is None:
         return dict(result, reason='not_one_complete_choice_or_label')
     if not 0 <= label < len(choices):
         return dict(result, reason='label_out_of_range')
+    if not values[label]:
+        return dict(result, reason='empty_choice_slot')
     if body:
-        if body not in values:
+        indices, method, error = match_text(body)
+        if error:
+            return dict(result, reason=error)
+        if not indices:
             return dict(result, reason='label_body_not_one_complete_choice')
-        if values[label] != body:
+        if label not in indices:
             return dict(result, reason='label_text_conflict')
     return dict(status='RESOLVED', choice_index=label,
                 choice_indices=[i for i, candidate in enumerate(values) if candidate == values[label]], answer=choices[label],
-                method='label_and_text' if body else 'label_only', reason=None)
+                method=('label_and_native_alias' if method == 'native_choice_alias' else 'label_and_text') if body else 'label_only', reason=None)
 
 
 def evaluate(catalog, rows):

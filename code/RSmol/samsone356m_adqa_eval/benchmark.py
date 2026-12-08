@@ -99,6 +99,8 @@ def execute(args):
         report.update(status='PASS', active_row=None)
     except Exception as exc:
         report.update(error=repr(exc), traceback=traceback.format_exc(), failed_phase=phase)
+        if isinstance(exc, data.AdmissionError):
+            report.update(admission_phase=exc.phase, admission_errors=exc.errors)
         if journal is not None:
             report['rows_completed'] = len(journal.rows)
     report['elapsed_seconds'] = time.monotonic()-start

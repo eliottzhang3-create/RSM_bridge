@@ -1,64 +1,133 @@
 {
-  "status": "CODE_READY_CPU_VALIDATED",
+  "status": "CODE_READY_REAL_CORPUS_CPU_VALIDATED",
   "checks": {
     "status": "PASS",
-    "python310_ast_files": 12,
+    "python310_ast_files": 13,
     "bash_scripts": 3,
     "readme_bash_blocks": 4,
     "protected_files": 513,
     "old_rm_bytes": 1063700,
-    "sync_paths": 535
+    "sync_paths": 546,
+    "real_rows": 3000,
+    "real_audio_catalog_matches_initial_audit": true
   },
   "acceptance": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 11,
+    "tests": 34,
     "skipped": 0,
-    "seconds": 183.48728490000212,
-    "selected_tests": [
-      "test_samsone356m_adqa_eval.DataTests",
-      "test_samsone356m_adqa_eval.ScoringTests",
-      "test_samsone356m_adqa_eval.PipelineTests.test_three_full3000_duplicate_gold_and_public_line17_scoring_resume"
-    ],
-    "failures": [],
-    "source_unchanged_during_run": true
-  },
-  "historical_full_validation": {
-    "status": "PASS_LOCAL_CPU",
-    "tests": 25,
-    "skipped": 0,
-    "seconds": 350.69673519999924,
+    "seconds": 487.9054006000006,
     "selected_tests": [
       "test_samsone356m_adqa_eval"
     ],
     "failures": [],
     "source_unchanged_during_run": true
   },
+  "preservation": {
+    "status": "PASS",
+    "inference_and_submission_function_asts_unchanged": {
+      "code/RSmol/samsone356m_adqa_eval/runtime.py": [
+        "backend",
+        "construct",
+        "generate"
+      ],
+      "code/RSmol/samsone356m_adqa_eval/submit.py": [
+        "parse_args",
+        "planned",
+        "command"
+      ],
+      "code/RSmol/samsone356m_adqa_eval/benchmark.py": [
+        "identity",
+        "failure_path",
+        "run",
+        "main"
+      ],
+      "code/RSmol/samsone356m_adqa_eval/data.py": [
+        "normalized",
+        "audio_path",
+        "describe"
+      ]
+    },
+    "protected_parent_files": 513,
+    "all_parent_bytes_preserved": true,
+    "rm_before": {
+      "bytes": 1078383,
+      "sha256": "d83fc78db6912bc0b52f3b300dc1b82d52635df1d9013da15b16dadb779ee834"
+    }
+  },
+  "real_corpus_acceptance": {
+    "status": "PASS_LOCAL_REAL_CORPUS_CPU",
+    "metadata_sha256": "ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3",
+    "parser_probes": {
+      "choice_text": 11913,
+      "native_alias": 11913,
+      "explicit_label": 11913,
+      "explicit_label_text": 11913,
+      "explicit_label_alias": 11913,
+      "gold_text": 3000,
+      "native_gold_alias": 3000,
+      "empty_original_slot_invalid": 1
+    },
+    "pipeline": {
+      "delta_reentry_sigmoid0": {
+        "status": "PASS_CONTROL_FLOW_WITH_RESPONSE_FIXTURES",
+        "rows": 3000,
+        "rows_reused": 3000,
+        "invalid_fixture_responses": 3,
+        "csv_original_candidates": true,
+        "inference": "NOT_RUN",
+        "checkpoints": "NOT_LOADED",
+        "cache_probe": "FIXTURE_NOT_NUMERICAL_EVIDENCE"
+      },
+      "full": {
+        "status": "PASS_CONTROL_FLOW_WITH_RESPONSE_FIXTURES",
+        "rows": 3000,
+        "rows_reused": 3000,
+        "invalid_fixture_responses": 3,
+        "csv_original_candidates": true,
+        "inference": "NOT_RUN",
+        "checkpoints": "NOT_LOADED",
+        "cache_probe": "FIXTURE_NOT_NUMERICAL_EVIDENCE"
+      },
+      "original": {
+        "status": "PASS_CONTROL_FLOW_WITH_RESPONSE_FIXTURES",
+        "rows": 3000,
+        "rows_reused": 3000,
+        "invalid_fixture_responses": 3,
+        "csv_original_candidates": true,
+        "inference": "NOT_RUN",
+        "checkpoints": "NOT_LOADED",
+        "cache_probe": "FIXTURE_NOT_NUMERICAL_EVIDENCE"
+      }
+    },
+    "seconds": 187.63126410000405
+  },
   "files_raw_sha256": {
     "code/RSmol/samsone356m_adqa_eval/arguments.py": "98e14b20d552e81cecdf789b4cc6213fba31fc63c51d03bfd97d3f0e47901f03",
-    "code/RSmol/samsone356m_adqa_eval/benchmark.py": "a6e77f0d7d0bc45085014d5e7a607d7d3d9006c6b4187a4c0fdf23c22ec766eb",
-    "code/RSmol/samsone356m_adqa_eval/data.py": "df43e7238d0e5182df87d37b1230f31bc7e033758d496e0468854b7be862d010",
+    "code/RSmol/samsone356m_adqa_eval/benchmark.py": "57ded149d0b4684c931820bf2928b95dc5048298ed211eb3dbc7fc92d9ee21c3",
+    "code/RSmol/samsone356m_adqa_eval/data.py": "143629f95593652db2cc8f48ae36127d66bdfc11260fdbaf6e87c78a2e83d73f",
     "code/RSmol/samsone356m_adqa_eval/preflight.py": "efee443b8282254057a0ac689f6176ac413ba077f1e8e7b79647c09bcc9c64ae",
     "code/RSmol/samsone356m_adqa_eval/registry.py": "7e32eb3d31693f07cdb7a2a8c1a637bdb808c5ba16d7eafdc47d5994f56db946",
-    "code/RSmol/samsone356m_adqa_eval/runtime.py": "88a87ab6c8eae0d75da1e5f3ccd17b38413a2bb75d20d12f6534aceaed065582",
-    "code/RSmol/samsone356m_adqa_eval/scoring.py": "6b79cb78d1a5d2f89fe2d603a6695c54d04180f3abf79d1d6182cdb9ef66aae5",
-    "code/RSmol/samsone356m_adqa_eval/submit.py": "106e8a3229b186392271eeda9297db23db38148c647b382b2ade2b559554e9bf",
+    "code/RSmol/samsone356m_adqa_eval/runtime.py": "e1dfbf5492d52b7ebdb12c89ce6058905c5f552a06971b769d1e0fb486cb79f4",
+    "code/RSmol/samsone356m_adqa_eval/scoring.py": "ef2a627563d178578cb83693749022fd38e674ef6befd90f4b20d528105b0286",
+    "code/RSmol/samsone356m_adqa_eval/submit.py": "ce4d890adca1bec518ecfe42d1f9e13690851fa45e1cd3cb6654133c93674023",
     "code/RSmol/samsone356m_adqa_eval/__init__.py": "f7144527e09afb74f53ff10c009fcd44576c34ebb6cc79b6d97f543858aa85c1",
-    "tests/test_samsone356m_adqa_eval.py": "c040601f15a9f9a023af05b17dc9be07a849b3cc21f885cecca4adceb75aac8b",
-    "tests/validate_samsone356m_adqa_eval.py": "c867a099a8aacf3338da05426f38bd380a73d0fbc16e5861bf31c5bb0b10175a",
-    "tests/check_samsone356m_adqa_eval_delivery.py": "20ebc6ed0637bc34d35f9eea101cf7aa6752641582eacefd62bccf46f5ac74ee",
+    "tests/test_samsone356m_adqa_eval.py": "040d7701121f1fefba097b8da27f91c56124051f2726bef992b6c589a609c46d",
+    "tests/validate_samsone356m_adqa_eval.py": "1e469aa53bc90fc19079fc4cf7cd8cb6984bd84fd786f518e7f14ff70a978490",
+    "tests/validate_samsone356m_adqa_real_corpus.py": "3c07e5fe1f3bd9f023709a0970bfc5899ef64a9a506cb3e93cc56c1509a57ca1",
+    "tests/check_samsone356m_adqa_eval_delivery.py": "74fbe01bc5fd947ab5efcd042a7ea4adc4a97ade32074775e72ebe0be8a0291c",
     "code/RSmol/samsone356m_adqa_eval/run.sh": "1893f8bc9b17c5b3054ec879e01262f95febf5839c2ab6cd31830f64a5b55e77",
     "code/RSmol/run_samsone356m_adqa_eval_3090.sh": "b8a109498ad0122665601685e26bb51f38db0071fdaa06775a64e2b19563c914",
     "code/RSmol/run_samsone356m_adqa_eval_4090.sh": "72d44a923a309f0026ee0d86bc6d372bf6aff99428ee186cb836b5028c0c055f",
-    "code/RSmol/samsone356m_adqa_eval/README.md": "52cccf04d9326f037e513c07e71b200ae783fdda1e5c5d57b1813ccdc6945a67",
+    "code/RSmol/samsone356m_adqa_eval/README.md": "96e6b9a268915ed1615986262853e481d3ef34b1832b51e81b45e67fcdaf1a8c",
     "code/RSmol/samsone356m_adqa_eval/parent_sources.json": "9c6567039083a224f2911eea9300ca196c8604df418e2db0e9c61090c1eb2054",
     "code/RSmol/samsone356m_adqa_eval/rm_before.json": "d318f455f7403078e832ab511b82ee6cb85597e9ff9cd270b690eadb5435b49e",
-    "code/RSmol/samsone356m_adqa_eval/sync_files.txt": "ec89fe0205e82c07477b5c1dd61e107fdb1ff1bcf2a19fc3c87059b3a7f2b554"
+    "code/RSmol/samsone356m_adqa_eval/sync_files.txt": "fe8c5e04dbc749fbce11fbe400c8bd7f01fb1171a9e89fa257074103d1782a21"
   },
   "production": {
-    "dataset": "REMOTE_ADQA_NOT_RUN",
+    "dataset": "LOCAL_REAL3000_AUDITED_NOT_REMOTE_ENVIRONMENT",
     "checkpoints": "REMOTE_ONLY_NOT_RUN",
     "cuda": "NOT_RUN",
     "remote_submission": "NOT_RUN"
   },
-  "constraints": "Windows local code -> GitHub -> Linux remote assets/execution. No automatic stage/commit/push/install/submission."
+  "constraints": "Windows code -> GitHub -> Linux assets/execution. No automatic stage/commit/push/install/submission."
 }

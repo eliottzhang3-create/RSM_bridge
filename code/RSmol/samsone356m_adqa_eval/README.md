@@ -14,7 +14,9 @@
 
 ## ADQA输入
 
-默认 `/hpc_stor03/sjtu_home/jinwei.zhang/data/ADQA`，读取其 `eval.jsonl`。按原JSONL物理顺序遍历，要求完整3000题/唯一ID，字段为 `id`、`audio_path`、`question_text`、`answer`、`multi_choice`。支持2～5选项，保留顺序和额外原始元数据；空选项、GT不对应任何候选、缺音频/越界路径或行数错误明确失败，记录行号，不静默删行或补抽。
+默认 `/hpc_stor03/sjtu_home/jinwei.zhang/data/ADQA`，读取其 `eval.jsonl`。按原JSONL物理顺序遍历，要求完整3000题/唯一ID，字段为 `id`、`audio_path`、`question_text`、`answer`、`multi_choice`。支持2～5个原始字符串槽，至少2槽非空，保留空槽、重复项、原顺序和额外元数据。GT不对应任何候选、缺音频/越界路径或行数错误明确失败，不静默删行或补抽。metadata、音频身份和原生题面准入各自扫描全集，汇总该阶段所有错误的物理行号、ID和原因；完整列表保存在提交/评测报告的 `admission_errors`，共同数据失败时不提交任何GPU作业。
+
+真实 `eval_0371` 的 `multi_choice=["", "Entered", "Did not enter"]` 保留为 `a)  b) Entered c) Did not enter`，正确答案仍为b。75题含重复候选，其中4题的GT对应多个同文槽；全部保留，不改变3000分母。用户另提供本地同副本用于真实全集验收，生产仍读取上面的服务器目录。
 
 `audio_path`相对于ADQA根目录，例如 `eval_audios/eval_0001.wav`，不会重复拼接eval_audios。CPU阶段只读metadata/音频原始字节身份，不解码全库。音频内容SHA256和长度纳入共享catalog；保存相对路径，实际挂载绝对路径只在处理当题时解析，避免登录节点和计算节点挂载别名不同而误判。metadata在读取/prepare/推理结束时复核，音频在实际遍历时重新核对。
 
@@ -40,15 +42,15 @@ all提交时只准备一次共同3000题catalog，每模型只做一次CPU完整
 
 ## 本地Top-1评分与可审计解析
 
-ADQA公开规范要求Top-1 Accuracy及候选答案正文。此实现使用固定版本 `adqa_choice_exact_text_or_explicit_label_v2` 本地评分，**不是调用ADQA官方评分脚本，也不使用MMAR的词集合匹配**。
+ADQA公开规范要求Top-1 Accuracy及候选答案正文。此实现使用固定版本 `adqa_choice_exact_text_or_explicit_label_v3` 本地评分，**不是调用ADQA官方评分脚本，也不使用MMAR的词集合匹配**。v3是三个模型共用的解析适配，推理输入和生成设置保持原MMAR协议。
 
 原始生成文本/IDs原样存入journal，评分单独解析，且解析函数只有response和全部choices两个输入，不读取GT：
 
-1. 全部候选和输出仅strip、casefold、连续空白归一化；保留标点，不做模糊/语义/子串匹配。
-2. 接受与某个完整候选正文精确对应的输出。
-3. 接受独立的选项字母或标签，如 `B`、`b)`、`B.`、`(B)`，映射至原序候选正文，支持实际选项范围内的a～e。
-4. 接受标签加完整正文，如 `b) Blue`，要求标签和正文指向同一项。
-5. 标签/正文冲突、越界标签、多种不同答案、附加解释、未知文本、空答均计错；若一个裸字母同时能表示不同的字面候选和选项标签，也按歧义计错。无GT兜底，不猜选项。
+1. 基础比较为strip、casefold、连续空白归一化；标点保留，不做模糊、语义或子串匹配。
+2. 完整原候选正文优先。例如选项 `G / D / E / A#` 下，`D`/`d`表示正文D（第b槽），`d)`才表示第d槽A#；这明确解决音乐音名与裸标签冲突，完全不依赖GT。
+3. 接受完整原生规范化候选别名：仅对原候选执行Samsone小写、移除非ASCII、折叠4个以上空白和3个以上连字符/井号，再做基础比较。输出本身不能通过删除未知符号或标点“修正”成答案。必须唯一对应一种原正文（同文重复槽可共存）；不同原正文碰撞时返回无效，不能猜选项。比如 `vowel (/a/)` 可以恢复为原候选 `vowel (/aʊ/)`；CSV仍保存原Unicode正文。
+4. 在完整正文和唯一别名均不匹配时，接受独立字母或标签，如 `B`、`b)`、`B.`、`(B)`，映射至原序候选正文，支持实际选项范围内的a～e。标签加完整正文也要求标签和正文/唯一别名指向同一项。
+5. 选中空槽返回 `empty_choice_slot` 并计错，不抛异常。标签/正文冲突、别名碰撞、越界标签、多种不同答案、附加解释、未知文本、空答均计错。无GT兜底，不猜选项。
 6. 官方数据包含重复选项（如eval_0017的两个None）。全部保留原编号、文本和题目，不去重、不重排。相同规范化正文的选项视为同文候选组；正文回复保存全部对应位置、不虚构唯一index，标签回复保存实际选择位置。评分按解析得到的正文与GT正文比较，任一同文位置都按同一答案计分，不把GT武断绑定到第一个重复位置。重复行/位置写入dataset_audit，predictions保留choice_indices/gold_choice_indices。
 
 固定分母为3000，保存正确数、accuracy/accuracy_percent、解析方法/失败原因、空答数和按2/3/4/5选项数量分组。源数据没有的MMAR modality/category不编造。
@@ -62,7 +64,7 @@ ADQA公开规范要求Top-1 Accuracy及候选答案正文。此实现使用固�
 ```powershell
 git add --pathspec-from-file=code/RSmol/samsone356m_adqa_eval/sync_files.txt
 git diff --cached --stat
-git commit -m "Add three Samsone356M ADQA checkpoint evaluations"
+git commit -m "Fix ADQA admission and scoring against the complete real corpus"
 git push
 ```
 
@@ -118,24 +120,22 @@ bash code/RSmol/samsone356m_adqa_eval/run.sh score \
   --source-output-dir /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_adqa_eval_fp32_v1/original/released/released/adqa
 ```
 
-重评分验证catalog/3000行/行checksum/既有评分policy，并写入 `rescore_adqa_choice_exact_text_or_explicit_label_v2/`，保留原raw。未完成或partial尾拒绝评分。
+重评分验证catalog/3000行/行checksum/既有v3评分policy，并写入 `rescore_adqa_choice_exact_text_or_explicit_label_v3/`，保留原raw。未完成、partial尾或旧版policy拒绝评分。此前第17/371行失败都发生在共同数据准入，未生成评测输出，因此同步本次修复后可直接使用相同提交命令；如另有旧版真实输出，须使用新的 `--output-root`，不能混合源码/评分身份。
 
 完成标准：`evaluation_report.status=PASS`、`rows_completed=3000`、`scoring.status=PASS`、`scoring.total=3000`。PASS表示流程完整有效，准确率可低、可有解析失败；`csv_submission_ready`单独表示全部输出是否都解析为合法候选。READY_FOR_GPU只表示CPU准入；SUBMITTED只表示入队。
 
 ## 本地验证边界
 
-验证入口 `tests/validate_samsone356m_adqa_eval.py`；记录在 `audit_reports/samsone356m_adqa_eval_validation.json`，最终交付检查见同前缀delivery报告。
+完整回归入口 `tests/validate_samsone356m_adqa_eval.py`；记录在 `audit_reports/samsone356m_adqa_eval_validation.json`。真实全集入口 `tests/validate_samsone356m_adqa_real_corpus.py`，使用用户提供的 `C:\Xlance\assets\ADQA`，记录在 `audit_reports/samsone356m_adqa_real_corpus_validation.json`。初始全音频解码审计保留在 `audit_reports/adqa_local_20261208/`，修复前报告保留原状；最终交付检查见同前缀delivery报告。
 
 ```powershell
 .\.hrm_test_runtime\Scripts\python.exe -B tests/validate_samsone356m_adqa_eval.py --dependency-dir .hrm_test_runtime/Lib/site-packages --dependency-dir .hrm_test_runtime/audio_packages
 ```
 
-验证包含真实小native32/delta54、完整官方BPE/34111词表、真实WAV前端及HF公开生成、缓存对完整重算和MMAR后端对照、schema1/6及原发布BF16转FP32加载、三个3000题合成数据完整评分/恢复/拒绝、实际Bash链和无ML预览/CPU重评分。音频features/encoder、原初始化准入、环境和vc/conda为明确夹具；本地torchaudio ABI适配只在测试进程。未访问远程ADQA/生产checkpoint、运行CUDA或提交真实作业，不声明生产分数/显存/吞吐通过。
+完整回归包含真实小native32/delta54、完整官方BPE/34111词表、真实WAV前端及HF公开生成、缓存对完整重算和MMAR后端对照、schema1/6及原发布BF16转FP32加载、三个3000题合成数据完整评分/恢复/拒绝、实际Bash链和无ML预览/CPU重评分，并覆盖本次空槽、音乐音名、Unicode别名、别名碰撞拒绝和全阶段错误汇总。
 
-最终完整离线CPU验收 **25/25通过、0skip**，所有生产代码与入口在运行期间和交付时摘要一致。513份已有文件原字节保持，原RM全部字节前插保留。完整运行和开发期诊断见validation报告；交付语法/同步检查见delivery报告。
+真实全集验收比较原始metadata、每段音频内容SHA及整个catalog与初始只读审计完全相同；用真实原生函数/完整BPE在无模型参数对象上检查三模型全部3000题。逐一验证11913个非空选项的原文、规范化别名、显式标签、标签加正文及标签加别名；空槽标签必须无效。三个实际benchmark控制流各完整3000题并在完成后续跑，CSV保留原始候选及完整分母。这里的生成回复、权重加载和环境准入是明确夹具，夹具正确数不是模型准确率。
 
-2026-12-08资源更新：三个模型统一每项单张pdgpu-3090，8CPU/32G/单节点。新入口为`run_samsone356m_adqa_eval_3090.sh`；旧`_4090.sh`作为兼容入口也提交单张3090。模型、数据、推理与评分设置保持，原25项完整CPU验证作为历史证据，本次只做资源/入口定向检查。若旧版本结果目录出现源码身份冲突，请使用新的`--output-root`。
+初始3000段实际音频已完整解码及原生16k/mono/30秒处理通过，本次编码内容SHA不变，音频处理代码也未改。本地torchaudio ABI适配只在测试进程；未访问远程生产checkpoint、运行CUDA或提交真实作业，不声明生产分数/显存/吞吐通过。旧25项完整、5项资源和11项重复选项验证继续保存在历史记录中，以最新稳定源码验证和交付报告为准。
 
-2026-12-08重复选项修复：旧版本在metadata第17行被过严的唯一选项校验拦截，三个作业均未vc。现允许原始重复候选并按正文评分，policy升为v2。此前失败没有生成记录，同样3090命令可直接重跑；原先25项完整和5项资源检查保留为历史证据，最新修复检查见validation/delivery报告。
-
-重复选项修复的11项定向离线CPU检查全部通过、0skip，包含三个3000题完整合成评分和完成后续跑；模型数值和3090资源验证保留此前记录。
+本次v3最终验收：完整CPU回归 **34/34通过、0skip**；真实3000题准入、三模型原生分词、全部11913个非空选项的五类解析及三个完整benchmark夹具/完成后续跑均通过。所有运行期间源码摘要保持；513份共享来源字节不变，原模型构造/生成、提交资源命令的AST不变。详细结果和原始审计见上述报告。

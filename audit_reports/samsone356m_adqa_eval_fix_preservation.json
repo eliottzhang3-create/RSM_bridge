@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "inference_and_submission_function_asts_unchanged": {
+    "code/RSmol/samsone356m_adqa_eval/runtime.py": [
+      "backend",
+      "construct",
+      "generate"
+    ],
+    "code/RSmol/samsone356m_adqa_eval/submit.py": [
+      "parse_args",
+      "planned",
+      "command"
+    ],
+    "code/RSmol/samsone356m_adqa_eval/benchmark.py": [
+      "identity",
+      "failure_path",
+      "run",
+      "main"
+    ],
+    "code/RSmol/samsone356m_adqa_eval/data.py": [
+      "normalized",
+      "audio_path",
+      "describe"
+    ]
+  },
+  "protected_parent_files": 513,
+  "all_parent_bytes_preserved": true,
+  "rm_before": {
+    "bytes": 1078383,
+    "sha256": "d83fc78db6912bc0b52f3b300dc1b82d52635df1d9013da15b16dadb779ee834"
+  }
+}
