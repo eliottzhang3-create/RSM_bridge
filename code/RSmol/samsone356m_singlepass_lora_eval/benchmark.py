@@ -1,0 +1,140 @@
+"""Full benchmark execution with unchanged scorers and durable per-row resume."""
+import json
+import os
+import time
+import traceback
+from samsone_stage1 import common, environment
+from samsone_eval import storage
+from samsone356m_adqa_eval import data as adqa_data
+from . import arguments, data, registry, runtime
+
+PARITY_KEYS = ('generated_token_ids', 'generated_text', 'prompt_token_ids', 'prefix')
+
+
+def identity(a, model, audit, text, env):
+    value = dict(benchmark=a.benchmark, model=registry.KEY, protocol=arguments.protocol(a.benchmark),
+        checkpoint_sha256=model['checkpoint_sha256'], source_sha256=arguments.source_identity(),
+        s2_restore=model['s2_restore'], input_catalog_sha256=audit['catalog_sha256'],
+        native_prompt_sha256=text['native_prompt_sha256'], **audit['assets'],
+        tokenizer=model['tokenizer'], text_config=model['text_config'], whisper_config=model['whisper_config'],
+        feature_extractor_config=model.get('feature_extractor_config'),
+        environment_versions={c['component']:dict(version=c.get('version'), libsndfile=c.get('libsndfile_version'))
+                              for c in env.get('checks', [])}, torch_cuda_build=env.get('torch_cuda_build'))
+    return json.loads(json.dumps(value, ensure_ascii=False, allow_nan=False))
+
+
+def binding_check(a, name, actual):
+    expected = getattr(a, 'expected_'+name+'_sha256')
+    if expected is not None and actual != expected:
+        raise ValueError(f'{name} changed since CPU submission admission')
+
+
+def failure_path(a):
+    return a.output_dir.parent/(a.output_dir.name+f'.failure-{os.getpid()}-{time.time_ns()}.json')
+
+
+def execute(a):
+    start, claimed, journal, phase = time.monotonic(), False, None, 'environment'
+    count = registry.ROWS[a.benchmark]
+    report = dict(status='FAILED', benchmark=a.benchmark, model=registry.KEY,
+        protocol=arguments.protocol(a.benchmark), expected_rows=count, rows_completed=0, rows_reused=0,
+        training='NOT_RUN', scoring={'status':'NOT_RUN'}, official_evaluation={'status':'NOT_RUN'})
+    try:
+        env = environment.check(); report['environment'] = env
+        if env['status'] != 'ENVIRONMENT_READY':
+            raise RuntimeError('existing environment failed functional checks')
+        phase = 'validate_complete_dataset'
+        records, audit, catalog = data.prepare(a); report['dataset_audit'] = audit
+        binding_check(a, 'catalog', audit['catalog_sha256'])
+        binding_check(a, 'assets', audit['assets_sha256'])
+        phase = 'load_model'
+        instance, model = runtime.construct(a, device='cuda:0', dtype='float32')
+        report['model_audit'] = model
+        binding_check(a, 'checkpoint', model['checkpoint_sha256'])
+        binding_check(a, 'source', arguments.source_identity())
+        phase = 'validate_native_text'
+        text = runtime.audit_inputs(instance, a, catalog); report['text_audit'] = text
+        binding_check(a, 'native_prompt', text['native_prompt_sha256'])
+        phase = 'claim_output'
+        binding = identity(a, model, audit, text, env)
+        storage.claim_output(a.output_dir, binding); claimed = True
+        common.write_json(a.output_dir/'input_catalog.json', catalog)
+        phase = 'resume_journal'
+        journal = storage.Journal(a.output_dir, catalog)
+        report['rows_reused'] = report['rows_completed'] = len(journal.rows)
+        phase = 'inference'
+        traversed = 0
+        for sample in data.iterate(a, records):
+            index = sample['row_index']; described = data.describe(a, sample)
+            if described != catalog[index]:
+                raise ValueError(f'input changed after catalog validation: row{index}, id={sample["id"]}')
+            traversed += 1
+            if index < report['rows_reused']:
+                continue
+            report['active_row'] = dict(row_index=index, id=sample['id'])
+            with data.paths(sample) as paths:
+                generation = runtime.generate(instance, paths, sample['prompt'], question=sample['question'], verify_cache=index == 0)
+                if index == 0:
+                    plain = runtime.generate(instance, paths, sample['prompt'], question=sample['question'], observers=False)
+                    if any(generation[k] != plain[k] for k in PARITY_KEYS):
+                        raise ValueError('observed/public native generation differs')
+                    generation['native_repeat_parity'] = {k:True for k in PARITY_KEYS}
+            journal.append(described, generation); report['rows_completed'] = len(journal.rows)
+            if index == 0 or (index+1) % 10 == 0:
+                print(json.dumps(dict(event='EVALUATION_PROGRESS', benchmark=a.benchmark, rows_completed=len(journal.rows),
+                    expected_rows=count, id=sample['id'], text=generation['generated_text']), ensure_ascii=False), flush=True)
+        phase = 'coverage'
+        if traversed != count or len(journal.rows) != count:
+            raise ValueError('complete benchmark required before scoring; no skips')
+        first = journal.rows[0]['generation']
+        if (not all(first.get('native_repeat_parity', {}).get(k) is True for k in PARITY_KEYS)
+                or first.get('cache_reference', {}).get('status') != 'PASS'):
+            raise ValueError('first-sample cache/training-reference or public-generation parity missing')
+        if common.sha(data.assets(a)) != audit['assets_sha256'] or arguments.source_identity() != binding['source_sha256']:
+            raise ValueError('metadata/scorer/evaluation source changed during inference')
+        report['inference_coverage'] = dict(status='PASS', rows=traversed, generated=len(journal.rows), skipped=0)
+        report['eos_stops'] = sum(r['generation']['stop_reason']=='eos_token' for r in journal.rows)
+        phase = 'scoring'
+        result = data.score(a, records, catalog, journal.rows)
+        report['scoring'] = result
+        if a.benchmark != 'adqa':
+            report['official_evaluation'] = result
+        else:
+            report['official_script'] = False
+        if result['status'] != 'PASS':
+            raise RuntimeError('benchmark scoring failed; inspect scoring/official_evaluation')
+        report.update(status='PASS', active_row=None)
+    except Exception as exc:
+        report.update(error=repr(exc), traceback=traceback.format_exc(), failed_phase=phase)
+        if isinstance(exc, adqa_data.AdmissionError):
+            report.update(admission_phase=exc.phase, admission_errors=exc.errors)
+        if journal is not None:
+            report['rows_completed'] = len(journal.rows)
+    report['elapsed_seconds'] = time.monotonic()-start
+    path = a.output_dir/'evaluation_report.json' if claimed else failure_path(a)
+    common.write_json(path, report)
+    return dict(report, report_path=str(path))
+
+
+def run(a):
+    try:
+        with storage.output_lock(a.output_dir):
+            return execute(a)
+    except Exception as exc:
+        report = dict(status='FAILED', benchmark=a.benchmark, failed_phase='output_lock_or_report',
+            error=repr(exc), traceback=traceback.format_exc())
+        path = failure_path(a); common.write_json(path, report)
+        return dict(report, report_path=str(path))
+
+
+def main(argv=None):
+    a = arguments.parse(argv)
+    if a.check_args:
+        print(json.dumps(dict(binding=common.printable(a), protocol=arguments.protocol(a.benchmark))))
+        return 0
+    report = run(a); print(json.dumps(report, ensure_ascii=False), flush=True)
+    return int(report['status'] != 'PASS')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

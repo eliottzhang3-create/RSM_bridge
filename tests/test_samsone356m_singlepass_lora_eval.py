@@ -1,0 +1,394 @@
+"""Schema7 restore/cache numerics and full5000 reader/scorer/resume controls."""
+import contextlib
+import copy
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+from unittest.mock import patch
+import torch
+from samsone_stage1 import common
+common.offline(); common.vendor()
+from samsone356m_singlepass_lora_eval import arguments, benchmark, data, decoder, preflight, registry, runtime, submit
+from samsone356m_s2_singlepass_lora_baseline import adapters, checkpoint, contract, model as training
+from samsone356m_s2_singlepass_lora_baseline.recurrent import SinglePassDecoder
+from samsone356m_adqa_eval import scoring as adqa_score
+from samsone_eval import storage
+import test_samsone356m_eval as native_tests
+import test_samsone356m_suffix_kv_eval as suffix_tests
+import test_samsone356m_adqa_eval as adqa_tests
+import test_samsone_eval as old_tests
+
+ROOT = Path(__file__).resolve().parents[1]
+TEMP_ROOT = ROOT/'.singlepass_eval_test_runtime'
+TEMP_ROOT.mkdir(exist_ok=True)
+
+
+def temporary():
+    return tempfile.TemporaryDirectory(prefix='run_', dir=TEMP_ROOT)
+
+
+def native(backend='sdpa'):
+    from transformers import LlamaForCausalLM
+    obj = native_tests.instance(backend)
+    cfg = copy.deepcopy(obj.model.text_model.model.config); cfg.vocab_size=34111; cfg.max_position_embeddings=8192
+    obj.model.text_model.model = LlamaForCausalLM(cfg).float().eval().requires_grad_(False)
+    obj.model.text_model.embedding_layer = obj.model.text_model.model.get_input_embeddings()
+    tokenizer, reverse, _ = suffix_tests.real_tokens(); tokenizer.add_special_tokens({'pad_token':tokenizer.eos_token})
+    obj.model.text_model.tokenizer = tokenizer
+    obj.model.text_model.tokens_map = {v:k for k,v in reverse.items()}
+    obj._original_to_pruned_token_id = reverse
+    return obj
+
+
+def learned(obj):
+    wrapped = training.TrainingModel(obj.model).eval()
+    with torch.no_grad():
+        for name,p in wrapped.named_parameters():
+            if name.endswith('.lora_b'):
+                p.normal_(0,.025)
+            if name.startswith('audio_lm.projector.'):
+                p.add_(torch.randn_like(p)*.002)
+    return wrapped
+
+
+def payload(wrapped):
+    c = dict(recipe=copy.deepcopy(contract.RECIPE), geometry=contract.geometry(272824),
+        code='historical_not_a_gate', dataset_seal='not_read', initialization={'sha256':'original'})
+    from samsone356m_s2_singlepass_lora_baseline.preflight import build_optimizer
+    opt = build_optimizer(wrapped,c['geometry'])
+    return checkpoint.payload(wrapped,opt,c,8526,[],training.frozen_digest(wrapped))
+
+
+def generation(text='red'):
+    return dict(generated_text=text, generated_token_ids=[3,0], prompt_token_ids=[7,8],
+        prefix={'fixture':True}, stop_reason='eos_token')
+
+
+class ModelTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        torch.set_num_threads(1)
+
+    def test_schema7_complete_serialization_model_only_restore_and_no_merge(self):
+        obj = native(); wrapped=learned(obj); saved=payload(wrapped)
+        with temporary() as temp:
+            path=Path(temp)/'schema7.ckpt'; torch.save(saved,path)
+            a=arguments.parse(['--benchmark','mmau','--checkpoint',str(path)])
+            with patch.object(runtime.native,'construct',side_effect=lambda *x,**k:(native(),dict(old_tests.MODEL,checkpoint_sha256='original'))):
+                out,audit=runtime.construct(a)
+            self.assertEqual(audit['s2_restore']['schema_version'],7)
+            self.assertFalse(audit['s2_restore']['optimizer_restored']); self.assertFalse(audit['s2_restore']['rng_restored'])
+            self.assertEqual(audit['s2_restore']['cursor'],[2,0]); self.assertEqual(audit['execution']['cache_slots'],32)
+            self.assertFalse(audit['execution']['lora_merge'])
+            self.assertTrue(all(torch.equal(v,saved['state_dict']['audio_lm.'+n]) for n,v in out.model.state_dict().items()))
+            self.assertIs(out.model.text_model.embedding_layer.weight,out.model.text_model.model.lm_head.weight)
+            self.assertTrue(all(not m.training for m in out.model.modules()))
+            self.assertTrue(all(not p.requires_grad and p.dtype==torch.float32 for p in out.model.parameters()))
+            self.assertEqual(sum(isinstance(m,adapters.PrimaryLoRALinear) for m in out.model.modules()),224)
+
+    def test_wrong_schema_route_recipe_rank_step_geometry_and_state_rejected(self):
+        obj=native(); saved=payload(learned(obj))
+        for field,value in (('schema_version',6),('route','other'),('total_step',4263),('cursor',[1,0]),('precision','bfloat16')):
+            with self.assertRaises(ValueError):runtime.checkpoint_contract({**saved,field:value},registry.KEY)
+        for mode in ('rank','recipe','geometry','checksum'):
+            bad=copy.deepcopy(saved)
+            if mode=='rank':bad['adapter_config']['primary_rank']=8
+            elif mode=='recipe':bad['contract']['recipe']['epochs']=3
+            elif mode=='geometry':bad['contract']['geometry']['rows']=1
+            else:bad['contract_sha256']='wrong'
+            with self.assertRaises(ValueError):runtime.checkpoint_contract(bad,registry.KEY)
+        for mode in ('missing','extra_loop','nan','dtype','frozen','alias'):
+            target=native(); training.TrainingModel(target.model).eval()
+            bad=copy.deepcopy(saved); state=bad['state_dict']
+            key=next(n for n in state if n.endswith('.lora_b'))
+            if mode=='missing':state.pop(key)
+            elif mode=='extra_loop':state[key.replace('.primary.','.loop_t2.')]=state[key]
+            elif mode=='nan':state[key][0,0]=float('nan')
+            elif mode=='dtype':state[key]=state[key].bfloat16()
+            elif mode=='frozen':state['audio_lm.sep_token'][0]+=1
+            else:state['audio_lm.text_model.model.lm_head.weight']=state['audio_lm.text_model.model.lm_head.weight'].clone()+1
+            with self.assertRaises(ValueError,msg=mode):runtime.restore_state(target.model,bad,registry.KEY)
+
+    def test_nonzero_lora_cached_six_steps_vs_training_eager_sdpa_and_parameter_identity(self):
+        for backend in ('eager','sdpa'):
+            obj=native(backend); learned(obj); lm=obj.model.text_model.model
+            reference=copy.copy(lm.model); reference.config=copy.deepcopy(lm.config)
+            before={n:id(p) for n,p in lm.named_parameters()}; state={n:v.clone() for n,v in lm.state_dict().items()}
+            decoder.enable(lm); lm.eval().requires_grad_(False)
+            self.assertEqual(before,{n:id(p) for n,p in lm.named_parameters()})
+            self.assertTrue(all(torch.equal(v,lm.state_dict()[n]) for n,v in state.items()))
+            for length in (4,17,80):
+                whole=torch.randn(1,length,16); mask=torch.ones(1,length,dtype=torch.long); past=None
+                with torch.inference_mode():
+                    for step in range(6):
+                        out=lm(inputs_embeds=whole if step==0 else embed,attention_mask=mask,past_key_values=past,use_cache=True)
+                        past=out.past_key_values
+                        expected=lm.lm_head(reference(inputs_embeds=whole,attention_mask=mask,prefix_length=2).last_hidden_state[:,-1])
+                        torch.testing.assert_close(out.logits[:,-1],expected,rtol=1e-4,atol=1e-4)
+                        self.assertTrue(torch.equal(out.logits[:,-1].argmax(-1),expected.argmax(-1)))
+                        self.assertEqual([past.get_seq_length(i) for i in range(32)],[length+step]*32)
+                        embed=lm.get_input_embeddings()(expected.argmax(-1)[:,None]); whole=torch.cat((whole,embed),1)
+                        mask=torch.cat((mask,torch.ones_like(mask[:,:1])),1)
+                self.assertEqual(runtime.cache_reference(obj,whole,mask,2)['status'],'PASS')
+
+    def test_effective_weight_independent_reference_and_lora_changes_logits(self):
+        from transformers import LlamaForCausalLM
+        obj=native(); learned(obj); lm=obj.model.text_model.model
+        plain=LlamaForCausalLM(copy.deepcopy(lm.config)).float().eval()
+        state={n.replace('.base.','.'):v.clone() for n,v in lm.state_dict().items() if '.banks.' not in n}
+        for name,m in lm.named_modules():
+            if isinstance(m,adapters.PrimaryLoRALinear):
+                bank=m.banks['primary']; state[name+'.weight']+=(bank.lora_b@bank.lora_a)*bank.scale
+        plain.load_state_dict(state,strict=True); decoder.enable(lm);lm.eval()
+        with torch.no_grad():
+            x=torch.randn(1,19,16); result=lm(inputs_embeds=x,use_cache=False).logits
+            expected=plain(inputs_embeds=x,use_cache=False).logits
+            torch.testing.assert_close(result,expected,rtol=2e-4,atol=2e-5)
+            for m in lm.modules():
+                if isinstance(m,adapters.PrimaryLoRALinear):m.banks['primary'].lora_b.zero_()
+            self.assertGreater(float((result-lm(inputs_embeds=x,use_cache=False).logits).abs().max()),1e-5)
+
+    def test_public_generation_eos_max100_observer_parity_native_frontend_and_cleanup(self):
+        for eos in (True,False):
+            obj=native();learned(obj);lm=obj.model.text_model.model;decoder.enable(lm)
+            obj.model.eval().requires_grad_(False)
+            with torch.no_grad():
+                for p in lm.parameters():p.zero_()
+                if not eos:
+                    lm.model.norm.weight.fill_(1)
+                    # Real BPE ends in a space token, unlike old dummy-token
+                    # fixtures. Give every possible prompt token a nonzero
+                    # residual, with token3 the unique largest tied-head row.
+                    lm.get_input_embeddings().weight.fill_(.01)
+                    lm.get_input_embeddings().weight[3].fill_(1)
+            with temporary() as temp:
+                import soundfile as sf
+                path=Path(temp)/'audio.wav';sf.write(path,torch.sin(torch.arange(8000)/31).numpy(),8000,subtype='PCM_16')
+                got=runtime.generate(obj,[path],'WHAT? a) red b) blue',question='WHAT?',verify_cache=True)
+                raw=runtime.generate(obj,[path],'WHAT? a) red b) blue',question='WHAT?',observers=False)
+                original=runtime.native.generate(obj,[path],'WHAT? a) red b) blue')
+                self.assertEqual(got['generated_token_ids'],[0] if eos else [3]*100)
+                self.assertEqual(got['cache_reference']['status'],'PASS')
+                self.assertEqual(got['audio_encoder_calls'],1)
+                for k in benchmark.PARITY_KEYS:self.assertEqual(got[k],raw[k]);self.assertEqual(got[k],original[k])
+                self.assertEqual(got['prompt_normalized'],'what? a) red b) blue answer: ')
+                with patch.object(lm,'forward',side_effect=RuntimeError('explicit failure')):
+                    with self.assertRaises(RuntimeError):runtime.generate(obj,[path],'WHAT? a) red b) blue')
+            self.assertTrue(all(not m._forward_hooks and not m._forward_pre_hooks for m in obj.model.modules()))
+            self.assertNotIn('generate',lm.__dict__)
+
+    def test_production_meta_inventory_and_960_gqa_primary_cache(self):
+        from transformers import AutoConfig, LlamaForCausalLM
+        config=AutoConfig.from_pretrained(common.ROOT/'samsone356m_eval/assets/smollm2-360m',local_files_only=True)
+        config.vocab_size=34111
+        with torch.device('meta'):
+            lm=LlamaForCausalLM(config); lm.requires_grad_(False)
+            from samsone356m_s2_singlepass_lora_baseline.recurrent import install
+            install(lm)
+        self.assertEqual(sum(p.numel() for n,p in lm.named_parameters() if '.banks.primary.' in n),8683520)
+        decoder.enable(lm)
+        self.assertIs(lm.get_input_embeddings().weight,lm.lm_head.weight)
+        from transformers.models.llama.modeling_llama import LlamaDecoderLayer,LlamaRotaryEmbedding
+        layer=LlamaDecoderLayer(config,17).float().eval().requires_grad_(False)
+        for parent,name in adapters.LORA_TARGETS:
+            owner=getattr(layer,parent);setattr(owner,name,adapters.PrimaryLoRALinear(getattr(owner,name),adapters.AdapterConfig()))
+        with torch.no_grad():
+            for m in layer.modules():
+                if isinstance(m,adapters.PrimaryLoRALinear):m.banks['primary'].lora_b.normal_(0,.001)
+            from transformers.cache_utils import DynamicCache
+            cache=DynamicCache(); rope=LlamaRotaryEmbedding(config)
+            x=torch.randn(1,4,960);positions=torch.arange(4)[None];r=rope(x,positions)
+            out=layer(x,attention_mask=torch.triu(torch.full((1,1,4,4),float('-inf')),1),position_ids=positions,
+                past_key_value=cache,use_cache=True,cache_position=positions[0],position_embeddings=r)
+            self.assertEqual(out.shape,(1,4,960));self.assertTrue(torch.isfinite(out).all())
+
+
+class PipelineTests(unittest.TestCase):
+    def fixture(self,folder,task):
+        if task=='adqa':
+            adqa_tests.fixture(folder)
+            return arguments.parse(['--benchmark',task,'--dataset-dir',str(folder),'--output-dir',str(folder.parent/'out')])
+        a,records=old_tests.FullEvaluation().fixtures(folder,task)
+        values=['--benchmark',task,'--dataset-dir',str(folder),'--metadata-json',str(a.metadata_json),
+            '--audio-root',str(a.audio_root),'--evaluation-script',str(a.evaluation_script),'--output-dir',str(folder.parent/'out')]
+        if task=='mmau':values+=['--parquet',str(a.parquet)]
+        return arguments.parse(values)
+
+    @contextlib.contextmanager
+    def admission(self,task,generator):
+        stack=contextlib.ExitStack()
+        if task!='adqa':
+            mmau,mmar=common_dataset_helpers()
+            stack.enter_context(patch.object(mmau if task=='mmau' else mmar,
+                'audit_mmau_v051525' if task=='mmau' else 'audit_mmar_artifacts',return_value={'status':'PASS','fixture':True}))
+            stack.enter_context(patch.object(data.comparison,'check',return_value={'status':'PASS','fixture':True}))
+        stack.enter_context(patch.object(benchmark.environment,'check',return_value=old_tests.ENV))
+        stack.enter_context(patch.object(runtime,'construct',return_value=(object(),{**old_tests.MODEL,'s2_restore':{'fixture':True}})))
+        stack.enter_context(patch.object(runtime,'audit_inputs',return_value={'status':'PASS','native_prompt_sha256':'tokens'}))
+        stack.enter_context(patch.object(runtime,'generate',side_effect=generator))
+        stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+        with stack:yield
+
+    def test_all5000_actual_reader_scorer_raw_denominator_completed_resume(self):
+        with temporary() as temp:
+            for task in registry.ROWS:
+                a=self.fixture(Path(temp)/task/'data',task); calls=[]
+                def generate(_m,_paths,prompt,**kw):
+                    calls.append(prompt)
+                    out=adqa_tests.raw_generation(prompt) if task=='adqa' else old_tests.generation(prompt)
+                    if kw.get('verify_cache'):out['cache_reference']={'status':'PASS','fixture':True}
+                    return out
+                with self.admission(task,generate):report=benchmark.run(a)
+                self.assertEqual(report['status'],'PASS',report)
+                self.assertEqual(report['rows_completed'],registry.ROWS[task]);self.assertEqual(len(calls),registry.ROWS[task]+1)
+                if task=='adqa':
+                    self.assertEqual(report['scoring']['accuracy_percent'],60.)
+                    self.assertEqual(report['scoring']['total'],3000);self.assertEqual(report['scoring']['policy'],adqa_score.POLICY)
+                else:
+                    self.assertEqual(report['official_evaluation']['total_accuracy_percent'],25.)
+                    self.assertEqual(report['official_evaluation']['reported_rows'],1000)
+                raw=(a.output_dir/'raw_generations.jsonl').read_bytes()
+                with self.admission(task,lambda *x,**kw:self.fail('regenerated completed rows')):
+                    resumed=benchmark.run(a)
+                self.assertEqual(resumed['status'],'PASS',resumed);self.assertEqual(resumed['rows_reused'],registry.ROWS[task])
+                self.assertEqual(raw,(a.output_dir/'raw_generations.jsonl').read_bytes())
+                if task!='adqa':
+                    rows=storage.recover(a.output_dir/'raw_generations.jsonl')
+                    records=json.loads(a.metadata_json.read_text())
+                    self.assertEqual(rows[0]['sample']['id'],records[-1 if task=='mmau' else 0]['id'])
+
+    def test_interrupted13_partial_backup_resume_all_datasets(self):
+        with temporary() as temp:
+            for task in registry.ROWS:
+                a=self.fixture(Path(temp)/task/'data',task); count=0
+                def generate(_m,_p,prompt,**kw):
+                    nonlocal count
+                    if kw.get('observers',True):
+                        count+=1
+                        if count==14:raise RuntimeError('interrupted')
+                    out=generation('red')
+                    if kw.get('verify_cache'):out['cache_reference']={'status':'PASS','fixture':True}
+                    return out
+                with self.admission(task,generate):first=benchmark.run(a)
+                self.assertEqual(first['rows_completed'],13,first);self.assertEqual(first['scoring']['status'],'NOT_RUN')
+                with (a.output_dir/'raw_generations.jsonl').open('ab') as f:f.write(b'{"partial":')
+                calls=[]
+                def finish(*x,**kw):calls.append(1);return generation('red')
+                with self.admission(task,finish):result=benchmark.run(a)
+                self.assertEqual(result['status'],'PASS',result);self.assertEqual(len(calls),registry.ROWS[task]-13)
+                self.assertEqual(len(list(a.output_dir.glob('*.partial-*.bin'))),1)
+
+    def test_submission_bindings_block_changed_data_tokens_checkpoint_and_source(self):
+        with temporary() as temp:
+            a=self.fixture(Path(temp)/'data','adqa')
+            for key in arguments.BINDINGS:
+                b=copy.copy(a);setattr(b,'expected_'+key+'_sha256','wrong')
+                with self.admission('adqa',lambda *x,**kw:self.fail('generated mismatched identity')):
+                    result=benchmark.run(b)
+                self.assertEqual(result['status'],'FAILED')
+                self.assertIn('changed since CPU',result['error'])
+
+    def test_actual_successful_reference_and_mismatches_not_bypassed(self):
+        from samsone356m_eval.arguments import protocol
+        with temporary() as temp:
+            a=self.fixture(Path(temp)/'data','mmar')
+            a.reference_root=Path(temp)/'reference';a.reference_dir=a.reference_root/'mmar';a.reference_dir.mkdir(parents=True)
+            mmau,mmar=common_dataset_helpers()
+            with patch.object(mmar,'audit_mmar_artifacts',return_value={'status':'PASS'}):
+                records,_,catalog=data.official_data.prepare(a)
+            key=data.official_score.prediction_key(a.evaluation_script)
+            c=dict(benchmark='mmar',protocol=protocol(),metadata_sha256=common.file_sha(a.metadata_json),
+                scorer_sha256=common.file_sha(a.evaluation_script),prediction_key=key)
+            for name,value in [('run_config.json',c),('input_catalog.json',catalog),('evaluation_report.json',
+                {'status':'PASS','rows_completed':1000,'official_evaluation':{'status':'PASS','reported_rows':1000}})]:
+                common.write_json(a.reference_dir/name,value)
+            self.assertEqual(data.comparison.check(a,catalog,key)['status'],'PASS')
+            bad=copy.deepcopy(catalog);bad[0]['prompt']+=' changed'
+            with self.assertRaises(ValueError):data.comparison.check(a,bad,key)
+            (a.reference_dir/'evaluation_report.json').unlink()
+            with self.assertRaises(FileNotFoundError):data.comparison.check(a,catalog,key)
+
+
+def common_dataset_helpers():
+    from samsone_stage1.dataset import helpers
+    return helpers()
+
+
+class EntryTests(unittest.TestCase):
+    def test_exact_checkpoint_three_jobs_resources_and_protocols_match(self):
+        jobs=submit.planned(submit.parse_args(['all','--check-args']))
+        self.assertEqual([j.benchmark for j in jobs],list(registry.ROWS))
+        for job in jobs:
+            self.assertEqual(job.checkpoint,registry.checkpoint().absolute())
+            cmd=submit.command(job,'fixture')
+            self.assertEqual([cmd[cmd.index(k)+1] for k in ('-p','-g','-c','-m','-n')],['pdgpu-3090','1','8','32G','1'])
+            back=arguments.parse(shlex.split(cmd[-1])[3:]);self.assertEqual(back.checkpoint,job.checkpoint)
+            from samsone356m_eval.arguments import protocol as original
+            from samsone356m_adqa_eval.arguments import protocol as adqa
+            self.assertEqual(arguments.protocol(job.benchmark),adqa() if job.benchmark=='adqa' else original())
+        self.assertEqual(len({j.output_dir for j in jobs}),3)
+        self.assertEqual(registry.STEP,8526);self.assertEqual(registry.RUN,'formal_20261208_134232441835190')
+        for argv in (['all','--output-dir','/bad'],['all','--dataset-dir','/bad'],['all','--check-args','--preflight-only']):
+            with contextlib.redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):submit.parse_args(argv)
+
+    def test_one_cpu_load_independent_admission_vc_failures_and_preflight_only(self):
+        for scenario in ('pass','cpu_only','model_fail','mmar_fail','vc_fail'):
+            with temporary() as temp:
+                calls=[];admitted=[]
+                def prepare(job):
+                    admitted.append(job.benchmark)
+                    if scenario=='mmar_fail' and job.benchmark=='mmar':raise ValueError('bad MMAR')
+                    return [],dict(catalog_sha256='catalog',assets_sha256='assets'),[{}]
+                def vc(cmd,**kw):
+                    calls.append(cmd);return types.SimpleNamespace(returncode=1 if scenario=='vc_fail' and len(calls)==1 else 0,stdout='fixture',stderr='')
+                with patch.object(preflight,'load',side_effect=ValueError('bad model') if scenario=='model_fail' else None,
+                    return_value=(object(),{'model':{'checkpoint_sha256':'checkpoint'}})) as load,\
+                    patch.object(data,'prepare',side_effect=prepare),\
+                    patch.object(runtime,'audit_inputs',return_value={'native_prompt_sha256':'tokens'}),\
+                    patch.object(submit.subprocess,'run',side_effect=vc),contextlib.redirect_stdout(io.StringIO()):
+                    status=submit.main(['all','--report',str(Path(temp)/'submission.json'),*(['--preflight-only'] if scenario=='cpu_only' else [])])
+                self.assertEqual(load.call_count,1)
+                self.assertEqual(admitted,[] if scenario=='model_fail' else list(registry.ROWS))
+                self.assertEqual(len(calls),0 if scenario in ('model_fail','cpu_only') else 2 if scenario=='mmar_fail' else 3)
+                self.assertEqual(status,0 if scenario in ('pass','cpu_only') else 1)
+                for cmd in calls:
+                    back=arguments.parse(shlex.split(cmd[-1])[3:])
+                    self.assertEqual(back.expected_checkpoint_sha256,'checkpoint');self.assertEqual(back.expected_native_prompt_sha256,'tokens')
+
+    def test_fresh_preview_no_ml_assets_and_real_bash_chain(self):
+        script='''import importlib.abc,runpy,sys
+class Block(importlib.abc.MetaPathFinder):
+    def find_spec(self,name,path=None,target=None):
+        if name.split('.')[0] in ('torch','transformers','soundfile','torchaudio'):raise RuntimeError('preview imported ML/audio')
+sys.meta_path.insert(0,Block())
+sys.argv=['submit','all','--check-args','--text-model-dir','/missing_assets']
+runpy.run_module('samsone356m_singlepass_lora_eval.submit',run_name='__main__')
+'''
+        child=subprocess.run([sys.executable,'-B','-c',script],env={**os.environ,'PYTHONPATH':str(common.ROOT)},capture_output=True,text=True)
+        self.assertEqual(child.returncode,0,child.stderr);self.assertEqual(len(child.stdout.splitlines()),3)
+        with temporary() as temp:
+            folder=Path(temp);(folder/'etc/profile.d').mkdir(parents=True)
+            (folder/'etc/profile.d/conda.sh').write_text('conda() { test "$1" = activate && test "$2" = mellow_c8204d8; }\n'+
+                f'python() {{ "{sys.executable.replace(chr(92),chr(47))}" "$@"; }}\n')
+            env={**os.environ,'RSMOL_CONDA_BASE':folder.as_posix(),'PYTHONPATH':os.pathsep.join(sys.path),'MSYS_NO_PATHCONV':'1'}
+            bash='C:/Program Files/Git/bin/bash.exe' if os.name=='nt' else 'bash'
+            result=subprocess.run([bash,str(common.ROOT/'run_samsone356m_singlepass_lora_eval_3090.sh'),'all','--check-args'],env=env,capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stderr);self.assertEqual(len(result.stdout.splitlines()),3)
+
+    def test_old_sources_and_entire_rm_suffix_preserved(self):
+        parent=json.loads((registry.PACKAGE/'parent_sources.json').read_text())['sources_raw_sha256']
+        for name,sha in parent.items():self.assertEqual(common.file_sha(ROOT/name),sha,name)
+        before=json.loads((registry.PACKAGE/'rm_before.json').read_text())
+        self.assertEqual(hashlib.sha256((ROOT/'RM.md').read_bytes()[-before['bytes']:]).hexdigest(),before['sha256'])
+
+
+if __name__=='__main__':
+    unittest.main()
