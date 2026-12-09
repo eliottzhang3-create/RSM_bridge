@@ -1,0 +1,36 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 16,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+  "torch": "2.15.0+cpu",
+  "transformers": "4.54.1",
+  "seconds": 82.09382030001143,
+  "python310_syntax": 22,
+  "execution_workers": 1,
+  "limitations": "Real tiny native32 mask/FP32/strict checkpoint and full tokenizer; real ADQA metadata/tokenizer plus synthetic worker rows; model/GPU/production admission/vc process fixtures. No production checkpoint/CUDA/accuracy.",
+  "test_only_torchaudio_abi_adapter": true,
+  "full_suite": true,
+  "source_sha256": "abdd60744b60b95c4e1d3e53d415a4136f1f8141efa20eb933429f874b659c70",
+  "source_unchanged": true,
+  "history": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "torch": "2.15.0+cpu",
+      "transformers": "4.54.1",
+      "seconds": 69.8238180000044,
+      "python310_syntax": 22,
+      "execution_workers": 1,
+      "limitations": "Real tiny native32 mask/FP32/strict checkpoint and full tokenizer; real ADQA metadata/tokenizer plus synthetic worker rows; model/GPU/production admission/vc process fixtures. No production checkpoint/CUDA/accuracy.",
+      "test_only_torchaudio_abi_adapter": true,
+      "full_suite": true
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "status": "PASS_LOCAL_IMPLEMENTATION_DELIVERY",
+  "date": "2026-12-09",
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "seconds": 82.09382030001143,
+    "python310_syntax": 22,
+    "execution_workers": 1,
+    "limitations": "Real tiny native32 mask/FP32/strict checkpoint and full tokenizer; real ADQA metadata/tokenizer plus synthetic worker rows; model/GPU/production admission/vc process fixtures. No production checkpoint/CUDA/accuracy.",
+    "test_only_torchaudio_abi_adapter": true,
+    "full_suite": true,
+    "source_sha256": "abdd60744b60b95c4e1d3e53d415a4136f1f8141efa20eb933429f874b659c70",
+    "source_unchanged": true,
+    "history": [
+      {
+        "status": "PASS_LOCAL_CPU",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "seconds": 69.8238180000044,
+        "python310_syntax": 22,
+        "execution_workers": 1,
+        "limitations": "Real tiny native32 mask/FP32/strict checkpoint and full tokenizer; real ADQA metadata/tokenizer plus synthetic worker rows; model/GPU/production admission/vc process fixtures. No production checkpoint/CUDA/accuracy.",
+        "test_only_torchaudio_abi_adapter": true,
+        "full_suite": true
+      }
+    ]
+  },
+  "source_sha256": "abdd60744b60b95c4e1d3e53d415a4136f1f8141efa20eb933429f874b659c70",
+  "preserved_parent_files": 377,
+  "parent_files_unchanged": true,
+  "rm_history_bytes_preserved": 1123847,
+  "rm_history_sha256": "16012ff956dd911794089d27ff5a64303396488bfd1b9ff56018686610e23035",
+  "single_job_resources": {
+    "pool": "pdgpu-3090",
+    "gpu": 1,
+    "cpu": 8,
+    "memory": "32G",
+    "nodes": 1
+  },
+  "commands": [
+    "bash run_samsone356m_adqa_attention_knockout_3090.sh question_to_options",
+    "bash run_samsone356m_adqa_attention_knockout_3090.sh question_to_answer",
+    "bash run_samsone356m_adqa_attention_knockout_3090.sh audio_to_answer",
+    "bash run_samsone356m_adqa_attention_knockout_3090.sh audio_to_question"
+  ],
+  "jobs": 8,
+  "models": [
+    "original",
+    "full_s2"
+  ],
+  "conditions_per_sample_per_job": 33,
+  "formal_forwards_3000_per_job": 99000,
+  "audio_content_hashes": false,
+  "numeric_consistency_thresholds": false,
+  "production_checkpoint_cuda_vc_run": false,
+  "figures": "Four separate PNG/SVG, two model curves per figure, shared final y limits",
+  "source_files": {
+    "code/RSmol/samsone356m_adqa_attention_knockout/admission.py": "d3f7121a7a500dff095f8b463ea28ecc149e90ce9f0ec2cf39266ed5baa00928",
+    "code/RSmol/samsone356m_adqa_attention_knockout/analyze.py": "b512751b321bf71948bb94dcbf867d19831704f89b06fabc5e7fd18f43d25a7b",
+    "code/RSmol/samsone356m_adqa_attention_knockout/arguments.py": "a27dba3ffbd5cb0d206ae48beadcced21feae9098d1cc2846d3ee6f923206072",
+    "code/RSmol/samsone356m_adqa_attention_knockout/compare.py": "3dd0f51667f9479dbfa9a188e75d3fcae602eeeccba82529389f83682929270e",
+    "code/RSmol/samsone356m_adqa_attention_knockout/config.py": "acd1f6ab1aba895217013ba34207b96509457e5b02adbaf31c1abe3c7e43bc95",
+    "code/RSmol/samsone356m_adqa_attention_knockout/dispatch.py": "232b5fbd56f89ad9e8e2ede08ea455dad3d6e9595416c5cb6bab923507fefbec",
+    "code/RSmol/samsone356m_adqa_attention_knockout/evaluate.py": "abcb2255e151601566cd922aebd7a6c27686abfb3d58ad5e00c587d5b1a24b7c",
+    "code/RSmol/samsone356m_adqa_attention_knockout/finalize.py": "45ffc8ec3803569c2052f40ac3d6e06b35c2144066fc66b84a8e942fbcafe4f8",
+    "code/RSmol/samsone356m_adqa_attention_knockout/inputs.py": "cd54a7bb0c2f9bc3234d4555f9cb10f09bbb6717ee09cd321aed7c520f0b0b0b",
+    "code/RSmol/samsone356m_adqa_attention_knockout/metrics.py": "30913faa757db8cd15f7e073e4d0baa0aa1b5b7fdf1c676285ef7c93c0dc77fc",
+    "code/RSmol/samsone356m_adqa_attention_knockout/paths.py": "0998873410a8612e8260516c0854bb4b8e6b0cce50af11e59dcd7535e1e95717",
+    "code/RSmol/samsone356m_adqa_attention_knockout/plot.py": "bbccbc286309cb367619c5903e55b1ccecc3eff8abb32cc7f08da37a1cf6bae9",
+    "code/RSmol/samsone356m_adqa_attention_knockout/results.py": "619da81ade4f4d6087643ddbeeaf06364e12bb20f3fe5306d0ebd5439c3e15d8",
+    "code/RSmol/samsone356m_adqa_attention_knockout/runtime.py": "3656e43a336d456ac66315bd3c37d7acf8fb57b5683ea7d8eb887d66be1c87bc",
+    "code/RSmol/samsone356m_adqa_attention_knockout/spans.py": "e6ead03ca45cdca154a5ca0f42ce49b4cd13e250722a42f56edbe72ea555a136",
+    "code/RSmol/samsone356m_adqa_attention_knockout/storage.py": "91560e491373ff72a6ebb6cf49eff108df312206ad4b3c8b3a929e3741619e74",
+    "code/RSmol/samsone356m_adqa_attention_knockout/submit.py": "b4dc435ee0ba92c72e05714259393c7f13ba49ac5496670483b860984a8dc514",
+    "code/RSmol/samsone356m_adqa_attention_knockout/worker.py": "d68913f92c51778ce0f43b42787578a011e2a83fc1c20b7803f03783313875e2",
+    "code/RSmol/samsone356m_adqa_attention_knockout/__init__.py": "3163b828127c9577d008a61fe1e4ad2d348791ccdcef95a3fb35fad2cb6bd65b"
+  },
+  "test_figures": {
+    "adqa_audio_to_answer_k9.png": "94be843743d1078104bc030da414a60580e630900a72cb62d1b1f0fa4f81e18b",
+    "adqa_audio_to_question_k9.png": "e0f905df9f44c4a1ed756ca093af31605b19f24d6686fd652ac1d52bbfd46668",
+    "adqa_question_to_answer_k9.png": "f04587d18e368076b42f9615307139756dc5163aaf509cfbdec1c7072a6dcebe",
+    "adqa_question_to_options_k9.png": "10e0b6bcc229f593bf9af8ba3d3edb348578c76adba35e6a46f629e6f0702b74"
+  },
+  "limitations": "Existing offline CPU dependencies and explicit model/GPU/vc fixtures. No remote access, model scores, CUDA, installation or automatic Git mutation."
+}

@@ -1,3 +1,39 @@
+## 2026-12-09：交付ADQA四路径注意力敲除，original/full S2各四个单卡3090任务
+
+按用户确认计划隔离新增code/RSmol/samsone356m_adqa_attention_knockout/及run_samsone356m_adqa_attention_knockout_3090.sh。用户最新指定单卡3090，因此从计划的两个八卡作业改为模型×干预拆分：四条用户命令分别提交original/full_s2两个独立任务，共八个pdgpu-3090/1GPU/8CPU/32G/1node作业。原镜像/mellow_c8204d8不变。每题本路径1baseline+32KO=33条件，ADQA3000时每作业99000次正式prefill、总792000次，首题诊断另计；不使用torchrun/DDP。仍Windows本地核心代码→用户GitHub同步→远程Linux权重/数据/GPU，本次未自动stage/commit/push、安装依赖、访问远程权重或提交任务。
+
+精确固定原发布models/Samsone/samsone_356m_model_bf16.ckpt与单程full的formal_20261203_171653358432114/model--step-12789.ckpt，复用原native/schema1完整strict初始化与full模型恢复、冻结值/embedding-head绑定/3epochs游标[3,0]。非循环/LoRA/近期8526，不加载optimizer/scheduler/RNG或扫描训练库。FP32/native32/hidden960/15query5KV GQA/34111头、eval/inference_mode/batch1/seed1234/无AMP/TF32、显式4D causal SDPA/no-cache。每题只算本模型一次音频/projector clean prefix，同路径33条件独立完整32层，不跨模型复用prefix或累积KO。
+
+四项按query/key分别为Options/Question、Answer/Question、Answer/Audio、Question/Audio，对应question_to_options、question_to_answer、audio_to_answer、audio_to_question。选中层全部15头pre-softmax相应边设负无穷，保留原因果/RoPE及重新归一化。Ta仅audio1～50不含SEP0/51；Tq原问题含标点；To所有非空原槽标签/分隔/正文；Ty最后有效prompt query预测首字母，不注入GT。完整原题+BPE字符来源定位，原生规范化后精确answer cue；主k9中心L1～32两端裁剪，k1独立补充。
+
+实际使用用户澄清的ADQA3000 eval.jsonl。原序/ID/原2～5槽含空槽及重复项保持，不按四选项筛题。eval_0371空a槽不入To/softmax，b/c不移位；eval_0413/1599/1605/2681四道同文重复GT保留gold_slots集合，正确概率求和、预测任一正确槽计对。远程若真有未匹配GT才按已授权规则排除并记录完整原行与实际N；结构错误/重复ID/危险路径等报错。主指标KO-baseline正确槽集合概率pp，10000次seed1234逐题paired点态95%CI；另存标签accuracy、完整词表label mass、correct-vs-wrong margin、描述分组及full-original配对效应，重复相对路径时补cluster。不能与旧ADQA自由生成分数混用。
+
+继续关闭全库/逐题音频内容hash与预解码；清单只存dataset-relative完整路径，当题推理解析当前节点实际路径，hpc/cloudstorfs同home别名保持。只做必要路径存在/非空/边界，模型/源码/tokenizer/metadata/清单/记录身份保留。native2D与正式4D误差、top1、repeat/null/L32均仅诊断，不增加atol/rtol或逐值相等门槛；实际NaN/Inf/无效shape/mask/参数改变/错身份/覆盖缺失仍失败。输出锁/JSON身份/逐条件checksum-fsync/partial先备份/同身份补缺/完整后零新前向保持。GPUworker启动前绑定唯一可见卡；CPU分析不导入Torch/音频/权重。
+
+独立默认命名空间samsone356m_adqa_attention_knockout_fp32_k9_v1_1gpu，输入data对应/adqa/manifest.json，输出outputs/RSmol对应/{model}/{path}。每路径两模型完成自动配对单图；八任务完成自动finalize为comparison/analysis_b10000_seed1234下四张独立PNG+SVG，每张仅original/full_s2两线及CI，统一纵轴。四文件adqa_question_to_options_k9、adqa_question_to_answer_k9、adqa_audio_to_answer_k9、adqa_audio_to_question_k9。worker.log/每250题token日志/模型加载开始结束/每题33条件进度明确，失败看rank00/worker_report。可CPU analyze/compare/finalize重画，不需要重跑GPU。
+
+最终完整离线CPU16/16通过、0skip，约82.09秒，源码稳定。真实3000 metadata/完整BPE全部通过，prefix75～319，metadata SHA ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3；此项音频存在定位为显式mock，未读取音频内容。真实小native32/eager参考、960维15:5GQA独立QKV/RoPE/softmax、四mask全头/因果与k1末层性质、schema1实际序列化strict恢复、真实WAV前端/prefix、>0.04数值偏差及Top1变化不拦截通过；八模型/路径实际worker子进程的33条件/13条件中断/partial尾恢复/完成零新增前向、JSON键规范身份、错误身份零推理、CPU四图/无ML分析、实际Bash四条双模型预览与单卡资源、协调器CUDA隔离/错误owner保护通过。生产模型/GPU准入/vc与合成worker概率仍为明确夹具；未运行远程checkpoint/CUDA/3090，测试图仅布局验收，不能宣称实际准确率/显存/吞吐PASS。
+
+旧敲除/ADQA自由生成/Loop分析及本包记录的377份父来源文件原字节（仅LF规范化对照）保持。RM是增长历史不纳入父来源执行身份。本次README/PLAN/sync_files及validation/real_inputs/delivery报告交付。用户同步后在远程code/RSmol分别执行bash run_samsone356m_adqa_attention_knockout_3090.sh加四个path；每条各提交两个模型。只重提失败模型时加--model original或full_s2。check-args纯预览，preflight-only仅CPU，均不提交GPU。本次RM仅前插，以下原1123847字节历史完整保留并核SHA。
+
+## 2026-12-09：ADQA3000原版/full S2四条注意力敲除调研计划，四图分开
+
+用户要求original/full_s2基本沿用前轮，分别做options对question、answer对question、answer对audio、question对audio四种注意力敲除，换“AVQA”并四张图分开。本轮核对仓库未发现独立AVQA测试评测，只有AVQA训练映射与ADQA3000评测；经用户明确答复，实际采用ADQA、沿用已有3000题eval集。仅调研和计划，新增code/RSmol/samsone356m_adqa_attention_knockout/PLAN.md及只读本地metadata/tokenizer审计报告；未写新生产干预/提交入口、未改旧MMAR/ReasonAQA敲除或ADQA/Loop评测、未stage/commit/push或提交GPU。继续Windows核心代码→GitHub→远程Linux权重/数据执行。
+
+固定原发布models/Samsone/samsone_356m_model_bf16.ckpt与此前单程full正式formal_20261203_171653358432114/model--step-12789.ckpt，复用native/schema1完整strict恢复，非循环/LoRA/近期8526模型。四路径按query/key分别To/Tq、Ty/Tq、Ty/Ta、Tq/Ta，即Question→Options、Question→Answer、Audio→Answer、Audio→Question，不能写反矩阵。Ta仅audio1～50不含SEP；Tq原问题、To非空选项标签/分隔/正文，Ty最后有效prompt query预测首字母、不输入答案。原题后固定letter指令及原生规范化/精确answer cue，完整题面BPE offsets/字符来源划组；GT不影响mask。
+
+方法查原论文2609.04637§2.3及ADQA官方数据卡/DCASE规范。仍pre-softmax负无穷/all15heads/原5KV GQA、FP32/native32/显式4D SDPA/no-cache、k9中心L1～32两端裁剪。四条路径是本项目适配扩展，论文ADQA2998不套到本项目3000。主指标有效非空字母内正确概率KO-baseline pp，10000次seed1234逐题paired95%点态CI，次要label accuracy/完整词表label mass/FT-Original效应。音频内容hash继续关闭、数值一致性仅诊断不新增阈值，保留实际shape/finite/identity错误。旧ADQA自由生成题面无letter指令，不能拿旧分数/raw替代新baseline。
+
+本地用户副本C:/Xlance/assets/ADQA/eval.jsonl的metadata SHA为ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3，3000唯一ID/3000唯一音频相对路径。原槽数2:44、3:5、4:2944、5:7；75重复候选题、eval_0371有空a槽；所有GT可映射，eval_0413/1599/1605/2681四题有两个同文正确槽。计划保留完整原槽/全部3000，对正确gold_slots概率求和、预测落任一正确槽计对，不取第一项、不丢重复GT题；若服务器不同版本确有未匹配GT才按用户既有坏GT政策排除并报告实际N，两模型同题。ADQA adapter只复用load/metadata规则，不调用旧prepare/iterate/_sample的音频hash路径。音频保存dataset-relative完整路径，实际当题解码。
+
+实际完整官方tokenizer/原生normalizer审计3000题全通过：prefix含52音频/SEP宽75～319、Question5～71token、非空Options6～237token，Q/O/Y不交叉且因果先后成立；裸a～e原81～85→pruned55～59都是单普通token。审计仅读metadata/tokenizer，未读音频内容/解码/哈希、未加载模型权重或跑CUDA。已有依赖沙箱拒读后获准离线沙箱外运行，只用已有测试音频ABI适配，无安装；这不是新干预数值/GPU验收。
+
+计划两模型各一个8×pdgpu-3090/64CPU/256G/1node任务，每题共享自身音频prefix和baseline：1+4×32=129条件，每模型387000次prefill、两者774000，额外诊断另计，不承诺GPU小时。按index%8分片，3000题时每rank375，不拆成八任务重复baseline。拟独立命名空间samsone356m_adqa_attention_knockout_fp32_k9_v1，旧原结果/source保持；metadata/清单/模型身份与八rank完整覆盖及逐条件恢复沿用。
+
+最终四张独立PNG各附SVG，每张仅original/full_s2两线与各自CI，分别question_to_options、question_to_answer、audio_to_answer、audio_to_question；不叠四路径八曲线，同横轴/共用可覆盖全数据的纵轴范围/零线/实际N/k9裁剪标识。保留CSV/逐题129条件/配对数值；不编造ADQA没有的modality/category。实现后需测四mask方向、末层/无因果边诊断、多gold/空槽概率、GT不改mask、八子进程/129条件续跑、无音频hash与无数值硬阈值、两模型配对四图；用户后续要求实现再写生产代码。本轮未访问服务器metadata/checkpoint/GPU，所有远程性能/分数待实际运行。
+
+计划和审计报告已检查JSON/文本，git空白检查通过。RM仅前插，以下写入前全部历史字节保持并核SHA。
+
 ## 2026-12-09：交付schema8层内双attention step8526的MMAU/MMAR/ADQA评测
 
 按用户确认计划隔离新增code/RSmol/samsone356m_layer_attn2_eval/及run_samsone356m_layer_attn2_eval_3090.sh。精确固定samsone356m_s2_layer_attn2_suffix_kv_gate_m2_fp32_2epochs_gbs64_v1/formal_20261208_194635847672569/formal/checkpoints/model--step-8526.ckpt，KEY layer_attn2_suffix_kv_gate_m2，不搜索latest。仍Windows本地核心代码→用户GitHub同步→远程Linux权重/数据/GPU；没有自动stage/commit/push、安装依赖、访问远程权重或提交任务。649份既有训练/评测/vendor等来源原字节保护，旧评测注册与ADQA v3保持。

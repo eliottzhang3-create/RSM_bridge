@@ -1,0 +1,131 @@
+{
+  "status": "PASS_LOCAL_METADATA_AND_TOKENS",
+  "date": "2026-12-09",
+  "local_metadata": "C:\\Xlance\\assets\\ADQA\\eval.jsonl",
+  "metadata_sha256": "ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3",
+  "rows": 3000,
+  "unique_ids": 3000,
+  "unique_audio_paths": 3000,
+  "choice_counts": {
+    "4": 2944,
+    "2": 44,
+    "3": 5,
+    "5": 7
+  },
+  "duplicate_option_rows": 75,
+  "multiple_gold_rows": [
+    {
+      "id": "eval_0413",
+      "gold_slots": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": "eval_1599",
+      "gold_slots": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": "eval_1605",
+      "gold_slots": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "eval_2681",
+      "gold_slots": [
+        0,
+        2
+      ]
+    }
+  ],
+  "empty_slot_rows": [
+    {
+      "id": "eval_0371",
+      "valid_mask": [
+        false,
+        true,
+        true
+      ]
+    }
+  ],
+  "native_letter_prompt_width": {
+    "min": 75,
+    "max": 319
+  },
+  "question_tokens": {
+    "min": 5,
+    "max": 71
+  },
+  "option_tokens": {
+    "min": 6,
+    "max": 237
+  },
+  "label_ids": {
+    "a": {
+      "original": [
+        81
+      ],
+      "pruned": [
+        55
+      ]
+    },
+    "b": {
+      "original": [
+        82
+      ],
+      "pruned": [
+        56
+      ]
+    },
+    "c": {
+      "original": [
+        83
+      ],
+      "pruned": [
+        57
+      ]
+    },
+    "d": {
+      "original": [
+        84
+      ],
+      "pruned": [
+        58
+      ]
+    },
+    "e": {
+      "original": [
+        85
+      ],
+      "pruned": [
+        59
+      ]
+    }
+  },
+  "prompt_and_group_sha256": "23a71e3a549604b604b30d961b7325b0aec93209abfd19671b37549c2d04da96",
+  "errors": [],
+  "audio_content_read": false,
+  "audio_hashes": false,
+  "model_weights_loaded": false,
+  "cuda_run": false,
+  "limitations": "Local metadata/tokenizer only. Production metadata/audio paths/checkpoints/GPU not accessed; no knockout model inference.",
+  "plan_document": "code/RSmol/samsone356m_adqa_attention_knockout/PLAN.md",
+  "plan_sha256": "3262dd918dc473d261127f7fbef07c66cfa6d585cb179ba8375a43cce958ce2c",
+  "new_experiment_implemented": false,
+  "research_sources": [
+    "https://arxiv.org/html/2609.04637v1#S2.SS3",
+    "https://huggingface.co/datasets/Harland/ADQA-Bench/blob/main/README.md",
+    "https://dcase.community/challenge2026/task-audio-dependent-question-answering"
+  ],
+  "rm_preservation": {
+    "previous_bytes": 1119263,
+    "previous_sha256": "4fc1deec5a2d4d0d17255529d71bc09b70e988dbda9bfd7c1567b3ca2c0d9d4d",
+    "prepended_bytes": 4584,
+    "exact_suffix_preserved": true
+  }
+}
