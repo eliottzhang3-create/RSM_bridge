@@ -123,3 +123,5 @@ schema2独立checkpoint保存完整原模型/LoRA A/B、具名AdamW和FP32 momen
 真实Bash链以显式vc/torchrun/conda夹具验证资源、预检失败零提交、8rank和含空格路径，不向服务器提交。
 CPU torchaudio ABI适配仅测试使用，不进入生产源码。生产权重、CUDA/NCCL和3090显存/吞吐/收敛需远程验证。
 当前交付训练实现；既有eval尚无本schema2加载入口，后续需恢复这条单遍LoRA结构后评测，原28层KV结构可保留。
+
+2026-12-10最终完整13/13离线CPU检查通过、0skip，约85秒。两个恢复位置的最终模型/AdamW逐tensor相同、max_abs0，调度/游标和每rank RNG一致。14份源码Python3.10语法、两Bash入口及README命令语法、58同步路径和80份原来源保持检查通过。生产CUDA/NCCL/3090尚未运行。

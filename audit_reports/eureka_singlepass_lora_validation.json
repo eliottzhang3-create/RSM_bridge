@@ -1,8 +1,8 @@
 {
   "status": "PASS_LOCAL_CPU",
-  "tests": 6,
+  "tests": 13,
   "skipped": 0,
-  "seconds": 79.48962310000206,
+  "seconds": 84.75672820000909,
   "errors": [],
   "versions": {
     "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
@@ -138,9 +138,38 @@
   },
   "new_parameter_total": 17432576,
   "tested_code_identity": "83e0eb8742819c0cf635b4fd1efbf99bc5ad04ffc895bde64afadfcd8898e847",
+  "resume_comparisons": [
+    {
+      "resumed_step": 1,
+      "final_step": 4,
+      "model_and_AdamW_equal": true,
+      "max_abs_error": 0.0,
+      "scheduler_and_cursor_equal": true,
+      "all_rank_RNG_equal": true
+    },
+    {
+      "resumed_step": 2,
+      "final_step": 4,
+      "model_and_AdamW_equal": true,
+      "max_abs_error": 0.0,
+      "scheduler_and_cursor_equal": true,
+      "all_rank_RNG_equal": true
+    }
+  ],
+  "delivery_checks": {
+    "python310_sources": 14,
+    "sync_paths": 58,
+    "protected_sources": 80,
+    "original_RM_tail_preserved": true,
+    "original_RM_bytes_preserved": 1156573,
+    "remote_submitted": false
+  },
   "protected_sources_unchanged": true,
   "production_weights": "NOT_LOADED",
   "cuda": "NOT_RUN",
   "vc": "FIXTURE_ONLY",
-  "fixtures": "Full native tokenizer/template and WAV; real small Qwen3-28/Whisper2/MoE. Gloo resume uses explicit two-rank small geometry. CPU torchaudio ABI adapter is test-only."
+  "fixtures": "Full native tokenizer/template and WAV; real small Qwen3-28/Whisper2/MoE. Gloo resume uses explicit two-rank small geometry. CPU torchaudio ABI adapter is test-only.",
+  "development_notes": [
+    "Two initial targeted tests passed; delivery checker encountered the not-yet-written README. README completed before final full 13/13 regression."
+  ]
 }
