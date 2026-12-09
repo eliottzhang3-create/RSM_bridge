@@ -18,6 +18,7 @@ from test_eureka_eval import processor
 from samsone356m_s2_training_fixture import training_fixture
 from eureka_s2_singlepass_lora_baseline import adapters,checkpoint,contract,data,model,preflight,train,staging
 ROOT = Path(__file__).resolve().parents[1]
+LAST_RESUME_COMPARISONS = []
 
 
 class EurekaSinglePassTests(unittest.TestCase):
@@ -221,11 +222,41 @@ class EurekaSinglePassTests(unittest.TestCase):
         self.assertEqual((g['global_batch_size'],g['steps_per_epoch'],g['total_steps'],g['warmup_steps']),(32,8526,17052,853))
         self.assertEqual(g['checkpoint_steps'],[4263,8526,12789,17052])
         self.assertEqual([contract.lr_at(i,g) for i in (0,852,17051)],[1e-6,1e-4,1e-5])
+        from samsone356m_s2_singlepass_lora_baseline import contract as reference
+        for step in range(g['total_steps']):
+            self.assertEqual(contract.lr_at(step,g),reference.lr_at(step,g,'other'))
         for rows in (1,7,8,24,31,32,33,65):
             geo = contract.geometry(rows)
             got = [i for u in range(geo['steps_per_epoch']) for r in range(8)
                 for micro in train.update_indices(list(range(rows)),u,r,geo) for i in micro]
             self.assertEqual(sorted(got),list(range(rows)))
+
+    def test_real2048_GQA_BF16_seven_projection_backward(self):
+        from transformers import Qwen3Config,Qwen3ForCausalLM
+        cfg = Qwen3Config(hidden_size=2048,intermediate_size=6144,num_hidden_layers=1,
+            num_attention_heads=16,num_key_value_heads=8,head_dim=128,vocab_size=31,use_cache=False)
+        cfg._attn_implementation = 'sdpa'
+        native = Qwen3ForCausalLM(cfg).to(torch.bfloat16).eval().requires_grad_(False)
+        original = list(native.parameters())
+        for parent,name in adapters.LORA_TARGETS:
+            owner = getattr(native.model.layers[0],parent)
+            setattr(owner,name,adapters.PrimaryLoRALinear(getattr(owner,name),adapters.AdapterConfig()))
+        with torch.no_grad():
+            for n,p in native.named_parameters():
+                if n.endswith('.lora_b'):p.normal_(std=.001)
+        x = torch.randn(1,4,2048,dtype=torch.bfloat16)*.1
+        with model.autocast('cpu'):
+            output = native.model(inputs_embeds=x,attention_mask=torch.ones(1,4,dtype=torch.long),use_cache=False)
+            loss = (output.last_hidden_state.float()*torch.randn_like(x).float()).mean()
+        loss.backward()
+        self.assertTrue(all(p.grad is None for p in original))
+        self.assertEqual(native.model.layers[0].self_attn.k_proj.out_features,1024)
+        for parent,name in adapters.LORA_TARGETS:
+            wrapper = getattr(getattr(native.model.layers[0],parent),name)
+            for p in (wrapper.lora_a,wrapper.lora_b):
+                self.assertEqual(p.grad.dtype,torch.float32)
+                self.assertTrue(bool(torch.isfinite(p.grad).all()))
+                self.assertGreater(float(p.grad.norm()),0)
 
     def test_real_bash_submission_preflight_failure_and_eight_rank_compute_chain(self):
         import shlex
@@ -350,9 +381,14 @@ exit 0
             for n,v in expected['state_dict'].items():self.assertTrue(torch.equal(v,actual['state_dict'][n]),n)
             for key,state in expected['optimizer']['state'].items():
                 for n,v in state.items():self.assertTrue(torch.equal(v,actual['optimizer']['state'][key][n]),f'{key}:{n}')
+            self.assertEqual(expected['optimizer']['param_groups'],actual['optimizer']['param_groups'])
             self.assertEqual(expected['scheduler'],actual['scheduler'])
             self.assertEqual(expected['cursor'],actual['cursor'])
             for a,b in zip(expected['random_state_by_rank'],actual['random_state_by_rank']):
                 self.assertEqual(a['python'],b['python'])
                 self.assertTrue(torch.equal(a['torch'],b['torch']))
                 self.assertTrue(torch.equal(a['numpy'][1],b['numpy'][1]))
+                self.assertEqual(a['numpy'][0],b['numpy'][0])
+                self.assertEqual(a['numpy'][2:],b['numpy'][2:])
+            LAST_RESUME_COMPARISONS.append(dict(resumed_step=stop,final_step=4,model_and_AdamW_equal=True,
+                max_abs_error=0.,scheduler_and_cursor_equal=True,all_rank_RNG_equal=True))

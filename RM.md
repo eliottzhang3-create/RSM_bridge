@@ -1,3 +1,25 @@
+## 2026-12-10：交付本轮确认的L8～17/L29～31 attention两次与L18～28大圈两轮训练
+
+本轮用户明确批准前述计划后，隔离新增code/RSmol/samsone356m_s2_l18_28x2_attn2_dual_prefix/和run_samsone356m_s2_l18_28x2_attn2_dual_prefix_3090.sh。从工作区既有hybrid融合实现复制，沿用delta_reentry_sigmoid0与layer_attn2_suffix_kv_gate_m2两母本的训练基础，并严格调整为本轮确认层范围；与下方历史17层融合路线分别保留。489份母本、既有融合包、测试/报告及依赖的LF摘要保护，原实现不修改。本地Windows只维护核心代码，经用户GitHub中转，生产权重、S2数据、音频与GPU训练仍在远程Linux。未自动stage/commit/push、联网安装、访问生产资产或提交作业。RM本次仅前插，原1149551字节完整保留并核验SHA。
+
+层号1-based：L1～7普通一次；L8～17每层main attention后对音频后全部文本进行一次inner attention，之后一次FFN；L18～28先完整序列g1，再仅文本g2，只有大圈重入，无层内inner；L29～31每层main attention后仅Answer段进行一次inner，再一次FFN；L32普通一次，最后一次final norm。物理32层，完整block/FFN共43次，attention共56次。层内共13层与core11层无重叠，独立13份逐通道门控logit -2/effective0.1192029。门控乘o_proj后的裸分支再残差，只复用原冻结input/post-attention norm。
+
+大圈和L8～17只固定本物理层首次primary post-RoPE的[SEP][audio50][SEP]52位KV，Question/Options/cue/Answer均重新计算。只有L29～31固定本层当前primary的音频+Question+Options+answer cue截至冒号KV，该primary在大圈第二轮完成之后执行；不借用其他层KV。用户已确认Answer段包含原生 answer: 末尾已有空格读出位置，不增加token，空格label仍-100，首个答案预测经过第二attention。每attention新建一次update容器，仅拼Prefix与本轮Suffix KV，不复用首轮Suffix、不跨forward保存；clone切片保留autograd，固定KV不detach、不停止梯度。全部重复路径保留原全局语义位置/RoPE和标准因果mask。
+
+大圈U1为L17全部文本出口，Y1为g1经L28文本出口，U2=U1+sigmoid(beta2)*RMSNorm(W*(Y1-U1))+e2；共享W960×960无bias初始化单位阵，新增RMS gamma1/eps1e-5，一份beta logit0/effective.5和e0，各[1,1,1,960]，仅一次重入、没有第三轮参数与出口混合。出口拼g1音频与g2文本。32层正常七投影LoRA r16/alpha32/drop0；core11第二轮七投影独立outer_g2 r16/alpha32/drop0；13层第二attention仅q/k/v/o独立inner r8/alpha16/drop.05；exclusive Base+当前唯一bank，不叠加primary。所有A Kaiming/B0，primary/global CPU RNG与原delta母本逐值对齐，新增参数fork CPU RNG初始化。
+
+完整strict加载原发布models/Samsone/samsone_356m_model_bf16.ckpt转FP32；原32层/hidden960/MLP2560/15:5 GQA/原RoPE/34111绑定头不变。冻结全部底座、原norm/final norm、Whisper/pooler、SEP、embedding/head；projector全量及新增LoRA/回环/门控训练。生产可训练14563200=primary8683520+outer2984960+inner665600+回环924480+门控12480+projector1292160，实际meta库存核验。音频encoder/projector每样本一次，原SoundFile各声道16k→mono→首30s或右补480000→Whisper50保持。
+
+数据仍封存s2_samsone_paths_filtered_v2 StrongAC直接答案+AVQA，保持原生完整prompt编码与response+单EOS编码。通过完整prompt offsets切分最后追加cue的冒号/原生空格，去padding后token IDs/labels逐值相同；三段[固定audio52][截至冒号context左pad][空格+完整答案/EOS右pad]使两Prefix边界统一，cumsum mask保留有效语义位置，屏蔽pad keys、pad queries只看dummy自身，残差/FFN/回环/norm后pad归零；真实500/批宽1000双保护不截断。首两个答案预测与无未来答案的prefix重算logits/top1一致。
+
+沿用8×pdgpu-3090/64CPU/256G/1node、原镜像/mellow_c8204d8/Transformers4.54.1、micro2×GA4×8=GBS64、2epochs/seed1234、全FP32/noAMP/TF32/GradScaler/activation checkpoint。projector LR2e-5→cosine2e-6无warmup；其他可训练1e-6→ceil5% warmup1e-4→cosine1e-5；AdamW(.9,.999)/eps1e-8、矩阵WD.01/norm-bias-beta-e-gate WD0、归约后clip1。N按seal计算；若272824则4263步/轮、总8526、warmup427、尾56，半轮保存2132/4263/6395/8526、keep4。无补样/丢尾，空rank零贡献；CPU只seal/stat/tokens无全库音频解码/hash。shared-first后台原字节tmpfs staging/全量+32GiB/更新边界切换/owner清理原逻辑保留，独立samsone_s2_dual_prefix_attn2_356m_前缀。
+
+独立route/output/index为samsone356m_s2_l18_28x2_attn2_dual_prefix_fp32_2epochs_gbs64_v1，log独立。schema11绑定精确层范围/56attention轨迹/13门控/两Prefix/冒号空格边界，完整模型/具名AdamW与moments/四组LR/游标/各rank RNG/代码数据初始化环境合同保存，拒绝旧schema6/8/9/10或别路线，首次从原发布权重训练。dual_prefix_diagnostics_rank0_last_micro记录56attention/43FFN/11音频缓存、13路径gate和有效目标RMS、delta/beta/W，明确为rank0最后micro局部统计。
+
+本轮完整离线CPU28/28通过、0skip，测试主体194.407秒、验证入口199.837秒；此前6项定向验证通过。独立显式有效投影/QKV/RoPE/因果softmax/FFN/门控/delta公式与全部可训练梯度、eager/SDPA、FP64回环、真实960维15:5 GQA/MLP2560分离core与upper适配器/projector反向、生产meta库存/primary RNG对齐、56/43/1轨迹、KV只读与梯度、错误跨层Prefix和detach负对照、完整BPE/EOS/空格首答案读出、batch对单样本/pad扰动/未来答案不泄漏均通过。两个实际Gloo CPU进程跑生产trainer两轮含空rank尾批，轮内/轮边界恢复相对连续训练的模型及AdamW逐tensor一致max_abs0，scheduler/游标/每rank Python/NumPy/Torch RNG相同。checkpoint错误schema/bank/gate/frozen/LR拒绝、LR全曲线、CPU准入、Bash单次vc/失败零提交/owner清理通过。测试用真实小native32/Whisper4、完整原BPE和真实WAV前端；合成mel/S2、生产初始化准入、GPU/vc/conda为明确夹具。沙箱拒读已有音频依赖及Git Bash signal pipe后经批准沙箱外离线验证，无依赖安装。未运行生产checkpoint/CUDA/NCCL/3090，不声明远程显存、吞吐、收敛或准确率已经验证。
+
+README/sync_files.txt与audit_reports/samsone356m_dual_prefix_attn2_validation.json及delivery.json交付。用户本地按sync清单审阅git add/commit/push；远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM根目录git pull --ff-only后bash code/RSmol/run_samsone356m_s2_l18_28x2_attn2_dual_prefix_3090.sh，先CPU准入再一次vc提交8卡正式训练。--check-args只预览，--preflight-only只CPU；首次不传resume。正式完成须training_report PASS/TRAINING_PASS。恢复只用同路线原outer root最新完整未完成checkpoint；后续生成评测需要schema11双Prefix专用适配。
+
 ## 2026-12-10：隔离交付Samsone356M L18～28大圈两轮与17层内attention两次融合训练
 
 按用户确认计划，复制隔离新增code/RSmol/samsone356m_s2_l18_28x2_hybrid_attn2/和run_samsone356m_s2_l18_28x2_hybrid_attn2_3090.sh，母本为原delta_reentry_sigmoid0，融合layer_attn2_suffix_kv_gate_m2。仍Windows本地核心代码→用户GitHub中转→远程Linux生产权重/S2/音频/GPU。458份两母本及依赖LF来源保护；原Suffix/单遍/层内/完整序列及旧评测/vendor不修改。未自动stage/commit/push、安装依赖、联网、访问远程生产资产或提交作业。本次RM仅前插，以下原1141515字节保留并核验SHA。

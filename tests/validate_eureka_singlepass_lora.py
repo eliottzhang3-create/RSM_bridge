@@ -53,13 +53,24 @@ def main():
         raw = path.read_bytes()
         if b'\r\n' in raw or any(line.rstrip() != line for line in raw.decode('utf-8').splitlines()):
             raise ValueError(f'non-LF/trailing whitespace: {path}')
+    manifest = (contract.PACKAGE/'sync_files.txt').read_text(encoding='utf-8').splitlines()
+    missing = [name for name in manifest if not (ROOT/name).is_file()
+        and name != 'audit_reports/eureka_singlepass_lora_validation.json']
+    ignored = subprocess.run(['git','check-ignore','--stdin'],input='\n'.join(manifest)+'\n',
+        text=True,capture_output=True,cwd=ROOT)
+    if missing or ignored.returncode not in (0,1) or ignored.stdout.strip():
+        raise ValueError(f'sync files missing/ignored: {missing}; {ignored.stdout}; {ignored.stderr}')
     import torch,transformers
+    import test_eureka_singlepass_lora as tests
     report = dict(status='PASS_LOCAL_CPU' if result.wasSuccessful() and not result.skipped else 'FAILED',
         tests=result.testsRun,skipped=len(result.skipped),seconds=time.monotonic()-started,
         errors=[dict(test=str(t),traceback=s) for t,s in result.errors+result.failures],
         versions=dict(python=sys.version,torch=str(torch.__version__),transformers=transformers.__version__),
         recipe=contract.RECIPE,geometry=contract.geometry(272824),new_parameters=expected_parameters(),
         new_parameter_total=sum(expected_parameters().values()),tested_code_identity=contract.code_identity(),
+        resume_comparisons=tests.LAST_RESUME_COMPARISONS,
+        delivery_checks=dict(python310_sources=len(syntax),sync_paths=len(manifest),
+            protected_sources=len(parents),original_RM_tail_preserved=True),
         protected_sources_unchanged=not changed,production_weights='NOT_LOADED',cuda='NOT_RUN',
         vc='FIXTURE_ONLY',fixtures='Full native tokenizer/template and WAV; real small Qwen3-28/Whisper2/MoE. '
         'Gloo resume uses explicit two-rank small geometry. CPU torchaudio ABI adapter is test-only.')

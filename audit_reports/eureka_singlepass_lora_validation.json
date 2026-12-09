@@ -1,0 +1,146 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 6,
+  "skipped": 0,
+  "seconds": 79.48962310000206,
+  "errors": [],
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6"
+  },
+  "recipe": {
+    "route": "eureka_instruct_s2_singlepass_lora_baseline_bf16_2epochs_gbs32_8gpu3090_v1",
+    "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
+    "epochs": 2,
+    "seed": 1234,
+    "world_size": 8,
+    "microbatch": 1,
+    "accumulation": 4,
+    "global_batch_size": 32,
+    "model": "cslys1999/Eureka-Audio-Instruct",
+    "transformers": "4.57.6",
+    "attention": "sdpa_whisper_and_qwen3",
+    "base_dtype": "bfloat16",
+    "autocast": true,
+    "autocast_dtype": "bfloat16",
+    "new_parameter_gradient_optimizer_dtype": "float32",
+    "loss_dtype": "float32",
+    "tf32": false,
+    "grad_scaler": false,
+    "gradient_clipping": 1.0,
+    "use_cache": false,
+    "gradient_checkpointing": false,
+    "original_trainable_parameters": 0,
+    "new_trainable_parameters": 17432576,
+    "original_modules_eval": true,
+    "audio_moe_adaptor_trainable": false,
+    "enable_thinking": false,
+    "trainable": [
+      "all28 primary LoRA A/B only"
+    ],
+    "single_pass": {
+      "schedule_zero_based": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "passes": 1,
+      "logical_layers": 28,
+      "final_norm_calls": 1,
+      "lora_modules": 196,
+      "rank": 16,
+      "alpha": 32.0,
+      "dropout": 0.0,
+      "lora_targets": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "initialization": "A Kaiming/B0, CPU ordered draws; no reference loop RNG padding",
+      "loop_parameters": 0,
+      "decoder_detach": false
+    },
+    "adamw": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08
+    },
+    "lr_groups": {
+      "other": {
+        "start_lr": 1e-06,
+        "max_lr": 0.0001,
+        "min_lr": 1e-05,
+        "weight_decay": 0.01
+      }
+    },
+    "warmup_ratio": 0.05,
+    "lr": "ceil5pct warmup first1e-6 to1e-4; cosine last1e-5",
+    "loss": "single-pass complete answer+single EOS shifted CE; token mean/micro, actual GA mean, active rank mean",
+    "audio": "native SoundFile FP32/mono/16k/pad1280/numpy mel128/chunk3000/full recording",
+    "text": "original S2 input/answer; native audio-first chat; thinking=False; native assistant prefix",
+    "eos": 151645,
+    "pad": 151643,
+    "truncation": "forbidden",
+    "sampling": "exact epoch permutation; no padding, replacement or dropped tail"
+  },
+  "geometry": {
+    "rows": 272824,
+    "world_size": 8,
+    "microbatch": 1,
+    "accumulation": 4,
+    "global_batch_size": 32,
+    "epochs": 2,
+    "steps_per_epoch": 8526,
+    "total_steps": 17052,
+    "warmup_steps": 853,
+    "last_update_rows": 24,
+    "checkpoint_steps": [
+      4263,
+      8526,
+      12789,
+      17052
+    ]
+  },
+  "new_parameters": {
+    "primary_lora": 17432576
+  },
+  "new_parameter_total": 17432576,
+  "tested_code_identity": "83e0eb8742819c0cf635b4fd1efbf99bc5ad04ffc895bde64afadfcd8898e847",
+  "protected_sources_unchanged": true,
+  "production_weights": "NOT_LOADED",
+  "cuda": "NOT_RUN",
+  "vc": "FIXTURE_ONLY",
+  "fixtures": "Full native tokenizer/template and WAV; real small Qwen3-28/Whisper2/MoE. Gloo resume uses explicit two-rank small geometry. CPU torchaudio ABI adapter is test-only."
+}
