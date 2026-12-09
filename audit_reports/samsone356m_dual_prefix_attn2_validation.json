@@ -1,0 +1,624 @@
+{
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 6,
+    "skipped": 0,
+    "seconds": 20.563448500004597,
+    "selected_tests": [
+      "test_samsone356m_dual_prefix_attn2.HybridTests.test_production_meta_inventory_frozen_identity_and_optimizer_groups",
+      "test_samsone356m_dual_prefix_attn2.HybridTests.test_independent_literal_attention_recurrence_and_all_gradients",
+      "test_samsone356m_dual_prefix_attn2.HybridTests.test_56_attention_43_ffn_13_gates_disjoint_regions_original_positions",
+      "test_samsone356m_dual_prefix_attn2.HybridTests.test_cache_source_own_primary_after_core_attached_readonly_wrong_layer_rejected",
+      "test_samsone356m_dual_prefix_attn2.HybridTests.test_real960_gqa_separate_core_upper_banks_reentry_projector_backward",
+      "test_samsone356m_dual_prefix_attn2.HybridTests.test_independent_primary_outer_inner_banks_beta_and_region_gates_affect_output"
+    ],
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "recipe": {
+    "route": "samsone356m_s2_l18_28x2_attn2_dual_prefix_fp32_2epochs_gbs64_v1",
+    "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
+    "epochs": 2,
+    "seed": 1234,
+    "world_size": 8,
+    "microbatch": 2,
+    "accumulation": 4,
+    "dtype": "float32",
+    "autocast": false,
+    "tf32": false,
+    "grad_scaler": false,
+    "gradient_clipping": 1.0,
+    "gradient_checkpointing": false,
+    "use_cache": "attached prefix KV within each forward; never across batches",
+    "trainable": [
+      "projector.*",
+      "all32 primary seven-projection LoRA16/32/drop0",
+      "core11 outer_g2 seven-projection independent LoRA16/32/drop0",
+      "13 inner attention paths qkvo independent LoRA8/16/drop0.05",
+      "one reentry W/RMSNorm/beta/step",
+      "13 independent inner sigmoid channel gates"
+    ],
+    "frozen": [
+      "Whisper/pooler",
+      "SEP",
+      "all32 original blocks/norm",
+      "embedding/tied head",
+      "final norm"
+    ],
+    "projector_dropout": 0.5,
+    "physical_layers": 32,
+    "logical_calls": 43,
+    "attention_calls": 56,
+    "ffn_calls": 43,
+    "recurrence": {
+      "core_zero_based": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "outer_passes": 2,
+      "inner_zero_based": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        28,
+        29,
+        30
+      ],
+      "late_zero_based": [
+        28,
+        29,
+        30
+      ],
+      "block_schedule": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          10,
+          1
+        ],
+        [
+          11,
+          1
+        ],
+        [
+          12,
+          1
+        ],
+        [
+          13,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          15,
+          1
+        ],
+        [
+          16,
+          1
+        ],
+        [
+          17,
+          1
+        ],
+        [
+          18,
+          1
+        ],
+        [
+          19,
+          1
+        ],
+        [
+          20,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          22,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          1
+        ],
+        [
+          25,
+          1
+        ],
+        [
+          26,
+          1
+        ],
+        [
+          27,
+          1
+        ],
+        [
+          17,
+          2
+        ],
+        [
+          18,
+          2
+        ],
+        [
+          19,
+          2
+        ],
+        [
+          20,
+          2
+        ],
+        [
+          21,
+          2
+        ],
+        [
+          22,
+          2
+        ],
+        [
+          23,
+          2
+        ],
+        [
+          24,
+          2
+        ],
+        [
+          25,
+          2
+        ],
+        [
+          26,
+          2
+        ],
+        [
+          27,
+          2
+        ],
+        [
+          28,
+          1
+        ],
+        [
+          29,
+          1
+        ],
+        [
+          30,
+          1
+        ],
+        [
+          31,
+          1
+        ]
+      ],
+      "attention_schedule": [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          1,
+          1
+        ],
+        [
+          3,
+          1,
+          1
+        ],
+        [
+          4,
+          1,
+          1
+        ],
+        [
+          5,
+          1,
+          1
+        ],
+        [
+          6,
+          1,
+          1
+        ],
+        [
+          7,
+          1,
+          1
+        ],
+        [
+          7,
+          1,
+          2
+        ],
+        [
+          8,
+          1,
+          1
+        ],
+        [
+          8,
+          1,
+          2
+        ],
+        [
+          9,
+          1,
+          1
+        ],
+        [
+          9,
+          1,
+          2
+        ],
+        [
+          10,
+          1,
+          1
+        ],
+        [
+          10,
+          1,
+          2
+        ],
+        [
+          11,
+          1,
+          1
+        ],
+        [
+          11,
+          1,
+          2
+        ],
+        [
+          12,
+          1,
+          1
+        ],
+        [
+          12,
+          1,
+          2
+        ],
+        [
+          13,
+          1,
+          1
+        ],
+        [
+          13,
+          1,
+          2
+        ],
+        [
+          14,
+          1,
+          1
+        ],
+        [
+          14,
+          1,
+          2
+        ],
+        [
+          15,
+          1,
+          1
+        ],
+        [
+          15,
+          1,
+          2
+        ],
+        [
+          16,
+          1,
+          1
+        ],
+        [
+          16,
+          1,
+          2
+        ],
+        [
+          17,
+          1,
+          1
+        ],
+        [
+          18,
+          1,
+          1
+        ],
+        [
+          19,
+          1,
+          1
+        ],
+        [
+          20,
+          1,
+          1
+        ],
+        [
+          21,
+          1,
+          1
+        ],
+        [
+          22,
+          1,
+          1
+        ],
+        [
+          23,
+          1,
+          1
+        ],
+        [
+          24,
+          1,
+          1
+        ],
+        [
+          25,
+          1,
+          1
+        ],
+        [
+          26,
+          1,
+          1
+        ],
+        [
+          27,
+          1,
+          1
+        ],
+        [
+          17,
+          2,
+          1
+        ],
+        [
+          18,
+          2,
+          1
+        ],
+        [
+          19,
+          2,
+          1
+        ],
+        [
+          20,
+          2,
+          1
+        ],
+        [
+          21,
+          2,
+          1
+        ],
+        [
+          22,
+          2,
+          1
+        ],
+        [
+          23,
+          2,
+          1
+        ],
+        [
+          24,
+          2,
+          1
+        ],
+        [
+          25,
+          2,
+          1
+        ],
+        [
+          26,
+          2,
+          1
+        ],
+        [
+          27,
+          2,
+          1
+        ],
+        [
+          28,
+          1,
+          1
+        ],
+        [
+          28,
+          1,
+          2
+        ],
+        [
+          29,
+          1,
+          1
+        ],
+        [
+          29,
+          1,
+          2
+        ],
+        [
+          30,
+          1,
+          1
+        ],
+        [
+          30,
+          1,
+          2
+        ],
+        [
+          31,
+          1,
+          1
+        ]
+      ],
+      "outer_prefix": "SEP/audio50/SEP only; initial main-attention post-RoPE KV",
+      "outer_target": "all text including question/options/cue/answer",
+      "early_inner_prefix": "audio52 only",
+      "late_inner_prefix": "audio + question/options + cue through colon",
+      "late_inner_target": "native post-colon prompt space predicting first answer token + full answer/EOS",
+      "late_inner_kv": "this upper physical layer's own primary post-RoPE KV after core pass2; never another layer's KV",
+      "reentry": "U2=U1+sigmoid(beta2)*RMSNorm(Linear(Y1-U1))+e2; text only",
+      "reentry_initialization": "W=I/no bias; RMS gamma1 eps1e-5; beta logit0/effective0.5; one e0",
+      "inner": "Z=X+Attn1(input_norm(X)); Zr2=Zr+sigmoid(alpha_l_g)*Attn2(input_norm(Zr)|current_prefix); one FFN after",
+      "inner_gate": "13 independent [1,1,960], logit -2",
+      "detach": false,
+      "exit": "concat first outer audio EXIT and second outer text EXIT; no exit gate",
+      "lora": "exclusive base + single bank; primary/outer_g2 r16 alpha32 drop0; inner r8 alpha16 drop.05; all B0",
+      "cache": "fresh single-update containers; no cross-forward storage; graph-attached read-only sliced prefixes",
+      "bidirectional_options": false,
+      "final_norm_calls": 1
+    },
+    "lr_groups": {
+      "projector": {
+        "max_lr": 2e-05,
+        "min_lr": 2e-06,
+        "start_lr": 2e-05,
+        "weight_decay": 0.01
+      },
+      "projector_no_decay": {
+        "max_lr": 2e-05,
+        "min_lr": 2e-06,
+        "start_lr": 2e-05,
+        "weight_decay": 0.0
+      },
+      "other": {
+        "max_lr": 0.0001,
+        "min_lr": 1e-05,
+        "start_lr": 1e-06,
+        "weight_decay": 0.01
+      },
+      "no_decay": {
+        "max_lr": 0.0001,
+        "min_lr": 1e-05,
+        "start_lr": 1e-06,
+        "weight_decay": 0.0
+      }
+    },
+    "projector_lr": "cosine first2e-5 to last2e-6; no warmup",
+    "other_lr": "ceil5% warmup first1e-6 to1e-4; cosine last1e-5",
+    "warmup_ratio": 0.05,
+    "adamw": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01
+    },
+    "sequence": "audio52 fixed + context through colon left-pad + post-colon space/answer right-pad; cumsum real positions",
+    "max_sequence_tokens": 500,
+    "max_padded_tokens": 1000,
+    "truncation": "forbidden",
+    "loss": "complete S2 answer + exactly EOS0; supervised predecessors full34111 CE/token mean; actual GA mean then active-rank mean",
+    "audio": "SoundFile FP32 each-channel16k -> mono/first30/right-pad480000 -> Whisper50; audio once",
+    "sampling": "exact epoch permutation; no replacement, padded rows or dropped tail",
+    "audio_audit": "stat only; no full-audio decoding/content hashing"
+  },
+  "tested_code_identity": "803c1919fee4dfe4404fb431a95d8488f95fc114badd72336bad61eab3d1bb8c",
+  "preservation": {
+    "files": 489,
+    "changed": [],
+    "original_rm_suffix": "PASS"
+  },
+  "resume_comparisons": [],
+  "scope": "Real small native32 Llama/Whisper4, complete original BPE and WAV frontend; synthetic mel/S2 and GPU/vc/conda fixtures. Independent explicit QKV/RoPE/causal attention/delta/seven-projection LoRA formulas and all gradients; primary/state/RNG parity with original delta source; disjoint L8-17/L29-31 inner paths and L18-28 outer2, 56 attention/43 FFN, own-layer primary prefix KV, post-colon predictor, attached/read-only cache, wrong-layer/detached negative controls, original positions; real960 15:5 GQA/separate core and upper banks/reentry/projector backward, meta production inventory and two-rank production trainer full-state/RNG resume. No remote production weights/CUDA/NCCL/3090.",
+  "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+  "cuda": "NOT_RUN",
+  "remote_submission": "NOT_RUN"
+}
