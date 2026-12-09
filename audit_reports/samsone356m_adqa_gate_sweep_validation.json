@@ -1,0 +1,82 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 15,
+      "skipped": 0,
+      "seconds": 119.77657750000071,
+      "selected_tests": [
+        "test_samsone356m_adqa_gate_sweep",
+        "test_samsone356m_adqa_gate_sweep_pipeline"
+      ],
+      "source_unchanged_during_run": true,
+      "protected_previous_files": 426,
+      "protected_changed": [],
+      "source_sha256": "a5d1042e559a61a1e8fa301483529c6a52433f874fb53715b0d6c811078992a1",
+      "failures": [
+        {
+          "test": "test_single_job_exact_checkpoint_resources_and_bad_overrides (test_samsone356m_adqa_gate_sweep.DurabilityEntries.test_single_job_exact_checkpoint_resources_and_bad_overrides)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_adqa_gate_sweep.py\", line 233, in test_single_job_exact_checkpoint_resources_and_bad_overrides\n    back=arguments.resolve(arguments.parser().parse_args(shlex.split(cmd[-1])[3:]))\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_adqa_gate_sweep\\arguments.py\", line 25, in resolve\n    raise ValueError('only the specified Loop step12789 checkpoint is accepted')\nValueError: only the specified Loop step12789 checkpoint is accepted\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 15,
+      "skipped": 0,
+      "seconds": 123.34287409999524,
+      "selected_tests": [
+        "test_samsone356m_adqa_gate_sweep",
+        "test_samsone356m_adqa_gate_sweep_pipeline"
+      ],
+      "source_unchanged_during_run": true,
+      "protected_previous_files": 426,
+      "protected_changed": [],
+      "source_sha256": "327fba36521bdf6ec9784bed8fa1f10c6e549fc2adf482a1980bf633b36d093a",
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 15,
+      "skipped": 0,
+      "seconds": 96.70461129999603,
+      "selected_tests": [
+        "test_samsone356m_adqa_gate_sweep",
+        "test_samsone356m_adqa_gate_sweep_pipeline"
+      ],
+      "source_unchanged_during_run": true,
+      "protected_previous_files": 426,
+      "protected_changed": [],
+      "source_sha256": "26dd916f31800801d7f2db21b95edee387f080df4245507665a3b82f5ab7f379",
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 15,
+    "skipped": 0,
+    "seconds": 96.70461129999603,
+    "selected_tests": [
+      "test_samsone356m_adqa_gate_sweep",
+      "test_samsone356m_adqa_gate_sweep_pipeline"
+    ],
+    "source_unchanged_during_run": true,
+    "protected_previous_files": 426,
+    "protected_changed": [],
+    "source_sha256": "26dd916f31800801d7f2db21b95edee387f080df4245507665a3b82f5ab7f379",
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  },
+  "limitations": "Real small native32/complete BPE+34111head/WAV path; schema2 released-init, fullcohort inference/environment/vc use explicit fixtures. torchaudio ABI shim is test-only."
+}

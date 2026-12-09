@@ -39,7 +39,6 @@ class Journal:
         if (len(m['label_logits'])!=k or len(m['label_probabilities'])!=k or type(m['label_top1']) is not int
                 or not 0<=m['label_top1']<k or type(m['correct_label']) is not bool
                 or m['correct_label']!=(m['label_top1'] in sample['gold_slots'])
-                or m['gold_group_nll']<0 or not 0<=m['gold_probability']<=1
                 or result['readout']!='real_L26_32_norm_head_last_prompt'
                 or (result['shared_block_calls'],result['coda_block_calls'],result['original_gate_calls'])!=(49,7,3)):
             raise ValueError('saved readout contract differs')

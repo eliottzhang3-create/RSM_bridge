@@ -79,7 +79,7 @@ def write_csv(path,rows):
         out=csv.DictWriter(stream,fieldnames=list(rows[0]));out.writeheader();out.writerows(rows)
 
 
-def figures(folder,stats):
+def figures(folder,stats,replicates=10000):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -99,7 +99,7 @@ def figures(folder,stats):
                 ax.axvline(2,color='gray',ls=':',lw=.8);ax.set_xticks(x,labels,rotation=12,fontsize=8)
                 ax.set_title(('Δ ' if delta else '')+title);ax.grid(axis='y',alpha=.2)
             fig.suptitle(f'ADQA / {p.upper()} / N={stats[p]["n"]} / '+('paired changes from learned G₃' if delta else 'real final coda readouts')+
-                '\n10,000 question-paired bootstrap, pointwise 95% CI; x = ordered interventions, not scalar gate values',fontsize=12)
+                f'\n{replicates:,} question-paired bootstrap, pointwise 95% CI; x = ordered interventions, not scalar gate values',fontsize=12)
             save(fig,p+('_paired_deltas' if delta else '_curves'))
         fig,axes=plt.subplots(1,2,figsize=(13,4),layout='constrained')
         for ax,region in zip(axes,('all','readout')):
@@ -132,7 +132,7 @@ def analyze(directory,replicates=10000):
                         ci_low=a['ci95'][0],ci_high=a['ci95'][1],delta_vs_learned=d['mean'],
                         delta_ci_low=d['ci95'][0],delta_ci_high=d['ci95'][1],**s['flips']))
         write_csv(folder/'curve_metrics.csv',flat)
-        names=figures(folder,stats);diagnostics=storage.diagnostic_disagreements(records)
+        names=figures(folder,stats,replicates);diagnostics=storage.diagnostic_disagreements(records)
         report=dict(status='ANALYSIS_COMPLETE',scientific_status='REVIEW_REQUIRED' if diagnostics else 'READY_FOR_INTERPRETATION',
             rows=len(catalog),conditions=len(records),protocols=list(config.PROTOCOLS),
             source_sha256=binding['source_sha256'],checkpoint_sha256=binding['checkpoint_sha256'],

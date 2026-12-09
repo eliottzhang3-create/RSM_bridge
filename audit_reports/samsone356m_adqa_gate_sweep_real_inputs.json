@@ -1,0 +1,72 @@
+{
+  "status": "PASS_REAL_ADQA3000_METADATA_AND_PROMPTS",
+  "seconds": 9.395612299995264,
+  "rows": 3000,
+  "metadata_sha256": "ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3",
+  "input_audit": {
+    "status": "PASS",
+    "rows": 3000,
+    "catalog_sha256": "9f2f5627b40fe1f823c8b1e22e0881f2a549584ca77392e006fa14c3fe238103",
+    "assets": {
+      "metadata_sha256": "ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3",
+      "scorer_sha256": "dab4bf0b4b13b90ba358ccdd54832440eb44e0d24a13d8d63e650f32f4fa35cb",
+      "dataset_root": "C:\\Xlance\\assets\\ADQA",
+      "audio_root": "C:\\Xlance\\assets\\ADQA"
+    },
+    "assets_sha256": "7c9b0d861a46a9ec0b43d191edb4dbc438d920ba6c1ec4a2adc8f205e3d4c05f",
+    "audio_identity": "relative path; no audio content hash",
+    "official": null,
+    "slots": {
+      "4": 2944,
+      "2": 44,
+      "3": 5,
+      "5": 7
+    },
+    "gold_available": 3000,
+    "empty_slot_rows": 1,
+    "duplicate_rows": 75
+  },
+  "prompts": {
+    "status": "PASS",
+    "rows": 3000,
+    "prompts_sha256": "0b38d0141bb0c4f2444c8a0a9c585636b672d78d70d7e48600a01f91d814e7ed",
+    "widths": {
+      "native": {
+        "min": 67,
+        "max": 311
+      },
+      "letter": {
+        "min": 75,
+        "max": 319
+      }
+    }
+  },
+  "slot_counts": {
+    "4": 2944,
+    "2": 44,
+    "3": 5,
+    "5": 7
+  },
+  "multiple_gold_ids": [
+    "eval_0413",
+    "eval_1599",
+    "eval_1605",
+    "eval_2681"
+  ],
+  "empty_slot_ids": [
+    "eval_0371"
+  ],
+  "conditions": {
+    "zero": "0",
+    "half_learned": "0.5G3",
+    "learned": "G3",
+    "half_to_one": "G3+0.5(1-G3)",
+    "one": "1"
+  },
+  "source_sha256": "26dd916f31800801d7f2db21b95edee387f080df4245507665a3b82f5ab7f379",
+  "weights_loaded": false,
+  "audio_decoded": false,
+  "audio_hashed": false,
+  "cuda": "NOT_RUN",
+  "remote_submission": "NOT_RUN"
+}

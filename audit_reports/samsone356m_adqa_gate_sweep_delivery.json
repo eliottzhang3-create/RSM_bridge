@@ -1,0 +1,42 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "source_sha256": "26dd916f31800801d7f2db21b95edee387f080df4245507665a3b82f5ab7f379",
+  "source_files": 436,
+  "sync_files": 448,
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 15,
+    "skipped": 0,
+    "seconds": 96.70461129999603,
+    "selected_tests": [
+      "test_samsone356m_adqa_gate_sweep",
+      "test_samsone356m_adqa_gate_sweep_pipeline"
+    ],
+    "source_unchanged_during_run": true,
+    "protected_previous_files": 426,
+    "protected_changed": [],
+    "source_sha256": "26dd916f31800801d7f2db21b95edee387f080df4245507665a3b82f5ab7f379",
+    "failures": []
+  },
+  "real_inputs": {
+    "status": "PASS_REAL_ADQA3000_METADATA_AND_PROMPTS",
+    "rows": 3000,
+    "seconds": 9.395612299995264
+  },
+  "protected_previous_files": 426,
+  "changed_previous_files": [],
+  "task_start_rm_suffix_preserved": true,
+  "rm_before_this_check": {
+    "bytes": 1129358,
+    "sha256": "a955322323657661e0811c6a5afa8e85a199d743993f7ce9bbdc22abe2b86143"
+  },
+  "rm_after_sha256": "8a585d141d849bb41fc52dd81da2d51b28df1a88dce24fffda46dbc8fcfad37f",
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  },
+  "remote_command": "bash code/RSmol/run_samsone356m_adqa_gate_sweep_3090.sh adqa",
+  "outputs": "outputs/RSmol/samsone356m_adqa_gate_sweep_fp32_step12789_v1/adqa/loop",
+  "note": "This chat made no git staging/commits/push. Shared workspace may have external commits."
+}

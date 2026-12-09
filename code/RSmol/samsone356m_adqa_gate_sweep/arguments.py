@@ -21,7 +21,8 @@ def parser(submission=False):
 
 
 def resolve(a):
-    if a.checkpoint is not None and config.canonical(a.checkpoint) != config.canonical(config.checkpoint()):
+    if (a.checkpoint is not None and a.checkpoint.absolute()!=config.checkpoint().absolute()
+            and config.canonical(a.checkpoint) != config.canonical(config.checkpoint())):
         raise ValueError('only the specified Loop step12789 checkpoint is accepted')
     a.checkpoint=config.checkpoint();a.dataset='adqa';a.benchmark='adqa';a.model='loop';a.evaluation_script=None
     a.dataset_dir=a.dataset_dir or common.REMOTE/'data/ADQA'
