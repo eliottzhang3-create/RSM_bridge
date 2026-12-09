@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -320,6 +321,136 @@ class PipelineTests(unittest.TestCase):
 def common_dataset_helpers():
     from samsone_stage1.dataset import helpers
     return helpers()
+
+
+class MountAliasTests(unittest.TestCase):
+    def roots(self, temp, task):
+        fixture=PipelineTests()
+        left=fixture.fixture(Path(temp)/'login'/'data',task)
+        # Exercise MMAU's real official-ID-file branch together with embedded
+        # byte fallbacks. MMAR already resolves every file to an absolute path.
+        if task=='mmau':
+            shutil.copyfile(left.audio_root/'shared.wav',left.audio_root/'id-0.wav')
+        right_root=Path(temp)/'compute'/'data'
+        shutil.copytree(left.dataset_dir,right_root)
+        right=copy.copy(left)
+        for key in ('dataset_dir','metadata_json','parquet','audio_root','evaluation_script'):
+            value=getattr(left,key)
+            if value is not None:
+                setattr(right,key,right_root/value.relative_to(left.dataset_dir))
+        return left,right
+
+    @contextlib.contextmanager
+    def official_admission(self, task):
+        mmau,mmar=common_dataset_helpers()
+        with patch.object(mmau if task=='mmau' else mmar,
+            'audit_mmau_v051525' if task=='mmau' else 'audit_mmar_artifacts',return_value={'status':'PASS'}):
+            yield
+
+    def reference(self,a,catalog,folder):
+        from samsone356m_eval.arguments import protocol
+        a.reference_root=folder;a.reference_dir=folder/a.benchmark;a.reference_dir.mkdir(parents=True)
+        key=data.official_score.prediction_key(a.evaluation_script)
+        config=dict(benchmark=a.benchmark,protocol=protocol(),metadata_sha256=common.file_sha(a.metadata_json),
+            scorer_sha256=common.file_sha(a.evaluation_script),prediction_key=key)
+        for name,value in [('run_config.json',config),('input_catalog.json',catalog),('evaluation_report.json',
+            dict(status='PASS',rows_completed=1000,official_evaluation={'status':'PASS','reported_rows':1000}))]:
+            common.write_json(a.reference_dir/name,value)
+
+    def test_real_readers_two_roots_same_hash_reference_pass_and_transient_paths(self):
+        with temporary() as temp:
+            for task in ('mmau','mmar'):
+                left,right=self.roots(Path(temp)/task,task)
+                with self.official_admission(task):
+                    _,_,old=data.official_data.prepare(left)
+                    self.reference(left,old,Path(temp)/task/'reference')
+                    right.reference_root=left.reference_root;right.reference_dir=left.reference_dir
+                    # This was the exact defect: the old reference compares
+                    # content/metadata and passes, but raw absolute catalogs vary.
+                    _,_,old_right=data.official_data.prepare(right)
+                    self.assertNotEqual(common.sha(old),common.sha(old_right))
+                    key=data.official_score.prediction_key(right.evaluation_script)
+                    self.assertEqual(data.comparison.check(right,old_right,key)['status'],'PASS')
+                    _,la,lc=data.prepare(left);_,ra,rc=data.prepare(right)
+                    self.assertEqual(lc,rc);self.assertEqual(la['catalog_sha256'],ra['catalog_sha256'])
+                    self.assertEqual(la['assets_sha256'],ra['assets_sha256'])
+                    self.assertNotEqual(la['legacy_absolute_catalog_sha256'],ra['legacy_absolute_catalog_sha256'])
+                    self.assertEqual(la['catalog_path_policy'],data.CATALOG_PATH_POLICY)
+                    ls=next(data.iterate(left,data.official_data.official(left)[0]))
+                    rs=next(data.iterate(right,data.official_data.official(right)[0]))
+                    self.assertNotEqual(ls['audio']['path'],rs['audio']['path'])
+                    self.assertEqual(data.describe(left,ls),data.describe(right,rs))
+                    self.assertEqual(data.describe(left,ls),lc[0])
+                    self.assertEqual(lc[0]['audio_path_scope'],'audio_root')
+
+    def test_actual_mmar_cross_root_binding_generation_and_completed_resume(self):
+        with temporary() as temp:
+            left,right=self.roots(temp,'mmar')
+            with self.official_admission('mmar'):
+                _,_,old=data.official_data.prepare(left)
+                self.reference(left,old,Path(temp)/'reference')
+                right.reference_root=left.reference_root;right.reference_dir=left.reference_dir
+                _,audit,catalog=data.prepare(left)
+            for a in (left,right):
+                a.output_dir=Path(temp)/'same_output'
+                a.expected_catalog_sha256=audit['catalog_sha256']
+                a.expected_assets_sha256=audit['assets_sha256']
+                a.expected_native_prompt_sha256='tokens'
+                a.expected_checkpoint_sha256=old_tests.MODEL['checkpoint_sha256']
+                a.expected_source_sha256=arguments.source_identity()
+            calls=[]
+            def generate(_m,_paths,prompt,**kw):
+                calls.append(_paths[0]);result=old_tests.generation(prompt)
+                if kw.get('verify_cache'):result['cache_reference']={'status':'PASS','fixture':True}
+                return result
+            with PipelineTests().admission('mmar',generate):result=benchmark.run(right)
+            self.assertEqual(result['status'],'PASS',result)
+            self.assertEqual(len(calls),1001);self.assertTrue(all(Path(p).is_relative_to(right.audio_root) for p in calls))
+            raw=(right.output_dir/'raw_generations.jsonl').read_bytes()
+            with PipelineTests().admission('mmar',lambda *x,**kw:self.fail('regenerated on alternate mount')):
+                resumed=benchmark.run(left)
+            self.assertEqual(resumed['status'],'PASS',resumed);self.assertEqual(resumed['rows_reused'],1000)
+            self.assertEqual(raw,(left.output_dir/'raw_generations.jsonl').read_bytes())
+
+    def test_changed_audio_or_metadata_still_fails_original_reference(self):
+        with temporary() as temp:
+            left,right=self.roots(temp,'mmar')
+            with self.official_admission('mmar'):
+                _,_,old=data.official_data.prepare(left);self.reference(left,old,Path(temp)/'reference')
+                right.reference_root=left.reference_root;right.reference_dir=left.reference_dir
+                audio=right.audio_root/'shared.wav';before=audio.read_bytes();audio.write_bytes(before+b'changed')
+                with self.assertRaisesRegex(ValueError,'audio_source_sha256'):data.prepare(right)
+                audio.write_bytes(before)
+                rows=json.loads(right.metadata_json.read_text());rows[0]['question']+='changed'
+                right.metadata_json.write_text(json.dumps(rows))
+                with self.assertRaisesRegex(ValueError,'metadata_sha256'):data.prepare(right)
+
+    def test_full_relative_path_source_kind_and_external_identity_are_preserved(self):
+        a=types.SimpleNamespace(benchmark='mmar',audio_root=Path('one/audio').absolute(),dataset_dir=Path('one').absolute())
+        record=dict(audio_source_kind='file',audio_path=str(a.audio_root/'nested'/'clip.wav'),audio_source_sha256='same')
+        normalized=data.portable_record(a,record)
+        self.assertEqual(normalized['audio_path'],'nested/clip.wav');self.assertEqual(normalized['audio_path_scope'],'audio_root')
+        other=data.portable_record(a,{**record,'audio_path':str(a.audio_root/'other'/'clip.wav')})
+        self.assertNotEqual(common.sha(normalized),common.sha(other))
+        changed={**normalized,'audio_source_kind':'embedded_encoded_bytes'}
+        self.assertNotEqual(common.sha(normalized),common.sha(changed))
+        # Sharing a basename or a string prefix is never enough for containment.
+        outside={**record,'audio_path':str(a.audio_root.parent/'audio_other'/'clip.wav')}
+        outside=data.portable_record(a,outside)
+        self.assertEqual(outside['audio_path_scope'],'dataset_dir')
+        absolute=data.portable_record(a,{**record,'audio_path':str(a.dataset_dir.parent/'external'/'clip.wav')})
+        self.assertEqual(absolute['audio_path_scope'],'external_absolute')
+        self.assertTrue(Path(absolute['audio_path']).is_absolute())
+        embedded={'audio_source_kind':'embedded_encoded_bytes','audio_source_sha256':'same'}
+        self.assertEqual(data.portable_record(a,embedded),embedded)
+        a.benchmark='adqa'
+        adqa={**record,'audio_path':'eval_audios/eval_0371.wav'}
+        self.assertEqual(data.portable_record(a,adqa),adqa)
+
+    def test_binding_failure_reports_expected_and_actual_without_ignoring_changes(self):
+        a=types.SimpleNamespace(expected_catalog_sha256='before')
+        with self.assertRaisesRegex(ValueError,'expected=before, actual=after'):
+            benchmark.binding_check(a,'catalog','after')
 
 
 class EntryTests(unittest.TestCase):

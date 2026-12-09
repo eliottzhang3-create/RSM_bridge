@@ -26,7 +26,7 @@ def identity(a, model, audit, text, env):
 def binding_check(a, name, actual):
     expected = getattr(a, 'expected_'+name+'_sha256')
     if expected is not None and actual != expected:
-        raise ValueError(f'{name} changed since CPU submission admission')
+        raise ValueError(f'{name} changed since CPU submission admission: expected={expected}, actual={actual}')
 
 
 def failure_path(a):

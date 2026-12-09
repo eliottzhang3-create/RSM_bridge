@@ -6,16 +6,21 @@
     "bash_scripts": 2,
     "readme_bash_blocks": 4,
     "protected_existing_files": 590,
-    "sync_paths": 617,
+    "sync_paths": 619,
     "previous_rm_bytes_preserved": 1094042,
     "old_eval_registries_unchanged": true,
-    "adqa_v3_unchanged": true
+    "adqa_v3_unchanged": true,
+    "mount_fix_production_files": [
+      "code/RSmol/samsone356m_singlepass_lora_eval/benchmark.py",
+      "code/RSmol/samsone356m_singlepass_lora_eval/data.py"
+    ],
+    "model_runtime_and_resource_code_unchanged": true
   },
   "validation": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 14,
+    "tests": 19,
     "skipped": 0,
-    "seconds": 272.4664632999993,
+    "seconds": 268.5639391000004,
     "selected_tests": [
       "test_samsone356m_singlepass_lora_eval"
     ],
@@ -35,7 +40,7 @@
       "label_alias": 11913,
       "empty_slot_invalid": 1
     },
-    "seconds": 148.29560889999993
+    "seconds": 73.88635239999712
   },
   "local_official_metadata_prompts": {
     "status": "PASS_LOCAL_OFFICIAL_METADATA_PROMPTS",
@@ -90,8 +95,8 @@
   },
   "files_raw_sha256": {
     "code/RSmol/samsone356m_singlepass_lora_eval/arguments.py": "0afc364c0b3f9aa0bcebd5b5285fd7e6781818d8380f6747e5bdbdb48214cc77",
-    "code/RSmol/samsone356m_singlepass_lora_eval/benchmark.py": "b927069fda5171c311b5af0aaa612ea471560d210a9b6ab51ff857d8540ad620",
-    "code/RSmol/samsone356m_singlepass_lora_eval/data.py": "64cb8877300afe8d725e11edff68be2f7c1b7c2fdb6732a29e520cf968fa6af4",
+    "code/RSmol/samsone356m_singlepass_lora_eval/benchmark.py": "3d28e5456fd5e491f035c6359bcaf07d0ce09434824e0e1d26db8be927c44bdb",
+    "code/RSmol/samsone356m_singlepass_lora_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
     "code/RSmol/samsone356m_singlepass_lora_eval/decoder.py": "b73826e418e78d1e74cff19a074419f4b429589036594b27e11a3099a3c32fc7",
     "code/RSmol/samsone356m_singlepass_lora_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
     "code/RSmol/samsone356m_singlepass_lora_eval/registry.py": "0f2505d7b20e9813a907eb582914060a9839bca392f263a770a1afd5526d19d0",
@@ -99,17 +104,17 @@
     "code/RSmol/samsone356m_singlepass_lora_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
     "code/RSmol/samsone356m_singlepass_lora_eval/submit.py": "376545bd27ef4e1103c02fe816df181b84dd2b1ea695139a6033c2513e196c28",
     "code/RSmol/samsone356m_singlepass_lora_eval/__init__.py": "1da5e25de0138f644b2bea4f76ddf7d636715b420dff16adb867c3bc6dc78787",
-    "tests/test_samsone356m_singlepass_lora_eval.py": "20fe3dd9bf927b484d5f020baadfa0712e06ce2bc44a36b806077ad206d19011",
+    "tests/test_samsone356m_singlepass_lora_eval.py": "42436d883c05b0633d12edf158f218cc33e137fbc432a188ee8faea94e2623ff",
     "tests/validate_samsone356m_singlepass_lora_eval.py": "698252160f56f10cf38c741e349b0a1173854ed0adcbac3e8043868026fa5e2a",
     "tests/validate_samsone356m_singlepass_lora_eval_real_adqa.py": "23086291b2e667109bd8453fea32f7ebd7635a7374bf855e40ff5b1a69348c2a",
     "tests/audit_samsone356m_singlepass_lora_eval_local_prompts.py": "08f1b5ef62d0915bd5cab26d1c35ff68a8293d3dd8a8b777383d2931ba6a3d85",
-    "tests/check_samsone356m_singlepass_lora_eval_delivery.py": "981384b62f49d842e036a6d241bee46c52c8f50bda8391f1f1127f2f92798347",
+    "tests/check_samsone356m_singlepass_lora_eval_delivery.py": "37eb8fe32250bd2c6c7e5bec245024f530fce9f13d6366a1fb0203010a9bb85f",
     "code/RSmol/samsone356m_singlepass_lora_eval/run.sh": "1f2eca4e455f3fd6155f18317233260d2cf45786e203f669d7fef398e9cb312a",
     "code/RSmol/run_samsone356m_singlepass_lora_eval_3090.sh": "d7e970c649d415334297c5438883263cccf1a70ef1ec8b52a31ad3170099efb1",
     "code/RSmol/samsone356m_singlepass_lora_eval/parent_sources.json": "c2362ec62c02f7132a446cee54d219d46a4cc33c262011fdfe7fa7537ecaba70",
     "code/RSmol/samsone356m_singlepass_lora_eval/rm_before.json": "0d3249bdd7fdb28efff37aefddcc9c4b3416089dca387d2a87063d3cc551dd86",
-    "code/RSmol/samsone356m_singlepass_lora_eval/README.md": "feb062ede828c0c89c546cdb4b9e4506ab2daba682254e1e7df2537d59844696",
-    "code/RSmol/samsone356m_singlepass_lora_eval/sync_files.txt": "8a6cd30ed038d2a1f3576f0243faabd2fff69416d5b51779dca1cad8d857f3f9"
+    "code/RSmol/samsone356m_singlepass_lora_eval/README.md": "976885e61eab27090ca2ccbfc7eac1314ddf0d49ebb40767da2d98c115ce50f0",
+    "code/RSmol/samsone356m_singlepass_lora_eval/sync_files.txt": "d336ee15a8409bea0284cb223d82d780b66fb7cc89929df382f40176d364b639"
   },
   "production": {
     "checkpoint": "REMOTE_ONLY_NOT_RUN",

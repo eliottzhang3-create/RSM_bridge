@@ -29,6 +29,7 @@ audit_reports/samsone356m_s2_loopedqwen_validation.json
 audit_reports/samsone356m_singlepass_lora_delivery.json
 audit_reports/samsone356m_singlepass_lora_eval_delivery.json
 audit_reports/samsone356m_singlepass_lora_eval_local_prompts.json
+audit_reports/samsone356m_singlepass_lora_eval_mount_fix_before.json
 audit_reports/samsone356m_singlepass_lora_eval_real_adqa.json
 audit_reports/samsone356m_singlepass_lora_eval_validation.json
 audit_reports/samsone356m_singlepass_lora_validation.json
@@ -341,6 +342,7 @@ code/RSmol/samsone356m_singlepass_lora_eval/README.md
 code/RSmol/samsone356m_singlepass_lora_eval/__init__.py
 code/RSmol/samsone356m_singlepass_lora_eval/arguments.py
 code/RSmol/samsone356m_singlepass_lora_eval/benchmark.py
+code/RSmol/samsone356m_singlepass_lora_eval/catalog_mount_fix.md
 code/RSmol/samsone356m_singlepass_lora_eval/data.py
 code/RSmol/samsone356m_singlepass_lora_eval/decoder.py
 code/RSmol/samsone356m_singlepass_lora_eval/parent_sources.json

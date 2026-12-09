@@ -15,11 +15,12 @@ def main():
     validation=ROOT/'audit_reports/samsone356m_singlepass_lora_eval_validation.json'
     real_path=ROOT/'audit_reports/samsone356m_singlepass_lora_eval_real_adqa.json'
     prompts_path=ROOT/'audit_reports/samsone356m_singlepass_lora_eval_local_prompts.json'
+    mount_fix_path=ROOT/'audit_reports/samsone356m_singlepass_lora_eval_mount_fix_before.json'
     latest=json.loads(validation.read_text(encoding='utf-8'))['latest']
-    if (latest['status']!='PASS_LOCAL_CPU' or latest['tests']!=14 or latest['skipped']
+    if (latest['status']!='PASS_LOCAL_CPU' or latest['tests']!=19 or latest['skipped']
             or latest['selected_tests']!=['test_samsone356m_singlepass_lora_eval']
             or not latest['source_unchanged_during_run']):
-        raise ValueError('requires complete stable14 CPU checks, zero skips')
+        raise ValueError('requires complete stable19 CPU checks, zero skips')
     real=json.loads(real_path.read_text(encoding='utf-8'))
     prompts=json.loads(prompts_path.read_text(encoding='utf-8'))
     if (real['status']!='PASS_LOCAL_REAL_ADQA_CPU' or real['rows']!=3000
@@ -38,6 +39,16 @@ def main():
     rm=json.loads((PACKAGE/'rm_before.json').read_text())
     if hashlib.sha256((ROOT/'RM.md').read_bytes()[-rm['bytes']:]).hexdigest()!=rm['sha256']:
         raise ValueError('previous RM bytes changed')
+    mount_fix=json.loads(mount_fix_path.read_text(encoding='utf-8'))
+    allowed={'code/RSmol/samsone356m_singlepass_lora_eval/data.py',
+             'code/RSmol/samsone356m_singlepass_lora_eval/benchmark.py'}
+    changed=[name for name,sha in mount_fix['before_sources'].items()
+             if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=sha]
+    if set(changed)-allowed:
+        raise ValueError('mount fix changed unrelated production code: '+repr(changed))
+    prior=mount_fix['rm_before']
+    if hashlib.sha256((ROOT/'RM.md').read_bytes()[-prior['bytes']:]).hexdigest()!=prior['sha256']:
+        raise ValueError('mount fix did not preserve complete prior RM')
     pyfiles=[*PACKAGE.glob('*.py'),ROOT/'tests/test_samsone356m_singlepass_lora_eval.py',
         ROOT/'tests/validate_samsone356m_singlepass_lora_eval.py',
         ROOT/'tests/validate_samsone356m_singlepass_lora_eval_real_adqa.py',
@@ -53,7 +64,7 @@ def main():
     sync.update(p.relative_to(ROOT).as_posix() for p in PACKAGE.iterdir() if p.is_file())
     report_path=ROOT/'audit_reports/samsone356m_singlepass_lora_eval_delivery.json'
     sync.update(p.relative_to(ROOT).as_posix() for p in [*pyfiles,*scripts,validation,real_path,prompts_path,
-        report_path,ROOT/'RM.md',PACKAGE/'sync_files.txt'])
+        report_path,mount_fix_path,ROOT/'RM.md',PACKAGE/'sync_files.txt'])
     (PACKAGE/'sync_files.txt').write_text('\n'.join(sorted(sync))+'\n',encoding='utf-8',newline='\n')
     files=[*pyfiles,*scripts,*PACKAGE.glob('*.json'),readme,PACKAGE/'sync_files.txt']
     for file in files:
@@ -67,6 +78,7 @@ def main():
     checks=dict(status='PASS',python310_ast=len(pyfiles),bash_scripts=len(scripts),readme_bash_blocks=len(blocks),
         protected_existing_files=len(parents),sync_paths=len(sync),previous_rm_bytes_preserved=rm['bytes'],
         old_eval_registries_unchanged=True,adqa_v3_unchanged=True)
+    checks.update(mount_fix_production_files=changed,model_runtime_and_resource_code_unchanged=True)
     report=dict(status='CODE_READY_CPU_AND_REAL_METADATA_VALIDATED',checks=checks,
         validation={k:v for k,v in latest.items() if k!='source_raw_sha256'},
         real_adqa={k:real[k] for k in ('status','rows','metadata_sha256','catalog_sha256','parser_probes','seconds')},

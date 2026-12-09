@@ -1,10 +1,37 @@
 """Dispatch unchanged full benchmark readers, source audits and raw scoring."""
 import contextlib
+from pathlib import Path
 from samsone_stage1 import common, dataset
 from samsone_eval import data as official_data, scoring as official_score
 from samsone356m_adqa_eval import data as adqa_data, scoring as adqa_score
 from samsone356m_s2_eval import comparison
 from . import registry
+
+CATALOG_PATH_POLICY = 'resolved_audio_root_or_dataset_relative_path_with_encoded_content_sha256_v1'
+
+
+def portable_record(a, row):
+    """Persist logical audio location; actual mount paths stay transient.
+
+    Keep the complete relative path, source kind, metadata and encoded-content
+    hash. No basename-only matching, audio substitution or change to decoding.
+    Files outside both configured roots retain their absolute identity.
+    ADQA already persists dataset-relative paths and is unchanged.
+    """
+    result = dict(row)
+    if a.benchmark == 'adqa' or row.get('audio_source_kind') != 'file':
+        return result
+    actual = Path(row['audio_path']).resolve()
+    for scope in ('audio_root', 'dataset_dir'):
+        root = getattr(a, scope, None)
+        if root is None:
+            continue
+        root = Path(root).resolve()
+        if actual.is_relative_to(root):
+            result.update(audio_path=actual.relative_to(root).as_posix(), audio_path_scope=scope)
+            return result
+    result.update(audio_path=str(actual), audio_path_scope='external_absolute')
+    return result
 
 
 def module(a):
@@ -28,6 +55,11 @@ def prepare(a):
     if a.benchmark != 'adqa':
         key = official_score.prediction_key(a.evaluation_script)
         audit['comparison'] = comparison.check(a, catalog, key)
+        # Compare original metadata/content against the established reference
+        # first. Its contract intentionally excludes mount-specific audio_path.
+        audit['legacy_absolute_catalog_sha256'] = common.sha(catalog)
+        catalog = [portable_record(a, row) for row in catalog]
+        audit['catalog_path_policy'] = CATALOG_PATH_POLICY
     audit.update(catalog_sha256=common.sha(catalog), assets=assets(a))
     audit['assets_sha256'] = common.sha(audit['assets'])
     return records, audit, catalog
@@ -38,7 +70,7 @@ def iterate(a, records):
 
 
 def describe(a, sample):
-    return module(a).describe(sample)
+    return portable_record(a, module(a).describe(sample))
 
 
 @contextlib.contextmanager

@@ -1,3 +1,16 @@
+## 2026-12-09：修复singlepass LoRA评测catalog误绑定节点绝对音频路径
+
+用户MMAR计算节点日志显示数据审计failures为空、原134M成功参考comparison PASS，随后validate_complete_dataset阶段报catalog changed since CPU submission admission，尚未进入load_model/claim_output/生成。本地代码核查发现新提交绑定直接哈希旧reader完整catalog，MMAR其中audio_path为resolve后的绝对路径；原comparison按ID/原题/选项/GT/metadata/prompt/source kind/音频内容SHA比较，刻意排除绝对audio_path。登录与计算节点挂载别名不同即可形成“原参考PASS而新catalog不同”。此前ADQA已有dataset-relative身份，本包MMAU/MMAR没有同步采用，是新增绑定遗漏。
+
+仅修改本包data.py的catalog描述和benchmark.py摘要错误诊断：原reader/reference对比保持，之后对file来源保存相对配置audio_root或dataset_dir的完整音频路径及audio_path_scope。保留原metadata/ID/题序/完整相对目录/source kind/编码音频SHA；实际推理仍使用原reader当前节点解析路径。根外文件保持绝对身份，不按basename/字符串前缀猜同一文件，不绕过任何内容或metadata检查。ADQA原相对catalog保持不变。报告增加catalog_path_policy及legacy_absolute_catalog_sha256；绑定失败显示expected和actual。
+
+新增5项跨目录专项均通过：原1000题reader在两root复现旧摘要不同、同一成功参考均PASS；修复后MMAU官方ID文件与bytes fallback、MMAR完整catalog摘要一致且实际读取路径各自正确；MMAR计算侧使用登录侧提交SHA完整运行1000题，再跨root完成续跑复用全部raw；音频内容或metadata变化仍被原参考拒绝，完整相对目录/source kind不同仍改变身份；根外绝对身份、路径边界及ADQA原样保持；错误完整显示expected/actual。最终完整离线CPU19/19通过、0skip、约268.6秒，运行期间源码保持；真实ADQA3000复核通过、约73.9秒，原metadata/编码音频catalog/prompt token摘要不变，完整评分/续跑和11913非空候选五类解析均通过，生成仍为明确夹具而非生产模型分数。详见latest validation/real_adqa报告；未在远程重跑。
+
+模型runtime/decoder/schema7/checkpoint/参数、提交器/1张3090-8CPU-32G-单节点资源、推理前端/分词/greedy/cache/max100/EOS、三个评分器均未改。生产reader分发、评分分发、benchmark推理/身份/恢复函数AST与修复前保持，590份既有共享来源原字节保持。未访问远程权重、运行GPU、自动Git同步或提交任务。本次只修本地代码，经GitHub由用户同步到服务器。
+
+这次MMAR未生成结果，不需删除目录；同步后只重提bash code/RSmol/run_samsone356m_singlepass_lora_eval_3090.sh mmar。MMAU/ADQA若仍运行，应等其结束再git pull，避免它们结束时源码身份复核失败；不要为了重试MMAR执行新版all。已完成或部分旧版结果不自动改写身份，后续继续旧结果须保留原源码或另用output-root。本次RM仅前插，保留修复前全部原字节并核验SHA。
+
+
 ## 2026-12-09：交付指定schema7单遍LoRA step8526的MMAU/MMAR/ADQA评测
 
 按用户确认计划隔离新增code/RSmol/samsone356m_singlepass_lora_eval/及run_samsone356m_singlepass_lora_eval_3090.sh。固定samsone356m_s2_singlepass_lora_baseline_fp32_2epochs_gbs64_v1/formal_20261208_134232441835190/formal/checkpoints/model--step-8526.ckpt，KEY singlepass_lora_baseline；不扫描latest，不修改原训练、其他评测注册或ADQA v3，590份既有来源原字节保护。Windows本地核心代码→GitHub→远程Linux权重/数据/执行保持；本代理未安装依赖、联网、自动stage/commit/push或提交远程任务。

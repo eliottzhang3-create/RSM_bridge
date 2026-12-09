@@ -1072,8 +1072,8 @@
   },
   "source_raw_sha256": {
     "code/RSmol/samsone356m_singlepass_lora_eval/arguments.py": "0afc364c0b3f9aa0bcebd5b5285fd7e6781818d8380f6747e5bdbdb48214cc77",
-    "code/RSmol/samsone356m_singlepass_lora_eval/benchmark.py": "b927069fda5171c311b5af0aaa612ea471560d210a9b6ab51ff857d8540ad620",
-    "code/RSmol/samsone356m_singlepass_lora_eval/data.py": "64cb8877300afe8d725e11edff68be2f7c1b7c2fdb6732a29e520cf968fa6af4",
+    "code/RSmol/samsone356m_singlepass_lora_eval/benchmark.py": "3d28e5456fd5e491f035c6359bcaf07d0ce09434824e0e1d26db8be927c44bdb",
+    "code/RSmol/samsone356m_singlepass_lora_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
     "code/RSmol/samsone356m_singlepass_lora_eval/decoder.py": "b73826e418e78d1e74cff19a074419f4b429589036594b27e11a3099a3c32fc7",
     "code/RSmol/samsone356m_singlepass_lora_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
     "code/RSmol/samsone356m_singlepass_lora_eval/registry.py": "0f2505d7b20e9813a907eb582914060a9839bca392f263a770a1afd5526d19d0",
@@ -1092,5 +1092,5 @@
   "checkpoint": "REMOTE_ONLY_NOT_LOADED",
   "cuda": "NOT_RUN",
   "original_audio_decode_evidence": "audit_reports/adqa_local_20261208/report.json; all3000 full native frontend passed; current encoded content unchanged",
-  "seconds": 148.29560889999993
+  "seconds": 73.88635239999712
 }
