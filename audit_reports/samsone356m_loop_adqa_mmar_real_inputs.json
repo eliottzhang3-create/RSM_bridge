@@ -1,6 +1,6 @@
 {
   "status": "PASS_REAL_INPUTS_CPU",
-  "seconds": 22.31833650000044,
+  "seconds": 9.828866399999242,
   "adqa": {
     "status": "PASS_REAL_ADQA_INPUTS",
     "rows": 3000,
@@ -89,7 +89,7 @@
     },
     "audio_path_admission": "NOT_RUN_LOCAL_AUDIO_ONLY_TAR; production worker checks actual resolved files"
   },
-  "source_sha256": "5c985d0c08ef89013c3f44895e5e44c64385dd935e2f635e732912d58d3a0acc",
+  "source_sha256": "017be82e49ee2af1f1a41f11fc157526369e1f706c6e8647348b395ef50ba06c",
   "weights_loaded": false,
   "audio_decoded": false,
   "audio_content_hashed": false,

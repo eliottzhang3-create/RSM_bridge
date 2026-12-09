@@ -211,14 +211,18 @@ def analyze(root,dataset,replicates=10000):
     directory=root/dataset/'analysis'
     with storage.output_lock(directory):
         lc,catalog,loop=storage.read_complete(paths['loop']);fc,other,full=storage.read_complete(paths['full'])
-        if lc['source_sha256']!=config.source_identity():
-            raise ValueError('analysis implementation differs from the extraction source identity')
+        from . import source_compat, reuse
+        source_audit=source_compat.check(dict(loop=lc['source_sha256'],full=fc['source_sha256']))
         if len(catalog)!=config.ROWS[dataset] or catalog!=other:
             raise ValueError('paired all-question catalog differs')
-        for key in ('dataset','protocol','initial_checkpoint_sha256','catalog_sha256','assets','prompts_sha256','source_sha256','tokenizer','text_config','whisper_config','feature_extractor_config'):
-            if lc[key]!=fc[key]:raise ValueError('paired model/data/protocol mismatch: '+key)
+        for key in ('dataset','protocol','initial_checkpoint_sha256','catalog_sha256','assets','prompts_sha256','tokenizer','text_config','whisper_config','feature_extractor_config'):
+            left,right=lc[key],fc[key]
+            if key in ('text_config','whisper_config','feature_extractor_config'):
+                left,right=reuse.serialized_config(left),reuse.serialized_config(right)
+            if left!=right:raise ValueError('paired model/data/protocol mismatch: '+key)
         identity=dict(schema=1,dataset=dataset,checkpoint_sha256={m:c['checkpoint_sha256'] for m,c in (('loop',lc),('full',fc))},
-            source_sha256=lc['source_sha256'],catalog_sha256=lc['catalog_sha256'],prompts_sha256=lc['prompts_sha256'],
+            source_sha256=source_audit['analysis_source_sha256'],extraction_sources=source_audit['extraction_sources'],
+            catalog_sha256=lc['catalog_sha256'],prompts_sha256=lc['prompts_sha256'],
             bootstrap=replicates,seed=1234,analysis='boundary_only_real_final_layer_outputs')
         storage.claim_output(directory,identity)
         items=paired(catalog,loop,full)
@@ -248,7 +252,7 @@ def analyze(root,dataset,replicates=10000):
         report=dict(status='ANALYSIS_COMPLETE',dataset=dataset,rows=len(items),gold_available=sum(bool(r['gold_slots']) for r in catalog),
             native=dict(loop_correct=lcorr,full_correct=fcorr,groups=counts,accuracy_difference=(lcorr-fcorr)/len(items),
                 disagreement_rate=(counts['loop_only']+counts['full_only'])/len(items)),
-            overall_metrics=overall,by_native_group=descriptive,by_letter_group=letter_descriptive,
+            source_compatibility=source_audit,overall_metrics=overall,by_native_group=descriptive,by_letter_group=letter_descriptive,
             by_original_fields=subgroup_statistics(items),
             letter_groups={g:sum(r['letter_group']==g for r in items) for g in (*GROUPS,'ineligible')},path_cluster_sensitivity=clusters,
             native_letter_bridge=cross,letter_transitions=transitions,

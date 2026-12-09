@@ -1,0 +1,23 @@
+{
+  "status": "PASS_OFFLINE_CROSS_PYTHON_SOURCE_COMPAT",
+  "cases": [
+    {
+      "python": "3.13.5",
+      "policy": "sealed_native_reuse_serialization_fix_v1",
+      "source_sha256": "017be82e49ee2af1f1a41f11fc157526369e1f706c6e8647348b395ef50ba06c",
+      "unchanged_files": 423,
+      "statistical_functions_unchanged": true
+    },
+    {
+      "python": "3.12.14",
+      "policy": "sealed_native_reuse_serialization_fix_v1",
+      "source_sha256": "017be82e49ee2af1f1a41f11fc157526369e1f706c6e8647348b395ef50ba06c",
+      "unchanged_files": 423,
+      "statistical_functions_unchanged": true
+    }
+  ],
+  "legacy_git_commit": "93140d92fcb46d39fde7f63fe1551a7ffef48d24",
+  "legacy_git_blobs_verified": 425,
+  "weights_loaded": false,
+  "cuda": "NOT_RUN"
+}

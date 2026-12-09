@@ -16,6 +16,8 @@ audit_reports/samsone356m_loop_adqa_mmar_analysis_validation.json
 audit_reports/samsone356m_loop_adqa_mmar_before.json
 audit_reports/samsone356m_loop_adqa_mmar_delivery.json
 audit_reports/samsone356m_loop_adqa_mmar_real_inputs.json
+audit_reports/samsone356m_loop_native_reuse_fix_before.json
+audit_reports/samsone356m_loop_native_reuse_fix_runtime_matrix.json
 audit_reports/samsone356m_s2_concat_gate_eval_delivery.json
 audit_reports/samsone356m_s2_concat_gate_eval_validation.json
 audit_reports/samsone356m_s2_eval_delivery.json
@@ -129,11 +131,14 @@ code/RSmol/samsone356m_loop_adqa_mmar_analysis/config.py
 code/RSmol/samsone356m_loop_adqa_mmar_analysis/data.py
 code/RSmol/samsone356m_loop_adqa_mmar_analysis/delivery_note.md
 code/RSmol/samsone356m_loop_adqa_mmar_analysis/environment.py
+code/RSmol/samsone356m_loop_adqa_mmar_analysis/legacy_source_v1.json
 code/RSmol/samsone356m_loop_adqa_mmar_analysis/metrics.py
+code/RSmol/samsone356m_loop_adqa_mmar_analysis/native_reuse_fix.md
 code/RSmol/samsone356m_loop_adqa_mmar_analysis/reuse.py
 code/RSmol/samsone356m_loop_adqa_mmar_analysis/run.sh
 code/RSmol/samsone356m_loop_adqa_mmar_analysis/runtime.py
 code/RSmol/samsone356m_loop_adqa_mmar_analysis/scoring.py
+code/RSmol/samsone356m_loop_adqa_mmar_analysis/source_compat.py
 code/RSmol/samsone356m_loop_adqa_mmar_analysis/storage.py
 code/RSmol/samsone356m_loop_adqa_mmar_analysis/submit.py
 code/RSmol/samsone356m_loop_adqa_mmar_analysis/sync_files.txt
@@ -535,6 +540,7 @@ tests/test_samsone356m_adqa_eval.py
 tests/test_samsone356m_eval.py
 tests/test_samsone356m_loop_adqa_mmar_analysis.py
 tests/test_samsone356m_loop_adqa_mmar_pipeline.py
+tests/test_samsone356m_loop_native_reuse_fix.py
 tests/test_samsone356m_s2_adaptation.py
 tests/test_samsone356m_s2_concat_gate_eval.py
 tests/test_samsone356m_s2_eval.py

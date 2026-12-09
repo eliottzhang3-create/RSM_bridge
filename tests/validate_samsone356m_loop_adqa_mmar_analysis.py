@@ -32,10 +32,11 @@ def main():
     pkg=ROOT/'code/RSmol/samsone356m_loop_adqa_mmar_analysis'
     files=[*pkg.glob('*.py'),pkg/'run.sh',ROOT/'code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh',
            ROOT/'tests/test_samsone356m_loop_adqa_mmar_analysis.py',ROOT/'tests/test_samsone356m_loop_adqa_mmar_pipeline.py',
-           ROOT/'tests/validate_samsone356m_loop_adqa_mmar_real_inputs.py',Path(__file__)]
+           ROOT/'tests/validate_samsone356m_loop_adqa_mmar_real_inputs.py',ROOT/'tests/test_samsone356m_loop_native_reuse_fix.py',
+           pkg/'legacy_source_v1.json',Path(__file__)]
     def sources():return {f.relative_to(ROOT).as_posix():hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
     before=sources();start=time.monotonic()
-    names=a.test or ['test_samsone356m_loop_adqa_mmar_analysis','test_samsone356m_loop_adqa_mmar_pipeline']
+    names=a.test or ['test_samsone356m_loop_adqa_mmar_analysis','test_samsone356m_loop_adqa_mmar_pipeline','test_samsone356m_loop_native_reuse_fix']
     result=unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromName(n) for n in names))
     for f in files:
         if f.suffix=='.py':ast.parse(f.read_text(encoding='utf-8'),feature_version=(3,10))

@@ -2,14 +2,14 @@
   "status": "CODE_READY_LOCAL_CPU_VALIDATED",
   "validation": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 17,
+    "tests": 25,
     "skipped": 0,
-    "seconds": 558.5135731999981
+    "seconds": 391.187474499995
   },
-  "python310_files": 18,
+  "python310_files": 20,
   "bash_scripts": 2,
-  "readme_bash_blocks": 4,
-  "sync_paths": 574,
+  "readme_bash_blocks": 5,
+  "sync_paths": 580,
   "protected_existing_files": 410,
   "previous_rm_bytes_preserved": 1102635,
   "real_inputs": {
@@ -19,8 +19,59 @@
     "mmar_gold_available": 995,
     "mmar_local_audio": "not unpacked; path admission is remote"
   },
-  "source_sha256": "5c985d0c08ef89013c3f44895e5e44c64385dd935e2f635e732912d58d3a0acc",
+  "source_sha256": "017be82e49ee2af1f1a41f11fc157526369e1f706c6e8647348b395ef50ba06c",
   "scope": "boundary states/gate and real-final-layer T0-T3 only; no per-layer lens",
+  "native_reuse_fix": {
+    "config_policy": "JSON roundtrip; integer object keys become strings; all semantic fields retained",
+    "known_legacy_pairing": {
+      "policy": "sealed_native_reuse_serialization_fix_v1",
+      "analysis_source_sha256": "017be82e49ee2af1f1a41f11fc157526369e1f706c6e8647348b395ef50ba06c",
+      "extraction_sources": {
+        "loop": "5c985d0c08ef89013c3f44895e5e44c64385dd935e2f635e732912d58d3a0acc",
+        "full": "017be82e49ee2af1f1a41f11fc157526369e1f706c6e8647348b395ef50ba06c"
+      },
+      "legacy_source_sha256": "5c985d0c08ef89013c3f44895e5e44c64385dd935e2f635e732912d58d3a0acc",
+      "legacy_manifest_sha256": "5974a7cadab48dd204f3998cd07b2fc86c4fc7f5129f886c0b5287b080a15421",
+      "unchanged_source_files": 423,
+      "reviewed_repair_files": {
+        "samsone356m_loop_adqa_mmar_analysis/reuse.py": "1692dac585fe90f025e62205212d5829193d6c2509315bafb743332c7cc23b5b",
+        "samsone356m_loop_adqa_mmar_analysis/analyze.py": "95a1bcb9574ee171b608f53356849e9188c65ed1a1dc6a3aa867026981356aaa"
+      },
+      "runtime_metrics_data_scorers_unchanged": true,
+      "statistical_functions_unchanged": true,
+      "original_extractions_modified": false
+    },
+    "cross_python_runtime_checks": {
+      "status": "PASS_OFFLINE_CROSS_PYTHON_SOURCE_COMPAT",
+      "cases": [
+        {
+          "python": "3.13.5",
+          "policy": "sealed_native_reuse_serialization_fix_v1",
+          "source_sha256": "017be82e49ee2af1f1a41f11fc157526369e1f706c6e8647348b395ef50ba06c",
+          "unchanged_files": 423,
+          "statistical_functions_unchanged": true
+        },
+        {
+          "python": "3.12.14",
+          "policy": "sealed_native_reuse_serialization_fix_v1",
+          "source_sha256": "017be82e49ee2af1f1a41f11fc157526369e1f706c6e8647348b395ef50ba06c",
+          "unchanged_files": 423,
+          "statistical_functions_unchanged": true
+        }
+      ],
+      "legacy_git_commit": "93140d92fcb46d39fde7f63fe1551a7ffef48d24",
+      "legacy_git_blobs_verified": 425,
+      "weights_loaded": false,
+      "cuda": "NOT_RUN"
+    },
+    "failed_jobs_before_claim_output": true,
+    "retry_only": [
+      "adqa/full",
+      "mmar/loop",
+      "mmar/full"
+    ],
+    "running_loop_action": "wait for old ADQA loop EXTRACTION_PASS before git pull"
+  },
   "production": {
     "checkpoint": "REMOTE_ONLY_NOT_RUN",
     "cuda": "NOT_RUN",

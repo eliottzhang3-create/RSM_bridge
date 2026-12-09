@@ -6,6 +6,60 @@ from samsone_eval.storage import validate_generation
 from . import config
 
 
+def serialized_config(value):
+    """Compare the saved JSON representation, preserving every semantic field.
+
+    PretrainedConfig.to_dict() contains integer id2label/pruned_heads keys,
+    whereas run_config.json necessarily has string object keys. Tuples also
+    round-trip as lists. Reject colliding JSON keys instead of masking them.
+    Only the two already-registered home aliases in path metadata are unified.
+    """
+    def unique_object(pairs):
+        result={}
+        for key,item in pairs:
+            if key in result:raise ValueError('duplicate serialized config key: '+key)
+            result[key]=item
+        return result
+    result=json.loads(json.dumps(value,ensure_ascii=False,allow_nan=False),object_pairs_hook=unique_object)
+    def paths(item):
+        if isinstance(item,dict):
+            return {key:config.canonical(v) if key in ('_name_or_path','name_or_path') and isinstance(v,str)
+                    else paths(v) for key,v in item.items()}
+        if isinstance(item,list):return [paths(v) for v in item]
+        return item
+    return paths(result)
+
+
+def config_differences(source,current,path=''):
+    """Leaf-level diagnostics; no fields are dropped from config comparison."""
+    if source==current:return []
+    if isinstance(source,dict) and isinstance(current,dict):
+        result=[]
+        for key in sorted(set(source)|set(current)):
+            name=path+'.'+key if path else key
+            if key not in source or key not in current:
+                result.append(dict(field=name,source_present=key in source,current_present=key in current,
+                    source=source.get(key),current=current.get(key)))
+            else:result.extend(config_differences(source[key],current[key],name))
+        return result
+    if isinstance(source,list) and isinstance(current,list) and len(source)==len(current):
+        return [r for i,(a,b) in enumerate(zip(source,current)) for r in config_differences(a,b,path+f'[{i}]')]
+    return [dict(field=path,source=source,current=current)]
+
+
+def compare_configs(binding,model):
+    report={}
+    for key in ('text_config','whisper_config','feature_extractor_config'):
+        source,current=serialized_config(binding.get(key)),serialized_config(model.get(key))
+        differences=config_differences(source,current,key)
+        if differences:
+            raise ValueError('native source model/frontend assets differ: '+key+'; '+json.dumps(
+                dict(difference_count=len(differences),differences=differences[:32]),ensure_ascii=False,allow_nan=False))
+        report[key]=dict(equal_after_serialization=True,raw_equal=binding.get(key)==model.get(key),
+            policy='JSON_roundtrip_unique_keys_and_registered_home_path_metadata_aliases')
+    return report
+
+
 def load(a,model,audit,catalog,descriptions):
     directory=a.native_source_dir
     if directory is None or not directory.exists():
@@ -24,9 +78,7 @@ def load(a,model,audit,catalog,descriptions):
             or binding.get('metadata_sha256')!=audit['assets']['metadata_sha256']
             or binding.get('model')!=config.MODELS[a.model]['key'] or binding.get('tokenizer')!=model['tokenizer']):
         raise ValueError('native source checkpoint/data/tokenizer identity differs; preserve source and use --no-native-reuse to regenerate')
-    for key in ('text_config','whisper_config','feature_extractor_config'):
-        if binding.get(key)!=model.get(key):
-            raise ValueError('native source model/frontend assets differ: '+key)
+    config_comparison=compare_configs(binding,model)
     reference=common.protocol()
     for key in ('dtype','sample_rate','audio_backend','audio_samples','crop','audio_tokens','sep','prompt','prompt_eos_appended',
                 'fixed_prompt_length','generation','do_sample','num_beams','use_cache','max_new_tokens','decode_skip_special_tokens','public_api_strip'):
@@ -48,4 +100,5 @@ def load(a,model,audit,catalog,descriptions):
         validate_generation(generation)
         saved[sample['id']]=dict(generation)
     return saved,dict(status='REUSED_COMPLETE_VALIDATED_RAW',directory=config.canonical(directory),rows=len(saved),
-        raw_sha256=hashlib.sha256(raw).hexdigest(),config_sha256=common.sha(binding),audio_content_reverified=False)
+        raw_sha256=hashlib.sha256(raw).hexdigest(),config_sha256=common.sha(binding),audio_content_reverified=False,
+        config_comparison=config_comparison)

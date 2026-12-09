@@ -97,6 +97,30 @@ bash code/RSmol/samsone356m_loop_adqa_mmar_analysis/run.sh analyze --dataset all
 
 本地使用项目已有离线CPU环境，测试入口为 `tests/validate_samsone356m_loop_adqa_mmar_analysis.py`，证据写入 `audit_reports/samsone356m_loop_adqa_mmar_analysis_validation.json`。包含真实小native32、完整BPE/34111词表、学习后的共享gate、独立原生Llama尾部参考、真实WAV前端和原HF生成；完整3000/1000流程测试的生产模型/GPU准入及vc是明确夹具。具体通过项以最终报告为准。
 
-最终完整CPU **17/17通过、0skip**，约558.5秒，运行期间源码未变。额外真实输入审计约22.3秒：ADQA原生prompt摘要与既有审计一致，3000题空槽/重复GT/音乐音名/Unicode候选规则通过；两题面宽度67～311/75～319。MMAR真实1000题元数据/原ID/类别及两题面分词通过，宽度65～245/73～253，995题可映射GT，另外5题保留原生完整分母。本地MMAR音频仅有tar，未验收其解包后的路径或音频；远程提交前会检查实际文件。
+初版完整CPU **17/17通过、0skip**，约558.5秒，运行期间源码未变。额外真实输入审计约22.3秒：ADQA原生prompt摘要与既有审计一致，3000题空槽/重复GT/音乐音名/Unicode候选规则通过；两题面宽度67～311/75～319。MMAR真实1000题元数据/原ID/类别及两题面分词通过，宽度65～245/73～253，995题可映射GT，另外5题保留原生完整分母。本地MMAR音频仅有tar，未验收其解包后的路径或音频；远程提交前会检查实际文件。复用修复后的新增回归结果见下节和最新validation报告。
 
 本地验证不能证明远程生产checkpoint加载、CUDA/3090显存吞吐或真实研究结果已通过；这些由远程experiment_report和analysis_report确认。
+
+## 2026-12-09：修复完整原生结果复用时的配置误拒绝
+
+用户三个任务均在native_reuse阶段、claim_output之前报 `assets differ: text_config`；ADQA Loop没有旧生成可复用，所以未进入该比较而继续运行。原校验直接比较旧JSON配置与当前内存配置，Transformers的id2label等整数键在JSON保存后成为字符串键，导致同一配置不等。
+
+修复对text/Whisper/特征配置采用一致JSON表示，保留全部字段与数值，拒绝JSON键冲突；仅统一已登记的hpc/cloudstorfs同home路径元数据别名。真实层数、隐藏维度、词表、RMS epsilon或音频前端差异仍拒绝，并打印具体字段和值。原生raw只读复用，checkpoint、tokenizer、数据和每题生成校验保持。
+
+为保留已运行的旧ADQA Loop，分析器额外接受**一个已封存的原版源码身份**：原425份文件中，423份执行/配置来源必须原字节一致，reuse.py/analyze.py必须匹配本次审阅修复，统计函数还须一致。新报告保留两模型各自原始源码摘要，不改写旧Loop目录；未知旧版本或推理/指标/评分变化仍拒绝。
+
+原425份摘要已核对发布Git提交93140d92fcb46d39fde7f63fe1551a7ffef48d24的实际blob。统计函数指纹采用Python3.10可用字段，避开3.12新增空type_params造成的差异；实际3.12/3.13离线检查均通过，不要求服务器升级Python。
+
+修复后最终完整CPU **25/25通过、0skip，约391.2秒**，源码稳定。新增8项覆盖真实Transformers配置往返、三个失败入口的只读复用、真实字段差异拒绝、旧Loop/新Full配对与旧目录原字节不变、未知/被改动源码拒绝及Python3.10字段布局。真实ADQA/MMAR输入再审计通过。这里没有重跑远程GPU或读取服务器结果。
+
+**先等当前ADQA Loop的experiment_report为EXTRACTION_PASS，再在远程git pull。** 运行中更新会触发它的源码变化检查。用户所报三项均尚未认领输出或生成新实验行，无需删除目录。同步本修复后只重提三项，不执行all，也不重提ADQA Loop：
+
+```bash
+cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
+git pull --ff-only
+bash code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh adqa --model full
+bash code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh mmar --model loop
+bash code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh mmar --model full
+```
+
+已完成旧Loop与修复后Full的组合会自动配对。必要时仍可用前述run.sh analyze --dataset all在CPU重算；不需要为配置序列化问题使用no-native-reuse或重生成已有原生评测。
