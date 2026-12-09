@@ -1,0 +1,128 @@
+{
+  "status": "CODE_READY_CPU_AND_REAL_INPUT_VALIDATED",
+  "checks": {
+    "status": "PASS",
+    "python310_ast": 15,
+    "bash_scripts": 2,
+    "readme_bash_blocks": 4,
+    "protected_existing_files": 706,
+    "sync_paths": 733,
+    "previous_rm_bytes_preserved": 1134134,
+    "original_runtime_registries_and_adqa_v3_unchanged": true,
+    "identical_parent_control_files": [
+      "data.py",
+      "benchmark.py",
+      "preflight.py",
+      "score.py"
+    ],
+    "submission_and_protocol_same_except_package_identity": true
+  },
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 22,
+    "skipped": 0,
+    "seconds": 164.50331789998745,
+    "selected_tests": [
+      "test_samsone356m_fullseq_delta_eval"
+    ],
+    "failures": [],
+    "source_unchanged_during_run": true
+  },
+  "real_adqa": {
+    "status": "PASS_LOCAL_REAL_ADQA_CPU",
+    "rows": 3000,
+    "metadata_sha256": "ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3",
+    "catalog_sha256": "da0db00314e927d397cbc808b2cb9ae4ba870bb8074ae37a740d910fc3fb02c2",
+    "parser_probes": {
+      "text": 11913,
+      "alias": 11913,
+      "label": 11913,
+      "label_text": 11913,
+      "label_alias": 11913,
+      "empty_slot_invalid": 1
+    },
+    "seconds": 88.58229069999652
+  },
+  "local_metadata_prompts": {
+    "status": "PASS_LOCAL_OFFICIAL_METADATA_PROMPTS",
+    "tasks": {
+      "mmau": {
+        "status": "PASS_TEXT_ONLY",
+        "rows": 1000,
+        "metadata_sha256": "9f18fda99f8dbc2bc5ecd6323fb5063309f54969810b5c6f1caeb3b8d904cf1c",
+        "text": {
+          "status": "PASS",
+          "rows": 1000,
+          "prompt_width_min": 65,
+          "prompt_width_max": 178,
+          "native_prompt_sha256": "6b63f17c2a07012971ea52b8d5c1075585dfde7ec0aab024cf8cb4fe62fc5ff3",
+          "gold_used": false,
+          "truncation": false,
+          "question_options_split": false,
+          "first_reference_width": 81,
+          "training_decoder_reference_width_limit": 500,
+          "cached_context_limit": 8192
+        },
+        "all_possible_first_reference_rows_pass": true,
+        "max_reference_prompt_width": 178,
+        "order": "metadata order for this audit; production retains original parquet/MMAR order",
+        "audio_and_reference_artifacts": "NOT_READ_FULL_REMOTE_ADMISSION_REQUIRED"
+      },
+      "mmar": {
+        "status": "PASS_TEXT_ONLY",
+        "rows": 1000,
+        "metadata_sha256": "7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee",
+        "text": {
+          "status": "PASS",
+          "rows": 1000,
+          "prompt_width_min": 65,
+          "prompt_width_max": 245,
+          "native_prompt_sha256": "841e1df16c6069a2bc1ca5f38c4312915005611bfce33e8c6dd36ac62b188f70",
+          "gold_used": false,
+          "truncation": false,
+          "question_options_split": false,
+          "first_reference_width": 78,
+          "training_decoder_reference_width_limit": 500,
+          "cached_context_limit": 8192
+        },
+        "all_possible_first_reference_rows_pass": true,
+        "max_reference_prompt_width": 245,
+        "order": "metadata order for this audit; production retains original parquet/MMAR order",
+        "audio_and_reference_artifacts": "NOT_READ_FULL_REMOTE_ADMISSION_REQUIRED"
+      }
+    },
+    "checkpoint": "NOT_LOADED",
+    "inference": "NOT_RUN",
+    "cuda": "NOT_RUN",
+    "source_sha256": "99d20f4e860abbdd9d0601b2ba3003ff559b8f1efef1149f839c59edb19aa505"
+  },
+  "files_raw_sha256": {
+    "code/RSmol/samsone356m_fullseq_delta_eval/arguments.py": "c591efba163eecb9113f3cdc07800fdcff3ffae45e70d553d9cdf322ab150f2c",
+    "code/RSmol/samsone356m_fullseq_delta_eval/benchmark.py": "3d28e5456fd5e491f035c6359bcaf07d0ce09434824e0e1d26db8be927c44bdb",
+    "code/RSmol/samsone356m_fullseq_delta_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+    "code/RSmol/samsone356m_fullseq_delta_eval/decoder.py": "807da84ba300a3b256d440e03d777b0a122104de6692d32d56600caa8f369e74",
+    "code/RSmol/samsone356m_fullseq_delta_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+    "code/RSmol/samsone356m_fullseq_delta_eval/registry.py": "7163f989acd7d9841574d862f07c84a97b11431476e41fb857ea86fe84c9ad73",
+    "code/RSmol/samsone356m_fullseq_delta_eval/runtime.py": "c89f2465fe93eda406086edb319eccc7264c43c1d89bb70ed74e8bfa52cc040e",
+    "code/RSmol/samsone356m_fullseq_delta_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+    "code/RSmol/samsone356m_fullseq_delta_eval/submit.py": "6405b63c91ea25d74ca343973e0893227a505cdf4f5560457acbb5a750d0f98d",
+    "code/RSmol/samsone356m_fullseq_delta_eval/__init__.py": "1da5e25de0138f644b2bea4f76ddf7d636715b420dff16adb867c3bc6dc78787",
+    "tests/test_samsone356m_fullseq_delta_eval.py": "ae6dd45c7104979c6a44f751f915cc65e4c91cf728309df9dd002a39a46356c1",
+    "tests/validate_samsone356m_fullseq_delta_eval.py": "436f403d0e7e8b71a2123ba951100be865ca8001d50f4972c4180a26b75af561",
+    "tests/validate_samsone356m_fullseq_delta_eval_real_adqa.py": "74f0e2ccf9ae2170a9037bc75fc00a2e9f73d08e61d91474f8e54f401895c97e",
+    "tests/audit_samsone356m_fullseq_delta_eval_local_prompts.py": "7d8c065bfb01b755b2069f9eb69931bbae42b64e402c5a93b4354c0dc890ca6c",
+    "tests/check_samsone356m_fullseq_delta_eval_delivery.py": "e028a3a87bb29fd28e7569140b544eaeb6c8c959d4305180b92877e35a179f49",
+    "code/RSmol/samsone356m_fullseq_delta_eval/run.sh": "b7003c97be411c77ea66ac73d61b7a070c1086ef5989d072d380952f43147627",
+    "code/RSmol/run_samsone356m_fullseq_delta_eval_3090.sh": "7487cbcede782eaf2b66f4a9577d1289f9c361592a3c6d8e5429b4980a4794e3",
+    "code/RSmol/samsone356m_fullseq_delta_eval/parent_sources.json": "74af0a3c3b089d76dddda27ebe1cf7444dad4c3400f692f464daaa21290f19e5",
+    "code/RSmol/samsone356m_fullseq_delta_eval/rm_before.json": "805a67be82655dfcd516d166de0471849cd89d393ea5e2fec8902f3a78e9f202",
+    "code/RSmol/samsone356m_fullseq_delta_eval/README.md": "7500ed6b31e6cd4d081320017e6b62dfbd3cc1ce6b493d613e752c144b382979",
+    "code/RSmol/samsone356m_fullseq_delta_eval/sync_files.txt": "ba0088c5605bff97cda479a4c901c06bb0b3f3840d1a840af61b938612f368f0"
+  },
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  },
+  "constraints": "Windows local code -> GitHub -> remote Linux assets/execution; no automatic stage/commit/push/install/submission"
+}

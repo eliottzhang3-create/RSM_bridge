@@ -1,0 +1,103 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 9,
+      "skipped": 0,
+      "seconds": 27.623824900001637,
+      "selected_tests": [
+        "test_samsone356m_fullseq_delta_eval.ModelTests"
+      ],
+      "failures": [
+        {
+          "test": "test_all_passes_recompute_audio_question_kv_and_store_independent_full_histories (test_samsone356m_fullseq_delta_eval.ModelTests.test_all_passes_recompute_audio_question_kv_and_store_independent_full_histories)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_fullseq_delta_eval.py\", line 242, in test_all_passes_recompute_audio_question_kv_and_store_independent_full_histories\n    old=cache.layers[0].keys.clone(); cache.layers[28].keys.add_(1)\n                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^\nRuntimeError: Inplace update to inference tensor outside InferenceMode is not allowed.You can make a clone to get a normal tensor before doing inplace update.See https://github.com/pytorch/rfcs/pull/17 for more details.\n"
+        }
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_fullseq_delta_eval/arguments.py": "c591efba163eecb9113f3cdc07800fdcff3ffae45e70d553d9cdf322ab150f2c",
+        "code/RSmol/samsone356m_fullseq_delta_eval/benchmark.py": "3d28e5456fd5e491f035c6359bcaf07d0ce09434824e0e1d26db8be927c44bdb",
+        "code/RSmol/samsone356m_fullseq_delta_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+        "code/RSmol/samsone356m_fullseq_delta_eval/decoder.py": "807da84ba300a3b256d440e03d777b0a122104de6692d32d56600caa8f369e74",
+        "code/RSmol/samsone356m_fullseq_delta_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_fullseq_delta_eval/registry.py": "7163f989acd7d9841574d862f07c84a97b11431476e41fb857ea86fe84c9ad73",
+        "code/RSmol/samsone356m_fullseq_delta_eval/runtime.py": "c89f2465fe93eda406086edb319eccc7264c43c1d89bb70ed74e8bfa52cc040e",
+        "code/RSmol/samsone356m_fullseq_delta_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_fullseq_delta_eval/submit.py": "6405b63c91ea25d74ca343973e0893227a505cdf4f5560457acbb5a750d0f98d",
+        "code/RSmol/samsone356m_fullseq_delta_eval/__init__.py": "1da5e25de0138f644b2bea4f76ddf7d636715b420dff16adb867c3bc6dc78787",
+        "code/RSmol/samsone356m_fullseq_delta_eval/run.sh": "b7003c97be411c77ea66ac73d61b7a070c1086ef5989d072d380952f43147627",
+        "code/RSmol/run_samsone356m_fullseq_delta_eval_3090.sh": "7487cbcede782eaf2b66f4a9577d1289f9c361592a3c6d8e5429b4980a4794e3",
+        "tests/test_samsone356m_fullseq_delta_eval.py": "df16bfdab374a584846b9957ec50cd45f236d474c4f0702fe0f858caf51a411f",
+        "tests/validate_samsone356m_fullseq_delta_eval.py": "436f403d0e7e8b71a2123ba951100be865ca8001d50f4972c4180a26b75af561"
+      },
+      "source_unchanged_during_run": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 22,
+      "skipped": 0,
+      "seconds": 164.50331789998745,
+      "selected_tests": [
+        "test_samsone356m_fullseq_delta_eval"
+      ],
+      "failures": [],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_fullseq_delta_eval/arguments.py": "c591efba163eecb9113f3cdc07800fdcff3ffae45e70d553d9cdf322ab150f2c",
+        "code/RSmol/samsone356m_fullseq_delta_eval/benchmark.py": "3d28e5456fd5e491f035c6359bcaf07d0ce09434824e0e1d26db8be927c44bdb",
+        "code/RSmol/samsone356m_fullseq_delta_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+        "code/RSmol/samsone356m_fullseq_delta_eval/decoder.py": "807da84ba300a3b256d440e03d777b0a122104de6692d32d56600caa8f369e74",
+        "code/RSmol/samsone356m_fullseq_delta_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_fullseq_delta_eval/registry.py": "7163f989acd7d9841574d862f07c84a97b11431476e41fb857ea86fe84c9ad73",
+        "code/RSmol/samsone356m_fullseq_delta_eval/runtime.py": "c89f2465fe93eda406086edb319eccc7264c43c1d89bb70ed74e8bfa52cc040e",
+        "code/RSmol/samsone356m_fullseq_delta_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_fullseq_delta_eval/submit.py": "6405b63c91ea25d74ca343973e0893227a505cdf4f5560457acbb5a750d0f98d",
+        "code/RSmol/samsone356m_fullseq_delta_eval/__init__.py": "1da5e25de0138f644b2bea4f76ddf7d636715b420dff16adb867c3bc6dc78787",
+        "code/RSmol/samsone356m_fullseq_delta_eval/run.sh": "b7003c97be411c77ea66ac73d61b7a070c1086ef5989d072d380952f43147627",
+        "code/RSmol/run_samsone356m_fullseq_delta_eval_3090.sh": "7487cbcede782eaf2b66f4a9577d1289f9c361592a3c6d8e5429b4980a4794e3",
+        "tests/test_samsone356m_fullseq_delta_eval.py": "ae6dd45c7104979c6a44f751f915cc65e4c91cf728309df9dd002a39a46356c1",
+        "tests/validate_samsone356m_fullseq_delta_eval.py": "436f403d0e7e8b71a2123ba951100be865ca8001d50f4972c4180a26b75af561"
+      },
+      "source_unchanged_during_run": true
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 22,
+    "skipped": 0,
+    "seconds": 164.50331789998745,
+    "selected_tests": [
+      "test_samsone356m_fullseq_delta_eval"
+    ],
+    "failures": [],
+    "source_raw_sha256": {
+      "code/RSmol/samsone356m_fullseq_delta_eval/arguments.py": "c591efba163eecb9113f3cdc07800fdcff3ffae45e70d553d9cdf322ab150f2c",
+      "code/RSmol/samsone356m_fullseq_delta_eval/benchmark.py": "3d28e5456fd5e491f035c6359bcaf07d0ce09434824e0e1d26db8be927c44bdb",
+      "code/RSmol/samsone356m_fullseq_delta_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+      "code/RSmol/samsone356m_fullseq_delta_eval/decoder.py": "807da84ba300a3b256d440e03d777b0a122104de6692d32d56600caa8f369e74",
+      "code/RSmol/samsone356m_fullseq_delta_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+      "code/RSmol/samsone356m_fullseq_delta_eval/registry.py": "7163f989acd7d9841574d862f07c84a97b11431476e41fb857ea86fe84c9ad73",
+      "code/RSmol/samsone356m_fullseq_delta_eval/runtime.py": "c89f2465fe93eda406086edb319eccc7264c43c1d89bb70ed74e8bfa52cc040e",
+      "code/RSmol/samsone356m_fullseq_delta_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+      "code/RSmol/samsone356m_fullseq_delta_eval/submit.py": "6405b63c91ea25d74ca343973e0893227a505cdf4f5560457acbb5a750d0f98d",
+      "code/RSmol/samsone356m_fullseq_delta_eval/__init__.py": "1da5e25de0138f644b2bea4f76ddf7d636715b420dff16adb867c3bc6dc78787",
+      "code/RSmol/samsone356m_fullseq_delta_eval/run.sh": "b7003c97be411c77ea66ac73d61b7a070c1086ef5989d072d380952f43147627",
+      "code/RSmol/run_samsone356m_fullseq_delta_eval_3090.sh": "7487cbcede782eaf2b66f4a9577d1289f9c361592a3c6d8e5429b4980a4794e3",
+      "tests/test_samsone356m_fullseq_delta_eval.py": "ae6dd45c7104979c6a44f751f915cc65e4c91cf728309df9dd002a39a46356c1",
+      "tests/validate_samsone356m_fullseq_delta_eval.py": "436f403d0e7e8b71a2123ba951100be865ca8001d50f4972c4180a26b75af561"
+    },
+    "source_unchanged_during_run": true
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "soundfile": "0.14.0",
+    "torchaudio": "2.9.0+cpu"
+  },
+  "scope": "Real small native32/three exclusive LoRA banks/learned full-sequence delta reentry; complete34111 vocabulary/BPE;54 full KV histories vs actual schema9 training decoder and independent literal reference; strict schema9 restore/rejection, production meta and960GQA; public HF generation real WAV/synthetic mel-encoder fixtures; complete5000 reader/scorer/journal fixtures, mount aliases and vc/conda fixtures.",
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  }
+}

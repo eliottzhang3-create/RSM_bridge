@@ -1,0 +1,53 @@
+{
+  "status": "PASS_LOCAL_OFFICIAL_METADATA_PROMPTS",
+  "tasks": {
+    "mmau": {
+      "status": "PASS_TEXT_ONLY",
+      "rows": 1000,
+      "metadata_sha256": "9f18fda99f8dbc2bc5ecd6323fb5063309f54969810b5c6f1caeb3b8d904cf1c",
+      "text": {
+        "status": "PASS",
+        "rows": 1000,
+        "prompt_width_min": 65,
+        "prompt_width_max": 178,
+        "native_prompt_sha256": "6b63f17c2a07012971ea52b8d5c1075585dfde7ec0aab024cf8cb4fe62fc5ff3",
+        "gold_used": false,
+        "truncation": false,
+        "question_options_split": false,
+        "first_reference_width": 81,
+        "training_decoder_reference_width_limit": 500,
+        "cached_context_limit": 8192
+      },
+      "all_possible_first_reference_rows_pass": true,
+      "max_reference_prompt_width": 178,
+      "order": "metadata order for this audit; production retains original parquet/MMAR order",
+      "audio_and_reference_artifacts": "NOT_READ_FULL_REMOTE_ADMISSION_REQUIRED"
+    },
+    "mmar": {
+      "status": "PASS_TEXT_ONLY",
+      "rows": 1000,
+      "metadata_sha256": "7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee",
+      "text": {
+        "status": "PASS",
+        "rows": 1000,
+        "prompt_width_min": 65,
+        "prompt_width_max": 245,
+        "native_prompt_sha256": "841e1df16c6069a2bc1ca5f38c4312915005611bfce33e8c6dd36ac62b188f70",
+        "gold_used": false,
+        "truncation": false,
+        "question_options_split": false,
+        "first_reference_width": 78,
+        "training_decoder_reference_width_limit": 500,
+        "cached_context_limit": 8192
+      },
+      "all_possible_first_reference_rows_pass": true,
+      "max_reference_prompt_width": 245,
+      "order": "metadata order for this audit; production retains original parquet/MMAR order",
+      "audio_and_reference_artifacts": "NOT_READ_FULL_REMOTE_ADMISSION_REQUIRED"
+    }
+  },
+  "checkpoint": "NOT_LOADED",
+  "inference": "NOT_RUN",
+  "cuda": "NOT_RUN",
+  "source_sha256": "99d20f4e860abbdd9d0601b2ba3003ff559b8f1efef1149f839c59edb19aa505"
+}
