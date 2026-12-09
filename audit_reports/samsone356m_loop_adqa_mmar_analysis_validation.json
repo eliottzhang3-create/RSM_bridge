@@ -1,0 +1,322 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 12,
+      "skipped": 0,
+      "seconds": 30.028353100002278,
+      "selected_tests": [
+        "test_samsone356m_loop_adqa_mmar_analysis"
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/analyze.py": "d5653b065f88298b34d2ef6c382536b1a9cacdf45363ecd02879c8fe6911e50d",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/arguments.py": "ca2fc9feb22ca1e6d4f79cb9ff0c69663e46006bc6d21b03c0bd01cdfdceabf8",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/config.py": "3f047775d49dc2bb0450f5cea87b8674285b037153859a8545ef22c6b0bee954",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/data.py": "3fdf545a0b753d6d5c1581d7e0fa18de3fd4770972c57e24643409079ead50e5",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/metrics.py": "27d67b46aa80cfa3ff7f0587650222b1ae63f03a8dd487de6d4be812409fed0b",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/reuse.py": "db4a2b24f44dcfe163f8b36fd13df5c7d090353dbdd60af852318eed14505b23",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/runtime.py": "645c18226a3e0d9cae32f124684652f282a1433520f99b335f4f006770d14996",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/scoring.py": "ec080cd0fd92f5f9de1cd63017cb534a61cd77e08c941bebaed7bf4ecbcdc5ec",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/storage.py": "6a21d637c50b640ccd2893d588c0bb942025e013ea219c05310dbc2c1c858288",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/submit.py": "f39f57485feda7c1eac92552db3066af735f2f7dde918a5a8f187b31a6ea8bcd",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/worker.py": "3326a1b6ad815fbda27a4c4b42eaa9a5c1b3d3c78178e4227d470e76273b0f7d",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/__init__.py": "157644676a8b597474756d8c62bd34ae884baca7c422d64cb7fef90a3dbbd6df",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/run.sh": "4da3a48108bcda8245091a60d3900808b35ff8d7a663eae14921934b72111198",
+        "code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh": "9f707f22535c93978c8e567e7a3035cf4303e8a0904598e7c2993851334bc8a7",
+        "tests/test_samsone356m_loop_adqa_mmar_analysis.py": "0ca0c7159651439cdf40380fc54b2b81f313f4984bcb63a3842bd93d74ab3e4a",
+        "tests/validate_samsone356m_loop_adqa_mmar_analysis.py": "c1045985880684a4f69480d4b0692b08481a4924c118a1e2f2776d03a3e883b3"
+      },
+      "source_unchanged_during_run": true,
+      "failures": [
+        {
+          "test": "test_production960_15_5_geometry_and_gate_full_sequence (test_samsone356m_loop_adqa_mmar_analysis.Numerics.test_production960_15_5_geometry_and_gate_full_sequence)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_loop_adqa_mmar_analysis.py\", line 180, in test_production960_15_5_geometry_and_gate_full_sequence\n    lm=LlamaForCausalLM(cfg);cfg.use_cache=False;training.install(lm)\n                                                 ~~~~~~~~~~~~~~~~^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_s2_l14_25x3_concat_gate\\recurrent.py\", line 100, in install\n    if any(not torch.equal(current[name], value) for name, value in original.items()):\n       ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_s2_l14_25x3_concat_gate\\recurrent.py\", line 100, in <genexpr>\n    if any(not torch.equal(current[name], value) for name, value in original.items()):\n               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\utils\\_device.py\", line 122, in __torch_function__\n    return func(*args, **kwargs)\nNotImplementedError: aten::equal: attempted to run this operator with Meta tensors, but there was no fake impl or Meta kernel registered. You may have run into this message while using an operator with PT2 compilation APIs (torch.compile/torch.export); in order to use this operator with those APIs you'll need to add a fake impl. Please see the following for next steps:  https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html\n"
+        }
+      ]
+    },
+    {
+      "status": "FAILED",
+      "tests": 15,
+      "skipped": 0,
+      "seconds": 376.78987049999705,
+      "selected_tests": [
+        "test_samsone356m_loop_adqa_mmar_analysis",
+        "test_samsone356m_loop_adqa_mmar_pipeline"
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/analyze.py": "d5653b065f88298b34d2ef6c382536b1a9cacdf45363ecd02879c8fe6911e50d",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/arguments.py": "ca2fc9feb22ca1e6d4f79cb9ff0c69663e46006bc6d21b03c0bd01cdfdceabf8",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/config.py": "3f047775d49dc2bb0450f5cea87b8674285b037153859a8545ef22c6b0bee954",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/data.py": "3fdf545a0b753d6d5c1581d7e0fa18de3fd4770972c57e24643409079ead50e5",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/metrics.py": "27d67b46aa80cfa3ff7f0587650222b1ae63f03a8dd487de6d4be812409fed0b",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/reuse.py": "db4a2b24f44dcfe163f8b36fd13df5c7d090353dbdd60af852318eed14505b23",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/runtime.py": "645c18226a3e0d9cae32f124684652f282a1433520f99b335f4f006770d14996",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/scoring.py": "ec080cd0fd92f5f9de1cd63017cb534a61cd77e08c941bebaed7bf4ecbcdc5ec",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/storage.py": "6a21d637c50b640ccd2893d588c0bb942025e013ea219c05310dbc2c1c858288",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/submit.py": "f39f57485feda7c1eac92552db3066af735f2f7dde918a5a8f187b31a6ea8bcd",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/worker.py": "3326a1b6ad815fbda27a4c4b42eaa9a5c1b3d3c78178e4227d470e76273b0f7d",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/__init__.py": "157644676a8b597474756d8c62bd34ae884baca7c422d64cb7fef90a3dbbd6df",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/run.sh": "4da3a48108bcda8245091a60d3900808b35ff8d7a663eae14921934b72111198",
+        "code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh": "9f707f22535c93978c8e567e7a3035cf4303e8a0904598e7c2993851334bc8a7",
+        "tests/test_samsone356m_loop_adqa_mmar_analysis.py": "a928603381f2d41e45011f42b3fe7ade2936bbec466e09a3f35a26039363b040",
+        "tests/test_samsone356m_loop_adqa_mmar_pipeline.py": "fc361b206a0813c1c06138833e96a81970875c67a1a99371e83350423a829d07",
+        "tests/validate_samsone356m_loop_adqa_mmar_analysis.py": "2787589af11a931891a03297b035020c5a8489a66856673cc18231aa7cf7c575"
+      },
+      "source_unchanged_during_run": true,
+      "failures": [
+        {
+          "test": "test_complete_two_datasets_two_models_actual_scorers_pairing_figures_and_no_forward_resume (test_samsone356m_loop_adqa_mmar_pipeline.Pipeline.test_complete_two_datasets_two_models_actual_scorers_pairing_figures_and_no_forward_resume)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_loop_adqa_mmar_pipeline.py\", line 99, in test_complete_two_datasets_two_models_actual_scorers_pairing_figures_and_no_forward_resume\n    report=json.loads((loop.output_root/dataset/'analysis/analysis_report.json').read_text())\n                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"C:\\Program Files\\Python313\\Lib\\pathlib\\_local.py\", line 546, in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\pathlib\\_abc.py\", line 632, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\pathlib\\_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\.cache\\\\samsone_loopdiag_validation\\\\run_yckjcduz\\\\out\\\\adqa\\\\analysis\\\\analysis_report.json'\n"
+        }
+      ]
+    },
+    {
+      "status": "FAILED",
+      "tests": 1,
+      "skipped": 0,
+      "seconds": 11.49050420000276,
+      "selected_tests": [
+        "test_samsone356m_loop_adqa_mmar_pipeline.Pipeline.test_small_actual_analysis_and_figures_without_swallowing_errors"
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/analyze.py": "5e9ccd33509f9f4d319920541c309143609aef3c589ae46da8abb0e5c0f172a9",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/arguments.py": "fa88d74114ee79aa1ef0f19970d7792f16b68b4a5a7aea61c1e11a9f4dffe146",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/config.py": "3000265a01ed57fcb8cda39df0104cf3b7ab1af4e89ebc19fcd870d6b1447a89",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/data.py": "3fdf545a0b753d6d5c1581d7e0fa18de3fd4770972c57e24643409079ead50e5",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/metrics.py": "27d67b46aa80cfa3ff7f0587650222b1ae63f03a8dd487de6d4be812409fed0b",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/reuse.py": "50763b0a2bfe8c5d3afbb6ad737625702ce5f143daffe0506079af3b42cf6783",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/runtime.py": "645c18226a3e0d9cae32f124684652f282a1433520f99b335f4f006770d14996",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/scoring.py": "ec080cd0fd92f5f9de1cd63017cb534a61cd77e08c941bebaed7bf4ecbcdc5ec",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/storage.py": "6a21d637c50b640ccd2893d588c0bb942025e013ea219c05310dbc2c1c858288",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/submit.py": "fed3f6da1b38a19f83bd099b971b418da50de97f31d2edd999f0669d34fc5bc2",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/worker.py": "5beff8d102a8c525cc62b90bbf5f220f22f38e4395a46a4505117a7953ac7423",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/__init__.py": "157644676a8b597474756d8c62bd34ae884baca7c422d64cb7fef90a3dbbd6df",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/run.sh": "4da3a48108bcda8245091a60d3900808b35ff8d7a663eae14921934b72111198",
+        "code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh": "9f707f22535c93978c8e567e7a3035cf4303e8a0904598e7c2993851334bc8a7",
+        "tests/test_samsone356m_loop_adqa_mmar_analysis.py": "a928603381f2d41e45011f42b3fe7ade2936bbec466e09a3f35a26039363b040",
+        "tests/test_samsone356m_loop_adqa_mmar_pipeline.py": "554145d06cf9b11c7dccb8e37fb1518532bfb6f055d991b93dc896bcd397f8ae",
+        "tests/validate_samsone356m_loop_adqa_mmar_analysis.py": "2787589af11a931891a03297b035020c5a8489a66856673cc18231aa7cf7c575"
+      },
+      "source_unchanged_during_run": true,
+      "failures": [
+        {
+          "test": "test_small_actual_analysis_and_figures_without_swallowing_errors (test_samsone356m_loop_adqa_mmar_pipeline.Pipeline.test_small_actual_analysis_and_figures_without_swallowing_errors)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_loop_adqa_mmar_pipeline.py\", line 135, in test_small_actual_analysis_and_figures_without_swallowing_errors\n    with patch.dict(config.ROWS,adqa=4):result=analyze.analyze(a.output_root,'adqa',replicates=20)\n                                               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_loop_adqa_mmar_analysis\\analyze.py\", line 226, in analyze\n    plots(directory,dataset,items,overall,states,transitions,cross)\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_loop_adqa_mmar_analysis\\analyze.py\", line 124, in plots\n    import matplotlib\nModuleNotFoundError: No module named 'matplotlib'\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 1,
+      "skipped": 0,
+      "seconds": 22.889677200000733,
+      "selected_tests": [
+        "test_samsone356m_loop_adqa_mmar_pipeline.Pipeline.test_small_actual_analysis_and_figures_without_swallowing_errors"
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/analyze.py": "5e9ccd33509f9f4d319920541c309143609aef3c589ae46da8abb0e5c0f172a9",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/arguments.py": "fa88d74114ee79aa1ef0f19970d7792f16b68b4a5a7aea61c1e11a9f4dffe146",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/config.py": "3000265a01ed57fcb8cda39df0104cf3b7ab1af4e89ebc19fcd870d6b1447a89",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/data.py": "3fdf545a0b753d6d5c1581d7e0fa18de3fd4770972c57e24643409079ead50e5",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/environment.py": "556d5cdb5f23098f9630daac1aad10dee02e3c8b8fdfc805f0ae1386a52446fa",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/metrics.py": "27d67b46aa80cfa3ff7f0587650222b1ae63f03a8dd487de6d4be812409fed0b",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/reuse.py": "50763b0a2bfe8c5d3afbb6ad737625702ce5f143daffe0506079af3b42cf6783",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/runtime.py": "645c18226a3e0d9cae32f124684652f282a1433520f99b335f4f006770d14996",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/scoring.py": "ec080cd0fd92f5f9de1cd63017cb534a61cd77e08c941bebaed7bf4ecbcdc5ec",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/storage.py": "6a21d637c50b640ccd2893d588c0bb942025e013ea219c05310dbc2c1c858288",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/submit.py": "0cfda95bb638d7ca320ed99a79863840bc78716bfde9c38c911c5eaa6229545e",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/worker.py": "95fad63fd65e2a700e3ba781d24517b4f9934974fa5e573cf3659342c557df60",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/__init__.py": "157644676a8b597474756d8c62bd34ae884baca7c422d64cb7fef90a3dbbd6df",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/run.sh": "4da3a48108bcda8245091a60d3900808b35ff8d7a663eae14921934b72111198",
+        "code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh": "9f707f22535c93978c8e567e7a3035cf4303e8a0904598e7c2993851334bc8a7",
+        "tests/test_samsone356m_loop_adqa_mmar_analysis.py": "a928603381f2d41e45011f42b3fe7ade2936bbec466e09a3f35a26039363b040",
+        "tests/test_samsone356m_loop_adqa_mmar_pipeline.py": "ce51b859fcb7344f23a8cf362fff33010e9b9dee6a92599aa6f1ebbb9fcbb086",
+        "tests/validate_samsone356m_loop_adqa_mmar_real_inputs.py": "dbb88f76a3c014d681172c733911aebce8a981aa6aeb13ec8bc71ca4536846d0",
+        "tests/validate_samsone356m_loop_adqa_mmar_analysis.py": "e26cacb1558bcdf7474d2beee10934e24d022a56956c2aa442cac56d65b5dc59"
+      },
+      "source_unchanged_during_run": true,
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 1,
+      "skipped": 0,
+      "seconds": 9.953217800000857,
+      "selected_tests": [
+        "test_samsone356m_loop_adqa_mmar_analysis.EntryTests.test_cpu_admission_independent_failures_no_gpu_until_ready"
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/analyze.py": "5e9ccd33509f9f4d319920541c309143609aef3c589ae46da8abb0e5c0f172a9",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/arguments.py": "fa88d74114ee79aa1ef0f19970d7792f16b68b4a5a7aea61c1e11a9f4dffe146",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/config.py": "3000265a01ed57fcb8cda39df0104cf3b7ab1af4e89ebc19fcd870d6b1447a89",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/data.py": "3fdf545a0b753d6d5c1581d7e0fa18de3fd4770972c57e24643409079ead50e5",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/environment.py": "556d5cdb5f23098f9630daac1aad10dee02e3c8b8fdfc805f0ae1386a52446fa",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/metrics.py": "27d67b46aa80cfa3ff7f0587650222b1ae63f03a8dd487de6d4be812409fed0b",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/reuse.py": "50763b0a2bfe8c5d3afbb6ad737625702ce5f143daffe0506079af3b42cf6783",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/runtime.py": "645c18226a3e0d9cae32f124684652f282a1433520f99b335f4f006770d14996",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/scoring.py": "ec080cd0fd92f5f9de1cd63017cb534a61cd77e08c941bebaed7bf4ecbcdc5ec",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/storage.py": "6a21d637c50b640ccd2893d588c0bb942025e013ea219c05310dbc2c1c858288",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/submit.py": "0cfda95bb638d7ca320ed99a79863840bc78716bfde9c38c911c5eaa6229545e",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/worker.py": "95fad63fd65e2a700e3ba781d24517b4f9934974fa5e573cf3659342c557df60",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/__init__.py": "157644676a8b597474756d8c62bd34ae884baca7c422d64cb7fef90a3dbbd6df",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/run.sh": "4da3a48108bcda8245091a60d3900808b35ff8d7a663eae14921934b72111198",
+        "code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh": "9f707f22535c93978c8e567e7a3035cf4303e8a0904598e7c2993851334bc8a7",
+        "tests/test_samsone356m_loop_adqa_mmar_analysis.py": "4325dd7640c44c27a976b31202620ce9b4f5f811d78bfa9e08ff9493915c6b97",
+        "tests/test_samsone356m_loop_adqa_mmar_pipeline.py": "33c95e2d5ffd5fe538d4d70b749c63fe6d2dc34a498781018fe265b8fd69731d",
+        "tests/validate_samsone356m_loop_adqa_mmar_real_inputs.py": "dbb88f76a3c014d681172c733911aebce8a981aa6aeb13ec8bc71ca4536846d0",
+        "tests/validate_samsone356m_loop_adqa_mmar_analysis.py": "e26cacb1558bcdf7474d2beee10934e24d022a56956c2aa442cac56d65b5dc59"
+      },
+      "source_unchanged_during_run": true,
+      "failures": []
+    },
+    {
+      "status": "FAILED",
+      "tests": 17,
+      "skipped": 0,
+      "seconds": 553.7599273000014,
+      "selected_tests": [
+        "test_samsone356m_loop_adqa_mmar_analysis",
+        "test_samsone356m_loop_adqa_mmar_pipeline"
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/analyze.py": "5e9ccd33509f9f4d319920541c309143609aef3c589ae46da8abb0e5c0f172a9",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/arguments.py": "fa88d74114ee79aa1ef0f19970d7792f16b68b4a5a7aea61c1e11a9f4dffe146",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/config.py": "3000265a01ed57fcb8cda39df0104cf3b7ab1af4e89ebc19fcd870d6b1447a89",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/data.py": "3fdf545a0b753d6d5c1581d7e0fa18de3fd4770972c57e24643409079ead50e5",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/environment.py": "556d5cdb5f23098f9630daac1aad10dee02e3c8b8fdfc805f0ae1386a52446fa",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/metrics.py": "27d67b46aa80cfa3ff7f0587650222b1ae63f03a8dd487de6d4be812409fed0b",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/reuse.py": "50763b0a2bfe8c5d3afbb6ad737625702ce5f143daffe0506079af3b42cf6783",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/runtime.py": "645c18226a3e0d9cae32f124684652f282a1433520f99b335f4f006770d14996",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/scoring.py": "ec080cd0fd92f5f9de1cd63017cb534a61cd77e08c941bebaed7bf4ecbcdc5ec",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/storage.py": "6a21d637c50b640ccd2893d588c0bb942025e013ea219c05310dbc2c1c858288",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/submit.py": "0cfda95bb638d7ca320ed99a79863840bc78716bfde9c38c911c5eaa6229545e",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/worker.py": "95fad63fd65e2a700e3ba781d24517b4f9934974fa5e573cf3659342c557df60",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/__init__.py": "157644676a8b597474756d8c62bd34ae884baca7c422d64cb7fef90a3dbbd6df",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/run.sh": "4da3a48108bcda8245091a60d3900808b35ff8d7a663eae14921934b72111198",
+        "code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh": "9f707f22535c93978c8e567e7a3035cf4303e8a0904598e7c2993851334bc8a7",
+        "tests/test_samsone356m_loop_adqa_mmar_analysis.py": "4325dd7640c44c27a976b31202620ce9b4f5f811d78bfa9e08ff9493915c6b97",
+        "tests/test_samsone356m_loop_adqa_mmar_pipeline.py": "33c95e2d5ffd5fe538d4d70b749c63fe6d2dc34a498781018fe265b8fd69731d",
+        "tests/validate_samsone356m_loop_adqa_mmar_real_inputs.py": "dbb88f76a3c014d681172c733911aebce8a981aa6aeb13ec8bc71ca4536846d0",
+        "tests/validate_samsone356m_loop_adqa_mmar_analysis.py": "e26cacb1558bcdf7474d2beee10934e24d022a56956c2aa442cac56d65b5dc59"
+      },
+      "source_unchanged_during_run": true,
+      "failures": [
+        {
+          "test": "test_cpu_admission_independent_failures_no_gpu_until_ready (test_samsone356m_loop_adqa_mmar_analysis.EntryTests.test_cpu_admission_independent_failures_no_gpu_until_ready)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_loop_adqa_mmar_analysis.py\", line 288, in test_cpu_admission_independent_failures_no_gpu_until_ready\n    self.assertEqual(code,0 if scenario in ('pass','cpu') else 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 13,
+      "skipped": 0,
+      "seconds": 40.14458889999514,
+      "selected_tests": [
+        "test_samsone356m_loop_adqa_mmar_analysis"
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/analyze.py": "5e9ccd33509f9f4d319920541c309143609aef3c589ae46da8abb0e5c0f172a9",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/arguments.py": "fa88d74114ee79aa1ef0f19970d7792f16b68b4a5a7aea61c1e11a9f4dffe146",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/config.py": "3000265a01ed57fcb8cda39df0104cf3b7ab1af4e89ebc19fcd870d6b1447a89",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/data.py": "3fdf545a0b753d6d5c1581d7e0fa18de3fd4770972c57e24643409079ead50e5",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/environment.py": "556d5cdb5f23098f9630daac1aad10dee02e3c8b8fdfc805f0ae1386a52446fa",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/metrics.py": "27d67b46aa80cfa3ff7f0587650222b1ae63f03a8dd487de6d4be812409fed0b",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/reuse.py": "50763b0a2bfe8c5d3afbb6ad737625702ce5f143daffe0506079af3b42cf6783",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/runtime.py": "645c18226a3e0d9cae32f124684652f282a1433520f99b335f4f006770d14996",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/scoring.py": "ec080cd0fd92f5f9de1cd63017cb534a61cd77e08c941bebaed7bf4ecbcdc5ec",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/storage.py": "6a21d637c50b640ccd2893d588c0bb942025e013ea219c05310dbc2c1c858288",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/submit.py": "0cfda95bb638d7ca320ed99a79863840bc78716bfde9c38c911c5eaa6229545e",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/worker.py": "95fad63fd65e2a700e3ba781d24517b4f9934974fa5e573cf3659342c557df60",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/__init__.py": "157644676a8b597474756d8c62bd34ae884baca7c422d64cb7fef90a3dbbd6df",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/run.sh": "4da3a48108bcda8245091a60d3900808b35ff8d7a663eae14921934b72111198",
+        "code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh": "9f707f22535c93978c8e567e7a3035cf4303e8a0904598e7c2993851334bc8a7",
+        "tests/test_samsone356m_loop_adqa_mmar_analysis.py": "3409bb37e8959fd3a2dcb3e0a301829060f655299ba22d4fe7de6ae15db85d76",
+        "tests/test_samsone356m_loop_adqa_mmar_pipeline.py": "33c95e2d5ffd5fe538d4d70b749c63fe6d2dc34a498781018fe265b8fd69731d",
+        "tests/validate_samsone356m_loop_adqa_mmar_real_inputs.py": "dbb88f76a3c014d681172c733911aebce8a981aa6aeb13ec8bc71ca4536846d0",
+        "tests/validate_samsone356m_loop_adqa_mmar_analysis.py": "e26cacb1558bcdf7474d2beee10934e24d022a56956c2aa442cac56d65b5dc59"
+      },
+      "source_unchanged_during_run": true,
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 17,
+      "skipped": 0,
+      "seconds": 558.5135731999981,
+      "selected_tests": [
+        "test_samsone356m_loop_adqa_mmar_analysis",
+        "test_samsone356m_loop_adqa_mmar_pipeline"
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/analyze.py": "46261bf1f5647a3a5cc6bce213db499ee023f27dc6728ff10f05fbd1fff90573",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/arguments.py": "fa88d74114ee79aa1ef0f19970d7792f16b68b4a5a7aea61c1e11a9f4dffe146",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/config.py": "3000265a01ed57fcb8cda39df0104cf3b7ab1af4e89ebc19fcd870d6b1447a89",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/data.py": "3fdf545a0b753d6d5c1581d7e0fa18de3fd4770972c57e24643409079ead50e5",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/environment.py": "556d5cdb5f23098f9630daac1aad10dee02e3c8b8fdfc805f0ae1386a52446fa",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/metrics.py": "27d67b46aa80cfa3ff7f0587650222b1ae63f03a8dd487de6d4be812409fed0b",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/reuse.py": "377c6e5deaa615c8aeaa5a6d2fadc00a8fa6178d0fb35e3546b9071e6cc1719a",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/runtime.py": "645c18226a3e0d9cae32f124684652f282a1433520f99b335f4f006770d14996",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/scoring.py": "ec080cd0fd92f5f9de1cd63017cb534a61cd77e08c941bebaed7bf4ecbcdc5ec",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/storage.py": "6a21d637c50b640ccd2893d588c0bb942025e013ea219c05310dbc2c1c858288",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/submit.py": "0cfda95bb638d7ca320ed99a79863840bc78716bfde9c38c911c5eaa6229545e",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/worker.py": "95fad63fd65e2a700e3ba781d24517b4f9934974fa5e573cf3659342c557df60",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/__init__.py": "157644676a8b597474756d8c62bd34ae884baca7c422d64cb7fef90a3dbbd6df",
+        "code/RSmol/samsone356m_loop_adqa_mmar_analysis/run.sh": "4da3a48108bcda8245091a60d3900808b35ff8d7a663eae14921934b72111198",
+        "code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh": "9f707f22535c93978c8e567e7a3035cf4303e8a0904598e7c2993851334bc8a7",
+        "tests/test_samsone356m_loop_adqa_mmar_analysis.py": "7f832c59348f062c882853a48803d32bfa1476898e9c97c5cdbd65cdb42606cd",
+        "tests/test_samsone356m_loop_adqa_mmar_pipeline.py": "52f325b619ef7487dc0f95e6c869f4e6b93ce52f92195d990a127acf08aed5cb",
+        "tests/validate_samsone356m_loop_adqa_mmar_real_inputs.py": "dbb88f76a3c014d681172c733911aebce8a981aa6aeb13ec8bc71ca4536846d0",
+        "tests/validate_samsone356m_loop_adqa_mmar_analysis.py": "e26cacb1558bcdf7474d2beee10934e24d022a56956c2aa442cac56d65b5dc59"
+      },
+      "source_unchanged_during_run": true,
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 17,
+    "skipped": 0,
+    "seconds": 558.5135731999981,
+    "selected_tests": [
+      "test_samsone356m_loop_adqa_mmar_analysis",
+      "test_samsone356m_loop_adqa_mmar_pipeline"
+    ],
+    "source_raw_sha256": {
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/analyze.py": "46261bf1f5647a3a5cc6bce213db499ee023f27dc6728ff10f05fbd1fff90573",
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/arguments.py": "fa88d74114ee79aa1ef0f19970d7792f16b68b4a5a7aea61c1e11a9f4dffe146",
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/config.py": "3000265a01ed57fcb8cda39df0104cf3b7ab1af4e89ebc19fcd870d6b1447a89",
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/data.py": "3fdf545a0b753d6d5c1581d7e0fa18de3fd4770972c57e24643409079ead50e5",
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/environment.py": "556d5cdb5f23098f9630daac1aad10dee02e3c8b8fdfc805f0ae1386a52446fa",
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/metrics.py": "27d67b46aa80cfa3ff7f0587650222b1ae63f03a8dd487de6d4be812409fed0b",
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/reuse.py": "377c6e5deaa615c8aeaa5a6d2fadc00a8fa6178d0fb35e3546b9071e6cc1719a",
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/runtime.py": "645c18226a3e0d9cae32f124684652f282a1433520f99b335f4f006770d14996",
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/scoring.py": "ec080cd0fd92f5f9de1cd63017cb534a61cd77e08c941bebaed7bf4ecbcdc5ec",
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/storage.py": "6a21d637c50b640ccd2893d588c0bb942025e013ea219c05310dbc2c1c858288",
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/submit.py": "0cfda95bb638d7ca320ed99a79863840bc78716bfde9c38c911c5eaa6229545e",
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/worker.py": "95fad63fd65e2a700e3ba781d24517b4f9934974fa5e573cf3659342c557df60",
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/__init__.py": "157644676a8b597474756d8c62bd34ae884baca7c422d64cb7fef90a3dbbd6df",
+      "code/RSmol/samsone356m_loop_adqa_mmar_analysis/run.sh": "4da3a48108bcda8245091a60d3900808b35ff8d7a663eae14921934b72111198",
+      "code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh": "9f707f22535c93978c8e567e7a3035cf4303e8a0904598e7c2993851334bc8a7",
+      "tests/test_samsone356m_loop_adqa_mmar_analysis.py": "7f832c59348f062c882853a48803d32bfa1476898e9c97c5cdbd65cdb42606cd",
+      "tests/test_samsone356m_loop_adqa_mmar_pipeline.py": "52f325b619ef7487dc0f95e6c869f4e6b93ce52f92195d990a127acf08aed5cb",
+      "tests/validate_samsone356m_loop_adqa_mmar_real_inputs.py": "dbb88f76a3c014d681172c733911aebce8a981aa6aeb13ec8bc71ca4536846d0",
+      "tests/validate_samsone356m_loop_adqa_mmar_analysis.py": "e26cacb1558bcdf7474d2beee10934e24d022a56956c2aa442cac56d65b5dc59"
+    },
+    "source_unchanged_during_run": true,
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "soundfile": "0.14.0",
+    "torchaudio": "2.9.0+cpu"
+  },
+  "scope": "Actual small native32/56 trained-gate decoder, complete BPE/34111 head, real WAV frontend, independent native-coda references; synthetic complete3000/1000 pipeline, model/GPU/vc admission fixtures.",
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  }
+}

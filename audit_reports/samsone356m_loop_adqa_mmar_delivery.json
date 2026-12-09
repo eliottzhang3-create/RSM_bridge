@@ -1,0 +1,30 @@
+{
+  "status": "CODE_READY_LOCAL_CPU_VALIDATED",
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 17,
+    "skipped": 0,
+    "seconds": 558.5135731999981
+  },
+  "python310_files": 18,
+  "bash_scripts": 2,
+  "readme_bash_blocks": 4,
+  "sync_paths": 574,
+  "protected_existing_files": 410,
+  "previous_rm_bytes_preserved": 1102635,
+  "real_inputs": {
+    "status": "PASS_REAL_INPUTS_CPU",
+    "adqa_rows": 3000,
+    "mmar_rows": 1000,
+    "mmar_gold_available": 995,
+    "mmar_local_audio": "not unpacked; path admission is remote"
+  },
+  "source_sha256": "5c985d0c08ef89013c3f44895e5e44c64385dd935e2f635e732912d58d3a0acc",
+  "scope": "boundary states/gate and real-final-layer T0-T3 only; no per-layer lens",
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  },
+  "command": "bash code/RSmol/run_samsone356m_loop_adqa_mmar_analysis_3090.sh all"
+}
