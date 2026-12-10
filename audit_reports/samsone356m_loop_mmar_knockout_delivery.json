@@ -1,0 +1,31 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "source_sha256": "d0a50ed3fdcafac7e6eae133fabd4b732b988655b43506e0e8c7430c470eef47",
+  "source_files": 464,
+  "sync_files": 476,
+  "tests": 18,
+  "seconds": 146.16475620001438,
+  "protected_files": 462,
+  "changed_protected_files": [],
+  "identical_copies": [
+    "__init__.py",
+    "gold.py",
+    "spans.py",
+    "paths.py"
+  ],
+  "task_start_rm_preserved": true,
+  "rm_before_bytes": 1172223,
+  "rm_before_sha256": "3af56e2cc66040d113990fe595c5ab34bf54509e3f0b4bb0f886dca7df650c6a",
+  "rm_after_sha256": "561da393817a37f9440b612cbdb7068ea134bb3fb2d32e98aec97963bbcade0e",
+  "conditions": 127,
+  "rows": 995,
+  "formal_forward_count": 126365,
+  "window_width": 9,
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "vc": "NOT_RUN"
+  },
+  "submit": "bash code/RSmol/run_samsone356m_loop_mmar_attention_knockout_3090.sh mmar",
+  "git_actions": "No staging/commits/push by this chat; shared workspace may have external actions"
+}

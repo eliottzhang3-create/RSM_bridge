@@ -1,0 +1,190 @@
+{
+  "status": "PASS_REAL_MMAR995_METADATA_AND_BPE",
+  "source_rows": 1000,
+  "rows": 995,
+  "metadata_sha256": "7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee",
+  "excluded": [
+    {
+      "id": "BV1NtQuYTELJ_00-00-00_00-00-26",
+      "source_index": 43,
+      "question": "In the video, there is an American and a Colombian, which nationality is answering the question?",
+      "answer": "American\nColombian",
+      "choices": [
+        "American",
+        "Colombian"
+      ],
+      "original_record": {
+        "id": "BV1NtQuYTELJ_00-00-00_00-00-26",
+        "audio_path": "./audio/BV1NtQuYTELJ_00-00-00_00-00-26.wav",
+        "question": "In the video, there is an American and a Colombian, which nationality is answering the question?",
+        "choices": [
+          "American",
+          "Colombian"
+        ],
+        "answer": "American\nColombian",
+        "modality": "speech",
+        "category": "Cultural Layer",
+        "sub-category": "Culture of Speaker",
+        "language": "en",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1NtQuYTELJ?-Arouter=story&buvid=XU302253349FBB4EF0FE8AED9A321F74C06F4&from_spmid=united.player-video-detail.0.0&is_story_h5=true&mid=nYB%2BNkC5B7%2BXBgZ4%2FnnotA%3D%3D&plat_id=191&share_from=ugc&share_medium=android&share_plat=android&share_session_id=81301915-4d62-4e7f-8b7e-68dc488b3285&share_source=WEIXIN&share_tag=s_i&spmid=main.ugc-video-detail-vertical.0.0&timestamp=1744145732&unique_k=ItQsypt&up_id=12084787",
+        "timestamp": "00:00:00,00:00:26"
+      },
+      "reason": "gt_not_unique_valid_option",
+      "error": "GT does not uniquely identify a valid original option"
+    },
+    {
+      "id": "BV1NX4y1p7Xq_00-33-16_00-33-45",
+      "source_index": 517,
+      "question": "As a comedy, why was the man caught?",
+      "answer": "Verbal slip, 'terrierst' and 'terrorist' sound similar",
+      "choices": [
+        "Because he suddenly sang at the wedding",
+        "Because he pretended to be a clown",
+        "Because he broke a valuable vase",
+        "Because verbal slip, 'terrierst' and 'terrorist' sound similar"
+      ],
+      "original_record": {
+        "id": "BV1NX4y1p7Xq_00-33-16_00-33-45",
+        "audio_path": "./audio/BV1NX4y1p7Xq_00-33-16_00-33-45.wav",
+        "question": "As a comedy, why was the man caught?",
+        "choices": [
+          "Because he suddenly sang at the wedding",
+          "Because he pretended to be a clown",
+          "Because he broke a valuable vase",
+          "Because verbal slip, 'terrierst' and 'terrorist' sound similar"
+        ],
+        "answer": "Verbal slip, 'terrierst' and 'terrorist' sound similar",
+        "modality": "speech",
+        "category": "Cultural Layer",
+        "sub-category": "Culture of Speaker",
+        "language": "en",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1NX4y1p7Xq/",
+        "timestamp": "00:33:16,00:33:45"
+      },
+      "reason": "gt_not_unique_valid_option",
+      "error": "GT does not uniquely identify a valid original option"
+    },
+    {
+      "id": "BV16j411E7Z9_00-00-13_00-00-34",
+      "source_index": 836,
+      "question": "How does the work simulate the corresponding imagery?",
+      "answer": "Octave interval leap",
+      "choices": [
+        "Chromatic descent simulates steps",
+        "Chord arpeggio progression simulates bees",
+        "Arpeggio descent simulates water flow",
+        "Octave interval leap simulates bell"
+      ],
+      "original_record": {
+        "id": "BV16j411E7Z9_00-00-13_00-00-34",
+        "audio_path": "./audio/BV16j411E7Z9_00-00-13_00-00-34.wav",
+        "question": "How does the work simulate the corresponding imagery?",
+        "choices": [
+          "Chromatic descent simulates steps",
+          "Chord arpeggio progression simulates bees",
+          "Arpeggio descent simulates water flow",
+          "Octave interval leap simulates bell"
+        ],
+        "answer": "Octave interval leap",
+        "modality": "music",
+        "category": "Cultural Layer",
+        "sub-category": "Aesthetic Evaluation",
+        "language": null,
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV16j411E7Z9/?spm_id_from=333.337.search-card.all.click&vd_source=a0b1428d5c85a27864999ec76d3a4ef0",
+        "timestamp": "00:00:13,00:00:34"
+      },
+      "reason": "gt_not_unique_valid_option",
+      "error": "GT does not uniquely identify a valid original option"
+    },
+    {
+      "id": "BV1mifMY4Ebq_00-02-41_00-03-10",
+      "source_index": 894,
+      "question": "Why was this 1991 song describing Zanzibar criticized",
+      "answer": "🌍 Culture Arbitrarily pastes exotic cultures, creating \"exotic pleasure consumer goods,\" ignoring the real background\n🏴‍☠️ Colonial Imagination Depicts colonies as irresponsible paradises, genderizing and objectifying local cultures and people\n🧑‍🤝‍🧑 Politics Possibly implies ambivalent feelings towards outsiders at the time",
+      "choices": [
+        "🌍 Culture Arbitrarily pastes exotic cultures, creating \"exotic pleasure consumer goods,\" ignoring the real background",
+        "🏴‍☠️ Colonial Imagination Depicts colonies as irresponsible paradises, genderizing and objectifying local cultures and people",
+        "🧑‍🤝‍🧑 Politics Possibly implies ambivalent feelings towards outsiders at the time",
+        "🎶 Music Style The adopted music style is too monotonous, neglecting innovation and diversity",
+        "🌐 Cultural Adaptation Fails to adapt to the trend of cultural integration in the context of globalization, appearing outdated",
+        "🎨 Artistic Expression Visual artistic expression is considered monotonous and lacking in appeal"
+      ],
+      "original_record": {
+        "id": "BV1mifMY4Ebq_00-02-41_00-03-10",
+        "audio_path": "./audio/BV1mifMY4Ebq_00-02-41_00-03-10.wav",
+        "question": "Why was this 1991 song describing Zanzibar criticized",
+        "choices": [
+          "🌍 Culture Arbitrarily pastes exotic cultures, creating \"exotic pleasure consumer goods,\" ignoring the real background",
+          "🏴‍☠️ Colonial Imagination Depicts colonies as irresponsible paradises, genderizing and objectifying local cultures and people",
+          "🧑‍🤝‍🧑 Politics Possibly implies ambivalent feelings towards outsiders at the time",
+          "🎶 Music Style The adopted music style is too monotonous, neglecting innovation and diversity",
+          "🌐 Cultural Adaptation Fails to adapt to the trend of cultural integration in the context of globalization, appearing outdated",
+          "🎨 Artistic Expression Visual artistic expression is considered monotonous and lacking in appeal"
+        ],
+        "answer": "🌍 Culture Arbitrarily pastes exotic cultures, creating \"exotic pleasure consumer goods,\" ignoring the real background\n🏴‍☠️ Colonial Imagination Depicts colonies as irresponsible paradises, genderizing and objectifying local cultures and people\n🧑‍🤝‍🧑 Politics Possibly implies ambivalent feelings towards outsiders at the time",
+        "modality": "music",
+        "category": "Cultural Layer",
+        "sub-category": "Culture of Speaker",
+        "language": "de",
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1mifMY4Ebq/?spm_id_from=333.337.search-card.all.click&vd_source=80a9842ed2b04ae092a438cbc301e8f7",
+        "timestamp": "00:02:41,00:03:10"
+      },
+      "reason": "gt_not_unique_valid_option",
+      "error": "GT does not uniquely identify a valid original option"
+    },
+    {
+      "id": "BV1P4411677K_0-00_0-20",
+      "source_index": 983,
+      "question": "What grade might the musician of the melodic instrument in the audio correspond to on the ABRSM scale?",
+      "answer": "Clarinet player is at professional performance level",
+      "choices": [
+        "Clarinet player may be at ARSM diploma or professional level",
+        "Clarinet player may be at amateur Grade 5 to 6 level",
+        "Clarinet player may be at amateur Grade 2 to 3 level",
+        "Clarinet player may be a beginner"
+      ],
+      "original_record": {
+        "id": "BV1P4411677K_0-00_0-20",
+        "audio_path": "./audio/BV1P4411677K_00-00-00_00-00-20.wav",
+        "question": "What grade might the musician of the melodic instrument in the audio correspond to on the ABRSM scale?",
+        "choices": [
+          "Clarinet player may be at ARSM diploma or professional level",
+          "Clarinet player may be at amateur Grade 5 to 6 level",
+          "Clarinet player may be at amateur Grade 2 to 3 level",
+          "Clarinet player may be a beginner"
+        ],
+        "answer": "Clarinet player is at professional performance level",
+        "modality": "music",
+        "category": "Semantic Layer",
+        "sub-category": "Content Analysis",
+        "language": null,
+        "source": "bilibili",
+        "url": "https://www.bilibili.com/video/BV1P4411677K/",
+        "timestamp": "0:00,0:20"
+      },
+      "reason": "gt_not_unique_valid_option",
+      "error": "GT does not uniquely identify a valid original option"
+    }
+  ],
+  "groups": {
+    "Semantic Layer": 411,
+    "Perception Layer": 404,
+    "Cultural Layer": 137,
+    "Signal Layer": 43
+  },
+  "widths": {
+    "min": 73,
+    "max": 253
+  },
+  "prompts_sha256": "1819af1213fd45ac8849963f40126162bde1b83f6ce6704bc9fece2c2ad76063",
+  "matches_prior_full_ids_order_categories": true,
+  "audio_content_read": false,
+  "audio_existence": "NOT_RUN_LOCAL_AUDIO_IS_TAR",
+  "production_checkpoint": "NOT_RUN",
+  "cuda": "NOT_RUN",
+  "source_sha256": "d0a50ed3fdcafac7e6eae133fabd4b732b988655b43506e0e8c7430c470eef47"
+}

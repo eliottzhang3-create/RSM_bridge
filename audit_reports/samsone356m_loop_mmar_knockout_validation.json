@@ -1,0 +1,98 @@
+{
+  "runs": [
+    {
+      "status": "FAILED",
+      "tests": 15,
+      "skipped": 0,
+      "seconds": 494.4415362,
+      "selected_tests": [
+        "test_samsone356m_loop_mmar_knockout",
+        "test_samsone356m_loop_mmar_knockout_pipeline"
+      ],
+      "source_sha256": "6331def71d232372192fad266f522187cb2856be059e77f9872181cf2d414c1f",
+      "source_unchanged": false,
+      "protected_files": 462,
+      "protected_changed": [],
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 18,
+      "skipped": 0,
+      "seconds": 166.93305130000226,
+      "selected_tests": [
+        "test_samsone356m_loop_mmar_knockout",
+        "test_samsone356m_loop_mmar_knockout_pipeline"
+      ],
+      "source_sha256": "6331def71d232372192fad266f522187cb2856be059e77f9872181cf2d414c1f",
+      "source_unchanged": true,
+      "test_sources_unchanged": true,
+      "test_sources": {
+        "tests/samsone356m_loop_mmar_knockout_fixture.py": "752e7c88f1425293292a9adb46474c8d98d3d2994ab8a835c3d4ec84bb9647c2",
+        "tests/test_samsone356m_loop_mmar_knockout.py": "d38f7ea24eff8b6f31abfa3db869453bf200cb60749006b15cdf0dada64539a8",
+        "tests/test_samsone356m_loop_mmar_knockout_pipeline.py": "731b88e40c85baad2473a74e4107c67a3c3fcba7d1294a5c3d3d51fae2d88df6",
+        "tests/validate_samsone356m_loop_mmar_knockout.py": "9f83711159dea8e9612fbc3becd808f914ad1d581236ab529fb8be0be009f304"
+      },
+      "protected_files": 462,
+      "protected_changed": [],
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 18,
+      "skipped": 0,
+      "seconds": 146.16475620001438,
+      "selected_tests": [
+        "test_samsone356m_loop_mmar_knockout",
+        "test_samsone356m_loop_mmar_knockout_pipeline"
+      ],
+      "source_sha256": "d0a50ed3fdcafac7e6eae133fabd4b732b988655b43506e0e8c7430c470eef47",
+      "source_unchanged": true,
+      "test_sources_unchanged": true,
+      "test_sources": {
+        "tests/check_samsone356m_loop_mmar_knockout_delivery.py": "9e83cbfbe83fc0d8cf545d8ca271019c4ee97ce9bdbb0c3ec5f69fe2fbdd1fd3",
+        "tests/samsone356m_loop_mmar_knockout_fixture.py": "752e7c88f1425293292a9adb46474c8d98d3d2994ab8a835c3d4ec84bb9647c2",
+        "tests/test_samsone356m_loop_mmar_knockout.py": "d38f7ea24eff8b6f31abfa3db869453bf200cb60749006b15cdf0dada64539a8",
+        "tests/test_samsone356m_loop_mmar_knockout_pipeline.py": "731b88e40c85baad2473a74e4107c67a3c3fcba7d1294a5c3d3d51fae2d88df6",
+        "tests/validate_samsone356m_loop_mmar_knockout.py": "9f83711159dea8e9612fbc3becd808f914ad1d581236ab529fb8be0be009f304"
+      },
+      "protected_files": 462,
+      "protected_changed": [],
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 18,
+    "skipped": 0,
+    "seconds": 146.16475620001438,
+    "selected_tests": [
+      "test_samsone356m_loop_mmar_knockout",
+      "test_samsone356m_loop_mmar_knockout_pipeline"
+    ],
+    "source_sha256": "d0a50ed3fdcafac7e6eae133fabd4b732b988655b43506e0e8c7430c470eef47",
+    "source_unchanged": true,
+    "test_sources_unchanged": true,
+    "test_sources": {
+      "tests/check_samsone356m_loop_mmar_knockout_delivery.py": "9e83cbfbe83fc0d8cf545d8ca271019c4ee97ce9bdbb0c3ec5f69fe2fbdd1fd3",
+      "tests/samsone356m_loop_mmar_knockout_fixture.py": "752e7c88f1425293292a9adb46474c8d98d3d2994ab8a835c3d4ec84bb9647c2",
+      "tests/test_samsone356m_loop_mmar_knockout.py": "d38f7ea24eff8b6f31abfa3db869453bf200cb60749006b15cdf0dada64539a8",
+      "tests/test_samsone356m_loop_mmar_knockout_pipeline.py": "731b88e40c85baad2473a74e4107c67a3c3fcba7d1294a5c3d3d51fae2d88df6",
+      "tests/validate_samsone356m_loop_mmar_knockout.py": "9f83711159dea8e9612fbc3becd808f914ad1d581236ab529fb8be0be009f304"
+    },
+    "protected_files": 462,
+    "protected_changed": [],
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1"
+  },
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "vc": "NOT_RUN"
+  },
+  "limitations": "Real tiny native32/56 QKV+RoPE+FFN/gates/BPE/WAV; released-init restore, GPU/cohort inference/vc admission explicitly mocked. Test-only torchaudio ABI shim, no installs."
+}
