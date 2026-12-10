@@ -32,6 +32,26 @@ class Engine:
 
 
 class CompletePipeline(unittest.TestCase):
+    def test_matching_native_full_export_accepted_and_changed_ids_rejected(self):
+        from samsone356m_attention_knockout import config as legacy
+        obj=obj_for('loop');records=[record(obj,i) for i in range(2)];engine=Engine()
+        values=[metrics.decision(engine.forward(r,r,config.conditions()[0])[0],r) for r in records]
+        with temporary() as temp:
+            folder=Path(temp);protocol=dict(legacy.protocol(),prompt_instruction=None)
+            official=dict(metadata_sha256='fixture',evaluation_sha256='fixture_scorer')
+            report=dict(model='full_s2',task='mmar',status='PASS',protocol=protocol,input_audit={'official':official},
+                baseline={'accuracy_percent':100*np.mean([v['correct'] for v in values])},experiment_sha256='explicit_native_fixture')
+            common.write_json(folder/'analysis_report.json',report)
+            common.write_json(folder/'row_map.json',[dict(index=r['index'],id=r['id'],group=r['group'],audio_path=r['audio']['path']) for r in records])
+            conditions=['baseline']+[f'{p}_L{i:02d}' for p in config.PATHS for i in range(1,33)]
+            with (folder/'paired_probabilities.jsonl').open('w',encoding='utf-8') as f:
+                for r,v in zip(records,values):
+                    for c in conditions:f.write(json.dumps(dict(index=r['index'],id=r['id'],condition=c,decision=v))+'\n')
+            manifest=dict(records=records,audit={'official':official});_,loaded=compare.load_full(folder,manifest)
+            self.assertEqual(len(loaded),2);self.assertEqual(len(loaded[0]),65)
+            changed=copy.deepcopy(manifest);changed['records'][0]['id']='different'
+            with self.assertRaises(ValueError):compare.load_full(folder,changed)
+
     def test_cpu_comparison_figures_separate_full32_loop56_axes(self):
         obj=obj_for('loop');records=[record(obj,i) for i in range(8)];engine=Engine();cs=config.conditions()
         loop=[[metrics.decision(engine.forward(r,r,c)[0],r) for c in cs] for r in records]
@@ -142,7 +162,7 @@ class CompletePipeline(unittest.TestCase):
         x=np.arange(995,dtype=float);b=metrics.bootstrap(np.column_stack((x,x+1,np.zeros(995))),10000)
         self.assertEqual((b['low'][2],b['high'][2]),(0.,0.));self.assertAlmostEqual(b['low'][1]-b['low'][0],1.)
 
-    def test_prior_full_actual995_export_cohort_and_schema_are_usable_read_only(self):
+    def test_prior_full_instruction_prompt_rejected_for_native_comparison(self):
         full=Path('C:/Xlance/assets/InnerAnalysis/Samsone356M/analysis_b10000_seed1234')
         old=json.loads((full/'analysis_report.json').read_text(encoding='utf-8'));mapping=json.loads((full/'row_map.json').read_text(encoding='utf-8'))
         from samsone_stage1.dataset import helpers
@@ -150,11 +170,10 @@ class CompletePipeline(unittest.TestCase):
         for i,(_,r,gold) in enumerate(kept):
             records.append(dict(index=i,id=str(r['id']),group=r['category'],gold_index=gold,audio={'path':mapping[i]['audio_path']},
                 candidate_token_ids=[55+j if c.strip() else None for j,c in enumerate(r['choices'])]))
-        manifest=dict(records=records,audit={'official':old['input_audit']['official']});report,values=compare.load_full(full,manifest)
-        self.assertEqual(len(values),995);self.assertEqual(len(values[0]),65)
-        self.assertAlmostEqual(100*np.mean([v[0]['correct'] for v in values]),39.095477386934675)
-        changed=copy.deepcopy(manifest);changed['records'][0]['id']='different'
-        with self.assertRaises(ValueError):compare.load_full(full,changed)
+        manifest=dict(records=records,audit={'official':old['input_audit']['official']})
+        self.assertEqual(len(records),995)
+        with self.assertRaisesRegex(ValueError,'extra answer-letter instruction'):
+            compare.load_full(full,manifest)
 
 
 if __name__=='__main__':unittest.main()

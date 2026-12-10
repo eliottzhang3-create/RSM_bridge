@@ -177,14 +177,14 @@
     "Signal Layer": 43
   },
   "widths": {
-    "min": 73,
-    "max": 253
+    "min": 65,
+    "max": 245
   },
-  "prompts_sha256": "1819af1213fd45ac8849963f40126162bde1b83f6ce6704bc9fece2c2ad76063",
+  "prompts_sha256": "cd5c905e6c290f52766315208fd6305e53c9d66932c3ed9630b924868133184a",
   "matches_prior_full_ids_order_categories": true,
   "audio_content_read": false,
   "audio_existence": "NOT_RUN_LOCAL_AUDIO_IS_TAR",
   "production_checkpoint": "NOT_RUN",
   "cuda": "NOT_RUN",
-  "source_sha256": "d0a50ed3fdcafac7e6eae133fabd4b732b988655b43506e0e8c7430c470eef47"
+  "source_sha256": "ebe72409791dd3926da1064875ac3c20ef9580cd9c5d4b431520eee52eaff37f"
 }

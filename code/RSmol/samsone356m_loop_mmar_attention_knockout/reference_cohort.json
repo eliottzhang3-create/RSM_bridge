@@ -2020,20 +2020,7 @@
       "source_index": 983
     }
   ],
-  "old_full_baseline": {
-    "rows": 995,
-    "accuracy_percent": 39.095477386934675,
-    "mean_gold_probability": 0.38733172484402334,
-    "mean_label_mass": 0.9984920663933547,
-    "label_mass_quantiles": [
-      0.8298596876328768,
-      0.9920575322717659,
-      0.9998318138477199,
-      0.9999882068615895,
-      0.9999992201876569
-    ]
-  },
-  "source": "user_returned_prior_Full_analysis; identities_only_no_old_predictions_used_for_inference",
+  "source": "prior_Full_MMAR_cohort_identities_only; no_prompt_or_score_equivalence",
   "metadata_sha256": "7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee",
   "evaluation_sha256": "fb046e16b9c0d2482b5b0698bc242e75a34d24a8165ba2a8f344572e56ee7918"
 }

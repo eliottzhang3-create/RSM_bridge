@@ -36,9 +36,8 @@ def build(question, choices, tokenizer, mapping, native_normalize):
         body=choice.strip();valid.append(bool(body))
         add(' ','separator');add(f'{chr(97+i)}) '+body,'option:'+str(i) if body else 'empty:'+str(i))
     if sum(valid)<2:raise ValueError('at least two nonempty options required')
-    base=''.join(pieces)
-    add(' ','separator');add(config.INSTRUCTION,'instruction')
-    prompt=''.join(pieces)
+    # Match the original public fixed-order prompt, including final empty slots.
+    prompt=''.join(pieces).strip();provenance=provenance[:len(prompt)];base=prompt
     text,groups=normalized(prompt,provenance)
     if text!=native_normalize(prompt):raise ValueError('normalizer differs from native')
     text+=' answer: ';groups.extend(['cue']*len(' answer: '))

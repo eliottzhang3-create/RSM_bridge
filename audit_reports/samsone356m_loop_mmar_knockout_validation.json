@@ -59,25 +59,48 @@
       "protected_files": 462,
       "protected_changed": [],
       "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 20,
+      "skipped": 0,
+      "seconds": 84.79433400000562,
+      "selected_tests": [
+        "test_samsone356m_loop_mmar_knockout",
+        "test_samsone356m_loop_mmar_knockout_pipeline"
+      ],
+      "source_sha256": "ebe72409791dd3926da1064875ac3c20ef9580cd9c5d4b431520eee52eaff37f",
+      "source_unchanged": true,
+      "test_sources_unchanged": true,
+      "test_sources": {
+        "tests/check_samsone356m_loop_mmar_knockout_delivery.py": "21721f72d4c7d721ad8035ddb958972e5048a13b8843fbab36f096ab92ccc7e0",
+        "tests/samsone356m_loop_mmar_knockout_fixture.py": "752e7c88f1425293292a9adb46474c8d98d3d2994ab8a835c3d4ec84bb9647c2",
+        "tests/test_samsone356m_loop_mmar_knockout.py": "134f4e9471e2e775692bdafff60920db496e5bb3b4e0dc18a7257889938ff8a4",
+        "tests/test_samsone356m_loop_mmar_knockout_pipeline.py": "31f707c1f7065da9cff46687374a41b468720088914a98de8937ddc6650b7e00",
+        "tests/validate_samsone356m_loop_mmar_knockout.py": "9f83711159dea8e9612fbc3becd808f914ad1d581236ab529fb8be0be009f304"
+      },
+      "protected_files": 462,
+      "protected_changed": [],
+      "failures": []
     }
   ],
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 18,
+    "tests": 20,
     "skipped": 0,
-    "seconds": 146.16475620001438,
+    "seconds": 84.79433400000562,
     "selected_tests": [
       "test_samsone356m_loop_mmar_knockout",
       "test_samsone356m_loop_mmar_knockout_pipeline"
     ],
-    "source_sha256": "d0a50ed3fdcafac7e6eae133fabd4b732b988655b43506e0e8c7430c470eef47",
+    "source_sha256": "ebe72409791dd3926da1064875ac3c20ef9580cd9c5d4b431520eee52eaff37f",
     "source_unchanged": true,
     "test_sources_unchanged": true,
     "test_sources": {
-      "tests/check_samsone356m_loop_mmar_knockout_delivery.py": "9e83cbfbe83fc0d8cf545d8ca271019c4ee97ce9bdbb0c3ec5f69fe2fbdd1fd3",
+      "tests/check_samsone356m_loop_mmar_knockout_delivery.py": "21721f72d4c7d721ad8035ddb958972e5048a13b8843fbab36f096ab92ccc7e0",
       "tests/samsone356m_loop_mmar_knockout_fixture.py": "752e7c88f1425293292a9adb46474c8d98d3d2994ab8a835c3d4ec84bb9647c2",
-      "tests/test_samsone356m_loop_mmar_knockout.py": "d38f7ea24eff8b6f31abfa3db869453bf200cb60749006b15cdf0dada64539a8",
-      "tests/test_samsone356m_loop_mmar_knockout_pipeline.py": "731b88e40c85baad2473a74e4107c67a3c3fcba7d1294a5c3d3d51fae2d88df6",
+      "tests/test_samsone356m_loop_mmar_knockout.py": "134f4e9471e2e775692bdafff60920db496e5bb3b4e0dc18a7257889938ff8a4",
+      "tests/test_samsone356m_loop_mmar_knockout_pipeline.py": "31f707c1f7065da9cff46687374a41b468720088914a98de8937ddc6650b7e00",
       "tests/validate_samsone356m_loop_mmar_knockout.py": "9f83711159dea8e9612fbc3becd808f914ad1d581236ab529fb8be0be009f304"
     },
     "protected_files": 462,

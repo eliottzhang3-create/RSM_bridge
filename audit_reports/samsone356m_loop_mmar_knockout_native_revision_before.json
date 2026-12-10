@@ -1,0 +1,27 @@
+{
+  "scope": "before_native_prompt_only_revision",
+  "rm_bytes": 1179190,
+  "rm_sha256": "561da393817a37f9440b612cbdb7068ea134bb3fb2d32e98aec97963bbcade0e",
+  "files": {
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/admission.py": "89a6aea012934fc0b15548eb04d72d506d971aa3462ef7d9d42662bd53dcd5a3",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/analyze.py": "8be8066af1e19013befb159ef37afdf8f545443b296dbfe04a90efa9c317e82b",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/arguments.py": "b4561c40812bc6e024c31ffce1963ddb97acf18c8f06a8e9ad8b7cc3fb623ae1",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/compare.py": "270d67b8ea32fb439633a3cbe292579ceae055442fe1379235088baf58959005",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/config.py": "3eb02e8363c81fc74fd4172dfa4a4e9b7c788042f9c3454fd20f35081d4a2e43",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/evaluate.py": "d9122b42e69c219e695a42888326c504e651302e284d720cfafa80615e66432e",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/gold.py": "3ed8e7c1a239c78f0f1e10b2c40b1b6a04e35907f2216ca11f20aa868e70a241",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/inputs.py": "773cf5d2c2758af9c60be2f56ea06bc588d4ca1038a68d04d6ef3deb6b4e0bca",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/metrics.py": "b0f874f11e5954911486071ddb826dce41d3cdfaf4f07732c6671b1e934ecd62",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/paths.py": "0998873410a8612e8260516c0854bb4b8e6b0cce50af11e59dcd7535e1e95717",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/plot.py": "a17f8ebf579aee99e03d3853087f091d84666c83901808dd88fdc2aae6dcdd4d",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/results.py": "deb449277d4d918f761032ec12cb3b17432991f00af45e6fb3feb726575405c6",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/runtime.py": "ee0746c5bbf4a298b8a8697f1e8c3c85633cfc791dcadc8e79c761ef58337257",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/spans.py": "374a714fe07e6d5740d813bec7bf507cc201294bd71d89682758b960e1a99797",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/storage.py": "43b8ee53fb4eeda768e48763ff3c4ecbaf0c549d5406789a7b2ec668f998fd40",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/submit.py": "1809e368b2d1b018c64e9db860fc3e63599313586272a278e14a6949751fa7e1",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/worker.py": "6c61736a1dac50202e42ddf60571b232c5b31cf94330839c93a3511a04b8e7fc",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/__init__.py": "3163b828127c9577d008a61fe1e4ad2d348791ccdcef95a3fb35fad2cb6bd65b",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/reference_cohort.json": "2323e7d7fe14647a78e1999470f8d92b9ad28daa451db92a0215d0212f0482b9",
+    "code/RSmol/samsone356m_loop_mmar_attention_knockout/README.md": "c787ef0040a7e4be6b784064f6422912d056c863a3a536721df8f06d6d293d14"
+  }
+}

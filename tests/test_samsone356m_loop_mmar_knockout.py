@@ -157,6 +157,21 @@ class LogicalNumerics(unittest.TestCase):
 
 
 class StatisticsEntries(unittest.TestCase):
+    def test_native_prompt_only_exact_public_builder_and_final_empty_slot(self):
+        from samsone_stage1.dataset import helpers
+        obj=obj_for('loop')
+        for choices in (['red','blue'],['red','','blue'],['red','blue','']):
+            built=spans.build('  What is heard?  ',choices,obj.model.text_model.tokenizer,obj._original_to_pruned_token_id,obj._normalise_prompt)
+            expected=helpers()[0].build_fixed_order_prompt('  What is heard?  ',choices)
+            self.assertEqual(built['prompt'],expected)
+            self.assertEqual(built['prompt_normalized'],obj._normalise_prompt(expected)+' answer: ')
+            self.assertNotIn('instruction',built['token_groups']);self.assertNotIn('instruction',built['character_groups'])
+            self.assertEqual(built['prompt_ids'],obj._tokenize(built['prompt_normalized'])['input_ids'][0].tolist())
+            self.assertIsNone(config.protocol()['prompt_instruction'])
+            self.assertIn('not_complete_option_text',config.protocol()['score_scope'])
+        self.assertTrue(config.namespace().endswith('_native_v2'))
+        self.assertFalse(hasattr(config,'INSTRUCTION'))
+
     def test_real_mmar995_metadata_full_BPE_old_Full_identity_no_audio_decode(self):
         from collections import Counter
         from samsone_stage1.dataset import helpers

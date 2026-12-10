@@ -1,6 +1,6 @@
 # Loop/MMAR：56 逻辑层 k=9 注意力敲除
 
-用户确认只做 MMAR、两条路径、k=9；不提供 k=1、不重跑旧 Full。新增独立命名空间，复制旧 Full 两路径敲除中适用的数据、题面、恢复及统计流程，旧训练/Full/ADQA/Gate 实验不改。Windows 本地修改核心代码，经用户 GitHub 同步到 Linux；权重、数据、音频和 GPU 留在远程。
+用户确认只做 MMAR、两条路径、k=9，仅原生题面加 ` answer: `；不提供 k=1、不重跑旧 Full。新增独立命名空间，复制旧 Full 两路径敲除中适用的数据、题面、恢复及统计流程，旧训练/Full/ADQA/Gate 实验不改。Windows 本地修改核心代码，经用户 GitHub 同步到 Linux；权重、数据、音频和 GPU 留在远程。
 
 ## 固定模型与数据
 
@@ -16,7 +16,7 @@
 
 MMAR 原 `data/MMAR/MMAR-meta.json`1000题，沿用旧 Full 的唯一合法 GT 规则，保留995题、排除5题。`reference_cohort.json`封存用户回传 Full/MMAR 的995 ID/原序/类别、5个排除ID和原source_index、metadata/scorer SHA；新运行必须一致。类别保留 Signal43 / Perception404 / Semantic411 / Cultural137。完整题目保留，不按 baseline 表现筛题，不补样、不纠正GT。
 
-沿用原问题、原序选项、`Reply only with the correct option letter.`，再经原生小写/ASCII规范化及精确 ` answer: `；完整 BPE offsets 定位选项，不拼接分段分词、不截断。原空槽保留编号但不入候选 softmax/选项区间，后面字母不移位。
+仅使用原问题和原序选项，经原生小写/ASCII规范化后追加精确 ` answer: `；没有额外字母回复指令或可选分支。完整 BPE offsets 定位选项，不拼接分段分词、不截断。原空槽保留编号但不入候选 softmax/选项区间，后面字母不移位。
 
 ## 逻辑坐标、五阶段与 gate
 
@@ -55,6 +55,9 @@ G1/G2/G3在逻辑25/37/49之后融合，gate不计为attention层。每次完整
 
 ## 指标与解释
 
+当前准确率仍为**下一token的选项字母评分**：取 a/b/c/d 等有效原槽字母的最终logit最大者，并与GT槽比较。概率、NLL也仅基于这些字母token；没有计算完整选项文本的序列log likelihood，也没有自由生成后解析答案。删除额外指令只改变输入题面，不自动改变评分对象。
+
+
 主指标 `100×(accuracy_KO−accuracy_baseline)`，次指标 `100×mean(p_KO(gold)−p_baseline(gold))`，负值表示敲除削弱表现。保留正确→错误/错误→正确、每槽logits/probabilities、完整词表label mass和gold概率、稳定gold NLL、选项归一化熵。`gold_margin`明确为正确logit−最高错误logit；旧Full字段margin是top1−top2，本包另存 `top_two_gap`，不能混用。
 
 10000次seed1234逐题paired bootstrap，准确率和概率都有点态95%CI；重复canonical音频路径时另补cluster版本。全995为主，MMAR类别及baseline正确/错误只作描述分组。整遍联合效果实测，不把单层/窗口效应相加当作联合因果效果。56×2窗口扫描是探索性定位，点态CI不是全曲线同时置信带，不能只凭孤立峰值宣称唯一关键层。
@@ -70,7 +73,7 @@ G1/G2/G3在逻辑25/37/49之后融合，gate不计为attention层。每次完整
 本包没有自动stage/commit/push或提交GPU。`sync_files.txt`列出完整依赖库存；新增实验自己的文件可以按下面命令审阅后提交：
 
 ```powershell
-git add -- code/RSmol/samsone356m_loop_mmar_attention_knockout code/RSmol/run_samsone356m_loop_mmar_attention_knockout_3090.sh tests/test_samsone356m_loop_mmar_knockout.py tests/test_samsone356m_loop_mmar_knockout_pipeline.py tests/samsone356m_loop_mmar_knockout_fixture.py tests/validate_samsone356m_loop_mmar_knockout.py tests/check_samsone356m_loop_mmar_knockout_delivery.py audit_reports/samsone356m_loop_mmar_knockout_protected.json audit_reports/samsone356m_loop_mmar_knockout_validation.json audit_reports/samsone356m_loop_mmar_knockout_real_inputs.json audit_reports/samsone356m_loop_mmar_knockout_delivery.json RM.md
+git add -- code/RSmol/samsone356m_loop_mmar_attention_knockout code/RSmol/run_samsone356m_loop_mmar_attention_knockout_3090.sh tests/test_samsone356m_loop_mmar_knockout.py tests/test_samsone356m_loop_mmar_knockout_pipeline.py tests/samsone356m_loop_mmar_knockout_fixture.py tests/validate_samsone356m_loop_mmar_knockout.py tests/check_samsone356m_loop_mmar_knockout_delivery.py audit_reports/samsone356m_loop_mmar_knockout_protected.json audit_reports/samsone356m_loop_mmar_knockout_validation.json audit_reports/samsone356m_loop_mmar_knockout_real_inputs.json audit_reports/samsone356m_loop_mmar_knockout_delivery.json audit_reports/samsone356m_loop_mmar_knockout_native_revision_before.json RM.md
 git diff --cached --stat
 git commit -m "Add isolated Loop MMAR logical k9 attention knockout"
 git push
@@ -93,7 +96,7 @@ bash code/RSmol/run_samsone356m_loop_mmar_attention_knockout_3090.sh mmar --chec
 bash code/RSmol/run_samsone356m_loop_mmar_attention_knockout_3090.sh mmar --preflight-only
 ```
 
-默认输出`outputs/RSmol/samsone356m_loop_mmar_attention_knockout_fp32_k9_step12789_v1/loop/mmar/`；独立冻结输入在`data/同命名空间/mmar/manifest.json`。`--output-root`可指定新根；输入/源码真变化须用新根及新manifest，不能混写旧owner。同参数重提补缺，完整后不新增worker前向。不要同时提交两个写同目录的任务。
+默认输出`outputs/RSmol/samsone356m_loop_mmar_attention_knockout_fp32_k9_step12789_native_v2/loop/mmar/`；独立冻结输入在`data/同命名空间/mmar/manifest.json`。`--output-root`可指定新根；输入/源码真变化须用新根及新manifest，不能混写旧owner。同参数重提补缺，完整后不新增worker前向。不要同时提交两个写同目录的任务。
 
 提交日志在`code/RSmol/log/samsone356m_loop_mmar_attention_knockout/`，节点详见输出`worker.log`和`ranks/rank00/worker_report.json`。journal每条件checksum/fsync；半行先备份再恢复，完整坏行/错顺序/错mask调用身份拒绝。完整文件含input_manifest/run_config/model_audit/controls/samples/progress/raw_complete/experiment_report。CPU/GPU完整JSON配置往返避免整数键误拒绝，source使用LF规范化，旧来源不修改。
 
@@ -114,13 +117,13 @@ bash code/RSmol/run_samsone356m_loop_mmar_attention_knockout_3090.sh mmar --pref
 bash code/RSmol/samsone356m_loop_mmar_attention_knockout/run.sh analyze mmar
 ```
 
-若已把旧Full的完整`analysis_b10000_seed1234`放在服务器，可单独只读比较：
+只有采用相同原生题面的Full k9结果才能比较。此前带额外字母回复指令的Full结果会被明确拒绝，不能与本轮混画为同题面效果。若已有匹配的原生Full完整`analysis_b10000_seed1234`，可单独只读比较：
 
 ```bash
-bash code/RSmol/samsone356m_loop_mmar_attention_knockout/run.sh compare mmar --full-analysis-dir /absolute/path/to/Full/analysis_b10000_seed1234
+bash code/RSmol/samsone356m_loop_mmar_attention_knockout/run.sh compare mmar --full-analysis-dir /absolute/path/to/native_Full/analysis_b10000_seed1234
 ```
 
-也可在提交时传该参数自动比较；不传时完全不依赖旧输出。比较核Full/MMAR/k9/FP32/题面/metadata/scorer、995题ID/顺序/类别/audio、完整995×65旧raw和概率一致性。输出Loop56和Full32**分开横轴**、同路径统一纵轴，不把逻辑30当物理30；另报告两模型baseline四类分组和Loop各条件的组内效应。Full来源只读不改写、不重签；analysis-only旧导出没有权重字节/完整token IDs，因此不会声称重新完成了这些资产的独立验收。
+也可在提交时传该参数自动比较；不传时完全不依赖Full输出。本轮没有改动或自动重跑此前Full实验。比较核Full/MMAR/k9/FP32/题面/metadata/scorer、995题ID/顺序/类别/audio、完整995×65旧raw和概率一致性。输出Loop56和Full32**分开横轴**、同路径统一纵轴，不把逻辑30当物理30；另报告两模型baseline四类分组和Loop各条件的组内效应。Full来源只读不改写、不重签；analysis-only旧导出没有权重字节/完整token IDs，因此不会声称重新完成了这些资产的独立验收。
 
 最终检查：`experiment_report.status=PASS`、rows995、conditions127、worker正式记录126365，且analysis报告的scientific_status可解释。PASS仅表示采集/分析流程完成；REVIEW_REQUIRED必须查看诊断。图不可用时明确`PASS_NUMERIC_PLOTS_UNAVAILABLE`，可用现有Matplotlib环境CPU补画，不安装依赖。
 
@@ -130,6 +133,6 @@ bash code/RSmol/samsone356m_loop_mmar_attention_knockout/run.sh compare mmar --f
 .\.hrm_test_runtime\Scripts\python.exe -B tests/validate_samsone356m_loop_mmar_knockout.py --dependency-dir .hrm_test_runtime/Lib/site-packages --dependency-dir .hrm_test_runtime/audio_packages --dependency-dir .codex_audio_cutoff_deps
 ```
 
-实际结果及失败历史见`audit_reports/samsone356m_loop_mmar_knockout_{validation,real_inputs,delivery}.json`。验证包含真实小native32/56完整BPE/34111头与学习gate的独立QKV/RoPE/softmax/FFN/融合公式、三遍单独命中/边界窗口/整遍组合/异常清理、schema2实际序列化strict恢复、真实WAV公开prefix、生产960维15:5GQA、真实MMAR995 metadata/分词及旧Full导出只读核验、完整合成995×127采集与13条件中断/partial恢复/完成零新增前向、单卡绑定/实际Bash与mock vc。
+实际结果及失败历史见`audit_reports/samsone356m_loop_mmar_knockout_{validation,real_inputs,delivery}.json`。验证包含真实小native32/56完整BPE/34111头与学习gate的独立QKV/RoPE/softmax/FFN/融合公式、三遍单独命中/边界窗口/整遍组合/异常清理、schema2实际序列化strict恢复、真实WAV公开prefix、生产960维15:5GQA、真实MMAR995 metadata/分词、旧指令Full对照拒绝及匹配原生Full夹具核验、完整合成995×127采集与13条件中断/partial恢复/完成零新增前向、单卡绑定/实际Bash与mock vc。
 
 本地MMAR音频仍为tar，只审metadata/tokenizer，未完成远程音频存在/解码审计。生产checkpoint、CUDA、3090吞吐和真实准确率未在本地运行；完整cohort概率与GPU/vc准入是明确夹具。只使用已有依赖，音频ABI适配仅测试进程，不修改生产环境。

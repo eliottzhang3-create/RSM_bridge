@@ -9,12 +9,14 @@ def load_full(folder,manifest):
     import numpy as np
     folder=Path(folder);report=inputs.read(folder/'analysis_report.json');old=report['protocol']
     required=dict(width=9,physical_layers=32,parameters='float32',forward='float32_no_autocast',tf32=False,seed=1234,
-        prompt_instruction=config.INSTRUCTION,normalization='native_lowercase_ASCII_then_exact_space_answer_colon_space',
+        prompt_instruction=None,normalization='native_lowercase_ASCII_then_exact_space_answer_colon_space',
         audio_positions=list(range(1,51)),readout='last_valid_prompt_query_predicting_first_label_no_teacher_forcing',
         use_cache=False,generation=False,attention='sdpa_explicit_4d_additive_causal_all_heads',
         knockout='target_query_source_key_pre_softmax_negative_infinity',scoring='valid_bare_lowercase_single_label_renormalized')
     if report['model']!='full_s2' or report['task']!='mmar' or report['status'] not in ('PASS','PASS_NUMERIC_PLOTS_UNAVAILABLE'):
         raise ValueError('successful prior Full/MMAR analysis required')
+    if old.get('prompt_instruction') is not None:
+        raise ValueError('Full prompt contains an extra answer-letter instruction; native answer:-only results require a matching native Full run')
     if any(old.get(k)!=v for k,v in required.items()):raise ValueError('prior Full protocol differs')
     for k in ('metadata_sha256','evaluation_sha256'):
         if report['input_audit']['official'][k]!=manifest['audit']['official'][k]:raise ValueError('prior Full metadata/scorer differs: '+k)

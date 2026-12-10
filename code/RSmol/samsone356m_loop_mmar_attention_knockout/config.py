@@ -10,7 +10,6 @@ MODELS=('loop',)
 TASKS=('mmar',)
 PATHS=('audio_to_options','options_to_answer')
 WORLD,LAYERS,OFFSET,SEED=1,56,52,1234
-INSTRUCTION='Reply only with the correct option letter.'
 INITIAL=REMOTE/'models/Samsone/samsone_356m_model_bf16.ckpt'
 TRAINED=checkpoint('l14_25x3_concat_gate')
 MMAR_GROUPS={'Signal Layer':43,'Perception Layer':404,'Semantic Layer':412,'Cultural Layer':141}
@@ -22,7 +21,7 @@ PASS_SETS=tuple(c for n in (1,2,3) for c in combinations((1,2,3),n))
 
 def namespace(width=9):
     if width!=9:raise ValueError('this experiment supports k=9 only')
-    return 'samsone356m_loop_mmar_attention_knockout_fp32_k9_step12789_v1'
+    return 'samsone356m_loop_mmar_attention_knockout_fp32_k9_step12789_native_v2'
 
 
 def coordinates(layers):
@@ -61,7 +60,7 @@ def conditions(width=9):
 
 def protocol(width=9):
     namespace(width)
-    return dict(schema='loop_mmar_logical_attention_knockout_v1',width=9,centers=list(range(1,57)),
+    return dict(schema='loop_mmar_logical_attention_knockout_native_v2',width=9,centers=list(range(1,57)),
         paths=list(PATHS),workers=1,physical_layers=32,logical_layers=56,schedule=list(SCHEDULE),
         stages=[dict(name=n,start=a,end=b) for n,a,b in STAGES],gate_after_logical_layers=list(GATES),
         pass_sets=[list(v) for v in PASS_SETS],window='logical_center_pm4_clipped_L1_L56_crossings_retained',
@@ -71,11 +70,12 @@ def protocol(width=9):
         audio_positions=list(range(1,51)),audio_hash_verification='disabled_user_requested',
         input_path_policy='remote_home_aliases_v1',gold_policy='filter_unmatched_gt_v1',
         cohort='MMAR1000_original_order_unique_valid_GT_expected_same995_as_prior_Full',
-        prompt_instruction=INSTRUCTION,normalization='native_lowercase_ASCII_then_exact_space_answer_colon_space',
+        prompt_instruction=None,prompt_mode='native_question_options_answer_cue_only',normalization='native_lowercase_ASCII_then_exact_space_answer_colon_space',
         option_tokens='nonempty_original_slot_label_delimiter_body',
         readout='last_valid_prompt_query_predicting_first_label_no_teacher_forcing',
         use_cache=False,generation=False,attention='sdpa_explicit_4d_additive_causal_all_heads',
         knockout='target_query_source_key_pre_softmax_negative_infinity_by_logical_call',
         scoring='valid_bare_lowercase_single_label_renormalized',
+        score_scope='next_token_option_letters_not_complete_option_text_likelihood',
         primary_metric='ko_minus_baseline_accuracy_pp',secondary_metric='ko_minus_baseline_gold_probability_pp',
         numeric_control_policy='diagnostic_only_no_thresholds',cluster_unit='canonical_audio_path')

@@ -1,3 +1,16 @@
+## 2026-12-10：Loop/MMAR移除字母指令，仅原生answer题面；明确字母评分定义
+
+用户明确要求今后不再做额外letter指令版本，只使用最正常的原问题/原序选项及原生 answer: cue。本轮落实到新samsone356m_loop_mmar_attention_knockout：删除INSTRUCTION常量和追加指令的分支，只按原生规范化后追加精确' answer: '，包含最后空选项时的尾部空白也对齐原公开prompt builder。以后新增/后续实验均遵循该偏好；历史结果及旧Full/ADQA/Gate源码不追溯改写或删除。
+
+明确当前准确率是下一个token的选项字母a/b/c/d等有效原槽logit argmax；概率、NLL也是字母集合内计算，不是完整选项文本序列log likelihood，也不是自由生成答案再评分。本轮仅改题面，未擅自改为全文评分。protocol增加native prompt_mode和score_scope说明；五阶段/三gate边界/56逻辑层k9/两路径/14整遍组合、127条件及MMAR995题都保持。
+
+新protocol schema和默认输出/输入命名空间改为samsone356m_loop_mmar_attention_knockout_fp32_k9_step12789_native_v2，防止混入已运行的旧指令题面。远程提交命令仍bash code/RSmol/run_samsone356m_loop_mmar_attention_knockout_3090.sh mmar。旧指令Full的compare现在明确拒绝，只有匹配原生题面的Full结果才允许配对；不自动修改/重跑Full。reference_cohort只保留995 ID/顺序/类别/5排除/metadata/scorer身份，去掉旧Full baseline数值，不能把题目清单一致当成题面一致。
+
+完整离线CPU20/20通过、0skip，84.79秒，生产与测试源码稳定。新增纯原生prompt对公开builder/原生tokenizer逐值一致、无instruction来源、空中间/末尾槽原编号保持；旧实际Full letter指令对照拒绝、匹配native Full夹具完整65条件准入与错ID拒绝。原真实小56逻辑层独立QKV/RoPE/FFN/gate数值、共享层三遍命中、跨界k9、实际schema2恢复、WAV公开prefix、生产960维15:5GQA、freshworker启动/13条件中断续跑、完整995×127合成编排/126365记录/零新增前向、CPU图/paired统计/单卡Bash与mock vc继续通过。真实MMAR995完整原生分词通过，prefix宽65～245，旧995题身份保持。生产权重/CUDA/3090尚未运行，完整cohort分数与GPU/vc均为明确测试夹具；无安装联网或实际提交。
+
+旧462份来源原字节保持，README/sync_files/validation/real_inputs/delivery已更新，保留全部历史验证记录。最终源码ebe72409791dd3926da1064875ac3c20ef9580cd9c5d4b431520eee52eaff37f。本轮无stage/commit/push。RM仅前插，以下原1179190字节完整保留并核SHA。
+
+
 ## 2026-12-10：交付Loop/MMAR 56逻辑层k9两路径注意力敲除
 
 用户确认改为k=9、不做k=1，标明五阶段/三次gate/跨循环实际范围，其余沿用计划并授权复制隔离实现。新增code/RSmol/samsone356m_loop_mmar_attention_knockout/及run_samsone356m_loop_mmar_attention_knockout_3090.sh。仍Windows本地核心代码→用户GitHub同步→远程Linux权重/数据/音频/GPU。本次未stage/commit/push、安装依赖、联网、访问远程或实际提交作业；旧Full/训练/ADQA/Gate实现不修改。
