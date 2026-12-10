@@ -1,3 +1,29 @@
+## 2026-12-10：交付schema10 Hybrid/MMAR 43逻辑block两次attention联合敲除，k5/k9四组单卡
+
+用户批准计划后隔离新增code/RSmol/samsone356m_hybrid_mmar_attention_knockout/和run_samsone356m_hybrid_mmar_attention_knockout_3090.sh，复制现有Loop/MMAR数据/原生题面/journal/单卡提交/统计基础，复用hybrid_attn2_eval完整strict恢复和原训练no-cache forward。固定checkpoint为outputs/RSmol/samsone356m_s2_l18_28x2_hybrid_attn2_fp32_2epochs_gbs64_v1/formal_20261210_013403660379866/formal/checkpoints/model--step-8526.ckpt。仍Windows本地核心代码→用户GitHub中转→远程Linux权重/MMAR/音频/GPU；未自动stage/commit/push、安装联网、访问生产checkpoint或提交GPU。原训练/Loop56/Full/Eureka/评测保持，215份来源LF摘要保护。RM仅前插，修改前1212697字节完整保留并核SHA。
+
+实际schema10结构为32物理层/43逻辑block/69attention/43FFN，不是另一路schema11的56attention，也不是旧Loop56三遍concat。逻辑1～17对应物理1～17；18～28对应core物理18～28第一轮；29～39对应core物理18～28第二轮；40～43对应物理29～32。26个双attention逻辑block为10、13～15、17～19、22～30、33～42。阶段内逐项准确清单在config.coordinates：front双10/13/14/15/17，core1双18/19/22～28，core2双29/30/33～39，tail双40～42。28→29为唯一delta重入，39→40为首轮音频和第二轮文本重组，17→18仅阶段边界；gate/reentry不额外占逻辑编号。
+
+窗口选择完整block，内含main和inner两次时共同敲除；同物理层不同outer轮次可独立命中，不能按共享module把两轮一起屏蔽。k5中心±2、k9±4，仅整网两端裁剪，不在阶段/重入/重组边界截断。k5中心28选26～30五个双block共10attention；k9中心28选24～32共16attention。四组为k5/k9各audio_to_options、options_to_answer，分别独立manifest/output/作业。每组baseline1+43窗口=44条件，995题时43780次正式decoder前向，四组175120，首题诊断另计，不加整遍组合。
+
+audio_to_options为有效Options标签/分隔符/正文queries→音频1～50keys，排除SEP；options_to_answer为原生 answer: 末尾已有空格读出query→上述Options keys。所有15Query heads softmax前目标边负无穷，其余允许边重新归一化，5组KV/原RoPE位置/残差/FFN不变，不置零embedding/V，不输入GT、不自回归生成。物理L25～31的inner只计算Answer段，audio_to_options因缺Options query在这些inner实际零边；main仍有效，options_to_answer两次都有效，不能扩展原Query范围制造额外敲除。逐条件mask_audit保存logical/physical/outer/repeat/bank/query_start/query_length/目标query及key数量/removed_edges_per_head，selected/effective调用数和zero_target分支；汇总zero_target只结构坐标，实际长度边数按题raw记录，避免将第一题当总体。
+
+先原发布models/Samsone/samsone_356m_model_bf16.ckpt初始化，完整strict恢复schema10/route/step8526/cursor[2,0]/2epochs/实际geometry及FP32 recipe/合同checksum，初始化SHA、全state键/shape/dtype/finite、冻结原值/checksum、embedding-head tie及逐值一致。恢复全部projector/primary/outer_g2/inner_g1/g2 LoRA、26gate、学习后W/RMSNorm/beta/e，不重置或覆盖gate；只模型恢复，不恢复optimizer/scheduler/RNG、不扫描S2训练库。共享只读Parameter视图调用真实训练RecurrentDecoder，FP32/eval/inference_mode/batch1/seed1234/noAMP/TF32off/SDPA/Transformers4.54.1，43FFN/69attention/一次reentry/一次final norm，异常hooks与banks均清理还原，不复制整套GPU模型。
+
+原训练forward仍收2D有效mask；每次实际self_attn前hook以完整69序列及active bank核对physical/outer/repeat/logical，再从同形全局4D additive causal base/KO按实际start0/52/answer边界切Query行。每轮正确使用原全局position_ids/cache_position/RoPE。内部Prefix KV按原训练首次main音频或当前同层同轮main上下文来源，g2晚inner是g1音频+g2当前Question/Options/冒号KV；每条件独立重算新容器，不复用baseline/cache，不跨forward持有KV。
+
+数据MMAR1000核原artifact/类别/scorer，沿用此前Full995同ID/原序/类别/5排除项，Signal43/Perception404/Semantic411/Cultural137，不按baseline表现筛选、不补样。原题/原序空槽保留，只有原生小写ASCII规范化和精确 answer: ，没有额外字母回复指令/EOT/chat。完整原BPE offsets定位Options，真实末尾空格token读出，answer_prefix_length=readout。原SoundFile FP32各声道16k→mono→首30s/右补480000→Whisper50/两SEP，每题编码一次，44条件共用输入prefix；不做全库音频hash/预解码。原训练forward批宽1000不截断，本地真实995最大245。
+
+主指标accuracy_KO−accuracy_baseline百分点，次指标正确裸字母概率KO−baseline；候选有效原槽内softmax，空槽不计，非完整选项文本likelihood或官方自由生成分数。保存correct↔wrong、全34111词表gold概率/label mass、各候选logits/probabilities、gold_margin/NLL/top_two_gap/熵，分类及baseline正确/错误描述分组。10000次seed1234逐题paired点态95%CI，两指标均有CI，重复canonical路径另cluster版本不按内容hash聚类。原生训练2D/no-hooks、重复/无观察、reverse-null、逻辑43单末层audio_to_options、恢复对照保留finite/误差/全词表与标签top1及相等性，不设allclose/top1硬门槛；任意诊断top1不同标scientific_status REVIEW_REQUIRED但继续采集。正式NaNInf/shape/轨迹/参数/身份/覆盖错误仍失败。
+
+四组各pdgpu-3090/1GPU/8CPU/32G/1node、原镜像/mellow_c8204d8；CPU完整环境/全输入span/strict模型准入后释放，再一次vc，计算节点复核后worker在Torch导入前绑定唯一卡，不用torchrun/DDP。每条件checksum/fsync raw和progress，13条后中断补第14条，partial先备份，错分支/错轮次/零边伪造/完整坏行拒绝，输出锁及代码/模型/数据/协议身份绑定。四组默认outputs/RSmol/samsone356m_hybrid_mmar_attention_knockout_fp32_k{5或9}_step8526_grouped_v1/hybrid_attn2/mmar/{path}；输入data/同namespace/mmar/path/manifest.json，log独立。自定义共用--output-root自动分k5/k9子目录，显式--output-dir直接使用，四组不互撞。--check-args纯预览、--preflight-only只CPU。
+
+最终完整离线CPU16/16通过、0skip，主体149.124秒、验证入口155.453秒，同一运行源码SHA962709a43b601740b17fe0376d4d9c836388ee23b3c8043314c50c231ed7a983稳定。真实小native32/完整BPE34111/学习后四bank和delta/gates，独立QKV/RoPE/显式softmax/FFN/回环公式与eager/SDPA全部四组合一致，实际69/43/1及Suffix mask/两次联合命中和outer独立、晚inner零边/Answer双命中、音频KV及当前g2 context来源/跨条件缓存不污染、异常bank/hooks恢复与数值diagnostic政策通过。实际schema10序列化strict恢复全部state、错误schema/route/step/inner bank拒绝；生产meta库存及真实960维15:5GQA/投影bank/回环通过。真实WAV公开prefix/音频一次/首答案空格/改GT不改输出、真实995题四protocol分词和清单冻结/同题池及错误边界拒绝通过。
+
+四组各两个真实小模型输入的88正式条件，共352条件，均13条中断/partial备份后复用13、补75，完成后零新前向，收集/CSV和各PNG/SVG均通过；fresh独立CPU进程GPU接口夹具验证k5/audio及k9/answer的启动前绑定、13条中断/续跑/完成零调用、完整raw收集。完整995音频/official artifact部分为明确夹具，GPU UUID/环境/vc不代表真实GPU。资源四命令往返、无Torch预览/CPU分析导入、CPU失败零vc、真实Bash mellow激活通过。未加载生产权重/CUDA/3090，不声明显存吞吐、曲线或准确率已验收。
+
+开发期首轮完整16中13通过：Windows根相对/hpc checkpoint转absolute后被严格路径检查误拒，已加入同绝对目标等价判断，远程固定路径不放宽；共用自定义输出根时k5/k9目录原先重合，已加k子目录；定向三项再通过后最终全套通过，失败历史保留。初次核心三项已通过独立公式/分支mask/恢复；一次源复制删除旧compare尾部时语法残留在语法检查阶段修复，未进入运行。沙箱拒读已有依赖后获准沙箱外离线验证，无安装联网。README/sync_files和audit_reports/samsone356m_hybrid_knockout_validation.json及delivery.json交付；RM原文保留。用户本地按sync清单审阅提交，经GitHub同步后远程RSLAM根运行run_samsone356m_hybrid_mmar_attention_knockout_3090.sh mmar分别--window-width 5/9和--path audio_to_options/options_to_answer四条，每条独立单卡。完成需experiment_report PASS/rows995/conditions44、worker rows43780及科学诊断可解释。四图分别三面板准确率差/概率差/43×43覆盖图，双attention橙色及边缘刻度、四阶段/重入重组/跨界明确；逐窗口CSV与逐逻辑映射、paired数字齐全，可同参数run.sh analyze mmar在CPU重算不重跑GPU。
+
 ## 2026-12-10：隔离交付Samsone356M L10～18及L20～28各两轮独立delta训练
 
 按用户确认计划，从code/RSmol/samsone356m_s2_l18_28x3_delta_reentry_sigmoid0复制隔离新增samsone356m_s2_l10_18x2_l20_28x2_delta/与run_samsone356m_s2_l10_18x2_l20_28x2_delta_3090.sh，复用hybrid_attn2的原生冒号后提示空格切分/三段拼接。489份两来源及依赖LF摘要保护；原Suffix/单遍/层内/完整序列/融合及旧评测/vendor保持。本地Windows核心代码→用户GitHub→远程Linux权重/S2/音频/GPU边界保持，未自动stage/commit/push、安装依赖、联网、读取远程生产资产或提交作业。RM只前插，以下原1205244字节完整保留并核验SHA。

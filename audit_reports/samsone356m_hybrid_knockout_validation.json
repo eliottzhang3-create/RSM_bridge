@@ -1,0 +1,276 @@
+{
+  "runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "skipped": 0,
+      "seconds": 22.68559990002541,
+      "selected_tests": [
+        "test_samsone356m_hybrid_knockout.HybridKnockout.test_independent_complete_QKV_RoPE_FFN_delta_formula_all_four_cases",
+        "test_samsone356m_hybrid_knockout.HybridKnockout.test_exact_suffix_masks_both_repeats_and_outer_visits_independent",
+        "test_samsone356m_hybrid_knockout.HybridKnockout.test_actual_schema10_checkpoint_restore_learned_banks_gates_delta_and_reject"
+      ],
+      "source_sha256": "695880361a8fafa9f47b42c9a1acd290d1cd90af313782304fe5ba719566216c",
+      "source_unchanged": true,
+      "failures": []
+    },
+    {
+      "status": "FAILED",
+      "tests": 16,
+      "skipped": 0,
+      "seconds": 137.5161339000042,
+      "selected_tests": [
+        "test_samsone356m_hybrid_knockout"
+      ],
+      "source_sha256": "08ed8f2edb914a3319723906bfaf923d11e2cc9249b2d5a963735d196c76c8c5",
+      "source_unchanged": true,
+      "failures": [
+        {
+          "test": "test_four_args_resource_preview_no_torch_and_cpu_failure_zero_vc (test_samsone356m_hybrid_knockout.HybridKnockout.test_four_args_resource_preview_no_torch_and_cpu_failure_zero_vc)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_hybrid_knockout.py\", line 259, in test_four_args_resource_preview_no_torch_and_cpu_failure_zero_vc\n    a=options(self.folder,k,path);b=arguments.parse(arguments.forwarded(a))\n                                    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_hybrid_mmar_attention_knockout\\arguments.py\", line 23, in parse\n    raise ValueError('only registered hybrid_attn2 formal_20261210_013403660379866 step8526 accepted')\nValueError: only registered hybrid_attn2 formal_20261210_013403660379866 step8526 accepted\n"
+        },
+        {
+          "test": "test_fresh_single_card_worker_binding_identity_interruption_and_resume (test_samsone356m_hybrid_knockout.HybridKnockout.test_fresh_single_card_worker_binding_identity_interruption_and_resume)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_hybrid_knockout.py\", line 287, in test_fresh_single_card_worker_binding_identity_interruption_and_resume\n    self.assertEqual(inputs.read(a.output_dir/'startup_calls.json')['calls'],expected)\n                     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_hybrid_mmar_attention_knockout\\inputs.py\", line 12, in read\n    def read(path):return json.loads(Path(path).read_text(encoding='utf-8'))\n                                     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\pathlib\\_local.py\", line 546, in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\pathlib\\_abc.py\", line 632, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\pathlib\\_local.py\", line 537, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\hybrid-ko-jhxs2h73\\\\5_audio_to_options\\\\out\\\\hybrid_attn2\\\\mmar\\\\audio_to_options\\\\startup_calls.json'\n"
+        },
+        {
+          "test": "test_43_blocks_69_attention_26_doubled_exact_four_conditions_and_boundaries (test_samsone356m_hybrid_knockout.HybridKnockout.test_43_blocks_69_attention_26_doubled_exact_four_conditions_and_boundaries)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_hybrid_knockout.py\", line 81, in test_43_blocks_69_attention_26_doubled_exact_four_conditions_and_boundaries\n    self.assertEqual(len(roots),4);self.assertEqual(config.coordinates([18,29,40]),[\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 2 != 4\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "skipped": 0,
+      "seconds": 12.040441799996188,
+      "selected_tests": [
+        "test_samsone356m_hybrid_knockout.HybridKnockout.test_43_blocks_69_attention_26_doubled_exact_four_conditions_and_boundaries",
+        "test_samsone356m_hybrid_knockout.HybridKnockout.test_four_args_resource_preview_no_torch_and_cpu_failure_zero_vc",
+        "test_samsone356m_hybrid_knockout.HybridKnockout.test_fresh_single_card_worker_binding_identity_interruption_and_resume"
+      ],
+      "source_sha256": "962709a43b601740b17fe0376d4d9c836388ee23b3c8043314c50c231ed7a983",
+      "source_unchanged": true,
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 16,
+      "skipped": 0,
+      "seconds": 155.4529510999855,
+      "selected_tests": [
+        "test_samsone356m_hybrid_knockout"
+      ],
+      "source_sha256": "962709a43b601740b17fe0376d4d9c836388ee23b3c8043314c50c231ed7a983",
+      "source_unchanged": true,
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 16,
+    "skipped": 0,
+    "seconds": 155.4529510999855,
+    "selected_tests": [
+      "test_samsone356m_hybrid_knockout"
+    ],
+    "source_sha256": "962709a43b601740b17fe0376d4d9c836388ee23b3c8043314c50c231ed7a983",
+    "source_unchanged": true,
+    "failures": []
+  },
+  "real_inputs": {
+    "status": "PASS_REAL_MMAR995_METADATA_BPE",
+    "rows": 995,
+    "source_rows": 1000,
+    "excluded": [
+      {
+        "id": "BV1NtQuYTELJ_00-00-00_00-00-26",
+        "source_index": 43,
+        "question": "In the video, there is an American and a Colombian, which nationality is answering the question?",
+        "answer": "American\nColombian",
+        "choices": [
+          "American",
+          "Colombian"
+        ],
+        "original_record": {
+          "id": "BV1NtQuYTELJ_00-00-00_00-00-26",
+          "audio_path": "./audio/BV1NtQuYTELJ_00-00-00_00-00-26.wav",
+          "question": "In the video, there is an American and a Colombian, which nationality is answering the question?",
+          "choices": [
+            "American",
+            "Colombian"
+          ],
+          "answer": "American\nColombian",
+          "modality": "speech",
+          "category": "Cultural Layer",
+          "sub-category": "Culture of Speaker",
+          "language": "en",
+          "source": "bilibili",
+          "url": "https://www.bilibili.com/video/BV1NtQuYTELJ?-Arouter=story&buvid=XU302253349FBB4EF0FE8AED9A321F74C06F4&from_spmid=united.player-video-detail.0.0&is_story_h5=true&mid=nYB%2BNkC5B7%2BXBgZ4%2FnnotA%3D%3D&plat_id=191&share_from=ugc&share_medium=android&share_plat=android&share_session_id=81301915-4d62-4e7f-8b7e-68dc488b3285&share_source=WEIXIN&share_tag=s_i&spmid=main.ugc-video-detail-vertical.0.0&timestamp=1744145732&unique_k=ItQsypt&up_id=12084787",
+          "timestamp": "00:00:00,00:00:26"
+        },
+        "reason": "gt_not_unique_valid_option",
+        "error": "GT does not uniquely identify a valid original option"
+      },
+      {
+        "id": "BV1NX4y1p7Xq_00-33-16_00-33-45",
+        "source_index": 517,
+        "question": "As a comedy, why was the man caught?",
+        "answer": "Verbal slip, 'terrierst' and 'terrorist' sound similar",
+        "choices": [
+          "Because he suddenly sang at the wedding",
+          "Because he pretended to be a clown",
+          "Because he broke a valuable vase",
+          "Because verbal slip, 'terrierst' and 'terrorist' sound similar"
+        ],
+        "original_record": {
+          "id": "BV1NX4y1p7Xq_00-33-16_00-33-45",
+          "audio_path": "./audio/BV1NX4y1p7Xq_00-33-16_00-33-45.wav",
+          "question": "As a comedy, why was the man caught?",
+          "choices": [
+            "Because he suddenly sang at the wedding",
+            "Because he pretended to be a clown",
+            "Because he broke a valuable vase",
+            "Because verbal slip, 'terrierst' and 'terrorist' sound similar"
+          ],
+          "answer": "Verbal slip, 'terrierst' and 'terrorist' sound similar",
+          "modality": "speech",
+          "category": "Cultural Layer",
+          "sub-category": "Culture of Speaker",
+          "language": "en",
+          "source": "bilibili",
+          "url": "https://www.bilibili.com/video/BV1NX4y1p7Xq/",
+          "timestamp": "00:33:16,00:33:45"
+        },
+        "reason": "gt_not_unique_valid_option",
+        "error": "GT does not uniquely identify a valid original option"
+      },
+      {
+        "id": "BV16j411E7Z9_00-00-13_00-00-34",
+        "source_index": 836,
+        "question": "How does the work simulate the corresponding imagery?",
+        "answer": "Octave interval leap",
+        "choices": [
+          "Chromatic descent simulates steps",
+          "Chord arpeggio progression simulates bees",
+          "Arpeggio descent simulates water flow",
+          "Octave interval leap simulates bell"
+        ],
+        "original_record": {
+          "id": "BV16j411E7Z9_00-00-13_00-00-34",
+          "audio_path": "./audio/BV16j411E7Z9_00-00-13_00-00-34.wav",
+          "question": "How does the work simulate the corresponding imagery?",
+          "choices": [
+            "Chromatic descent simulates steps",
+            "Chord arpeggio progression simulates bees",
+            "Arpeggio descent simulates water flow",
+            "Octave interval leap simulates bell"
+          ],
+          "answer": "Octave interval leap",
+          "modality": "music",
+          "category": "Cultural Layer",
+          "sub-category": "Aesthetic Evaluation",
+          "language": null,
+          "source": "bilibili",
+          "url": "https://www.bilibili.com/video/BV16j411E7Z9/?spm_id_from=333.337.search-card.all.click&vd_source=a0b1428d5c85a27864999ec76d3a4ef0",
+          "timestamp": "00:00:13,00:00:34"
+        },
+        "reason": "gt_not_unique_valid_option",
+        "error": "GT does not uniquely identify a valid original option"
+      },
+      {
+        "id": "BV1mifMY4Ebq_00-02-41_00-03-10",
+        "source_index": 894,
+        "question": "Why was this 1991 song describing Zanzibar criticized",
+        "answer": "🌍 Culture Arbitrarily pastes exotic cultures, creating \"exotic pleasure consumer goods,\" ignoring the real background\n🏴‍☠️ Colonial Imagination Depicts colonies as irresponsible paradises, genderizing and objectifying local cultures and people\n🧑‍🤝‍🧑 Politics Possibly implies ambivalent feelings towards outsiders at the time",
+        "choices": [
+          "🌍 Culture Arbitrarily pastes exotic cultures, creating \"exotic pleasure consumer goods,\" ignoring the real background",
+          "🏴‍☠️ Colonial Imagination Depicts colonies as irresponsible paradises, genderizing and objectifying local cultures and people",
+          "🧑‍🤝‍🧑 Politics Possibly implies ambivalent feelings towards outsiders at the time",
+          "🎶 Music Style The adopted music style is too monotonous, neglecting innovation and diversity",
+          "🌐 Cultural Adaptation Fails to adapt to the trend of cultural integration in the context of globalization, appearing outdated",
+          "🎨 Artistic Expression Visual artistic expression is considered monotonous and lacking in appeal"
+        ],
+        "original_record": {
+          "id": "BV1mifMY4Ebq_00-02-41_00-03-10",
+          "audio_path": "./audio/BV1mifMY4Ebq_00-02-41_00-03-10.wav",
+          "question": "Why was this 1991 song describing Zanzibar criticized",
+          "choices": [
+            "🌍 Culture Arbitrarily pastes exotic cultures, creating \"exotic pleasure consumer goods,\" ignoring the real background",
+            "🏴‍☠️ Colonial Imagination Depicts colonies as irresponsible paradises, genderizing and objectifying local cultures and people",
+            "🧑‍🤝‍🧑 Politics Possibly implies ambivalent feelings towards outsiders at the time",
+            "🎶 Music Style The adopted music style is too monotonous, neglecting innovation and diversity",
+            "🌐 Cultural Adaptation Fails to adapt to the trend of cultural integration in the context of globalization, appearing outdated",
+            "🎨 Artistic Expression Visual artistic expression is considered monotonous and lacking in appeal"
+          ],
+          "answer": "🌍 Culture Arbitrarily pastes exotic cultures, creating \"exotic pleasure consumer goods,\" ignoring the real background\n🏴‍☠️ Colonial Imagination Depicts colonies as irresponsible paradises, genderizing and objectifying local cultures and people\n🧑‍🤝‍🧑 Politics Possibly implies ambivalent feelings towards outsiders at the time",
+          "modality": "music",
+          "category": "Cultural Layer",
+          "sub-category": "Culture of Speaker",
+          "language": "de",
+          "source": "bilibili",
+          "url": "https://www.bilibili.com/video/BV1mifMY4Ebq/?spm_id_from=333.337.search-card.all.click&vd_source=80a9842ed2b04ae092a438cbc301e8f7",
+          "timestamp": "00:02:41,00:03:10"
+        },
+        "reason": "gt_not_unique_valid_option",
+        "error": "GT does not uniquely identify a valid original option"
+      },
+      {
+        "id": "BV1P4411677K_0-00_0-20",
+        "source_index": 983,
+        "question": "What grade might the musician of the melodic instrument in the audio correspond to on the ABRSM scale?",
+        "answer": "Clarinet player is at professional performance level",
+        "choices": [
+          "Clarinet player may be at ARSM diploma or professional level",
+          "Clarinet player may be at amateur Grade 5 to 6 level",
+          "Clarinet player may be at amateur Grade 2 to 3 level",
+          "Clarinet player may be a beginner"
+        ],
+        "original_record": {
+          "id": "BV1P4411677K_0-00_0-20",
+          "audio_path": "./audio/BV1P4411677K_00-00-00_00-00-20.wav",
+          "question": "What grade might the musician of the melodic instrument in the audio correspond to on the ABRSM scale?",
+          "choices": [
+            "Clarinet player may be at ARSM diploma or professional level",
+            "Clarinet player may be at amateur Grade 5 to 6 level",
+            "Clarinet player may be at amateur Grade 2 to 3 level",
+            "Clarinet player may be a beginner"
+          ],
+          "answer": "Clarinet player is at professional performance level",
+          "modality": "music",
+          "category": "Semantic Layer",
+          "sub-category": "Content Analysis",
+          "language": null,
+          "source": "bilibili",
+          "url": "https://www.bilibili.com/video/BV1P4411677K/",
+          "timestamp": "0:00,0:20"
+        },
+        "reason": "gt_not_unique_valid_option",
+        "error": "GT does not uniquely identify a valid original option"
+      }
+    ],
+    "metadata_sha256": "7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee",
+    "prior_cohort_ids_order_equal": true,
+    "prompt_width_min": 65,
+    "prompt_width_max": 245,
+    "audio_read": false
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1"
+  },
+  "scope": "Real tiny native32, complete BPE34111, learned schema10 multi-bank/delta/gates, independent QKV/RoPE/causal/FFN formula, original no-cache69/43 branch masks; actual checkpoint serialization and real WAV frontend with small encoder fixture. GPU/vc/env/cohort startup explicitly mocked; no remote weights/CUDA/3090.",
+  "delivery_checks": {
+    "status": "PASS",
+    "python310_sources": 21,
+    "bash_scripts": 2,
+    "readme_commands": 4,
+    "protected_sources": 215,
+    "original_rm_preserved": true,
+    "sync_paths": 389,
+    "missing": [],
+    "ignored": [],
+    "lf_whitespace": "PASS"
+  }
+}
