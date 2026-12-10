@@ -1,0 +1,301 @@
+{
+  "status": "CODE_READY_CPU_VALIDATED",
+  "route": "eureka_instruct_mmar_attention_knockout_bf16_k9_1gpu3090_v1",
+  "protocol": {
+    "schema": "eureka_mmar_attention_knockout_v1",
+    "width": 9,
+    "centers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+    ],
+    "model": "published_Eureka_Audio_Instruct",
+    "workers": 1,
+    "physical_layers": 28,
+    "hidden": 2048,
+    "query_heads": 16,
+    "kv_heads": 8,
+    "parameters": "bfloat16",
+    "forward": "native_BF16_SDPA_autocast",
+    "tf32": false,
+    "seed": 1234,
+    "use_cache": false,
+    "generation": false,
+    "training": false,
+    "audio": "SoundFile_FP32_native_mono_16k_pad1280_mel128_chunk3000_full_recording",
+    "audio_positions": "token_type_ids==3; exclude audio_start/end",
+    "audio_hash_verification": "disabled; no source/waveform/mel content hashes",
+    "input_path_policy": "remote_home_aliases_v1",
+    "gold_policy": "filter_unmatched_gt_v1",
+    "prompt_instruction": "Reply only with the correct option letter.",
+    "prompt": "original_case_order_slots_native_audio_first_chat_thinking_false",
+    "option_tokens": "nonempty_original_slot_label_delimiter_body_full_after_audio_BPE_offsets",
+    "readout": "last_native_generation_prefix_token_after_empty_think_predicting_first_label",
+    "attention": "SDPA_explicit_4D_additive_causal_all_heads_same_baseline_KO_shape",
+    "knockout": "target_query_source_key_pre_softmax_negative_infinity",
+    "numeric_control_policy": "diagnostic_only_no_thresholds",
+    "scoring": "valid_bare_lowercase_single_label_renormalized_full151936_auxiliary",
+    "metric": "ko_minus_baseline_probability_pp",
+    "cluster_unit": "canonical_audio_path"
+  },
+  "tests": 15,
+  "skipped": 0,
+  "real_inputs": {
+    "status": "PASS_REAL_METADATA_TOKENIZER_ONLY",
+    "source_rows": 1000,
+    "rows": 995,
+    "excluded": [
+      {
+        "id": "BV1NtQuYTELJ_00-00-00_00-00-26",
+        "source_index": 43,
+        "question": "In the video, there is an American and a Colombian, which nationality is answering the question?",
+        "answer": "American\nColombian",
+        "choices": [
+          "American",
+          "Colombian"
+        ],
+        "original_record": {
+          "id": "BV1NtQuYTELJ_00-00-00_00-00-26",
+          "audio_path": "./audio/BV1NtQuYTELJ_00-00-00_00-00-26.wav",
+          "question": "In the video, there is an American and a Colombian, which nationality is answering the question?",
+          "choices": [
+            "American",
+            "Colombian"
+          ],
+          "answer": "American\nColombian",
+          "modality": "speech",
+          "category": "Cultural Layer",
+          "sub-category": "Culture of Speaker",
+          "language": "en",
+          "source": "bilibili",
+          "url": "https://www.bilibili.com/video/BV1NtQuYTELJ?-Arouter=story&buvid=XU302253349FBB4EF0FE8AED9A321F74C06F4&from_spmid=united.player-video-detail.0.0&is_story_h5=true&mid=nYB%2BNkC5B7%2BXBgZ4%2FnnotA%3D%3D&plat_id=191&share_from=ugc&share_medium=android&share_plat=android&share_session_id=81301915-4d62-4e7f-8b7e-68dc488b3285&share_source=WEIXIN&share_tag=s_i&spmid=main.ugc-video-detail-vertical.0.0&timestamp=1744145732&unique_k=ItQsypt&up_id=12084787",
+          "timestamp": "00:00:00,00:00:26"
+        },
+        "reason": "gt_not_unique_valid_option",
+        "error": "GT does not uniquely identify a valid original option"
+      },
+      {
+        "id": "BV1NX4y1p7Xq_00-33-16_00-33-45",
+        "source_index": 517,
+        "question": "As a comedy, why was the man caught?",
+        "answer": "Verbal slip, 'terrierst' and 'terrorist' sound similar",
+        "choices": [
+          "Because he suddenly sang at the wedding",
+          "Because he pretended to be a clown",
+          "Because he broke a valuable vase",
+          "Because verbal slip, 'terrierst' and 'terrorist' sound similar"
+        ],
+        "original_record": {
+          "id": "BV1NX4y1p7Xq_00-33-16_00-33-45",
+          "audio_path": "./audio/BV1NX4y1p7Xq_00-33-16_00-33-45.wav",
+          "question": "As a comedy, why was the man caught?",
+          "choices": [
+            "Because he suddenly sang at the wedding",
+            "Because he pretended to be a clown",
+            "Because he broke a valuable vase",
+            "Because verbal slip, 'terrierst' and 'terrorist' sound similar"
+          ],
+          "answer": "Verbal slip, 'terrierst' and 'terrorist' sound similar",
+          "modality": "speech",
+          "category": "Cultural Layer",
+          "sub-category": "Culture of Speaker",
+          "language": "en",
+          "source": "bilibili",
+          "url": "https://www.bilibili.com/video/BV1NX4y1p7Xq/",
+          "timestamp": "00:33:16,00:33:45"
+        },
+        "reason": "gt_not_unique_valid_option",
+        "error": "GT does not uniquely identify a valid original option"
+      },
+      {
+        "id": "BV16j411E7Z9_00-00-13_00-00-34",
+        "source_index": 836,
+        "question": "How does the work simulate the corresponding imagery?",
+        "answer": "Octave interval leap",
+        "choices": [
+          "Chromatic descent simulates steps",
+          "Chord arpeggio progression simulates bees",
+          "Arpeggio descent simulates water flow",
+          "Octave interval leap simulates bell"
+        ],
+        "original_record": {
+          "id": "BV16j411E7Z9_00-00-13_00-00-34",
+          "audio_path": "./audio/BV16j411E7Z9_00-00-13_00-00-34.wav",
+          "question": "How does the work simulate the corresponding imagery?",
+          "choices": [
+            "Chromatic descent simulates steps",
+            "Chord arpeggio progression simulates bees",
+            "Arpeggio descent simulates water flow",
+            "Octave interval leap simulates bell"
+          ],
+          "answer": "Octave interval leap",
+          "modality": "music",
+          "category": "Cultural Layer",
+          "sub-category": "Aesthetic Evaluation",
+          "language": null,
+          "source": "bilibili",
+          "url": "https://www.bilibili.com/video/BV16j411E7Z9/?spm_id_from=333.337.search-card.all.click&vd_source=a0b1428d5c85a27864999ec76d3a4ef0",
+          "timestamp": "00:00:13,00:00:34"
+        },
+        "reason": "gt_not_unique_valid_option",
+        "error": "GT does not uniquely identify a valid original option"
+      },
+      {
+        "id": "BV1mifMY4Ebq_00-02-41_00-03-10",
+        "source_index": 894,
+        "question": "Why was this 1991 song describing Zanzibar criticized",
+        "answer": "🌍 Culture Arbitrarily pastes exotic cultures, creating \"exotic pleasure consumer goods,\" ignoring the real background\n🏴‍☠️ Colonial Imagination Depicts colonies as irresponsible paradises, genderizing and objectifying local cultures and people\n🧑‍🤝‍🧑 Politics Possibly implies ambivalent feelings towards outsiders at the time",
+        "choices": [
+          "🌍 Culture Arbitrarily pastes exotic cultures, creating \"exotic pleasure consumer goods,\" ignoring the real background",
+          "🏴‍☠️ Colonial Imagination Depicts colonies as irresponsible paradises, genderizing and objectifying local cultures and people",
+          "🧑‍🤝‍🧑 Politics Possibly implies ambivalent feelings towards outsiders at the time",
+          "🎶 Music Style The adopted music style is too monotonous, neglecting innovation and diversity",
+          "🌐 Cultural Adaptation Fails to adapt to the trend of cultural integration in the context of globalization, appearing outdated",
+          "🎨 Artistic Expression Visual artistic expression is considered monotonous and lacking in appeal"
+        ],
+        "original_record": {
+          "id": "BV1mifMY4Ebq_00-02-41_00-03-10",
+          "audio_path": "./audio/BV1mifMY4Ebq_00-02-41_00-03-10.wav",
+          "question": "Why was this 1991 song describing Zanzibar criticized",
+          "choices": [
+            "🌍 Culture Arbitrarily pastes exotic cultures, creating \"exotic pleasure consumer goods,\" ignoring the real background",
+            "🏴‍☠️ Colonial Imagination Depicts colonies as irresponsible paradises, genderizing and objectifying local cultures and people",
+            "🧑‍🤝‍🧑 Politics Possibly implies ambivalent feelings towards outsiders at the time",
+            "🎶 Music Style The adopted music style is too monotonous, neglecting innovation and diversity",
+            "🌐 Cultural Adaptation Fails to adapt to the trend of cultural integration in the context of globalization, appearing outdated",
+            "🎨 Artistic Expression Visual artistic expression is considered monotonous and lacking in appeal"
+          ],
+          "answer": "🌍 Culture Arbitrarily pastes exotic cultures, creating \"exotic pleasure consumer goods,\" ignoring the real background\n🏴‍☠️ Colonial Imagination Depicts colonies as irresponsible paradises, genderizing and objectifying local cultures and people\n🧑‍🤝‍🧑 Politics Possibly implies ambivalent feelings towards outsiders at the time",
+          "modality": "music",
+          "category": "Cultural Layer",
+          "sub-category": "Culture of Speaker",
+          "language": "de",
+          "source": "bilibili",
+          "url": "https://www.bilibili.com/video/BV1mifMY4Ebq/?spm_id_from=333.337.search-card.all.click&vd_source=80a9842ed2b04ae092a438cbc301e8f7",
+          "timestamp": "00:02:41,00:03:10"
+        },
+        "reason": "gt_not_unique_valid_option",
+        "error": "GT does not uniquely identify a valid original option"
+      },
+      {
+        "id": "BV1P4411677K_0-00_0-20",
+        "source_index": 983,
+        "question": "What grade might the musician of the melodic instrument in the audio correspond to on the ABRSM scale?",
+        "answer": "Clarinet player is at professional performance level",
+        "choices": [
+          "Clarinet player may be at ARSM diploma or professional level",
+          "Clarinet player may be at amateur Grade 5 to 6 level",
+          "Clarinet player may be at amateur Grade 2 to 3 level",
+          "Clarinet player may be a beginner"
+        ],
+        "original_record": {
+          "id": "BV1P4411677K_0-00_0-20",
+          "audio_path": "./audio/BV1P4411677K_00-00-00_00-00-20.wav",
+          "question": "What grade might the musician of the melodic instrument in the audio correspond to on the ABRSM scale?",
+          "choices": [
+            "Clarinet player may be at ARSM diploma or professional level",
+            "Clarinet player may be at amateur Grade 5 to 6 level",
+            "Clarinet player may be at amateur Grade 2 to 3 level",
+            "Clarinet player may be a beginner"
+          ],
+          "answer": "Clarinet player is at professional performance level",
+          "modality": "music",
+          "category": "Semantic Layer",
+          "sub-category": "Content Analysis",
+          "language": null,
+          "source": "bilibili",
+          "url": "https://www.bilibili.com/video/BV1P4411677K/",
+          "timestamp": "0:00,0:20"
+        },
+        "reason": "gt_not_unique_valid_option",
+        "error": "GT does not uniquely identify a valid original option"
+      }
+    ],
+    "metadata_sha256": "7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee",
+    "groups": {
+      "Semantic Layer": 411,
+      "Perception Layer": 404,
+      "Cultural Layer": 137,
+      "Signal Layer": 43
+    },
+    "prior_full_ids_order_equal": true,
+    "option_token_range": [
+      6,
+      177
+    ],
+    "audio_read": false,
+    "production_weights": "NOT_LOADED"
+  },
+  "checks": {
+    "status": "PASS",
+    "python310_sources": 20,
+    "bash_scripts": 2,
+    "readme_commands": 4,
+    "sync_paths": 93,
+    "protected_sources": 143,
+    "original_rm_preserved": true,
+    "missing": [],
+    "ignored": [],
+    "lf_whitespace": "PASS"
+  },
+  "runtime_source_identity": "049803d3063636563da86d45cae39e24396862fb2b75f2864a2dd65b63fd4935",
+  "files_sha256": {
+    "code/RSmol/eureka_mmar_attention_knockout/README.md": "2271c4d5660b07db2af7b2261ffac0ff9bdce4d9c8dbe4d1a611712f9e5f8000",
+    "code/RSmol/eureka_mmar_attention_knockout/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "code/RSmol/eureka_mmar_attention_knockout/admission.py": "3a2ff11afe1a723fd0102ece29d0ada5f0179a1d85ed4af65aeb14afa97d736d",
+    "code/RSmol/eureka_mmar_attention_knockout/analyze.py": "92b5c3ddff42b59da14286e79b846293ee8a1e02cfae6995012721d54fa1cbe8",
+    "code/RSmol/eureka_mmar_attention_knockout/arguments.py": "2ef7da940363feff4c1491a6c06f6fd3145f347195d74531a3054e58f3186d13",
+    "code/RSmol/eureka_mmar_attention_knockout/audio.py": "9a6e9ea7d08b390163f260de046b109db587c5b8aec5d2536f6898826b61dea3",
+    "code/RSmol/eureka_mmar_attention_knockout/config.py": "6552011f289bfb5018fab9eaf3c57007c6a02696794aa4883a0685039f7f3889",
+    "code/RSmol/eureka_mmar_attention_knockout/evaluate.py": "3463326c25e08577f2be59287c46f1c20d29df2304df92cae9d9f8b7baf9703c",
+    "code/RSmol/eureka_mmar_attention_knockout/gold.py": "3ed8e7c1a239c78f0f1e10b2c40b1b6a04e35907f2216ca11f20aa868e70a241",
+    "code/RSmol/eureka_mmar_attention_knockout/inputs.py": "b738a1977b4e09ef06cb65798a9c425349f978ccab2947ca17eaabf361bf3488",
+    "code/RSmol/eureka_mmar_attention_knockout/metrics.py": "65cbb0349a9f92f3c3e7210aba9366ac5c1ca64d22aa63a0548ae717be6e8525",
+    "code/RSmol/eureka_mmar_attention_knockout/parent_sources.json": "f9eb010fd773835e88cbb1a338f2468c5d352e2408c8592d7c676a0f6643d546",
+    "code/RSmol/eureka_mmar_attention_knockout/paths.py": "0998873410a8612e8260516c0854bb4b8e6b0cce50af11e59dcd7535e1e95717",
+    "code/RSmol/eureka_mmar_attention_knockout/plot.py": "3c9d6012366a9cb3b70d82beab1955f6c21207b7b94c0dc05909ad9c822a5fd1",
+    "code/RSmol/eureka_mmar_attention_knockout/results.py": "03985024cdedd59322b4857f45151376a47d3d8ee27ed7f55f310da5c5d7094d",
+    "code/RSmol/eureka_mmar_attention_knockout/rm_before.json": "bb38b61c7bb23c890d01cfef6f0c4a0a4f732889bde832fd0dbae97899026cef",
+    "code/RSmol/eureka_mmar_attention_knockout/run.sh": "6ad09de1f482ab0d42a234d703bb7c24ceed234c498116ed84a26fc81da9589c",
+    "code/RSmol/eureka_mmar_attention_knockout/runtime.py": "555329bba765750796dff09742e373d5710813a0be504fe94dbc9b19985d5b84",
+    "code/RSmol/eureka_mmar_attention_knockout/spans.py": "9d6574087e4ca4ff80ddd453d457b5c8bd63a2a77047067287e420cbbbc80ffa",
+    "code/RSmol/eureka_mmar_attention_knockout/storage.py": "511b2dced5309ccfa8a3a009bc4facae45085ddb6739f1816fccb2f2209701fc",
+    "code/RSmol/eureka_mmar_attention_knockout/submit.py": "75deedd2c72f116d32475c8aa408fa6aa2e5b8a4fc09ee04e2c6cc07469f1ebe",
+    "code/RSmol/eureka_mmar_attention_knockout/worker.py": "437d758d71a741e5fe954bc21625f671bfe890cbe32719d083c5f0d7a8ca1d24",
+    "code/RSmol/run_eureka_mmar_attention_knockout_3090.sh": "59c53b096f489fd3f2fac9bfc0a0a65cb5a1b5790cd78ee5751104730d0717cf",
+    "tests/test_eureka_mmar_attention_knockout.py": "b60ae98213720e2cac5727c56d9d2e11e9295cc1629d1c18bf52a4e811d9df93",
+    "tests/validate_eureka_mmar_attention_knockout.py": "1e486192327e6733564e805e45860c42264512ff2b3f2530f2e9fb36d0659ca7"
+  },
+  "production": {
+    "weights": "REMOTE_ONLY_NOT_LOADED",
+    "cuda": "NOT_RUN",
+    "memory_throughput": "NOT_RUN",
+    "submission": "NOT_RUN"
+  },
+  "fixtures": "Real small Qwen3-28/Whisper2/MoE, full native tokenizer/template and WAV. CPU production run_samples journal/13-condition resume; GPU identity/environment/vc explicit fixtures, test-only audio ABI and absent image/video components."
+}

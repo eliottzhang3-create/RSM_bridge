@@ -1,3 +1,25 @@
+## 2026-12-10：交付原始Eureka Instruct在MMAR的两路径注意力敲除，单卡3090
+
+用户批准前述原始发布模型实验计划，并将资源指定为1×3090/8CPU/32G后，隔离新增code/RSmol/eureka_mmar_attention_knockout/和run_eureka_mmar_attention_knockout_3090.sh。从Samsone原full_s2敲除复制概率/统计/清单存储基础，从既有单卡敲除复制worker/coordinator/submit基础，适配Eureka原生加载/输入和28层Qwen3。仍Windows本地核心代码→用户GitHub中转→远程Linux models/Eureka、MMAR与音频/GPU执行；未自动stage/commit/push、联网安装、读取生产权重或提交作业。原Eureka训练/推理/eval/tracing/angular和Samsone路线不修改，parent_sources.json保护来源LF摘要。RM仅前插，写入前完整历史字节保留。
+
+使用/hpc_stor03/sjtu_home/jinwei.zhang/models/Eureka原始cslys1999/Eureka-Audio-Instruct，不使用S2训练checkpoint/LoRA或循环。完整原生资产与active-path权重strict加载、shard/header/content身份、embedding/head绑定保持；28层Qwen3/hidden2048/MLP6144/16:8GQA/head_dim128/原QK norm/RoPE/151936词表，BF16/原SDPA/eval/inference_mode/TF32off/seed1234，全部冻结。正式无cache/自回归生成/teacher forcing/训练；head只计算最后读出位置的完整词表，避免全序列词表logits。
+
+原SoundFile FP32→原生mono/16k→pad1280→NumPy mel128→chunk3000完整录音→Whisper/MoE；每题audio encoder与MoE各一次，全部57条件复用原生multimodal embeddings。独立Inputs子类仅替换无hash前端，数值与共享原生前端逐值一致，不计算源音频/waveform/mel内容SHA，不全库预读/解码，音频只实际推理时解码。token_type_ids==3定位全部变长音频Key，audio_start/end不在敲除范围，不套Samsone30秒/audio50。
+
+MMAR仍从完整1000原题metadata和原official scorer artifact核验，沿用GT唯一合法选项过滤，保留原序/原ID/空槽及至少两个非空选项，不按模型表现筛题。本地真实metadata SHA7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee；保留995/排除5，与此前Full敲除cohort ID/顺序一致，组别Signal43/Perception404/Semantic411/Cultural137。完整排除原记录/原因保存，远程重新准入。原大小写问题+原序小写a)/b)标签和选项后加Reply only with the correct option letter.，用Eureka原生audio-first chat/enable_thinking=False；不使用eval的letter+exact text长指令、Samsone小写/ASCII/answer提示。完整after-audio BPE offsets定位有效选项标签/分隔符/正文，空槽不进候选或选项敲除范围，候选均单普通token且完整前缀拼接不变。
+
+两路径：audio_to_options屏蔽Options queries对全部真实Audio keys；options_to_answer屏蔽最后原生生成前缀query对全部Options keys。答案读出为原生空think块后双换行token，负责预测首个答案字母，不是假定已有生成答案或Samsone空格。所有16 Query heads softmax前指定边负无穷，其余允许连接重新归一化，原8组KV/QK norm/RoPE/残差/FFN不改。正式baseline与KO均同形BF16显式4D additive causal mask/SDPA，每层临时hook正确选择base/blocked，成功与异常均清理；原位置和标准因果保持，不置零embeddings/V、不改参数或累积干预。
+
+固定k9中心L1～28两端裁剪：L1为1～5、L14为10～18、L28为24～28。每题1baseline+两路径各28=57条件，995时56715次正式decoder前向，首题诊断另计；单进程顺序完成，不用torchrun/DDP。原生2D参考、重复/无观察、反向因果null、末层L28 audio_to_options及恢复数值对照保存误差/top1/逐值相等性，继承diagnostic_only_no_thresholds，不因数值不等中止；mask/shape/正式NaNInf/原参数或tie变化/意外cache仍失败，controls PASS不表示所有数值逐值相等。
+
+主指标100×mean(pKO(gold)-pbaseline(gold))，在有效裸字母候选内重归一化，空槽不计；负为削弱正确标签支持。辅助保存候选logits/概率、全151936词表正确标签概率/label mass、受限标签accuracy/margin/correct↔wrong及分类均值。10000次seed1234按题paired点态95%CI，重复canonical音频路径额外path-cluster统计；不按内容哈希聚类。analysis_b10000_seed1234输出两张独立mmar_audio_to_options_k9及mmar_options_to_answer_k9 PNG/SVG、分类PNG/SVG、56窗口CSV/summary/paired_probabilities.jsonl/paired_deltas.npz/row_map；明确为首标签受限读出，非官方自由生成MMAR分数，保留间接信息通路。
+
+独立namespace eureka_instruct_mmar_attention_knockout_bf16_k9_1gpu3090_v1，输出outputs/RSmol/同namespace/original/mmar，manifest为data/同namespace/mmar/manifest.json，log为code/RSmol/log/eureka_mmar_attention_knockout。原镜像、已有Eureka环境/Transformers4.57.6；CPU环境/全题token span/完整原模型准入后释放模型，再一次vc提交pdgpu-3090/1GPU/8CPU/32G/1node，计算节点CPU复核/独立单GPU worker再核权重、版本和绑定。每条件raw/progress fsync/checksum，13条件中断后补第14个起，partial先备份，完整坏行/错身份拒绝；输出锁/源码与模型及输入身份/JSON往返避免整数config键误拒绝。完成raw marker须完整57*M覆盖；重复同命令先准入但跳过完成worker，CPU analyze不读权重/音频或导入Torch。最终experiment_report PASS/rowsM/conditions57，worker_report PASS/rows57*M；缺Matplotlib保留数值并退出2，不安装。
+
+最终完整离线CPU15/15通过、0skip，主体32.456秒/验证入口41.441秒。真实小Qwen3-28/Whisper2/MoE、完整原tokenizer/template、真实WAV及31秒双mel分块；独立FP32 QK norm/RoPE/softmax/FFN公式、BF16实际掩码28层轨迹/原位置/单norm、音频一次/完整词表读出/GT不入输入、因果与反向null/末层null/异常清理/状态不变、数值不等仅诊断通过。全部真实995原题span/合法候选/同cohort、输入清单复用及变化拒绝、概率及负号/paired统计通过。生产run_samples在两个真实小模型输入共114条件执行，13条件中断/partial备份后复用13、补101，完成零重算、结果收集和6张PNG/SVG通过；GPU UUID/环境/vc为明确夹具。单卡资源/CPU失败零提交/一次vc、无模型库纯预览和Bash Eureka环境通过。未运行生产checkpoint/CUDA/3090，不声明真实显存吞吐或曲线已验证。
+
+开发期完整首轮13项通过，测试重复返回同一个raw对象暴露清单编码原地改写风险，已改为deepcopy后编码；本地测试环境无Matplotlib，使用已有.codex_audio_cutoff_deps完成真实绘图复验，不安装。失败历史留在validation.previous_runs，不放宽mask/输入/统计验证。沙箱拒读已有音频依赖后获准沙箱外离线验证。README/sync_files.txt和audit_reports/eureka_mmar_attention_knockout_validation.json及delivery.json交付；用户本地按sync清单审阅git add/commit/push，远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM根git pull --ff-only后bash code/RSmol/run_eureka_mmar_attention_knockout_3090.sh mmar。--check-args纯预览，--preflight-only只CPU，CPU重画bash code/RSmol/eureka_mmar_attention_knockout/run.sh analyze mmar。
+
 ## 2026-12-10：Loop/MMAR移除字母指令，仅原生answer题面；明确字母评分定义
 
 用户明确要求今后不再做额外letter指令版本，只使用最正常的原问题/原序选项及原生 answer: cue。本轮落实到新samsone356m_loop_mmar_attention_knockout：删除INSTRUCTION常量和追加指令的分支，只按原生规范化后追加精确' answer: '，包含最后空选项时的尾部空白也对齐原公开prompt builder。以后新增/后续实验均遵循该偏好；历史结果及旧Full/ADQA/Gate源码不追溯改写或删除。
