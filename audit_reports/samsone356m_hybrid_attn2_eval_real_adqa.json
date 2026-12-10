@@ -1,0 +1,1136 @@
+{
+  "status": "PASS_LOCAL_REAL_ADQA_CPU",
+  "rows": 3000,
+  "metadata_sha256": "ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3",
+  "catalog_sha256": "da0db00314e927d397cbc808b2cb9ae4ba870bb8074ae37a740d910fc3fb02c2",
+  "text": {
+    "status": "PASS",
+    "rows": 3000,
+    "native_prompt_sha256": "af8c8b35a4946dc4d7ef70239ca80a84dba1204bc663b62f20a828f797c7b868",
+    "split_catalog_sha256": "219b36c90d09366f36e047e4d016d0b013bf097e10bb38aa452ff34336d44aad",
+    "prompt_width_min": 67,
+    "prompt_width_max": 311,
+    "question_options_split": false,
+    "answer_colon_space_split": true,
+    "gold_used": false,
+    "truncation": false,
+    "training_decoder_reference_width_limit": 1000
+  },
+  "parser_probes": {
+    "text": 11913,
+    "alias": 11913,
+    "label": 11913,
+    "label_text": 11913,
+    "label_alias": 11913,
+    "empty_slot_invalid": 1
+  },
+  "scoring_policy": {
+    "version": "adqa_choice_exact_text_or_explicit_label_v3",
+    "metric": "top1_accuracy",
+    "denominator": 3000,
+    "normalize": "strip + Unicode casefold + collapse whitespace; punctuation retained",
+    "accepted": "exact complete choice text first, unique native-normalized choice alias, or original-slot label with optional matching complete text",
+    "text_precedence": "whole original candidate text, then unique native alias, then label syntax; literal musical notes are candidate text",
+    "native_alias": "lowercase, remove non-ASCII, collapse >=4 whitespace, collapse >=3 hyphens/hashes as native Samsone; then base normalization; never normalize arbitrary response into a match",
+    "alias_ambiguity": "require one distinct base-normalized original answer text; equivalent duplicate slots allowed",
+    "empty_slots": "preserve original numbering; selecting an empty slot is invalid, not an exception",
+    "duplicate_choices": "retain all original positions; score normalized selected answer text against gold text",
+    "ambiguous": "conflicting text/label content or multiple distinct/unknown answers are incorrect",
+    "gold_used_for_parsing": false,
+    "official_script": false,
+    "source": "https://dcase.community/challenge2026/task-audio-dependent-question-answering"
+  },
+  "dataset_audit": {
+    "status": "PASS",
+    "source": {
+      "dataset": "Harland/ADQA-Bench",
+      "split": "eval",
+      "expected_rows": 3000,
+      "readme": "https://huggingface.co/datasets/Harland/ADQA-Bench/blob/main/README.md",
+      "task": "https://dcase.community/challenge2026/task-audio-dependent-question-answering"
+    },
+    "rows": 3000,
+    "metadata_sha256": "ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3",
+    "catalog_sha256": "da0db00314e927d397cbc808b2cb9ae4ba870bb8074ae37a740d910fc3fb02c2",
+    "choice_count_histogram": {
+      "2": 44,
+      "3": 5,
+      "4": 2944,
+      "5": 7
+    },
+    "duplicate_choice_rows": 75,
+    "duplicate_choice_audit": [
+      {
+        "row_index": 16,
+        "id": "eval_0017",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 78,
+        "id": "eval_0079",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 126,
+        "id": "eval_0127",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 155,
+        "id": "eval_0156",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 228,
+        "id": "eval_0229",
+        "groups": [
+          {
+            "normalized_text": "unkown",
+            "choice_indices": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 327,
+        "id": "eval_0328",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 388,
+        "id": "eval_0389",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 412,
+        "id": "eval_0413",
+        "groups": [
+          {
+            "normalized_text": "bow",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 413,
+        "id": "eval_0414",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 454,
+        "id": "eval_0455",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 463,
+        "id": "eval_0464",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 483,
+        "id": "eval_0484",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 541,
+        "id": "eval_0542",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 567,
+        "id": "eval_0568",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 599,
+        "id": "eval_0600",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 617,
+        "id": "eval_0618",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 703,
+        "id": "eval_0704",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 728,
+        "id": "eval_0729",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 745,
+        "id": "eval_0746",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 776,
+        "id": "eval_0777",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 808,
+        "id": "eval_0809",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 821,
+        "id": "eval_0822",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 951,
+        "id": "eval_0952",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1010,
+        "id": "eval_1011",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1014,
+        "id": "eval_1015",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1027,
+        "id": "eval_1028",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1056,
+        "id": "eval_1057",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1083,
+        "id": "eval_1084",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1100,
+        "id": "eval_1101",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1202,
+        "id": "eval_1203",
+        "groups": [
+          {
+            "normalized_text": "the",
+            "choice_indices": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1210,
+        "id": "eval_1211",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1221,
+        "id": "eval_1222",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1252,
+        "id": "eval_1253",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1265,
+        "id": "eval_1266",
+        "groups": [
+          {
+            "normalized_text": "eight",
+            "choice_indices": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1306,
+        "id": "eval_1307",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1342,
+        "id": "eval_1343",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1385,
+        "id": "eval_1386",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1389,
+        "id": "eval_1390",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1448,
+        "id": "eval_1449",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1562,
+        "id": "eval_1563",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1598,
+        "id": "eval_1599",
+        "groups": [
+          {
+            "normalized_text": "first and second speakers show neutral and joy respectively.",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1604,
+        "id": "eval_1605",
+        "groups": [
+          {
+            "normalized_text": "first and second speaker show neutral emotions throughout.",
+            "choice_indices": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1642,
+        "id": "eval_1643",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1666,
+        "id": "eval_1667",
+        "groups": [
+          {
+            "normalized_text": "fourteen",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1707,
+        "id": "eval_1708",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1829,
+        "id": "eval_1830",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1842,
+        "id": "eval_1843",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 1863,
+        "id": "eval_1864",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2042,
+        "id": "eval_2043",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2074,
+        "id": "eval_2075",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2099,
+        "id": "eval_2100",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2111,
+        "id": "eval_2112",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2113,
+        "id": "eval_2114",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2130,
+        "id": "eval_2131",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2136,
+        "id": "eval_2137",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2152,
+        "id": "eval_2153",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2238,
+        "id": "eval_2239",
+        "groups": [
+          {
+            "normalized_text": "unkown",
+            "choice_indices": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2341,
+        "id": "eval_2342",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2404,
+        "id": "eval_2405",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2410,
+        "id": "eval_2411",
+        "groups": [
+          {
+            "normalized_text": "five",
+            "choice_indices": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2471,
+        "id": "eval_2472",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2480,
+        "id": "eval_2481",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2520,
+        "id": "eval_2521",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2558,
+        "id": "eval_2559",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2566,
+        "id": "eval_2567",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2585,
+        "id": "eval_2586",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2606,
+        "id": "eval_2607",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2623,
+        "id": "eval_2624",
+        "groups": [
+          {
+            "normalized_text": "unkown",
+            "choice_indices": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2677,
+        "id": "eval_2678",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2680,
+        "id": "eval_2681",
+        "groups": [
+          {
+            "normalized_text": "first and second speaker show anger and mixed emotions respectively throughout the conversation.",
+            "choice_indices": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2707,
+        "id": "eval_2708",
+        "groups": [
+          {
+            "normalized_text": "seven",
+            "choice_indices": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2779,
+        "id": "eval_2780",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2863,
+        "id": "eval_2864",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2866,
+        "id": "eval_2867",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "row_index": 2905,
+        "id": "eval_2906",
+        "groups": [
+          {
+            "normalized_text": "none",
+            "choice_indices": [
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    ],
+    "empty_choice_rows": 1,
+    "empty_choice_audit": [
+      {
+        "row_index": 370,
+        "id": "eval_0371",
+        "choice_indices": [
+          0
+        ]
+      }
+    ],
+    "unique_audio_paths": 3000,
+    "audio_decoded": false,
+    "audio_identity": "encoded content SHA256",
+    "order": "JSONL physical row order",
+    "assets": {
+      "metadata_sha256": "ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3",
+      "scoring_policy": {
+        "version": "adqa_choice_exact_text_or_explicit_label_v3",
+        "metric": "top1_accuracy",
+        "denominator": 3000,
+        "normalize": "strip + Unicode casefold + collapse whitespace; punctuation retained",
+        "accepted": "exact complete choice text first, unique native-normalized choice alias, or original-slot label with optional matching complete text",
+        "text_precedence": "whole original candidate text, then unique native alias, then label syntax; literal musical notes are candidate text",
+        "native_alias": "lowercase, remove non-ASCII, collapse >=4 whitespace, collapse >=3 hyphens/hashes as native Samsone; then base normalization; never normalize arbitrary response into a match",
+        "alias_ambiguity": "require one distinct base-normalized original answer text; equivalent duplicate slots allowed",
+        "empty_slots": "preserve original numbering; selecting an empty slot is invalid, not an exception",
+        "duplicate_choices": "retain all original positions; score normalized selected answer text against gold text",
+        "ambiguous": "conflicting text/label content or multiple distinct/unknown answers are incorrect",
+        "gold_used_for_parsing": false,
+        "official_script": false,
+        "source": "https://dcase.community/challenge2026/task-audio-dependent-question-answering"
+      }
+    },
+    "assets_sha256": "dd1f98393c1d425f0a1d0c745663d7766c0a21b978b6805668aefeb494e29070"
+  },
+  "models": {
+    "hybrid_attn2": {
+      "status": "PASS",
+      "text": {
+        "status": "PASS",
+        "rows": 3000,
+        "native_prompt_sha256": "af8c8b35a4946dc4d7ef70239ca80a84dba1204bc663b62f20a828f797c7b868",
+        "split_catalog_sha256": "219b36c90d09366f36e047e4d016d0b013bf097e10bb38aa452ff34336d44aad",
+        "prompt_width_min": 67,
+        "prompt_width_max": 311,
+        "question_options_split": false,
+        "answer_colon_space_split": true,
+        "gold_used": false,
+        "truncation": false,
+        "training_decoder_reference_width_limit": 1000
+      },
+      "rows": 3000,
+      "completed_resume": true
+    },
+    "attn2_dual_prefix": {
+      "status": "PASS",
+      "text": {
+        "status": "PASS",
+        "rows": 3000,
+        "native_prompt_sha256": "af8c8b35a4946dc4d7ef70239ca80a84dba1204bc663b62f20a828f797c7b868",
+        "split_catalog_sha256": "219b36c90d09366f36e047e4d016d0b013bf097e10bb38aa452ff34336d44aad",
+        "prompt_width_min": 67,
+        "prompt_width_max": 311,
+        "question_options_split": false,
+        "answer_colon_space_split": true,
+        "gold_used": false,
+        "truncation": false,
+        "training_decoder_reference_width_limit": 1000
+      },
+      "rows": 3000,
+      "completed_resume": true
+    }
+  },
+  "source_raw_sha256": {
+    "code/RSmol/samsone356m_hybrid_attn2_eval/arguments.py": "f9a2624f0a5da81a2e57bfdb05c8bb421729002b21d60e9196e8d4a19008f472",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/benchmark.py": "7e5271fbcd9d370b01af2d3902fab98aa8cf19c00a4a9dd7bb045c6c4b1b179a",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/decoder.py": "ad317f125dd69d95b484b28967bfbd4b269f02aeb5bcdb056bb87f06f506e25e",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/registry.py": "c53b45589aa36482117564b6e729d6d634c2e25bb9e13598723ca0836148b7c9",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/runtime.py": "e715e7d0261181ec5cc6abf0b5c2d1b3dededfecc5c9317e6d68b096474fa8f7",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/split.py": "ce4f0452bb7617da0e18ccd377db7a79ddd34a8f7a93b14e2632b79d570a15a1",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/submit.py": "eafb785e5c7f2f64bc6ec534235c0db5b0544d53a6a3c5ce2333347dd74e6091",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/__init__.py": "3a7a796b9f19b0dc770b2d2eb13ca1d852729229dbf8b89d76a486591936bfe8",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/run.sh": "15f18e8e88fb2846047e6056c5bb3f6bf9d74da996acb343467baf8f8595a2dd",
+    "code/RSmol/run_samsone356m_hybrid_attn2_eval_3090.sh": "67aa66b147ae500d4b7e64a59ff5d9560ad7d74bece19db06dcabdb460eb4ce8",
+    "tests/validate_samsone356m_hybrid_attn2_eval_real_adqa.py": "f3850945feac05dbdf88c8a570b14981570c75fc9468e9ea14788f1887cc6a13"
+  },
+  "source_unchanged_during_run": true,
+  "original_metadata_audio_catalog_and_prompt_tokens_unchanged": true,
+  "pipeline": "complete3000 + completed resume; unchanged CSV/raw; 3 deliberately invalid fixtures remain in denominator",
+  "inference": "NOT_RUN_EXPLICIT_RESPONSE_FIXTURES",
+  "checkpoint": "REMOTE_ONLY_NOT_LOADED",
+  "cuda": "NOT_RUN",
+  "original_audio_decode_evidence": "audit_reports/adqa_local_20261208/report.json; all3000 full native frontend passed; current encoded content unchanged",
+  "seconds": 200.2133315999963
+}

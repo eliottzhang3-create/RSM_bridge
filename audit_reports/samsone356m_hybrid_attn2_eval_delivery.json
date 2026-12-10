@@ -1,0 +1,169 @@
+{
+  "status": "CODE_READY_CPU_AND_REAL_INPUT_VALIDATED",
+  "checks": {
+    "status": "PASS",
+    "python310_ast": 16,
+    "bash_scripts": 2,
+    "readme_bash_blocks": 5,
+    "protected_existing_files": 794,
+    "sync_paths": 822,
+    "previous_rm_bytes_preserved": 1163428,
+    "original_runtime_registries_and_adqa_v3_unchanged": true,
+    "identical_parent_control_files": [
+      "data.py",
+      "preflight.py",
+      "score.py"
+    ],
+    "strict_restoration_and_protocol_ast_unchanged": true,
+    "benchmark_same_except_model_selection": true
+  },
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 31,
+    "skipped": 0,
+    "seconds": 623.1949056000012,
+    "selected_tests": [
+      "test_samsone356m_hybrid_attn2_eval"
+    ],
+    "failures": [],
+    "source_unchanged_during_run": true
+  },
+  "real_adqa": {
+    "status": "PASS_LOCAL_REAL_ADQA_CPU",
+    "rows": 3000,
+    "metadata_sha256": "ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3",
+    "catalog_sha256": "da0db00314e927d397cbc808b2cb9ae4ba870bb8074ae37a740d910fc3fb02c2",
+    "parser_probes": {
+      "text": 11913,
+      "alias": 11913,
+      "label": 11913,
+      "label_text": 11913,
+      "label_alias": 11913,
+      "empty_slot_invalid": 1
+    },
+    "models": {
+      "hybrid_attn2": {
+        "status": "PASS",
+        "text": {
+          "status": "PASS",
+          "rows": 3000,
+          "native_prompt_sha256": "af8c8b35a4946dc4d7ef70239ca80a84dba1204bc663b62f20a828f797c7b868",
+          "split_catalog_sha256": "219b36c90d09366f36e047e4d016d0b013bf097e10bb38aa452ff34336d44aad",
+          "prompt_width_min": 67,
+          "prompt_width_max": 311,
+          "question_options_split": false,
+          "answer_colon_space_split": true,
+          "gold_used": false,
+          "truncation": false,
+          "training_decoder_reference_width_limit": 1000
+        },
+        "rows": 3000,
+        "completed_resume": true
+      },
+      "attn2_dual_prefix": {
+        "status": "PASS",
+        "text": {
+          "status": "PASS",
+          "rows": 3000,
+          "native_prompt_sha256": "af8c8b35a4946dc4d7ef70239ca80a84dba1204bc663b62f20a828f797c7b868",
+          "split_catalog_sha256": "219b36c90d09366f36e047e4d016d0b013bf097e10bb38aa452ff34336d44aad",
+          "prompt_width_min": 67,
+          "prompt_width_max": 311,
+          "question_options_split": false,
+          "answer_colon_space_split": true,
+          "gold_used": false,
+          "truncation": false,
+          "training_decoder_reference_width_limit": 1000
+        },
+        "rows": 3000,
+        "completed_resume": true
+      }
+    },
+    "seconds": 200.2133315999963
+  },
+  "local_metadata_prompts": {
+    "status": "PASS_LOCAL_OFFICIAL_METADATA_PROMPTS",
+    "tasks": {
+      "mmau": {
+        "status": "PASS_TEXT_ONLY",
+        "rows": 1000,
+        "metadata_sha256": "9f18fda99f8dbc2bc5ecd6323fb5063309f54969810b5c6f1caeb3b8d904cf1c",
+        "text": {
+          "status": "PASS",
+          "rows": 1000,
+          "native_prompt_sha256": "6b63f17c2a07012971ea52b8d5c1075585dfde7ec0aab024cf8cb4fe62fc5ff3",
+          "split_catalog_sha256": "15f10304272c4b6cd8e2f099aea29b26d89a71f3fe54d0531c43ed80350f7ea7",
+          "prompt_width_min": 65,
+          "prompt_width_max": 178,
+          "question_options_split": false,
+          "answer_colon_space_split": true,
+          "gold_used": false,
+          "truncation": false,
+          "training_decoder_reference_width_limit": 1000
+        },
+        "all_possible_first_reference_rows_pass": true,
+        "both_models_same_prompt_and_boundary": true,
+        "max_reference_prompt_width": 178,
+        "order": "metadata order for this audit; production retains original parquet/MMAR order",
+        "audio_and_reference_artifacts": "NOT_READ_FULL_REMOTE_ADMISSION_REQUIRED"
+      },
+      "mmar": {
+        "status": "PASS_TEXT_ONLY",
+        "rows": 1000,
+        "metadata_sha256": "7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee",
+        "text": {
+          "status": "PASS",
+          "rows": 1000,
+          "native_prompt_sha256": "841e1df16c6069a2bc1ca5f38c4312915005611bfce33e8c6dd36ac62b188f70",
+          "split_catalog_sha256": "e8e2caa8c322411f1e604cfa638f75abf44fce1afb27b9715599f50c62b844b5",
+          "prompt_width_min": 65,
+          "prompt_width_max": 245,
+          "question_options_split": false,
+          "answer_colon_space_split": true,
+          "gold_used": false,
+          "truncation": false,
+          "training_decoder_reference_width_limit": 1000
+        },
+        "all_possible_first_reference_rows_pass": true,
+        "both_models_same_prompt_and_boundary": true,
+        "max_reference_prompt_width": 245,
+        "order": "metadata order for this audit; production retains original parquet/MMAR order",
+        "audio_and_reference_artifacts": "NOT_READ_FULL_REMOTE_ADMISSION_REQUIRED"
+      }
+    },
+    "checkpoint": "NOT_LOADED",
+    "inference": "NOT_RUN",
+    "cuda": "NOT_RUN",
+    "source_sha256": "894a0b8baa73634a8bce022e880646c7754e39b14b30d8574fd757d262c20f13"
+  },
+  "files_raw_sha256": {
+    "code/RSmol/samsone356m_hybrid_attn2_eval/arguments.py": "f9a2624f0a5da81a2e57bfdb05c8bb421729002b21d60e9196e8d4a19008f472",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/benchmark.py": "7e5271fbcd9d370b01af2d3902fab98aa8cf19c00a4a9dd7bb045c6c4b1b179a",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/decoder.py": "ad317f125dd69d95b484b28967bfbd4b269f02aeb5bcdb056bb87f06f506e25e",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/registry.py": "c53b45589aa36482117564b6e729d6d634c2e25bb9e13598723ca0836148b7c9",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/runtime.py": "e715e7d0261181ec5cc6abf0b5c2d1b3dededfecc5c9317e6d68b096474fa8f7",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/split.py": "ce4f0452bb7617da0e18ccd377db7a79ddd34a8f7a93b14e2632b79d570a15a1",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/submit.py": "eafb785e5c7f2f64bc6ec534235c0db5b0544d53a6a3c5ce2333347dd74e6091",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/__init__.py": "3a7a796b9f19b0dc770b2d2eb13ca1d852729229dbf8b89d76a486591936bfe8",
+    "tests/test_samsone356m_hybrid_attn2_eval.py": "2cd669a103e662e56acb81ee2590a243cb000b22a971970a7b0af09b183cd3e0",
+    "tests/validate_samsone356m_hybrid_attn2_eval.py": "15840164496cbd2cdd8c7ddaf915f836ea265e7f6f302a6c8a7e697c42e99d2c",
+    "tests/validate_samsone356m_hybrid_attn2_eval_real_adqa.py": "f3850945feac05dbdf88c8a570b14981570c75fc9468e9ea14788f1887cc6a13",
+    "tests/audit_samsone356m_hybrid_attn2_eval_local_prompts.py": "fbf86b6506bbf83be35740eb9b3df766e424c66c153bb4c7fc2145604e1dd678",
+    "tests/check_samsone356m_hybrid_attn2_eval_delivery.py": "9e4d19eaf9248023a3b7358af5875b59a8f6791acf517bf2b0a0af3a09e7a199",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/run.sh": "15f18e8e88fb2846047e6056c5bb3f6bf9d74da996acb343467baf8f8595a2dd",
+    "code/RSmol/run_samsone356m_hybrid_attn2_eval_3090.sh": "67aa66b147ae500d4b7e64a59ff5d9560ad7d74bece19db06dcabdb460eb4ce8",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/parent_sources.json": "de896fba7d31caf7886b2944b4ccedd18182174a5956231ff14adec55598c309",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/rm_before.json": "cf1f115fed1ae68cfd0f3387e12a3c2a61e582d4b2c41919741903db2576f235",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/README.md": "f2c3edd4b8f0be1d8aceb74f85f0de8cd9001aa325791ceaa091bf69e2dbfc4f",
+    "code/RSmol/samsone356m_hybrid_attn2_eval/sync_files.txt": "9f226c7ac753a6cb7208df5c5e8e53418fa4fc149710939e1d7e89af259cbb8a"
+  },
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  },
+  "constraints": "Windows local code -> GitHub -> remote Linux assets/execution; no automatic stage/commit/push/install/submission"
+}

@@ -1,0 +1,162 @@
+{
+  "validation_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 10,
+      "skipped": 0,
+      "seconds": 174.34743909999088,
+      "selected_tests": [
+        "test_samsone356m_hybrid_attn2_eval.ModelTests"
+      ],
+      "failures": [],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_hybrid_attn2_eval/arguments.py": "f9a2624f0a5da81a2e57bfdb05c8bb421729002b21d60e9196e8d4a19008f472",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/benchmark.py": "7e5271fbcd9d370b01af2d3902fab98aa8cf19c00a4a9dd7bb045c6c4b1b179a",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/decoder.py": "ad317f125dd69d95b484b28967bfbd4b269f02aeb5bcdb056bb87f06f506e25e",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/registry.py": "c53b45589aa36482117564b6e729d6d634c2e25bb9e13598723ca0836148b7c9",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/runtime.py": "e715e7d0261181ec5cc6abf0b5c2d1b3dededfecc5c9317e6d68b096474fa8f7",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/split.py": "ce4f0452bb7617da0e18ccd377db7a79ddd34a8f7a93b14e2632b79d570a15a1",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/submit.py": "eafb785e5c7f2f64bc6ec534235c0db5b0544d53a6a3c5ce2333347dd74e6091",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/__init__.py": "1da5e25de0138f644b2bea4f76ddf7d636715b420dff16adb867c3bc6dc78787",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/run.sh": "15f18e8e88fb2846047e6056c5bb3f6bf9d74da996acb343467baf8f8595a2dd",
+        "code/RSmol/run_samsone356m_hybrid_attn2_eval_3090.sh": "67aa66b147ae500d4b7e64a59ff5d9560ad7d74bece19db06dcabdb460eb4ce8",
+        "tests/test_samsone356m_hybrid_attn2_eval.py": "ebbfdc63e8e007a31904f234d9c06cc41a3b8820aea55ac08d9b32771eaa31eb",
+        "tests/validate_samsone356m_hybrid_attn2_eval.py": "15840164496cbd2cdd8c7ddaf915f836ea265e7f6f302a6c8a7e697c42e99d2c"
+      },
+      "source_unchanged_during_run": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "skipped": 0,
+      "seconds": 18.14580240000214,
+      "selected_tests": [
+        "test_samsone356m_hybrid_attn2_eval.EntryTests"
+      ],
+      "failures": [],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_hybrid_attn2_eval/arguments.py": "f9a2624f0a5da81a2e57bfdb05c8bb421729002b21d60e9196e8d4a19008f472",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/benchmark.py": "7e5271fbcd9d370b01af2d3902fab98aa8cf19c00a4a9dd7bb045c6c4b1b179a",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/decoder.py": "ad317f125dd69d95b484b28967bfbd4b269f02aeb5bcdb056bb87f06f506e25e",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/registry.py": "c53b45589aa36482117564b6e729d6d634c2e25bb9e13598723ca0836148b7c9",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/runtime.py": "e715e7d0261181ec5cc6abf0b5c2d1b3dededfecc5c9317e6d68b096474fa8f7",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/split.py": "ce4f0452bb7617da0e18ccd377db7a79ddd34a8f7a93b14e2632b79d570a15a1",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/submit.py": "eafb785e5c7f2f64bc6ec534235c0db5b0544d53a6a3c5ce2333347dd74e6091",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/__init__.py": "1da5e25de0138f644b2bea4f76ddf7d636715b420dff16adb867c3bc6dc78787",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/run.sh": "15f18e8e88fb2846047e6056c5bb3f6bf9d74da996acb343467baf8f8595a2dd",
+        "code/RSmol/run_samsone356m_hybrid_attn2_eval_3090.sh": "67aa66b147ae500d4b7e64a59ff5d9560ad7d74bece19db06dcabdb460eb4ce8",
+        "tests/test_samsone356m_hybrid_attn2_eval.py": "2cd669a103e662e56acb81ee2590a243cb000b22a971970a7b0af09b183cd3e0",
+        "tests/validate_samsone356m_hybrid_attn2_eval.py": "15840164496cbd2cdd8c7ddaf915f836ea265e7f6f302a6c8a7e697c42e99d2c"
+      },
+      "source_unchanged_during_run": true
+    },
+    {
+      "status": "FAILED",
+      "tests": 31,
+      "skipped": 0,
+      "seconds": 741.4539043999976,
+      "selected_tests": [
+        "test_samsone356m_hybrid_attn2_eval"
+      ],
+      "failures": [
+        {
+          "test": "test_shared_datasets_sequential_model_release_bindings_and_failure_isolation (test_samsone356m_hybrid_attn2_eval.EntryTests.test_shared_datasets_sequential_model_release_bindings_and_failure_isolation)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_hybrid_attn2_eval.py\", line 617, in test_shared_datasets_sequential_model_release_bindings_and_failure_isolation\n    self.assertEqual(data_calls,list(registry.ROWS));self.assertEqual(loads,list(registry.MODELS))\n                                                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['hybrid_attn2'] != ['hybrid_attn2', 'attn2_dual_prefix']\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n'attn2_dual_prefix'\n\n- ['hybrid_attn2']\n+ ['hybrid_attn2', 'attn2_dual_prefix']\n"
+        }
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_hybrid_attn2_eval/arguments.py": "f9a2624f0a5da81a2e57bfdb05c8bb421729002b21d60e9196e8d4a19008f472",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/benchmark.py": "7e5271fbcd9d370b01af2d3902fab98aa8cf19c00a4a9dd7bb045c6c4b1b179a",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/decoder.py": "ad317f125dd69d95b484b28967bfbd4b269f02aeb5bcdb056bb87f06f506e25e",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/registry.py": "c53b45589aa36482117564b6e729d6d634c2e25bb9e13598723ca0836148b7c9",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/runtime.py": "e715e7d0261181ec5cc6abf0b5c2d1b3dededfecc5c9317e6d68b096474fa8f7",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/split.py": "ce4f0452bb7617da0e18ccd377db7a79ddd34a8f7a93b14e2632b79d570a15a1",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/submit.py": "eafb785e5c7f2f64bc6ec534235c0db5b0544d53a6a3c5ce2333347dd74e6091",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/__init__.py": "3a7a796b9f19b0dc770b2d2eb13ca1d852729229dbf8b89d76a486591936bfe8",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/run.sh": "15f18e8e88fb2846047e6056c5bb3f6bf9d74da996acb343467baf8f8595a2dd",
+        "code/RSmol/run_samsone356m_hybrid_attn2_eval_3090.sh": "67aa66b147ae500d4b7e64a59ff5d9560ad7d74bece19db06dcabdb460eb4ce8",
+        "tests/test_samsone356m_hybrid_attn2_eval.py": "2cd669a103e662e56acb81ee2590a243cb000b22a971970a7b0af09b183cd3e0",
+        "tests/validate_samsone356m_hybrid_attn2_eval.py": "15840164496cbd2cdd8c7ddaf915f836ea265e7f6f302a6c8a7e697c42e99d2c"
+      },
+      "source_unchanged_during_run": false
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 31,
+      "skipped": 0,
+      "seconds": 623.1949056000012,
+      "selected_tests": [
+        "test_samsone356m_hybrid_attn2_eval"
+      ],
+      "failures": [],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_hybrid_attn2_eval/arguments.py": "f9a2624f0a5da81a2e57bfdb05c8bb421729002b21d60e9196e8d4a19008f472",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/benchmark.py": "7e5271fbcd9d370b01af2d3902fab98aa8cf19c00a4a9dd7bb045c6c4b1b179a",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/decoder.py": "ad317f125dd69d95b484b28967bfbd4b269f02aeb5bcdb056bb87f06f506e25e",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/registry.py": "c53b45589aa36482117564b6e729d6d634c2e25bb9e13598723ca0836148b7c9",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/runtime.py": "e715e7d0261181ec5cc6abf0b5c2d1b3dededfecc5c9317e6d68b096474fa8f7",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/split.py": "ce4f0452bb7617da0e18ccd377db7a79ddd34a8f7a93b14e2632b79d570a15a1",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/submit.py": "eafb785e5c7f2f64bc6ec534235c0db5b0544d53a6a3c5ce2333347dd74e6091",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/__init__.py": "3a7a796b9f19b0dc770b2d2eb13ca1d852729229dbf8b89d76a486591936bfe8",
+        "code/RSmol/samsone356m_hybrid_attn2_eval/run.sh": "15f18e8e88fb2846047e6056c5bb3f6bf9d74da996acb343467baf8f8595a2dd",
+        "code/RSmol/run_samsone356m_hybrid_attn2_eval_3090.sh": "67aa66b147ae500d4b7e64a59ff5d9560ad7d74bece19db06dcabdb460eb4ce8",
+        "tests/test_samsone356m_hybrid_attn2_eval.py": "2cd669a103e662e56acb81ee2590a243cb000b22a971970a7b0af09b183cd3e0",
+        "tests/validate_samsone356m_hybrid_attn2_eval.py": "15840164496cbd2cdd8c7ddaf915f836ea265e7f6f302a6c8a7e697c42e99d2c"
+      },
+      "source_unchanged_during_run": true
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 31,
+    "skipped": 0,
+    "seconds": 623.1949056000012,
+    "selected_tests": [
+      "test_samsone356m_hybrid_attn2_eval"
+    ],
+    "failures": [],
+    "source_raw_sha256": {
+      "code/RSmol/samsone356m_hybrid_attn2_eval/arguments.py": "f9a2624f0a5da81a2e57bfdb05c8bb421729002b21d60e9196e8d4a19008f472",
+      "code/RSmol/samsone356m_hybrid_attn2_eval/benchmark.py": "7e5271fbcd9d370b01af2d3902fab98aa8cf19c00a4a9dd7bb045c6c4b1b179a",
+      "code/RSmol/samsone356m_hybrid_attn2_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+      "code/RSmol/samsone356m_hybrid_attn2_eval/decoder.py": "ad317f125dd69d95b484b28967bfbd4b269f02aeb5bcdb056bb87f06f506e25e",
+      "code/RSmol/samsone356m_hybrid_attn2_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+      "code/RSmol/samsone356m_hybrid_attn2_eval/registry.py": "c53b45589aa36482117564b6e729d6d634c2e25bb9e13598723ca0836148b7c9",
+      "code/RSmol/samsone356m_hybrid_attn2_eval/runtime.py": "e715e7d0261181ec5cc6abf0b5c2d1b3dededfecc5c9317e6d68b096474fa8f7",
+      "code/RSmol/samsone356m_hybrid_attn2_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+      "code/RSmol/samsone356m_hybrid_attn2_eval/split.py": "ce4f0452bb7617da0e18ccd377db7a79ddd34a8f7a93b14e2632b79d570a15a1",
+      "code/RSmol/samsone356m_hybrid_attn2_eval/submit.py": "eafb785e5c7f2f64bc6ec534235c0db5b0544d53a6a3c5ce2333347dd74e6091",
+      "code/RSmol/samsone356m_hybrid_attn2_eval/__init__.py": "3a7a796b9f19b0dc770b2d2eb13ca1d852729229dbf8b89d76a486591936bfe8",
+      "code/RSmol/samsone356m_hybrid_attn2_eval/run.sh": "15f18e8e88fb2846047e6056c5bb3f6bf9d74da996acb343467baf8f8595a2dd",
+      "code/RSmol/run_samsone356m_hybrid_attn2_eval_3090.sh": "67aa66b147ae500d4b7e64a59ff5d9560ad7d74bece19db06dcabdb460eb4ce8",
+      "tests/test_samsone356m_hybrid_attn2_eval.py": "2cd669a103e662e56acb81ee2590a243cb000b22a971970a7b0af09b183cd3e0",
+      "tests/validate_samsone356m_hybrid_attn2_eval.py": "15840164496cbd2cdd8c7ddaf915f836ea265e7f6f302a6c8a7e697c42e99d2c"
+    },
+    "source_unchanged_during_run": true
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "soundfile": "0.14.0",
+    "torchaudio": "2.9.0+cpu"
+  },
+  "scope": "Real small native32/complete BPE34111 and learned nested schema10/11;69/56 attention43FFN, mixed Prefix provenance, source and explicit formula, actual checkpoints and meta/960GQA; public HF generate real WAV and synthetic mel/encoder; two full5000 pipeline fixtures, mount aliases and six vc/conda fixtures.",
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  }
+}
