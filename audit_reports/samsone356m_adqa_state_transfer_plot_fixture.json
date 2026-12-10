@@ -1,0 +1,14 @@
+{
+  "folder": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.cache\\samsone_adqa_state_transfer_plot_qa",
+  "plots": [
+    "transfer_audio.png",
+    "transfer_audio.svg",
+    "transfer_options.png",
+    "transfer_options.svg",
+    "transfer_readout.png",
+    "transfer_readout.svg",
+    "paired_vs_pass1.png",
+    "paired_vs_pass1.svg"
+  ],
+  "explicit_fixture": true
+}

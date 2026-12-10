@@ -1,0 +1,83 @@
+{
+  "runs": [
+    {
+      "status": "FAILED",
+      "tests": 7,
+      "skipped": 0,
+      "seconds": 13.536245300027076,
+      "selected_tests": [
+        "test_samsone356m_adqa_state_transfer"
+      ],
+      "source_sha256": "8f580b24ef9831e5ca7a7c3398ed851c965d5fa8519d321991ad44805a759d91",
+      "source_unchanged": true,
+      "test_sources_unchanged": true,
+      "protected_files": 478,
+      "protected_changed": [],
+      "failures": [
+        {
+          "test": "test_real_schema1_and_schema2_strict_restore_via_new_construct (test_samsone356m_adqa_state_transfer.Numerics.test_real_schema1_and_schema2_strict_restore_via_new_construct)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_adqa_state_transfer.py\", line 119, in test_real_schema1_and_schema2_strict_restore_via_new_construct\n    saved=gates.actual_payload(model.TrainingModel(base.model),init_sha='original')\n                               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_s2_l14_25x3_concat_gate\\model.py\", line 38, in __init__\n    install(audio_lm.text_model.model)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_s2_l14_25x3_concat_gate\\recurrent.py\", line 93, in install\n    raise ValueError(\"refusing to reinstall/reset an existing trained gate\")\nValueError: refusing to reinstall/reset an existing trained gate\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 12,
+      "skipped": 0,
+      "seconds": 262.2209823000012,
+      "selected_tests": [
+        "test_samsone356m_adqa_state_transfer",
+        "test_samsone356m_adqa_state_transfer_pipeline"
+      ],
+      "source_sha256": "8f580b24ef9831e5ca7a7c3398ed851c965d5fa8519d321991ad44805a759d91",
+      "source_unchanged": true,
+      "test_sources_unchanged": true,
+      "protected_files": 478,
+      "protected_changed": [],
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 12,
+      "skipped": 0,
+      "seconds": 543.1465407000214,
+      "selected_tests": [
+        "test_samsone356m_adqa_state_transfer",
+        "test_samsone356m_adqa_state_transfer_pipeline"
+      ],
+      "source_sha256": "8f580b24ef9831e5ca7a7c3398ed851c965d5fa8519d321991ad44805a759d91",
+      "source_unchanged": true,
+      "test_sources_unchanged": true,
+      "protected_files": 478,
+      "protected_changed": [],
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 12,
+    "skipped": 0,
+    "seconds": 543.1465407000214,
+    "selected_tests": [
+      "test_samsone356m_adqa_state_transfer",
+      "test_samsone356m_adqa_state_transfer_pipeline"
+    ],
+    "source_sha256": "8f580b24ef9831e5ca7a7c3398ed851c965d5fa8519d321991ad44805a759d91",
+    "source_unchanged": true,
+    "test_sources_unchanged": true,
+    "protected_files": 478,
+    "protected_changed": [],
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1"
+  },
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "vc": "NOT_RUN"
+  },
+  "limitations": "Real tiny Full32/Loop56, complete BPE34111 head, WAV and native hooked substitution; full cohort logits, released initialization, CUDA/vc explicitly fixtures. Offline existing dependencies, test-only torchaudio ABI adapter."
+}

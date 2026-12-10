@@ -1,0 +1,555 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 19,
+  "skipped": 0,
+  "seconds": 120.33519640000304,
+  "errors": [],
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6"
+  },
+  "recipe": {
+    "route": "eureka_instruct_s2_l9_15attn2_l18_26x2_answer_bf16_2epochs_gbs32_8gpu3090_v1",
+    "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
+    "epochs": 2,
+    "seed": 1234,
+    "world_size": 8,
+    "microbatch": 1,
+    "accumulation": 4,
+    "global_batch_size": 32,
+    "model": "cslys1999/Eureka-Audio-Instruct",
+    "transformers": "4.57.6",
+    "attention": "sdpa_whisper_and_qwen3",
+    "base_dtype": "bfloat16",
+    "autocast": true,
+    "autocast_dtype": "bfloat16",
+    "new_parameter_gradient_optimizer_dtype": "float32",
+    "loss_dtype": "float32",
+    "tf32": false,
+    "grad_scaler": false,
+    "gradient_clipping": 1.0,
+    "use_cache": false,
+    "gradient_checkpointing": false,
+    "original_trainable_parameters": 0,
+    "new_trainable_parameters": 28856320,
+    "original_modules_eval": true,
+    "audio_moe_adaptor_trainable": false,
+    "enable_thinking": false,
+    "trainable": [
+      "all28 primary LoRA",
+      "L9-15 inner qkvo LoRA+gates",
+      "L18-26 outer_g2 seven-target LoRA",
+      "identity W/RMSNorm/beta0/step0 delta reentry"
+    ],
+    "hybrid": {
+      "inner_layers_one_based": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "core_layers_one_based": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "outer_passes": 2,
+      "inner_attention_passes": 2,
+      "block_schedule": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          10,
+          1
+        ],
+        [
+          11,
+          1
+        ],
+        [
+          12,
+          1
+        ],
+        [
+          13,
+          1
+        ],
+        [
+          14,
+          1
+        ],
+        [
+          15,
+          1
+        ],
+        [
+          16,
+          1
+        ],
+        [
+          17,
+          1
+        ],
+        [
+          18,
+          1
+        ],
+        [
+          19,
+          1
+        ],
+        [
+          20,
+          1
+        ],
+        [
+          21,
+          1
+        ],
+        [
+          22,
+          1
+        ],
+        [
+          23,
+          1
+        ],
+        [
+          24,
+          1
+        ],
+        [
+          25,
+          1
+        ],
+        [
+          17,
+          2
+        ],
+        [
+          18,
+          2
+        ],
+        [
+          19,
+          2
+        ],
+        [
+          20,
+          2
+        ],
+        [
+          21,
+          2
+        ],
+        [
+          22,
+          2
+        ],
+        [
+          23,
+          2
+        ],
+        [
+          24,
+          2
+        ],
+        [
+          25,
+          2
+        ],
+        [
+          26,
+          1
+        ],
+        [
+          27,
+          1
+        ]
+      ],
+      "attention_schedule": [
+        [
+          0,
+          1,
+          "main"
+        ],
+        [
+          1,
+          1,
+          "main"
+        ],
+        [
+          2,
+          1,
+          "main"
+        ],
+        [
+          3,
+          1,
+          "main"
+        ],
+        [
+          4,
+          1,
+          "main"
+        ],
+        [
+          5,
+          1,
+          "main"
+        ],
+        [
+          6,
+          1,
+          "main"
+        ],
+        [
+          7,
+          1,
+          "main"
+        ],
+        [
+          8,
+          1,
+          "main"
+        ],
+        [
+          8,
+          1,
+          "inner"
+        ],
+        [
+          9,
+          1,
+          "main"
+        ],
+        [
+          9,
+          1,
+          "inner"
+        ],
+        [
+          10,
+          1,
+          "main"
+        ],
+        [
+          10,
+          1,
+          "inner"
+        ],
+        [
+          11,
+          1,
+          "main"
+        ],
+        [
+          11,
+          1,
+          "inner"
+        ],
+        [
+          12,
+          1,
+          "main"
+        ],
+        [
+          12,
+          1,
+          "inner"
+        ],
+        [
+          13,
+          1,
+          "main"
+        ],
+        [
+          13,
+          1,
+          "inner"
+        ],
+        [
+          14,
+          1,
+          "main"
+        ],
+        [
+          14,
+          1,
+          "inner"
+        ],
+        [
+          15,
+          1,
+          "main"
+        ],
+        [
+          16,
+          1,
+          "main"
+        ],
+        [
+          17,
+          1,
+          "main"
+        ],
+        [
+          18,
+          1,
+          "main"
+        ],
+        [
+          19,
+          1,
+          "main"
+        ],
+        [
+          20,
+          1,
+          "main"
+        ],
+        [
+          21,
+          1,
+          "main"
+        ],
+        [
+          22,
+          1,
+          "main"
+        ],
+        [
+          23,
+          1,
+          "main"
+        ],
+        [
+          24,
+          1,
+          "main"
+        ],
+        [
+          25,
+          1,
+          "main"
+        ],
+        [
+          17,
+          2,
+          "main"
+        ],
+        [
+          18,
+          2,
+          "main"
+        ],
+        [
+          19,
+          2,
+          "main"
+        ],
+        [
+          20,
+          2,
+          "main"
+        ],
+        [
+          21,
+          2,
+          "main"
+        ],
+        [
+          22,
+          2,
+          "main"
+        ],
+        [
+          23,
+          2,
+          "main"
+        ],
+        [
+          24,
+          2,
+          "main"
+        ],
+        [
+          25,
+          2,
+          "main"
+        ],
+        [
+          26,
+          1,
+          "main"
+        ],
+        [
+          27,
+          1,
+          "main"
+        ]
+      ],
+      "block_calls": 37,
+      "attention_calls": 44,
+      "ffn_calls": 37,
+      "final_norm_calls": 1,
+      "primary_rank": 16,
+      "primary_alpha": 32.0,
+      "primary_dropout": 0.0,
+      "inner_rank": 16,
+      "inner_alpha": 32.0,
+      "inner_dropout": 0.05,
+      "outer_rank": 16,
+      "outer_alpha": 32.0,
+      "outer_dropout": 0.05,
+      "inner_logit": -2.0,
+      "outer_logit": 0.0,
+      "inner_scope": "options+native_template+readout+answer+EOS",
+      "outer_scope": "last native prompt token+complete answer+EOS",
+      "options_boundary": "full native segment offsets at first option; include leading BPE whitespace",
+      "answer_boundary": "first supervised token minus one; readout remains label=-100",
+      "cache": "first MAIN per physical layer, prefix only, post-QKnorm/RoPE, cloned, autograd attached, forward-local",
+      "prefix_exit": "first outer L26 prefix plus second outer L26 answer",
+      "positions": "same original global positions on all paths; causal visibility",
+      "reentry": "U2=U1+sigmoid(beta)*RMSNorm(W*(Y1-U1))+e; W identity, beta0, e0, eps1e-5",
+      "banks": "exclusive Base+current bank, never sum primary and repeat",
+      "initialization": "primary and post-init CPU RNG exactly match baseline; extras fork CPU RNG"
+    },
+    "adamw": {
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08
+    },
+    "lr_groups": {
+      "other": {
+        "start_lr": 1e-06,
+        "max_lr": 0.0001,
+        "min_lr": 1e-05,
+        "weight_decay": 0.01
+      },
+      "no_decay": {
+        "start_lr": 1e-06,
+        "max_lr": 0.0001,
+        "min_lr": 1e-05,
+        "weight_decay": 0.0
+      }
+    },
+    "warmup_ratio": 0.05,
+    "lr": "ceil5pct warmup first1e-6 to1e-4; cosine last1e-5",
+    "loss": "final hybrid complete answer+single EOS shifted CE; token mean/micro, actual GA mean, active rank mean",
+    "audio": "native SoundFile FP32/mono/16k/pad1280/numpy mel128/chunk3000/full recording",
+    "text": "original S2 input/answer; native audio-first chat; thinking=False; native assistant prefix",
+    "eos": 151645,
+    "pad": 151643,
+    "truncation": "forbidden",
+    "sampling": "exact epoch permutation; no padding, replacement or dropped tail"
+  },
+  "geometry": {
+    "rows": 272824,
+    "world_size": 8,
+    "microbatch": 1,
+    "accumulation": 4,
+    "global_batch_size": 32,
+    "epochs": 2,
+    "steps_per_epoch": 8526,
+    "total_steps": 17052,
+    "warmup_steps": 853,
+    "last_update_rows": 24,
+    "checkpoint_steps": [
+      4263,
+      8526,
+      12789,
+      17052
+    ]
+  },
+  "new_parameters": {
+    "primary_lora": 17432576,
+    "outer_lora": 5603328,
+    "inner_lora": 1605632,
+    "reentry_norm_step_beta": 4200448,
+    "inner_gates": 14336
+  },
+  "new_parameter_total": 28856320,
+  "tested_code_identity": "4d31d3dccece17722506d5f22bee525a8a7492044a360458dcf2920feb493880",
+  "resume_comparisons": [
+    {
+      "resumed_step": 1,
+      "final_step": 4,
+      "model_and_AdamW_equal": true,
+      "max_abs_error": 0.0,
+      "scheduler_and_cursor_equal": true,
+      "all_rank_RNG_equal": true
+    },
+    {
+      "resumed_step": 2,
+      "final_step": 4,
+      "model_and_AdamW_equal": true,
+      "max_abs_error": 0.0,
+      "scheduler_and_cursor_equal": true,
+      "all_rank_RNG_equal": true
+    }
+  ],
+  "delivery_checks": {
+    "python310_sources": 15,
+    "sync_paths": 59,
+    "protected_sources": 142,
+    "original_RM_tail_preserved": true,
+    "original_RM_bytes_preserved": 1196162,
+    "remote_submitted": false
+  },
+  "protected_sources_unchanged": true,
+  "production_weights": "NOT_LOADED",
+  "cuda": "NOT_RUN",
+  "vc": "FIXTURE_ONLY",
+  "fixtures": "Full native tokenizer/template and WAV; real small Qwen3-28/Whisper2/MoE. Gloo resume uses explicit two-rank small geometry. CPU torchaudio ABI adapter is test-only."
+}
