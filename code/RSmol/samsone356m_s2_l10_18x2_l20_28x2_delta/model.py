@@ -98,7 +98,7 @@ class TrainingModel(nn.Module):
     def prepare_inputs(self, batch):
         from samsone.data.constants import AUDIO_TO_SAMPLE_ASSIGNMENT_KEY
         native = self.audio_lm
-        b = batch["context_ids"].shape[0]
+        b = batch["question_ids"].shape[0]
         mapping = batch["metadata_batch"][AUDIO_TO_SAMPLE_ASSIGNMENT_KEY]
         if not torch.equal(mapping, torch.arange(b, device=mapping.device)):
             raise ValueError("one audio per S2 sample, in batch order, is required")
@@ -107,39 +107,39 @@ class TrainingModel(nn.Module):
         projected, audio_mask = native.projector(audio, audio_mask)
         if projected.shape[1] != 50 or not bool(audio_mask.bool().all()):
             raise ValueError("native audio50 and full Whisper mask required")
-        context_lengths, answer_lengths = batch["context_lengths"], batch["answer_lengths"]
-        if (bool((context_lengths+answer_lengths+AUDIO_PREFIX > MAX_TOKENS).any())
-                or bool((context_lengths <= 0).any()) or bool((answer_lengths < 3).any())
-                or context_lengths.shape != (b,) or answer_lengths.shape != (b,)):
-            raise ValueError("real sequence exceeds 500 or has invalid context/answer lengths; no truncation")
-        context_width, answer_width = batch["context_ids"].shape[1], batch["answer_ids"].shape[1]
-        if context_width != int(context_lengths.max()) or answer_width != int(answer_lengths.max()):
+        question_lengths, suffix_lengths = batch["question_lengths"], batch["suffix_lengths"]
+        if (bool((question_lengths+suffix_lengths+AUDIO_PREFIX > MAX_TOKENS).any())
+                or bool((question_lengths <= 0).any()) or bool((suffix_lengths < 3).any())
+                or question_lengths.shape != (b,) or suffix_lengths.shape != (b,)):
+            raise ValueError("real sequence exceeds 500 or has invalid question/options lengths; no truncation")
+        question_width, suffix_width = batch["question_ids"].shape[1], batch["suffix_ids"].shape[1]
+        if question_width != int(question_lengths.max()) or suffix_width != int(suffix_lengths.max()):
             raise ValueError("collated segment widths differ from actual batch maxima")
-        p = AUDIO_PREFIX + context_width
-        if p+answer_width > MAX_PADDED_TOKENS:
+        p = AUDIO_PREFIX + question_width
+        if p+suffix_width > MAX_PADDED_TOKENS:
             raise ValueError("three-segment padded width exceeds guarded bound; no truncation")
-        context_emb = native.text_model.get_embeddings_from_tokens(batch["context_ids"])
-        answer_emb = native.text_model.get_embeddings_from_tokens(batch["answer_ids"])
-        contexts = torch.stack([F.pad(context_emb[i, :int(context_lengths[i])],
-            (0,0,context_width-int(context_lengths[i]),0)) for i in range(b)])
+        question_emb = native.text_model.get_embeddings_from_tokens(batch["question_ids"])
+        suffix_emb = native.text_model.get_embeddings_from_tokens(batch["suffix_ids"])
+        questions = torch.stack([F.pad(question_emb[i, :int(question_lengths[i])],
+            (0,0,question_width-int(question_lengths[i]),0)) for i in range(b)])
         sep = native.sep_token.reshape(1,1,-1).expand(b,1,-1)
-        embeddings = torch.cat((sep,projected,sep,contexts,answer_emb),dim=1)
-        context_mask = torch.arange(context_width,device=embeddings.device)[None,:] >= context_width-context_lengths[:,None]
-        answer_mask = torch.arange(answer_width,device=embeddings.device)[None,:] < answer_lengths[:,None]
+        embeddings = torch.cat((sep,projected,sep,questions,suffix_emb),dim=1)
+        question_mask = torch.arange(question_width,device=embeddings.device)[None,:] >= question_width-question_lengths[:,None]
+        suffix_mask = torch.arange(suffix_width,device=embeddings.device)[None,:] < suffix_lengths[:,None]
         mask = torch.cat((torch.ones(b,AUDIO_PREFIX,device=embeddings.device,dtype=torch.bool),
-                          context_mask,answer_mask),dim=1).long()
-        response = batch["answer_response"].bool()
-        if (response.shape != answer_mask.shape or bool((response & ~answer_mask).any())
+                          question_mask,suffix_mask),dim=1).long()
+        response = batch["suffix_response"].bool()
+        if (response.shape != suffix_mask.shape or bool((response & ~suffix_mask).any())
                 or not bool(response.any(-1).all()) or bool(response[:,0].any())):
-            raise ValueError("invalid complete answer/unsupervised predictor-space mask")
+            raise ValueError("invalid complete answer supervision within options suffix")
         for i in range(b):
-            target = batch["answer_ids"][i,response[i]]
+            target = batch["suffix_ids"][i,response[i]]
             first = int(torch.where(response[i])[0][0])
-            if (first != 1 or int(target[-1]) != 0 or int((target == 0).sum()) != 1
-                    or not bool(response[i,first:int(answer_lengths[i])].all())):
-                raise ValueError("predictor space must precede complete contiguous answer with one EOS0")
-        labels = F.pad(torch.where(response,batch["answer_ids"],-100),(p,0),value=-100)
-        return dict(inputs_embeds=embeddings,attention_mask=mask,labels=labels,answer_prefix_length=p,
+            if (first <= 0 or int(target[-1]) != 0 or int((target == 0).sum()) != 1
+                    or not bool(response[i,first:int(suffix_lengths[i])].all())):
+                raise ValueError("options/cue must precede complete contiguous answer with one EOS0")
+        labels = F.pad(torch.where(response,batch["suffix_ids"],-100),(p,0),value=-100)
+        return dict(inputs_embeds=embeddings,attention_mask=mask,labels=labels,options_prefix_length=p,
                     position_ids=(mask.cumsum(-1)-1).clamp_min(0))
 
 
@@ -162,7 +162,7 @@ def build(args, device):
     from .initialization import construct
     instance, audit = construct(args, device="cpu", dtype="float32")
     model = TrainingModel(instance.model).to(device)
-    audit.update(recurrence="L10-18 T2 audio-prefix and L20-28 T2 answer-prefix; separate identity delta reentry",
+    audit.update(recurrence="L10-18 T2 audio-prefix and L20-28 T2 audio+question prefix/options+answer target; separate identity delta reentry",
                  logical_calls=50, attention_calls=50, ffn_calls=50, adapter_config=model.audio_lm.text_model.model.model.adapter_config.to_dict(),
                  trainability=model.audit())
     return model, instance, audit
@@ -209,7 +209,7 @@ def source_probe(model, batch):
             start = int(torch.where(labels[i] != -100)[0][0])
             for end in (start, start+1):
                 ref = decoder(inputs_embeds=args["inputs_embeds"][i:i+1, :end],
-                    attention_mask=args["attention_mask"][i:i+1, :end], answer_prefix_length=args["answer_prefix_length"]).last_hidden_state
+                    attention_mask=args["attention_mask"][i:i+1, :end], options_prefix_length=args["options_prefix_length"]).last_hidden_state
                 got = model.audio_lm.text_model.model.lm_head(ref[:, -1])
                 want = model.audio_lm.text_model.model.lm_head(whole[i:i+1, end-1])
                 maximum = max(maximum, float((got-want).abs().max()))

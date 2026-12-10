@@ -1,3 +1,25 @@
+## 2026-12-10：Eureka L18～L26第二遍扩展至Options＋Answer，其他训练设置保持
+
+用户在已交付L9～15 attention2＋L18～26答案区delta两遍训练上要求仅扩大第二段循环范围。复制隔离新增code/RSmol/eureka_s2_l9_15attn2_l18_26x2_options_answer/及run_eureka_s2_l9_15attn2_l18_26x2_options_answer_8gpu_3090.sh，保留原答案区路线。第二段U1/Y1、delta重入、各层第二遍query与重组出口统一从原生首选项BPE token开始，覆盖完整Options、原生模板衔接/最后前缀预测位和完整答案/EOS。仅复用本层首遍首选项之前的音频/Question Prefix KV，Options及答案KV第二遍重算；Prefix clone只读且不detach，沿用原全局RoPE/位置和矩形因果mask，不跨forward持有KV。answer_start继续用于监督/诊断，不再决定大圈范围；输入tokens、answer/EOS-only loss及数据适配保持。
+
+L9～15层内attention两次/门控logit-2、L18～26两遍delta门控logit0、各独立LoRA r16-alpha32及dropout、28层primary LoRA、全部原参数及音频MoE冻结、BF16前向/新增FP32参数及AdamW、Eureka enable_thinking=False原生输入、原封存Samsone S2、8×3090/64CPU/256G、micro1×GA4×8=GBS32、2epochs/seed1234、LR/warmup/保存/共享读取与可选原字节tmpfs流程均保持。仍37 block/FFN、44 attention、28856320新增可训练参数。data/model/preflight/train除命名空间外逐字保持；新旧初始化全部state及安装后CPU RNG逐值相同。新route/output/log独立，schema4拒绝旧schema3答案区循环checkpoint；本版必须从原发布Eureka新训练，只能恢复本版同合同checkpoint。
+
+完整本地离线CPU21/21通过、0skip，主体117.755秒/验证入口125.960秒，源码SHA f26484e7043bd8e2e96bfeb05f7493d027c76012e5859eb3f61fdc6d9985edad。含独立QKV/RoPE/softmax/FFN/门控/重入全部输出和梯度、Options范围相对旧answer-only的反例、移动answer_start不改变新范围、真实2048/6144/16:8GQA BF16循环反向、原生token/标签保持、两实际Gloo进程2epochs及轮内/轮边界完整state/AdamW/游标/各rank RNG恢复一致。Bash/vc链使用明确夹具，CPU失败零提交及一次8卡提交验证通过。15份Python3.10语法/两Bash/README命令、59同步路径、73份既有源码LF摘要保护及修改前RM原1221866字节尾完整保留通过。沙箱拒读已有本地测试依赖后获准沙箱外离线执行；未安装联网、未加载生产权重/CUDA/NCCL、未提交远程作业，显存/吞吐/收敛待实际计算节点。
+
+本地按新目录sync_files.txt审阅同步GitHub；远程RSLAM根git pull --ff-only后执行bash code/RSmol/run_eureka_s2_l9_15attn2_l18_26x2_options_answer_8gpu_3090.sh。支持--check-args/--preflight-only；默认独立eureka_instruct_s2_l9_15attn2_l18_26x2_options_answer_bf16_2epochs_gbs32_8gpu3090_v1输出。README与audit_reports/eureka_hybrid_options_answer_validation.json随包，原路线/其他任务源码保持。
+
+## 2026-12-10：两段delta路线第二段改为Options＋Answer循环，v2/schema12
+
+用户要求在已隔离的samsone356m_s2_l10_18x2_l20_28x2_delta内修改：L20～28第二轮从第一个Options token开始，冻结的Prefix KV仅含SEP/audio50/SEP＋Question；循环目标为全部Options、原生answer cue、完整答案和单EOS。L10～18仍冻结固定52位音频KV、循环全部文本；L19及其余层单遍，两段各两轮，总50次block/attention/FFN和一次final norm。各段复用自身第一轮逐层post-RoPE KV，保留计算图、切片clone及独立新容器，禁止detach、跨段缓存或累积Suffix KV。
+
+数据改为逐字复用原delta母本data.py的完整原生prompt offsets与规范化Question全文定位，不按问题内部a)/冒号猜边界、不分别分词片段。固定audio52＋Question左填充＋Options/cue/答案右填充；options_prefix_length=52+max_question_len。各轮切片原序列cumsum position_ids/RoPE，跳过pad、真实位置不随循环增长；原token顺序及完整答案＋恰好单EOS监督保持，Options/cue不参与loss。
+
+其余配方保持：原模型冻结、projector全量训练；全部32层primary七投影LoRA16/32，两段各独立loop16/32，Base＋当前唯一bank、不叠primary。两套独立delta-reentry W=单位阵、Linear后RMSNorm、beta logits0/effective0.5、e0；可训练参数16,709,120。FP32、8×3090、micro2×GA4×8=GBS64、2epochs；projector cosine2e-5→2e-6，其他1e-6→5% warmup1e-4→cosine1e-5。输出/index改为samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v2，checkpoint schema12，明确拒绝旧答案区v1/schema11，首次从原Samsone发布checkpoint重新训练。wrapper文件名保持run_samsone356m_s2_l10_18x2_l20_28x2_delta_3090.sh。
+
+完整离线CPU28/28通过、0skip；覆盖Question内a)/冒号负例与原token/标签保持、Options实际参与且audio/Question出口不变、batch与单样本一致、pad/因果/原RoPE、独立显式公式及全部梯度、真实960维15:5GQA/projector两段反向、50次轨迹、只读缓存和detach/stale负对照、参数库存、全学习率曲线与尾批、CLI/准入/staging清理。生产trainer两rank Gloo连续训练与两个位置恢复，模型及AdamW逐值相等(max_abs=0)，各rank RNG均相等。已有离线依赖获准沙箱外运行；未安装/联网、读取远程生产权重、执行CUDA/NCCL或提交GPU，不声明生产显存/吞吐/收敛已验证。
+
+README/验收及交付报告同步更新，489份来源LF摘要保护、521路径sync清单保持。RM仅前插，之前1,221,866字节及SHA256 a760002ed48b8823434597d6a260de5e5fb8d77ed27ff329f6c77dde8e9ca1e5完整保留。用户本地：git add --pathspec-from-file=code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/sync_files.txt，git diff --cached --stat，git commit -m "Update Samsone356M second-stage recurrence to options and answer"，git push；远程cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM，git pull --ff-only，再bash code/RSmol/run_samsone356m_s2_l10_18x2_l20_28x2_delta_3090.sh。未自动stage/commit/push或作业提交。
+
 ## 2026-12-10：交付schema10 Hybrid/MMAR 43逻辑block两次attention联合敲除，k5/k9四组单卡
 
 用户批准计划后隔离新增code/RSmol/samsone356m_hybrid_mmar_attention_knockout/和run_samsone356m_hybrid_mmar_attention_knockout_3090.sh，复制现有Loop/MMAR数据/原生题面/journal/单卡提交/统计基础，复用hybrid_attn2_eval完整strict恢复和原训练no-cache forward。固定checkpoint为outputs/RSmol/samsone356m_s2_l18_28x2_hybrid_attn2_fp32_2epochs_gbs64_v1/formal_20261210_013403660379866/formal/checkpoints/model--step-8526.ckpt。仍Windows本地核心代码→用户GitHub中转→远程Linux权重/MMAR/音频/GPU；未自动stage/commit/push、安装联网、访问生产checkpoint或提交GPU。原训练/Loop56/Full/Eureka/评测保持，215份来源LF摘要保护。RM仅前插，修改前1212697字节完整保留并核SHA。

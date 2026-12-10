@@ -1,8 +1,8 @@
 {
   "status": "CODE_READY_CPU_VALIDATED",
-  "route": "samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v1",
+  "route": "samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v2",
   "recipe": {
-    "route": "samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v1",
+    "route": "samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v2",
     "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
     "epochs": 2,
     "seed": 1234,
@@ -238,47 +238,47 @@
         [
           19,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           20,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           21,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           22,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           23,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           24,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           25,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           26,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           27,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           28,
@@ -303,8 +303,8 @@
       ],
       "stage1_prefix": "SEP/audio50/SEP only, 52 positions",
       "stage1_target": "all text",
-      "stage2_prefix": "audio/question/options/answer cue through colon",
-      "stage2_target": "native post-colon prompt space predicting first answer token + full answer/EOS",
+      "stage2_prefix": "SEP/audio50/SEP + question only",
+      "stage2_target": "ordered options + answer cue + complete answer/EOS; begins at first options token",
       "prefix_kv": "each range's OWN first-pass post-RoPE per-layer KV; attached/read-only/fresh container",
       "reentry": "each j: Uj2=Uj1+sigmoid(beta_j)*RMSNorm_j(Linear_j(Yj1-Uj1))+e_j",
       "reentry_initialization": "two independent W=I960/no bias, RMS gamma1 eps1e-5, beta logits0/effective0.5, e0",
@@ -352,7 +352,7 @@
       "eps": 1e-08,
       "weight_decay": 0.01
     },
-    "sequence": "audio52 fixed + context through colon left-pad + predictor-space/answer right-pad; original cumsum positions",
+    "sequence": "audio52 fixed + question left-pad + options/cue/answer right-pad; original cumsum positions",
     "max_sequence_tokens": 500,
     "max_padded_tokens": 1000,
     "truncation": "forbidden",
@@ -377,7 +377,7 @@
         "status": "PASS_LOCAL_CPU",
         "tests": 28,
         "skipped": 0,
-        "seconds": 246.58908689999953,
+        "seconds": 224.8082639000204,
         "selected_tests": [
           "test_samsone356m_dual_delta"
         ],
@@ -417,7 +417,7 @@
     "ignored": [],
     "lf_whitespace": "PASS",
     "diff_check": "PASS",
-    "preview": "queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1\nrecipe=Samsone356M FP32 frozen_base32 all32_primary_LoRA16/32 stage1_L10-18_loop16/32 stage2_L20-28_loop16/32 loop_dropout0.05 train_projector dual_stage_T2 audio52_then_through_colon_prefix predictor_space_included KV_attached fresh_cache delta=Y1-U1 reentry_Widentity Linear_then_RMSNorm beta_logits0_sigmoid0.5 two_independent_W_norm_beta_e steps0 direct_second_targets attention50 ffn50 epochs2 GBS64 micro2 GA4 clip1\nprojector_lr=cosine_2e-5_to_2e-6 other_lr=warmup_1e-6_to_1e-4_then_cosine_1e-5 warmup5pct_ceil\ntrainable_expected=16709120 original_frozen_trainable=0 audio52_context_left_answer_right full_answer_EOS_CE\ndata_dir=/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_paths_filtered_v2\ncheckpoint=/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt\ntext_model_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/assets/smollm2-360m\nwhisper_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone_stage1/assets/whisper-tiny\noutput_root=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v1/formal_20261210_170303301141900\nresume=\nsteps=2*ceil(N/64), N from sealed S2 StrongAC-direct/AVQA\n",
+    "preview": "queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1\nrecipe=Samsone356M FP32 frozen_base32 all32_primary_LoRA16/32 stage1_L10-18_loop16/32 stage2_L20-28_loop16/32 loop_dropout0.05 train_projector dual_stage_T2 audio52_then_audio_question_prefix stage2_options_plus_answer KV_attached fresh_cache delta=Y1-U1 reentry_Widentity Linear_then_RMSNorm beta_logits0_sigmoid0.5 two_independent_W_norm_beta_e steps0 direct_second_targets attention50 ffn50 epochs2 GBS64 micro2 GA4 clip1\nprojector_lr=cosine_2e-5_to_2e-6 other_lr=warmup_1e-6_to_1e-4_then_cosine_1e-5 warmup5pct_ceil\ntrainable_expected=16709120 original_frozen_trainable=0 audio52_question_left_options_answer_right full_answer_EOS_CE\ndata_dir=/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_paths_filtered_v2\ncheckpoint=/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt\ntext_model_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/assets/smollm2-360m\nwhisper_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone_stage1/assets/whisper-tiny\noutput_root=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v2/formal_20261210_204730569287600\nresume=\nsteps=2*ceil(N/64), N from sealed S2 StrongAC-direct/AVQA\n",
     "unchanged_copied_lf": [
       "initialization.py",
       "preflight.py",
@@ -436,28 +436,28 @@
     "secondary_source": "samsone356m_s2_l18_28x2_hybrid_attn2",
     "rank_rng": "both resume positions PASS"
   },
-  "runtime_code_identity": "93c547eafa149176a1984163ea18bcb2770f0ef0574825a538f33f598109e9ad",
+  "runtime_code_identity": "d90b46c904cbde136cd725cf4f96ecc07493bf21ddb72a6884d80c0231a23751",
   "files_sha256": {
-    "code/RSmol/run_samsone356m_s2_l10_18x2_l20_28x2_delta_3090.sh": "6c84f352a8bfd97482f42335b8522710ff244133bc82309db51e93d57aeec0bc",
-    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/README.md": "5d3aff1aa2dba16de408731d16bbcd986e59e6b7c4b3568dcec2a0bb655fad58",
+    "code/RSmol/run_samsone356m_s2_l10_18x2_l20_28x2_delta_3090.sh": "25faca3891c5663e8f96f9a0fced53cba260f234276c153f9c06ad51ff3bdc95",
+    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/README.md": "67f763fcc928a9c0ab9422cc8574484b921d2fff9e902297c87f566b2987b4a9",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/__init__.py": "acd6f0396a0839d70813fa12b3827cdb43d4d67bc5c967fb9d6c7b75101a6b19",
-    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/adapters.py": "b35afcb0db93d60a21ceb76b9973b0b38d9f09ae25625fdb2c94778a13b9e0e9",
+    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/adapters.py": "9d61b43f634229addc5f0a2368cca5c2fb4fb7d2f41c5113ba9c1e008e91564e",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/assets/smollm2-360m/config.json": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/assets/smollm2-360m/tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/assets/smollm2-360m/tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
-    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/checkpoint.py": "f68dec0b49983360f0560984c46216a3c0ad2289421504cd60d4aafd59577951",
-    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/contract.py": "558c960c5f00c1c946bd53c8694b6f933bac539dafe40add14ffb39e100ff1d9",
-    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/data.py": "3dd20275a0336d388db991bf17984a29e83057a2d7d135b4b721534e3ae2acda",
+    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/checkpoint.py": "ead42e47ed32d22b3703bd8f4a5bc8a3c5a829cb31f79adfce3e105043fd5e5f",
+    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/contract.py": "2de0ca75d632cff2a22eee15c4aff3110de18cc2fcb62998f605b830c07c6984",
+    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/data.py": "7c71292e4cd5d910ed5094bcba9481b4a154703eb6a0b96ade96a9977e810061",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/initialization.py": "45c80ec61707e34904634faed249656a43f55b8a659710fbba1226a7880b8bf5",
-    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/model.py": "b1e9206dc5c45105feb12f0a0cf421216d4fdbd0dfedb31ce5a5f9ed19b7016d",
+    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/model.py": "8803e3d97a0c6b7b4d84b9175b1b17c86882051c32d419581846a4fd6d29657d",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/native_preprocessing.py": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/native_sources.json": "c5a0115e01a95f91fd0b9e989dc3b100775cd4c73c05adc13b167c543da51430",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/native_template.json": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/native_text.py": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/parent_sources.json": "9d97e0bdb23d23c4d85c526de43db43ce0e30aa666a9abeec64fc17866d02897",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/preflight.py": "94292dc67dfbede1cbef3d50bea2cf1aaa28d0f8e3f4397e2e66acbddd6e04df",
-    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/recurrent.py": "622738e37d851656daefde1dbe3a3bc4c8746c8a2aab6f339c038a95aaec9158",
-    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/rm_before.json": "d4c40d4020fb020632373c8aaa1b86efd676f490a037c2706a3e15d59ab8586f",
+    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/recurrent.py": "cd5c02b60ae0eba591c25039b67038aab825b55ff16f2e0640ee31d3c662acd1",
+    "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/rm_before.json": "7253d2a6e5334b77dbb2d52f9dbddd478abfeeeea9bb7f21cdacdef7b645af9f",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/run.sh": "1f482c0c1fada794324e3484d6330c73d89dced7766a7337d60de5cd081b1d97",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/staging.py": "63a8ec8c5a0fcda5b4c64a4a4f94521e0d8e25293df1d291c4e18a36ad0e0713",
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/sync_files.txt": "d7cc3f42c2d4fc73fb8393774b11823186f14bfa3d301f531f6ca834f31cc338",
@@ -465,12 +465,12 @@
     "code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/upstream_assets.json": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999",
     "tests/samsone356m_dual_delta_cpu_worker.py": "0ba382878bf9f2ee2abd7e3f1d53648c2d5c6c77d6a6b893ff8d935459e4ebc8",
     "tests/samsone356m_dual_delta_fixture.py": "ec3f17a29ae97f930c85cf1ce5e3684df2d637d066400e70c18d71a88d5f3cbe",
-    "tests/test_samsone356m_dual_delta.py": "2ee80e7a1a12afc063966ee861e4c43e7c9c5039d236fc6828b734f6f3c6e266",
-    "tests/validate_samsone356m_dual_delta.py": "b2de37565f2e8f6a72740345d7c09d9b66ee22d71a131880dd20881ba924499a"
+    "tests/test_samsone356m_dual_delta.py": "650a72176b4b9290b5f51cc80f071ece58e1ffde1e5d901dda859454cb0e96f3",
+    "tests/validate_samsone356m_dual_delta.py": "7e08ed91afab2977dc6d39769086d0c8eaf76fd630eca67c25e83d281860dde1"
   },
   "original_rm": {
-    "bytes": 1205244,
-    "sha256": "070a46cbf0dbd8444e05bd8002c446c309e508bd4eb33e44d1a0ba4bb5e3b8af"
+    "bytes": 1221866,
+    "sha256": "a760002ed48b8823434597d6a260de5e5fb8d77ed27ff329f6c77dde8e9ca1e5"
   },
   "production": {
     "checkpoint": "REMOTE_ONLY_NOT_RUN",

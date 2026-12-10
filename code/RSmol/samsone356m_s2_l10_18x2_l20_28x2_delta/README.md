@@ -1,6 +1,6 @@
-# Samsone356M S2：L10～18与L20～28各两轮独立delta循环
+# Samsone356M S2：L10～18全文本、L20～28 Options＋Answer各两轮delta循环
 
-独立路线`samsone356m_s2_l10_18x2_l20_28x2_delta`，从`samsone356m_s2_l18_28x3_delta_reentry_sigmoid0`复制训练/初始化/恢复基础，复用已交付`hybrid_attn2`的原生冒号后提示空格切分和三段拼接。Windows本地只维护代码，经用户GitHub同步至远程Linux；生产权重、封存S2、音频及GPU均在服务器。来源保护摘要见`parent_sources.json`。原有训练/评测及共享vendor保持。
+独立路线`samsone356m_s2_l10_18x2_l20_28x2_delta`，从`samsone356m_s2_l18_28x3_delta_reentry_sigmoid0`复制训练/初始化/恢复基础，复用原delta路线的完整prompt Question/Options offset切分，以及三段拼接。当前为Options＋Answer第二段循环的v2版本。Windows本地只维护代码，经用户GitHub同步至远程Linux；生产权重、封存S2、音频及GPU均在服务器。来源保护摘要见`parent_sources.json`。原有训练/评测及共享vendor保持。
 
 ## 层号、顺序和冻结范围
 
@@ -12,9 +12,9 @@ L10～18：第一轮完整序列；第二轮仅音频之后的全部文本
           保存本区间第一轮每层音频KV，第二轮只读复用
           拼接第一轮音频出口与第二轮文本出口
 L19：完整序列单遍
-L20～28：第一轮完整序列；第二轮仅首个答案预测位＋完整答案/EOS
-          保存本区间第一轮每层截至answer:的Prefix KV
-          拼接第一轮Prefix出口与第二轮答案区出口
+L20～28：第一轮完整序列；第二轮仅Options＋answer cue＋完整答案/EOS
+          保存本区间第一轮每层音频＋Question的Prefix KV
+          拼接第一轮音频/Question出口与第二轮Options/Answer出口
 L29～32：完整序列单遍
 一次final norm → lm_head → 完整答案/EOS CE
 ```
@@ -24,9 +24,9 @@ L29～32：完整序列单遍
 | 区间 | 第二轮只读Prefix | 第二轮新算目标区 |
 |---|---|---|
 | L10～18 | SEP/audio50/SEP固定52位 | Question＋Options＋answer cue＋完整答案/EOS |
-| L20～28 | 音频＋Question＋Options＋answer cue截至冒号 | 冒号后原生提示空格＋完整答案/EOS |
+| L20～28 | SEP/audio50/SEP＋Question | 第一个Options token起，含全部Options＋answer cue＋完整答案/EOS |
 
-答案区包含**第一个实际答案token的前一个token**，即原生`answer: `最后空格，它负责预测首个答案字母，仍不受监督。按完整原生prompt的offset确定最后追加cue冒号边界，验证末尾恰好一原生空格token、拼回IDs完全相同；不按题中任意冒号或gold正文猜切点。Question/Options无需另作切分。
+第二段从**第一个Options token**开始，答案提示及首个答案预测位也在循环区。只对完整答案与EOS计算loss，Options及提示仍label=-100。按完整原生prompt的offset与规范化Question全文定位真正Question/Options边界；不能分别分词片段或按题中任意`a)`/冒号猜切点，验证拼回IDs完全相同。该切分实现与原Suffix delta路线逐字保持。
 
 ## 每段独立delta-reentry与出口
 
@@ -67,10 +67,10 @@ primary初始化按原delta母本的W构造及旧两loop A临时抽样顺序保�
 ## Batch、位置与监督
 
 ```text
-[固定52位SEP/audio/SEP] [Question＋Options＋answer: 左填充] [原生提示空格＋完整答案/EOS 右填充]
+[固定52位SEP/audio/SEP] [Question 左填充] [Options＋answer cue＋完整答案/EOS 右填充]
 ```
 
-固定音频边界52，统一答案区起点`answer_prefix_length=52+max_context_len`。真实token顺序不变，position_ids=(mask.cumsum(-1)-1).clamp_min(0)跳过音频之后的上下文pad，各段各轮直接切首遍的原全局position/RoPE，循环不增加角度偏移。物理cache_position按原物理切片索引，用于缓存宽度；与排除pad的真实RoPE位置明确区分。
+固定音频边界52，统一Options起点`options_prefix_length=52+max_question_len`。真实token顺序不变，position_ids=(mask.cumsum(-1)-1).clamp_min(0)跳过音频之后的上下文pad，各段各轮直接切首遍的原全局position/RoPE，循环不增加角度偏移。物理cache_position按原物理切片索引，用于缓存宽度；与排除pad的真实RoPE位置明确区分。
 
 所有前向标准因果，Prefix有效位只对位于其后的目标可见；早token不能看未来gold。有效query屏蔽pad key，pad query仅自身dummy，block/回环入口/final norm后pad清零。真实序列上限500，分段填充批宽独立上限1000，不截断。
 
@@ -91,7 +91,7 @@ AdamW betas(.9,.999)/eps1e-8，四个非空组、每个Parameter唯一入组，�
 
 原SoundFile各声道16k→mono→首30s或右补480000→Whisper50。CPU准入只seal/stat/tokens，不全库音频解码/hash。保留shared-first后台去重原字节tmpfs staging、全量唯一音频＋32GiB余量、全部完成后更新边界切换、producer回收后按owner token清理；新前缀`samsone_s2_dual_delta_356m_`。
 
-独立route/output/index为`samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v1`，log独立。schema11绑定两段轨迹/Prefix范围/答案预测位及独立回环模块；保存完整模型/projector/primary和stage LoRA、两回环、具名AdamW/moments、分组LR/游标/各rank RNG及代码数据初始化环境合同。拒绝旧schema6/8/9/10或其他route。首次原发布模型重新训练；恢复仅接受同路线同合同原outer root最新完整未完成checkpoint，metrics先备份再回退。
+独立route/output/index为`samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v2`，log独立。schema12绑定两段轨迹/Prefix范围/Options起点及独立回环模块；保存完整模型/projector/primary和stage LoRA、两回环、具名AdamW/moments、分组LR/游标/各rank RNG及代码数据初始化环境合同。拒绝原答案区v1/schema11以及旧schema6/8/9/10或其他route。首次原发布模型重新训练；恢复仅接受同路线同合同原outer root最新完整未完成checkpoint，metrics先备份再回退。
 
 `dual_stage_diagnostics_rank0_last_micro`分别报告两段目标有效token数、U/Y/delta/投影/归一化/门控更新RMS、beta及W离单位阵的距离，另有50block/Attention/FFN、每段9层缓存。它是rank0最后micro局部统计，不是全局均值。最终两轮覆盖、冻结值、完整checkpoint重读及原字节staging全部成功才training_report PASS/TRAINING_PASS。
 
@@ -102,7 +102,7 @@ AdamW betas(.9,.999)/eps1e-8，四个非空组、每个Parameter唯一入组，�
 ```bash
 git add --pathspec-from-file=code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/sync_files.txt
 git diff --cached --stat
-git commit -m "Add isolated Samsone356M two-stage delta recurrence"
+git commit -m "Update Samsone356M second-stage recurrence to options and answer"
 git push
 ```
 
@@ -125,11 +125,11 @@ bash code/RSmol/run_samsone356m_s2_l10_18x2_l20_28x2_delta_3090.sh --preflight-o
 
 ```bash
 bash code/RSmol/run_samsone356m_s2_l10_18x2_l20_28x2_delta_3090.sh \
-  --resume-checkpoint /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v1/formal_RUN/formal/checkpoints/model--step-STEP.ckpt
+  --resume-checkpoint /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v2/formal_RUN/formal/checkpoints/model--step-STEP.ckpt
 ```
 
 ## 验收范围
 
-离线入口`tests/validate_samsone356m_dual_delta.py`，完整28项及交付摘要在`audit_reports/samsone356m_dual_delta_{validation,delivery}.json`。检查独立显式七投影/RMSNorm/QKV/原RoPE/因果softmax/两段delta/出口拼接的前向和全部可训练梯度、FP64独立回环、真实960维15:5GQA/MLP2560/projector/两段反向、生产meta库存和primary/RNG对齐；50层调用/FFN/原位置/一次norm、L19桥接、各段只读本段缓存及梯度、新容器/总长、跨段stale KV与detach负对照；首字母预测空格参与、batch-vs-single/pad扰动/未来gold不泄漏、原生token与标签EOS/500与1000长度保护/音频一次、schema11错误合同/bank/gate/frozen/LR拒绝、全LR曲线/尾批、CPU准入/Bash预览/一次vc/CPU失败零提交和owner清理。
+离线入口`tests/validate_samsone356m_dual_delta.py`，完整28项及交付摘要在`audit_reports/samsone356m_dual_delta_{validation,delivery}.json`。检查独立显式七投影/RMSNorm/QKV/原RoPE/因果softmax/两段delta/出口拼接的前向和全部可训练梯度、FP64独立回环、真实960维15:5GQA/MLP2560/projector/两段反向、生产meta库存和primary/RNG对齐；50层调用/FFN/原位置/一次norm、L19桥接、各段只读本段缓存及梯度、新容器/总长、跨段stale KV与detach负对照；Options及首字母预测位参与、batch-vs-single/pad扰动/未来gold不泄漏、原生token与标签EOS/500与1000长度保护/音频一次、schema12错误合同/bank/gate/frozen/LR拒绝、全LR曲线/尾批、CPU准入/Bash预览/一次vc/CPU失败零提交和owner清理。
 
-两rank真实Gloo CPU运行生产trainer两轮含空rank尾批，连续与轮内/轮边界恢复对比完整模型、AdamW、scheduler、游标和每rank Python/NumPy/Torch RNG。真实小native32/Whisper4、完整原BPE和真实WAV前端；合成mel/S2、生产初始化准入与GPU/vc/conda为明确夹具。本地CPU不代表生产权重/CUDA/NCCL/3090显存吞吐、收敛或真实评分通过。后续生成评测需要schema11及两段递归缓存专用适配；旧评测器不能直接使用。
+两rank真实Gloo CPU运行生产trainer两轮含空rank尾批，连续与轮内/轮边界恢复对比完整模型、AdamW、scheduler、游标和每rank Python/NumPy/Torch RNG。真实小native32/Whisper4、完整原BPE和真实WAV前端；合成mel/S2、生产初始化准入与GPU/vc/conda为明确夹具。本地CPU不代表生产权重/CUDA/NCCL/3090显存吞吐、收敛或真实评分通过。后续生成评测需要schema12及两段递归缓存专用适配；旧评测器不能直接使用。

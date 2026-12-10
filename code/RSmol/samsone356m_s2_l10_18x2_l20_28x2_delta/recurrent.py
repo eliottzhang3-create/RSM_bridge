@@ -74,7 +74,7 @@ class RecurrentDecoder(LlamaModel):
         self.last_final_norm_calls = 0
 
     def forward(self,input_ids=None,attention_mask=None,position_ids=None,past_key_values=None,
-                inputs_embeds=None,cache_position=None,use_cache=False,answer_prefix_length=None,
+                inputs_embeds=None,cache_position=None,use_cache=False,options_prefix_length=None,
                 observer=None,**kwargs):
         if self.gradient_checkpointing or past_key_values is not None or use_cache:
             raise ValueError("only internal differentiable caches; no cross-forward cache/recomputation")
@@ -84,9 +84,9 @@ class RecurrentDecoder(LlamaModel):
             raise ValueError("exactly one input representation required")
         hidden = self.embed_tokens(input_ids) if inputs_embeds is None else inputs_embeds
         batch,width,_ = hidden.shape
-        a,p = AUDIO_PREFIX,answer_prefix_length
+        a,p = AUDIO_PREFIX,options_prefix_length
         if hidden.dtype != torch.float32 or type(p) is not int or not a < p < width or width > MAX_PADDED_TOKENS:
-            raise ValueError("invalid FP32 audio/context/answer geometry")
+            raise ValueError("invalid FP32 audio/question/options geometry")
         if (attention_mask is None or attention_mask.shape != (batch,width)
                 or not bool(((attention_mask == 0) | (attention_mask == 1)).all())):
             raise ValueError("explicit binary three-segment attention mask required")
@@ -94,7 +94,7 @@ class RecurrentDecoder(LlamaModel):
         if (not bool(valid[:,:a].all()) or not bool(valid[:,p-1:p+1].all())
                 or bool((valid[:,a:p-1] & ~valid[:,a+1:p]).any())
                 or bool((~valid[:,p:-1] & valid[:,p+1:]).any())):
-            raise ValueError("fixed audio52/context left-pad/answer right-pad required")
+            raise ValueError("fixed audio52/question left-pad/options suffix right-pad required")
         expected_positions = (attention_mask.long().cumsum(-1)-1).clamp_min(0)
         if position_ids is None:
             position_ids = expected_positions
@@ -113,7 +113,7 @@ class RecurrentDecoder(LlamaModel):
                     past_key_value=cache,use_cache=cache is not None,cache_position=physical_positions[start:],
                     position_embeddings=tuple(v[:,start:] for v in rope))
             out = out*valid[:,start:,None]
-            trace.append((i,bank,"answer" if start == p else start))
+            trace.append((i,bank,"options" if start == p else start))
             if cache is not None:
                 if cache.calls != 1 or cache.output_length != width:
                     raise ValueError("per-stage KV length/update count differs")
@@ -180,7 +180,7 @@ class RecurrentDecoder(LlamaModel):
         self.last_diagnostics = {}
         if self.collect_diagnostics:
             self.last_diagnostics = dict(block_calls=50,attention_calls=50,ffn_calls=50,final_norm_calls=1,
-                sequence_width=width,answer_prefix_width=p,stage1_prefix_cache_layers=9,stage2_prefix_cache_layers=9,
+                sequence_width=width,options_prefix_width=p,stage1_prefix_cache_layers=9,stage2_prefix_cache_layers=9,
                 stages=details,statistics="rank0_last_micro_valid_target_tokens_only",
                 output="each_stage_first_prefix_plus_second_target")
         return BaseModelOutputWithPast(last_hidden_state=hidden,past_key_values=None)

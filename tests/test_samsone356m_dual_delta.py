@@ -143,44 +143,60 @@ class DualStageTests(unittest.TestCase):
                     self.assertEqual(bank.dropout.p,0. if key=='primary' else .05)
 
 
-    def test_data_native_colon_space_split_preserves_all_original_tokens_and_labels(self):
+    def test_data_question_options_split_preserves_all_native_tokens_and_labels(self):
         from samsone356m_s2_l18_28x3_delta_reentry_sigmoid0 import data as source_data
         f=training_fixture(self.folder/'data',2)
         with patch('samsone_stage1.audio.load_audio',side_effect=AssertionError('no audit decoding')):
             index=data.build_index(f.output,self.tokens,self.folder/'cache')
         records=data.Records(index);self.addCleanup(records.close)
         codec=data.text_dataset(data.native_tokenizer(self.tokens))
+        original_ids={v:k for k,v in codec.reverse_map.items()}
         for i in range(len(records)):
             r=records[i];original=source_data.encode_record(f.rows[i],codec)
-            for field in ('pre','post','response'):self.assertEqual(r[field],original[field])
-            self.assertEqual(r['context']+r['answer_segment'],r['post'])
-            self.assertEqual(r['answer_response'][0],0)
-            self.assertEqual(r['answer_response'][1:],[1]*(len(r['answer_response'])-1))
-            original_space=codec.tokenizer(' ')['input_ids'][0]
-            self.assertEqual(r['answer_segment'][0],codec.reverse_map[original_space])
+            for field in ('pre','post','response','question','suffix','suffix_response'):
+                self.assertEqual(r[field],original[field])
+            self.assertEqual(r['question']+r['suffix'],r['post'])
+            start=r['answer_start_in_suffix']
+            self.assertGreater(start,1)
+            self.assertEqual(r['suffix_response'],[0]*start+[1]*(len(r['suffix'])-start))
+            question=codec.tokenizer.decode([original_ids[t] for t in r['question']])
+            suffix=codec.tokenizer.decode([original_ids[t] for t in r['suffix']])
+            self.assertEqual(question.strip(),codec.text_preprocessor(f.rows[i]['question']).strip())
+            self.assertTrue(suffix.lstrip().startswith('a)'),suffix)
             self.assertEqual(r['post'][-1],0);self.assertEqual(r['post'].count(0),1)
+        # Neither an internal colon nor an option-like string in the question
+        # may move the boundary away from the true end of the question.
+        altered=copy.deepcopy(f.rows[0])
+        altered['question']='In a) example: which sound is present?'
+        altered['input']=altered['question']+' '+' '.join(f'{c}) {o}' for c,o in zip('abcd',altered['choices']))
+        encoded=data.encode_record(altered,codec)
+        q=codec.tokenizer.decode([original_ids[t] for t in encoded['question']])
+        self.assertEqual(q.strip(),codec.text_preprocessor(altered['question']).strip())
         bad=copy.deepcopy(f.rows[0]);bad['question']='invalid schema'
         with self.assertRaises(ValueError):data.encode_record(bad,codec)
         self.assertEqual(index,data.build_index(f.output,self.tokens,self.folder/'cache'))
 
 
-    def test_three_segment_padding_batch_vs_single_and_predictor_labels_positions(self):
+    def test_audio_question_options_padding_batch_vs_single_labels_and_positions(self):
         wrapped,batch=self.batch();wrapped.eval();self.perturb(wrapped)
-        args=wrapped.prepare_inputs(batch);labels=args.pop('labels');p=args['answer_prefix_length']
+        args=wrapped.prepare_inputs(batch);labels=args.pop('labels');p=args['options_prefix_length']
         self.assertTrue(torch.equal(args['attention_mask'][:,:52],torch.ones(2,52,dtype=torch.long)))
         d=wrapped.audio_lm.text_model.model.model
         with torch.no_grad():
             full=d(**args).last_hidden_state
             for i in range(2):
                 valid=args['attention_mask'][i].bool()
-                c,n=int(batch['context_lengths'][i]),int(batch['answer_lengths'][i])
+                q,n=int(batch['question_lengths'][i]),int(batch['suffix_lengths'][i])
                 single=d(inputs_embeds=args['inputs_embeds'][i:i+1,valid],
-                    attention_mask=torch.ones(1,52+c+n,dtype=torch.long),answer_prefix_length=52+c).last_hidden_state
+                    attention_mask=torch.ones(1,52+q+n,dtype=torch.long),options_prefix_length=52+q).last_hidden_state
                 torch.testing.assert_close(full[i,valid],single[0],rtol=5e-5,atol=5e-6)
-                target=batch['answer_ids'][i,batch['answer_response'][i].bool()]
+                target=batch['suffix_ids'][i,batch['suffix_response'][i].bool()]
                 self.assertTrue(torch.equal(labels[i,labels[i]!=-100],target))
-                self.assertEqual(labels[i,p],-100);self.assertNotEqual(labels[i,p+1],-100)
-                self.assertEqual(args['position_ids'][i,valid].tolist(),list(range(52+c+n)))
+                first=int(torch.where(batch['suffix_response'][i].bool())[0][0])
+                self.assertGreater(first,1)
+                self.assertTrue(bool((labels[i,p:p+first]==-100).all()))
+                self.assertNotEqual(labels[i,p+first],-100)
+                self.assertEqual(args['position_ids'][i,valid].tolist(),list(range(52+q+n)))
 
 
     def test_two_identity_beta_half_reentries_and_each_stage_prefix_exit(self):
@@ -191,7 +207,7 @@ class DualStageTests(unittest.TestCase):
             if k=='stage_exit':exits[v['stage']]=v
             if k=='block':blocks[v['layer'],v['bank']]=v
         with torch.no_grad():
-            got=d(inputs_embeds=x,attention_mask=mask,answer_prefix_length=p,observer=observe).last_hidden_state
+            got=d(inputs_embeds=x,attention_mask=mask,options_prefix_length=p,observer=observe).last_hidden_state
             want=literal_reference(d,x,mask,p)
         torch.testing.assert_close(got,want,rtol=5e-5,atol=5e-6)
         for name,boundary,end in (('stage1',52,17),('stage2',p,27)):
@@ -215,7 +231,7 @@ class DualStageTests(unittest.TestCase):
             d = wrapped.audio_lm.text_model.model.model
             independent = copy.deepcopy(d)
             x, mask, p = self.inputs(d); other = x.detach().clone().requires_grad_(True)
-            got = d(inputs_embeds=x, attention_mask=mask, answer_prefix_length=p).last_hidden_state
+            got = d(inputs_embeds=x, attention_mask=mask, options_prefix_length=p).last_hidden_state
             expected = literal_reference(independent, other, mask, p)
             torch.testing.assert_close(got, expected, rtol=3e-5, atol=3e-6)
             weight = torch.sin(torch.arange(got.numel())).reshape_as(got)
@@ -233,7 +249,7 @@ class DualStageTests(unittest.TestCase):
         positions=(mask.cumsum(-1)-1).clamp_min(0)
         def observe(k,v):
             if k=='block':
-                marker='answer' if v['start']==p else v['start']
+                marker='options' if v['start']==p else v['start']
                 calls.append((v['layer'],v['bank'],marker))
                 self.assertEqual(v['input'].shape[1],62-v['start'])
                 if v['cache'] is not None:slots.append(v['cache'])
@@ -247,12 +263,12 @@ class DualStageTests(unittest.TestCase):
             handles.append(layer.mlp.register_forward_hook(lambda m,a,o,i=i:ffns.append(i)))
         handles.append(d.norm.register_forward_hook(lambda *_:norms.append(1)))
         try:
-            output=d(inputs_embeds=x,attention_mask=mask,answer_prefix_length=p,observer=observe)
+            output=d(inputs_embeds=x,attention_mask=mask,options_prefix_length=p,observer=observe)
             output.last_hidden_state[:,60].square().sum().backward()
         finally:
             for h in handles:h.remove()
         expected=([(i,'primary',0) for i in range(18)]+[(i,'stage1_loop',52) for i in range(9,18)]
-                  +[(i,'primary',0) for i in range(18,28)]+[(i,'stage2_loop','answer') for i in range(19,28)]
+                  +[(i,'primary',0) for i in range(18,28)]+[(i,'stage2_loop','options') for i in range(19,28)]
                   +[(i,'primary',0) for i in range(28,32)])
         self.assertEqual(calls,expected);self.assertEqual(calls,list(contract.BLOCK_SCHEDULE))
         self.assertEqual(ffns,[i for i,b,st in expected]);self.assertEqual(norms,[1])
@@ -267,9 +283,9 @@ class DualStageTests(unittest.TestCase):
         wrapped,_,_=tiny_bundle(self.tokens);wrapped.eval();self.perturb(wrapped)
         d=wrapped.audio_lm.text_model.model.model;x,mask,p=self.inputs(d)
         with torch.no_grad():
-            y=d(inputs_embeds=x,attention_mask=mask,answer_prefix_length=p).last_hidden_state
+            y=d(inputs_embeds=x,attention_mask=mask,options_prefix_length=p).last_hidden_state
             changed=x.clone();changed[:,p+1:]=torch.randn_like(changed[:,p+1:])*10
-            z=d(inputs_embeds=changed,attention_mask=mask,answer_prefix_length=p).last_hidden_state
+            z=d(inputs_embeds=changed,attention_mask=mask,options_prefix_length=p).last_hidden_state
         torch.testing.assert_close(y[:,:p+1],z[:,:p+1],rtol=0.,atol=0.)
 
 
@@ -320,7 +336,7 @@ class DualStageTests(unittest.TestCase):
         d=wrapped.audio_lm.text_model.model.model;d.collect_diagnostics=True
         x,mask,p=self.inputs(d);seen={}
         with torch.no_grad():
-            d(inputs_embeds=x,attention_mask=mask,answer_prefix_length=p,
+            d(inputs_embeds=x,attention_mask=mask,options_prefix_length=p,
               observer=lambda k,v:seen.__setitem__(v['stage'],v) if k=='stage_reentry' else None)
         info=d.last_diagnostics
         self.assertEqual((info['attention_calls'],info['ffn_calls'],info['block_calls']),(50,50,50))
@@ -336,7 +352,7 @@ class DualStageTests(unittest.TestCase):
         wrapped,_,_=tiny_bundle(self.tokens);wrapped.eval();self.perturb(wrapped)
         d=wrapped.audio_lm.text_model.model.model;x,mask,p=self.inputs(d)
         with torch.no_grad():
-            base=d(inputs_embeds=x,attention_mask=mask,answer_prefix_length=p).last_hidden_state.clone()
+            base=d(inputs_embeds=x,attention_mask=mask,options_prefix_length=p).last_hidden_state.clone()
             targets=[('primary',d.layers[9].self_attn.q_proj.banks['primary'].lora_b),
                 ('stage1',d.layers[9].self_attn.q_proj.banks['stage1_loop'].lora_b),
                 ('stage2',d.layers[19].self_attn.q_proj.banks['stage2_loop'].lora_b),
@@ -346,7 +362,7 @@ class DualStageTests(unittest.TestCase):
                 old=param.clone()
                 try:
                     param.add_(.8 if name.startswith('beta') else torch.randn_like(param)*.1)
-                    changed=d(inputs_embeds=x,attention_mask=mask,answer_prefix_length=p).last_hidden_state
+                    changed=d(inputs_embeds=x,attention_mask=mask,options_prefix_length=p).last_hidden_state
                     self.assertGreater(float((changed-base).abs().max()),1e-6,name)
                 finally:param.copy_(old)
 
@@ -357,14 +373,14 @@ class DualStageTests(unittest.TestCase):
             with adapters.lora_context(d.layers[19],'stage2_loop'):raise RuntimeError('injected')
         wrapped.audit();x,mask,p=self.inputs(d)
         for extras in (dict(position_ids=torch.arange(62)[None].expand(2,-1)),dict(use_cache=True),
-                       dict(answer_prefix_length=52),dict(past_key_values=object()),dict(num_passes=2)):
-            args=dict(inputs_embeds=x,attention_mask=mask,answer_prefix_length=p);args.update(extras)
+                       dict(options_prefix_length=52),dict(past_key_values=object()),dict(num_passes=2)):
+            args=dict(inputs_embeds=x,attention_mask=mask,options_prefix_length=p);args.update(extras)
             with self.assertRaises(ValueError):d(**args)
         for index in (0,55,58):
             bad=mask.clone();bad[0,index]=0
-            with self.assertRaises(ValueError):d(inputs_embeds=x,attention_mask=bad,answer_prefix_length=p)
+            with self.assertRaises(ValueError):d(inputs_embeds=x,attention_mask=bad,options_prefix_length=p)
         d.gradient_checkpointing=True
-        with self.assertRaises(ValueError):d(inputs_embeds=x,attention_mask=mask,answer_prefix_length=p)
+        with self.assertRaises(ValueError):d(inputs_embeds=x,attention_mask=mask,options_prefix_length=p)
         d.gradient_checkpointing=False
         with self.assertRaises(ValueError):recurrent.install(wrapped.audio_lm.text_model.model)
 
@@ -414,7 +430,8 @@ class DualStageTests(unittest.TestCase):
         self.assertEqual(checkpoint.validate(saved, wrapped, opt, c), 1)
         fresh, _, _ = tiny_bundle(self.tokens); fresh.load_state_dict(saved['state_dict'], strict=True)
         for n, p in wrapped.state_dict().items(): self.assertTrue(torch.equal(p, fresh.state_dict()[n]), n)
-        for edit in ({'schema_version': 10}, {'schema_version': 9}, {'schema_version': 8}, {'schema_version': 6}, {'route': 'samsone356m_s2_l18_28x3_suffix_kv_lora_fp32_2epochs_gbs64_v1'},
+        for edit in ({'schema_version': 11}, {'schema_version': 10}, {'schema_version': 9}, {'schema_version': 8}, {'schema_version': 6}, {'route': 'samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v1'},
+                     {'route': 'samsone356m_s2_l18_28x3_suffix_kv_lora_fp32_2epochs_gbs64_v1'},
                      {'adapter_config': {}}, {'adapter_config': {**saved['adapter_config'], 'reentry_init': 'zero'}}, {'cursor': [3, 0]}):
             with self.assertRaises(ValueError): checkpoint.validate({**saved, **edit}, wrapped, opt, c)
         for kind in ('frozen', 'bank', 'lr', 'moments', 'gate', 'old_exit'):
@@ -471,19 +488,19 @@ class DualStageTests(unittest.TestCase):
 
     def test_split_padding_can_exceed500_but_real_length_guard_and_predictor_mask(self):
         wrapped,batch=self.batch();wrapped.eval()
-        batch['context_ids']=torch.full((2,430),6,dtype=torch.long)
-        batch['context_lengths']=torch.tensor([430,5])
-        batch['answer_ids']=torch.full((2,440),7,dtype=torch.long)
-        batch['answer_lengths']=torch.tensor([10,440])
-        batch['answer_response']=torch.zeros(2,440,dtype=torch.long)
+        batch['question_ids']=torch.full((2,430),6,dtype=torch.long)
+        batch['question_lengths']=torch.tensor([430,5])
+        batch['suffix_ids']=torch.full((2,440),7,dtype=torch.long)
+        batch['suffix_lengths']=torch.tensor([10,440])
+        batch['suffix_response']=torch.zeros(2,440,dtype=torch.long)
         for i,n in enumerate((10,440)):
-            batch['answer_ids'][i,n-1:]=0;batch['answer_response'][i,1:n]=1
+            batch['suffix_ids'][i,n-1:]=0;batch['suffix_response'][i,1:n]=1
         args=wrapped.prepare_inputs(batch)
-        self.assertEqual(args['inputs_embeds'].shape[1],922);self.assertEqual(args['answer_prefix_length'],482)
+        self.assertEqual(args['inputs_embeds'].shape[1],922);self.assertEqual(args['options_prefix_length'],482)
         self.assertEqual(args['attention_mask'].sum(-1).tolist(),[492,497])
-        bad=copy.deepcopy(batch);bad['answer_response'][0,0]=1
+        bad=copy.deepcopy(batch);bad['suffix_response'][0,0]=1
         with self.assertRaises(ValueError):wrapped.prepare_inputs(bad)
-        batch['context_lengths'][1]=9
+        batch['question_lengths'][1]=9
         with self.assertRaisesRegex(ValueError,'exceeds 500'):wrapped.prepare_inputs(batch)
 
 
@@ -723,9 +740,9 @@ class DualStageTests(unittest.TestCase):
                     self.assertEqual(visibility[b,q-start].tolist(),
                         [bool(mask[b,k]) and k<=q if bool(mask[b,q]) else k==q for k in range(62)])
         with torch.no_grad():
-            original=d(inputs_embeds=x,attention_mask=mask,answer_prefix_length=p).last_hidden_state
+            original=d(inputs_embeds=x,attention_mask=mask,options_prefix_length=p).last_hidden_state
             changed=x.clone();changed[~mask.bool()]=1e6
-            altered=d(inputs_embeds=changed,attention_mask=mask,answer_prefix_length=p).last_hidden_state
+            altered=d(inputs_embeds=changed,attention_mask=mask,options_prefix_length=p).last_hidden_state
         torch.testing.assert_close(original,altered,rtol=0.,atol=0.)
         self.assertEqual(float(original[~mask.bool()].abs().sum()),0.)
         self.assertEqual(json.loads(json.dumps(contract.RECIPE)),contract.RECIPE)
@@ -737,7 +754,7 @@ class DualStageTests(unittest.TestCase):
         def observe(k,v):
             if k=='block':events.append(v)
             if k=='stage_reentry':stages[v['stage']]=v
-        got=d(inputs_embeds=x,attention_mask=mask,answer_prefix_length=p,observer=observe).last_hidden_state
+        got=d(inputs_embeds=x,attention_mask=mask,options_prefix_length=p,observer=observe).last_hidden_state
         index={(v['layer'],v['bank']):v for v in events}
         saved=[]
         for name,begin,end,boundary in (('stage1',9,18,52),('stage2',19,28,p)):
@@ -774,16 +791,28 @@ class DualStageTests(unittest.TestCase):
             self.assertGreater(float((left-right).abs().max()),1e-5,stage)
 
 
-    def test_stage2_updates_first_answer_predictor_and_preserves_context_exit(self):
-        wrapped,_,_=tiny_bundle(self.tokens);wrapped.eval();self.perturb(wrapped)
-        d=wrapped.audio_lm.text_model.model.model;x,mask,p=self.inputs(d);exits={}
+    def test_stage2_updates_options_and_answer_predictor_but_freezes_audio_question(self):
+        wrapped,batch=self.batch();wrapped.eval();self.perturb(wrapped)
+        d=wrapped.audio_lm.text_model.model.model
+        args=wrapped.prepare_inputs(batch);labels=args.pop('labels');p=args['options_prefix_length']
+        exits={};entries={}
+        def observe(k,v):
+            if k=='stage_exit':exits[v['stage']]=v
+            if k=='stage_reentry':entries[v['stage']]=v
         with torch.no_grad():
-            base=d(inputs_embeds=x,attention_mask=mask,answer_prefix_length=p,
-                observer=lambda k,v:exits.__setitem__(v['stage'],v) if k=='stage_exit' else None).last_hidden_state
+            base=d(**args,observer=observe).last_hidden_state
             target=d.layers[27].self_attn.o_proj.banks['stage2_loop'].lora_b
-            old=target.clone();target.add_(torch.randn_like(target)*.5)
-            changed=d(inputs_embeds=x,attention_mask=mask,answer_prefix_length=p).last_hidden_state
-            target.copy_(old)
+            old=target.clone()
+            try:
+                target.add_(torch.randn_like(target)*.5)
+                changed=d(**args).last_hidden_state
+            finally:target.copy_(old)
+        self.assertEqual(entries['stage2']['boundary'],p)
+        self.assertEqual(entries['stage2']['u1'].shape[1],batch['suffix_ids'].shape[1])
         self.assertGreater(float((base[:,p]-changed[:,p]).abs().max()),1e-5)
         torch.testing.assert_close(base[:,:p],changed[:,:p],rtol=0.,atol=0.)
+        for i in range(labels.shape[0]):
+            answer_start=int(torch.where(labels[i]!=-100)[0][0])
+            self.assertGreater(answer_start-1,p)
+            self.assertGreater(float((base[i,answer_start-1]-changed[i,answer_start-1]).abs().max()),1e-5)
         torch.testing.assert_close(exits['stage2']['output'][:,:p],exits['stage2']['prefix_exit'],rtol=0.,atol=0.)

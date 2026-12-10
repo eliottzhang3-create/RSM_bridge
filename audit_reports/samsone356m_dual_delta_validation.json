@@ -3,7 +3,7 @@
     "status": "PASS_LOCAL_CPU",
     "tests": 28,
     "skipped": 0,
-    "seconds": 246.58908689999953,
+    "seconds": 224.8082639000204,
     "selected_tests": [
       "test_samsone356m_dual_delta"
     ],
@@ -17,7 +17,7 @@
     "soundfile": "0.14.0"
   },
   "recipe": {
-    "route": "samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v1",
+    "route": "samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v2",
     "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
     "epochs": 2,
     "seed": 1234,
@@ -253,47 +253,47 @@
         [
           19,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           20,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           21,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           22,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           23,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           24,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           25,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           26,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           27,
           "stage2_loop",
-          "answer"
+          "options"
         ],
         [
           28,
@@ -318,8 +318,8 @@
       ],
       "stage1_prefix": "SEP/audio50/SEP only, 52 positions",
       "stage1_target": "all text",
-      "stage2_prefix": "audio/question/options/answer cue through colon",
-      "stage2_target": "native post-colon prompt space predicting first answer token + full answer/EOS",
+      "stage2_prefix": "SEP/audio50/SEP + question only",
+      "stage2_target": "ordered options + answer cue + complete answer/EOS; begins at first options token",
       "prefix_kv": "each range's OWN first-pass post-RoPE per-layer KV; attached/read-only/fresh container",
       "reentry": "each j: Uj2=Uj1+sigmoid(beta_j)*RMSNorm_j(Linear_j(Yj1-Uj1))+e_j",
       "reentry_initialization": "two independent W=I960/no bias, RMS gamma1 eps1e-5, beta logits0/effective0.5, e0",
@@ -367,7 +367,7 @@
       "eps": 1e-08,
       "weight_decay": 0.01
     },
-    "sequence": "audio52 fixed + context through colon left-pad + predictor-space/answer right-pad; original cumsum positions",
+    "sequence": "audio52 fixed + question left-pad + options/cue/answer right-pad; original cumsum positions",
     "max_sequence_tokens": 500,
     "max_padded_tokens": 1000,
     "truncation": "forbidden",
@@ -376,7 +376,7 @@
     "sampling": "exact epoch permutation; no replacement, padded rows or dropped tail",
     "audio_audit": "stat only; no full-audio decoding/content hashing"
   },
-  "tested_code_identity": "93c547eafa149176a1984163ea18bcb2770f0ef0574825a538f33f598109e9ad",
+  "tested_code_identity": "d90b46c904cbde136cd725cf4f96ecc07493bf21ddb72a6884d80c0231a23751",
   "preservation": {
     "files": 489,
     "changed": [],
@@ -402,7 +402,7 @@
       "rank_rng_equal": true
     }
   ],
-  "scope": "Real small native32 Llama/Whisper4, complete original BPE and WAV frontend; synthetic mel/S2 and GPU/vc/conda fixtures. Independent explicit two-stage attention/delta/seven-projection LoRA formulas and all gradients; primary/state/RNG parity with original delta source; 50 block/attention/FFN, own-stage prefix cache, post-colon predictor, attached/read-only cache, cross-stage/detached negative controls, original positions; real960 15:5 GQA/three path types/two reentries/projector backward, meta production inventory and two-rank production trainer full-state/RNG resume. No remote production weights/CUDA/NCCL/3090.",
+  "scope": "Real small native32 Llama/Whisper4, complete original BPE and WAV frontend; synthetic mel/S2 and GPU/vc/conda fixtures. Independent explicit two-stage attention/delta/seven-projection LoRA formulas and all gradients; primary/state/RNG parity with original delta source; 50 block/attention/FFN, own-stage prefix cache, options/cue/answer target, attached/read-only cache, cross-stage/detached negative controls, original positions; real960 15:5 GQA/three path types/two reentries/projector backward, meta production inventory and two-rank production trainer full-state/RNG resume. No remote production weights/CUDA/NCCL/3090.",
   "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
   "cuda": "NOT_RUN",
   "remote_submission": "NOT_RUN",
@@ -799,6 +799,484 @@
       "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
       "cuda": "NOT_RUN",
       "remote_submission": "NOT_RUN"
+    },
+    {
+      "latest": {
+        "status": "PASS_LOCAL_CPU",
+        "tests": 28,
+        "skipped": 0,
+        "seconds": 246.58908689999953,
+        "selected_tests": [
+          "test_samsone356m_dual_delta"
+        ],
+        "failures": []
+      },
+      "versions": {
+        "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu",
+        "soundfile": "0.14.0"
+      },
+      "recipe": {
+        "route": "samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v1",
+        "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
+        "epochs": 2,
+        "seed": 1234,
+        "world_size": 8,
+        "microbatch": 2,
+        "accumulation": 4,
+        "dtype": "float32",
+        "autocast": false,
+        "tf32": false,
+        "grad_scaler": false,
+        "gradient_clipping": 1.0,
+        "gradient_checkpointing": false,
+        "use_cache": "attached prefix KV within each forward; never across batches",
+        "trainable": [
+          "projector.*",
+          "all32 seven-projection primary LoRA16/32/drop0",
+          "L10-18 independent stage1_loop LoRA16/32/drop0.05",
+          "L20-28 independent stage2_loop LoRA16/32/drop0.05",
+          "two separate W/RMSNorm/beta/step modules"
+        ],
+        "frozen": [
+          "Whisper/pooler",
+          "SEP",
+          "all32 original blocks/norm",
+          "embedding/tied head",
+          "final norm"
+        ],
+        "projector_dropout": 0.5,
+        "physical_layers": 32,
+        "logical_calls": 50,
+        "attention_calls": 50,
+        "ffn_calls": 50,
+        "recurrence": {
+          "stages": [
+            {
+              "name": "stage1",
+              "start_zero_based": 9,
+              "end_exclusive_zero_based": 18
+            },
+            {
+              "name": "stage2",
+              "start_zero_based": 19,
+              "end_exclusive_zero_based": 28
+            }
+          ],
+          "passes_per_stage": 2,
+          "block_schedule": [
+            [
+              0,
+              "primary",
+              0
+            ],
+            [
+              1,
+              "primary",
+              0
+            ],
+            [
+              2,
+              "primary",
+              0
+            ],
+            [
+              3,
+              "primary",
+              0
+            ],
+            [
+              4,
+              "primary",
+              0
+            ],
+            [
+              5,
+              "primary",
+              0
+            ],
+            [
+              6,
+              "primary",
+              0
+            ],
+            [
+              7,
+              "primary",
+              0
+            ],
+            [
+              8,
+              "primary",
+              0
+            ],
+            [
+              9,
+              "primary",
+              0
+            ],
+            [
+              10,
+              "primary",
+              0
+            ],
+            [
+              11,
+              "primary",
+              0
+            ],
+            [
+              12,
+              "primary",
+              0
+            ],
+            [
+              13,
+              "primary",
+              0
+            ],
+            [
+              14,
+              "primary",
+              0
+            ],
+            [
+              15,
+              "primary",
+              0
+            ],
+            [
+              16,
+              "primary",
+              0
+            ],
+            [
+              17,
+              "primary",
+              0
+            ],
+            [
+              9,
+              "stage1_loop",
+              52
+            ],
+            [
+              10,
+              "stage1_loop",
+              52
+            ],
+            [
+              11,
+              "stage1_loop",
+              52
+            ],
+            [
+              12,
+              "stage1_loop",
+              52
+            ],
+            [
+              13,
+              "stage1_loop",
+              52
+            ],
+            [
+              14,
+              "stage1_loop",
+              52
+            ],
+            [
+              15,
+              "stage1_loop",
+              52
+            ],
+            [
+              16,
+              "stage1_loop",
+              52
+            ],
+            [
+              17,
+              "stage1_loop",
+              52
+            ],
+            [
+              18,
+              "primary",
+              0
+            ],
+            [
+              19,
+              "primary",
+              0
+            ],
+            [
+              20,
+              "primary",
+              0
+            ],
+            [
+              21,
+              "primary",
+              0
+            ],
+            [
+              22,
+              "primary",
+              0
+            ],
+            [
+              23,
+              "primary",
+              0
+            ],
+            [
+              24,
+              "primary",
+              0
+            ],
+            [
+              25,
+              "primary",
+              0
+            ],
+            [
+              26,
+              "primary",
+              0
+            ],
+            [
+              27,
+              "primary",
+              0
+            ],
+            [
+              19,
+              "stage2_loop",
+              "answer"
+            ],
+            [
+              20,
+              "stage2_loop",
+              "answer"
+            ],
+            [
+              21,
+              "stage2_loop",
+              "answer"
+            ],
+            [
+              22,
+              "stage2_loop",
+              "answer"
+            ],
+            [
+              23,
+              "stage2_loop",
+              "answer"
+            ],
+            [
+              24,
+              "stage2_loop",
+              "answer"
+            ],
+            [
+              25,
+              "stage2_loop",
+              "answer"
+            ],
+            [
+              26,
+              "stage2_loop",
+              "answer"
+            ],
+            [
+              27,
+              "stage2_loop",
+              "answer"
+            ],
+            [
+              28,
+              "primary",
+              0
+            ],
+            [
+              29,
+              "primary",
+              0
+            ],
+            [
+              30,
+              "primary",
+              0
+            ],
+            [
+              31,
+              "primary",
+              0
+            ]
+          ],
+          "stage1_prefix": "SEP/audio50/SEP only, 52 positions",
+          "stage1_target": "all text",
+          "stage2_prefix": "audio/question/options/answer cue through colon",
+          "stage2_target": "native post-colon prompt space predicting first answer token + full answer/EOS",
+          "prefix_kv": "each range's OWN first-pass post-RoPE per-layer KV; attached/read-only/fresh container",
+          "reentry": "each j: Uj2=Uj1+sigmoid(beta_j)*RMSNorm_j(Linear_j(Yj1-Uj1))+e_j",
+          "reentry_initialization": "two independent W=I960/no bias, RMS gamma1 eps1e-5, beta logits0/effective0.5, e0",
+          "exit": "each range concat its first-pass prefix exit and second-pass target exit; no exit gate",
+          "lora": "all seven targets r16 alpha32; primary drop0; second pass drop0.05; exclusive Base+single bank; all B0",
+          "initialization": "primary matches original delta reference via discarded draws; extra modules/banks fork CPU RNG",
+          "detach": false,
+          "bidirectional_options": false,
+          "final_norm_calls": 1
+        },
+        "lr_groups": {
+          "projector": {
+            "max_lr": 2e-05,
+            "min_lr": 2e-06,
+            "start_lr": 2e-05,
+            "weight_decay": 0.01
+          },
+          "projector_no_decay": {
+            "max_lr": 2e-05,
+            "min_lr": 2e-06,
+            "start_lr": 2e-05,
+            "weight_decay": 0.0
+          },
+          "other": {
+            "max_lr": 0.0001,
+            "min_lr": 1e-05,
+            "start_lr": 1e-06,
+            "weight_decay": 0.01
+          },
+          "no_decay": {
+            "max_lr": 0.0001,
+            "min_lr": 1e-05,
+            "start_lr": 1e-06,
+            "weight_decay": 0.0
+          }
+        },
+        "projector_lr": "cosine first2e-5 to last2e-6; no warmup",
+        "other_lr": "ceil5% warmup first1e-6 to1e-4; cosine last1e-5",
+        "warmup_ratio": 0.05,
+        "adamw": {
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.01
+        },
+        "sequence": "audio52 fixed + context through colon left-pad + predictor-space/answer right-pad; original cumsum positions",
+        "max_sequence_tokens": 500,
+        "max_padded_tokens": 1000,
+        "truncation": "forbidden",
+        "loss": "complete S2 answer + exactly EOS0; supervised predecessors full34111 CE/token mean; actual GA mean then active-rank mean",
+        "audio": "SoundFile FP32 each-channel16k -> mono/first30/right-pad480000 -> Whisper50; audio once",
+        "sampling": "exact epoch permutation; no replacement, padded rows or dropped tail",
+        "audio_audit": "stat only; no full-audio decoding/content hashing"
+      },
+      "tested_code_identity": "93c547eafa149176a1984163ea18bcb2770f0ef0574825a538f33f598109e9ad",
+      "preservation": {
+        "files": 489,
+        "changed": [],
+        "original_rm_suffix": "PASS"
+      },
+      "resume_comparisons": [
+        {
+          "resume_step": 1,
+          "bitwise_equal": true,
+          "max_abs": {
+            "model": 0.0,
+            "optimizer": 0.0
+          },
+          "rank_rng_equal": true
+        },
+        {
+          "resume_step": 2,
+          "bitwise_equal": true,
+          "max_abs": {
+            "model": 0.0,
+            "optimizer": 0.0
+          },
+          "rank_rng_equal": true
+        }
+      ],
+      "scope": "Real small native32 Llama/Whisper4, complete original BPE and WAV frontend; synthetic mel/S2 and GPU/vc/conda fixtures. Independent explicit two-stage attention/delta/seven-projection LoRA formulas and all gradients; primary/state/RNG parity with original delta source; 50 block/attention/FFN, own-stage prefix cache, post-colon predictor, attached/read-only cache, cross-stage/detached negative controls, original positions; real960 15:5 GQA/three path types/two reentries/projector backward, meta production inventory and two-rank production trainer full-state/RNG resume. No remote production weights/CUDA/NCCL/3090.",
+      "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
+      "cuda": "NOT_RUN",
+      "remote_submission": "NOT_RUN",
+      "acceptance": {
+        "status": "PASS_LOCAL_CPU",
+        "tests_unique": 28,
+        "skipped": 0,
+        "execution": "complete sequential dual-stage delta suite with identical runtime code identity",
+        "runs": [
+          {
+            "status": "PASS_LOCAL_CPU",
+            "tests": 28,
+            "skipped": 0,
+            "seconds": 246.58908689999953,
+            "selected_tests": [
+              "test_samsone356m_dual_delta"
+            ],
+            "failures": []
+          }
+        ],
+        "resume_comparisons": [
+          {
+            "resume_step": 1,
+            "bitwise_equal": true,
+            "max_abs": {
+              "model": 0.0,
+              "optimizer": 0.0
+            },
+            "rank_rng_equal": true
+          },
+          {
+            "resume_step": 2,
+            "bitwise_equal": true,
+            "max_abs": {
+              "model": 0.0,
+              "optimizer": 0.0
+            },
+            "rank_rng_equal": true
+          }
+        ]
+      },
+      "delivery": {
+        "status": "PASS",
+        "python310_ast": 17,
+        "bash_scripts": 2,
+        "readme_bash_blocks": 4,
+        "sync_paths": 521,
+        "protected_lf_sources": 489,
+        "original_rm_suffix": "PASS",
+        "missing": [],
+        "ignored": [],
+        "lf_whitespace": "PASS",
+        "diff_check": "PASS",
+        "preview": "queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1\nrecipe=Samsone356M FP32 frozen_base32 all32_primary_LoRA16/32 stage1_L10-18_loop16/32 stage2_L20-28_loop16/32 loop_dropout0.05 train_projector dual_stage_T2 audio52_then_through_colon_prefix predictor_space_included KV_attached fresh_cache delta=Y1-U1 reentry_Widentity Linear_then_RMSNorm beta_logits0_sigmoid0.5 two_independent_W_norm_beta_e steps0 direct_second_targets attention50 ffn50 epochs2 GBS64 micro2 GA4 clip1\nprojector_lr=cosine_2e-5_to_2e-6 other_lr=warmup_1e-6_to_1e-4_then_cosine_1e-5 warmup5pct_ceil\ntrainable_expected=16709120 original_frozen_trainable=0 audio52_context_left_answer_right full_answer_EOS_CE\ndata_dir=/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_paths_filtered_v2\ncheckpoint=/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt\ntext_model_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/assets/smollm2-360m\nwhisper_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone_stage1/assets/whisper-tiny\noutput_root=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v1/formal_20261210_170303301141900\nresume=\nsteps=2*ceil(N/64), N from sealed S2 StrongAC-direct/AVQA\n",
+        "unchanged_copied_lf": [
+          "initialization.py",
+          "preflight.py",
+          "data.py",
+          "native_text.py",
+          "native_preprocessing.py",
+          "native_sources.json",
+          "native_template.json",
+          "upstream_assets.json",
+          "assets/smollm2-360m/config.json",
+          "assets/smollm2-360m/tokenizer.json",
+          "assets/smollm2-360m/tokenizer_config.json"
+        ],
+        "trainer_ast": "same except diagnostic key/docstring",
+        "runtime_staging": "same except route/prefix",
+        "secondary_source": "samsone356m_s2_l18_28x2_hybrid_attn2",
+        "rank_rng": "both resume positions PASS"
+      }
     }
   ],
   "acceptance": {
@@ -811,7 +1289,7 @@
         "status": "PASS_LOCAL_CPU",
         "tests": 28,
         "skipped": 0,
-        "seconds": 246.58908689999953,
+        "seconds": 224.8082639000204,
         "selected_tests": [
           "test_samsone356m_dual_delta"
         ],
@@ -851,7 +1329,7 @@
     "ignored": [],
     "lf_whitespace": "PASS",
     "diff_check": "PASS",
-    "preview": "queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1\nrecipe=Samsone356M FP32 frozen_base32 all32_primary_LoRA16/32 stage1_L10-18_loop16/32 stage2_L20-28_loop16/32 loop_dropout0.05 train_projector dual_stage_T2 audio52_then_through_colon_prefix predictor_space_included KV_attached fresh_cache delta=Y1-U1 reentry_Widentity Linear_then_RMSNorm beta_logits0_sigmoid0.5 two_independent_W_norm_beta_e steps0 direct_second_targets attention50 ffn50 epochs2 GBS64 micro2 GA4 clip1\nprojector_lr=cosine_2e-5_to_2e-6 other_lr=warmup_1e-6_to_1e-4_then_cosine_1e-5 warmup5pct_ceil\ntrainable_expected=16709120 original_frozen_trainable=0 audio52_context_left_answer_right full_answer_EOS_CE\ndata_dir=/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_paths_filtered_v2\ncheckpoint=/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt\ntext_model_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/assets/smollm2-360m\nwhisper_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone_stage1/assets/whisper-tiny\noutput_root=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v1/formal_20261210_170303301141900\nresume=\nsteps=2*ceil(N/64), N from sealed S2 StrongAC-direct/AVQA\n",
+    "preview": "queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1\nrecipe=Samsone356M FP32 frozen_base32 all32_primary_LoRA16/32 stage1_L10-18_loop16/32 stage2_L20-28_loop16/32 loop_dropout0.05 train_projector dual_stage_T2 audio52_then_audio_question_prefix stage2_options_plus_answer KV_attached fresh_cache delta=Y1-U1 reentry_Widentity Linear_then_RMSNorm beta_logits0_sigmoid0.5 two_independent_W_norm_beta_e steps0 direct_second_targets attention50 ffn50 epochs2 GBS64 micro2 GA4 clip1\nprojector_lr=cosine_2e-5_to_2e-6 other_lr=warmup_1e-6_to_1e-4_then_cosine_1e-5 warmup5pct_ceil\ntrainable_expected=16709120 original_frozen_trainable=0 audio52_question_left_options_answer_right full_answer_EOS_CE\ndata_dir=/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_paths_filtered_v2\ncheckpoint=/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt\ntext_model_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta/assets/smollm2-360m\nwhisper_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone_stage1/assets/whisper-tiny\noutput_root=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v2/formal_20261210_204730569287600\nresume=\nsteps=2*ceil(N/64), N from sealed S2 StrongAC-direct/AVQA\n",
     "unchanged_copied_lf": [
       "initialization.py",
       "preflight.py",

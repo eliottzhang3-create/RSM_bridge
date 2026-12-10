@@ -39,7 +39,7 @@ def inventory(model, optimizer):
 
 def payload(model, optimizer, contract, step, states, frozen):
     g = contract["geometry"]
-    return {"schema_version": 11, "route": ROUTE, "contract": contract, "contract_sha256": digest(contract),
+    return {"schema_version": 12, "route": ROUTE, "contract": contract, "contract_sha256": digest(contract),
             "adapter_config": model.audio_lm.text_model.model.model.adapter_config.to_dict(),
             "state_dict": model.state_dict(), "optimizer": optimizer.state_dict(),
             "optimizer_inventory": inventory(model, optimizer), "total_step": step,
@@ -51,7 +51,7 @@ def payload(model, optimizer, contract, step, states, frozen):
 def validate(saved, model, optimizer, contract, *, allow_complete=False):
     g = contract["geometry"]
     step = saved.get("total_step")
-    if (saved.get("schema_version") != 11 or saved.get("route") != ROUTE or saved.get("contract") != contract
+    if (saved.get("schema_version") != 12 or saved.get("route") != ROUTE or saved.get("contract") != contract
             or saved.get("adapter_config") != model.audio_lm.text_model.model.model.adapter_config.to_dict()
             or saved.get("contract_sha256") != digest(contract)
             or type(step) is not int or not 1 <= step <= g["total_steps"]

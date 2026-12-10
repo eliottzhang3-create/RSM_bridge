@@ -1,4 +1,4 @@
-"""Sequential L10-18 and L20-28 T2 ranges with audio/answer prefix scopes."""
+"""Sequential L10-18 and L20-28 T2 ranges with audio/question prefix scopes."""
 from __future__ import annotations
 import math
 from pathlib import Path
@@ -8,7 +8,7 @@ from samsone_s2_data_prepare.schema import FORMAT
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = Path(__file__).resolve().parent
 BASE = "/hpc_stor03/sjtu_home/jinwei.zhang"
-ROUTE = "samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v1"
+ROUTE = "samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v2"
 DEFAULT_DATA = BASE + "/data/Mizar/s2_samsone_paths_filtered_v2"
 DEFAULT_CHECKPOINT = BASE + "/models/Samsone/samsone_356m_model_bf16.ckpt"
 DEFAULT_TEXT = str(PACKAGE / "assets/smollm2-360m")
@@ -21,7 +21,7 @@ PASSES = 2
 BLOCK_SCHEDULE = (tuple((i, "primary", 0) for i in range(18))
     + tuple((i, "stage1_loop", AUDIO_PREFIX) for i in range(9, 18))
     + tuple((i, "primary", 0) for i in range(18, 28))
-    + tuple((i, "stage2_loop", "answer") for i in range(19, 28))
+    + tuple((i, "stage2_loop", "options") for i in range(19, 28))
     + tuple((i, "primary", 0) for i in range(28, 32)))
 SCHEDULE = tuple(i for i, _, _ in BLOCK_SCHEDULE)
 MAX_TOKENS, MAX_PADDED_TOKENS, WARMUP_RATIO = 500, 1000, .05
@@ -44,8 +44,8 @@ RECIPE = dict(route=ROUTE, training_data_format=FORMAT, epochs=EPOCHS, seed=SEED
     recurrence=dict(stages=[dict(name=n, start_zero_based=s, end_exclusive_zero_based=e) for n,s,e in STAGES],
         passes_per_stage=2, block_schedule=[list(x) for x in BLOCK_SCHEDULE],
         stage1_prefix="SEP/audio50/SEP only, 52 positions", stage1_target="all text",
-        stage2_prefix="audio/question/options/answer cue through colon",
-        stage2_target="native post-colon prompt space predicting first answer token + full answer/EOS",
+        stage2_prefix="SEP/audio50/SEP + question only",
+        stage2_target="ordered options + answer cue + complete answer/EOS; begins at first options token",
         prefix_kv="each range's OWN first-pass post-RoPE per-layer KV; attached/read-only/fresh container",
         reentry="each j: Uj2=Uj1+sigmoid(beta_j)*RMSNorm_j(Linear_j(Yj1-Uj1))+e_j",
         reentry_initialization="two independent W=I960/no bias, RMS gamma1 eps1e-5, beta logits0/effective0.5, e0",
@@ -56,7 +56,7 @@ RECIPE = dict(route=ROUTE, training_data_format=FORMAT, epochs=EPOCHS, seed=SEED
     lr_groups=LR_GROUPS, projector_lr="cosine first2e-5 to last2e-6; no warmup",
     other_lr="ceil5% warmup first1e-6 to1e-4; cosine last1e-5", warmup_ratio=WARMUP_RATIO,
     adamw=dict(betas=[.9, .999], eps=1e-8, weight_decay=.01),
-    sequence="audio52 fixed + context through colon left-pad + predictor-space/answer right-pad; original cumsum positions",
+    sequence="audio52 fixed + question left-pad + options/cue/answer right-pad; original cumsum positions",
     max_sequence_tokens=MAX_TOKENS, max_padded_tokens=MAX_PADDED_TOKENS, truncation="forbidden",
     loss="complete S2 answer + exactly EOS0; supervised predecessors full34111 CE/token mean; actual GA mean then active-rank mean",
     audio="SoundFile FP32 each-channel16k -> mono/first30/right-pad480000 -> Whisper50; audio once",

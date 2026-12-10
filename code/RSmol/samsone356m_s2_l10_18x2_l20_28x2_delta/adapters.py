@@ -20,7 +20,7 @@ class AdapterConfig:
     passes_per_stage: int = 2
     beta_logit_init: float = 0.
     reentry_init: str = "identity"
-    layout: str = "audio52_context_left_pad_after_colon_space_answer_right_pad"
+    layout: str = "audio52_question_left_pad_options_answer_right_pad"
     stages: tuple = ("stage1", "stage2")
     initialization_rng_policy: str = "primary_matches_delta_reference_extra_banks_fork_cpu_rng_v1"
 
@@ -31,7 +31,7 @@ class AdapterConfig:
                 or self.norm_eps != 1e-5 or self.passes_per_stage != 2
                 or self.beta_logit_init != 0. or self.reentry_init != "identity"
                 or self.stages != ("stage1", "stage2")
-                or self.layout != "audio52_context_left_pad_after_colon_space_answer_right_pad"
+                or self.layout != "audio52_question_left_pad_options_answer_right_pad"
                 or self.initialization_rng_policy != "primary_matches_delta_reference_extra_banks_fork_cpu_rng_v1"):
             raise ValueError("invalid dual independent T2 stages")
 

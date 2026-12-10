@@ -8,7 +8,7 @@ TEXT_DIR="$SCRIPT_DIR/samsone356m_s2_l10_18x2_l20_28x2_delta/assets/smollm2-360m
 WHISPER_DIR="$SCRIPT_DIR/samsone_stage1/assets/whisper-tiny"
 OUTPUT_ROOT=""
 RESUME=""
-CACHE_ROOT="$BASE/outputs/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v1/index_cache"
+CACHE_ROOT="$BASE/outputs/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v2/index_cache"
 STAGE_WORKERS=4
 LOADER_WORKERS=4
 CHECK=0
@@ -39,9 +39,9 @@ RUN_TAG=$(date +%Y%m%d_%H%M%S%N)
 if [[ -n "$RESUME" && -z "$OUTPUT_ROOT" ]]; then
   OUTPUT_ROOT=$(dirname "$(dirname "$(dirname "$RESUME")")")
 fi
-OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v1/formal_$RUN_TAG}
+OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v2/formal_$RUN_TAG}
 if [[ $CHECK == 1 ]]; then
-  printf 'queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1\nrecipe=Samsone356M FP32 frozen_base32 all32_primary_LoRA16/32 stage1_L10-18_loop16/32 stage2_L20-28_loop16/32 loop_dropout0.05 train_projector dual_stage_T2 audio52_then_through_colon_prefix predictor_space_included KV_attached fresh_cache delta=Y1-U1 reentry_Widentity Linear_then_RMSNorm beta_logits0_sigmoid0.5 two_independent_W_norm_beta_e steps0 direct_second_targets attention50 ffn50 epochs2 GBS64 micro2 GA4 clip1\nprojector_lr=cosine_2e-5_to_2e-6 other_lr=warmup_1e-6_to_1e-4_then_cosine_1e-5 warmup5pct_ceil\ntrainable_expected=16709120 original_frozen_trainable=0 audio52_context_left_answer_right full_answer_EOS_CE\n'
+  printf 'queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1\nrecipe=Samsone356M FP32 frozen_base32 all32_primary_LoRA16/32 stage1_L10-18_loop16/32 stage2_L20-28_loop16/32 loop_dropout0.05 train_projector dual_stage_T2 audio52_then_audio_question_prefix stage2_options_plus_answer KV_attached fresh_cache delta=Y1-U1 reentry_Widentity Linear_then_RMSNorm beta_logits0_sigmoid0.5 two_independent_W_norm_beta_e steps0 direct_second_targets attention50 ffn50 epochs2 GBS64 micro2 GA4 clip1\nprojector_lr=cosine_2e-5_to_2e-6 other_lr=warmup_1e-6_to_1e-4_then_cosine_1e-5 warmup5pct_ceil\ntrainable_expected=16709120 original_frozen_trainable=0 audio52_question_left_options_answer_right full_answer_EOS_CE\n'
   printf 'data_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nsteps=2*ceil(N/64), N from sealed S2 StrongAC-direct/AVQA\n' "$DATA_DIR" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
   exit 0
 fi

@@ -88,7 +88,7 @@ def delivery_checks():
               'assets/smollm2-360m/config.json', 'assets/smollm2-360m/tokenizer.json',
               'assets/smollm2-360m/tokenizer_config.json']
     for name in copied:
-        copy_source = package.parent/'samsone356m_s2_l18_28x2_hybrid_attn2' if name == 'data.py' else source
+        copy_source = source
         if (copy_source/name).read_bytes().replace(b'\r\n', b'\n') != (package/name).read_bytes().replace(b'\r\n', b'\n'):
             raise ValueError('reused source changed beyond isolation scope: '+name)
     def trainer_ast(path):
@@ -121,17 +121,17 @@ def delivery_checks():
     subprocess.run(['git', 'diff', '--check', '--', str(package), str(scripts[-1]), 'RM.md',
                     *[str(p) for p in files if p.is_relative_to(ROOT/'tests')]], cwd=ROOT, check=True)
     preview = subprocess.run([bash, str(scripts[-1]), '--check-args'], capture_output=True, text=True, check=True).stdout
-    for value in ('dual_stage_T2', 'attention50', 'ffn50', 'predictor_space_included',
+    for value in ('dual_stage_T2', 'attention50', 'ffn50', 'stage2_options_plus_answer',
                   'trainable_expected=16709120', 'epochs2 GBS64 micro2 GA4',
                   'projector_lr=cosine_2e-5_to_2e-6', 'other_lr=warmup_1e-6_to_1e-4_then_cosine_1e-5'):
         if value not in preview:
-            raise ValueError('missing hybrid CLI preview field: '+value)
+            raise ValueError('missing dual-stage Options CLI preview field: '+value)
     report['delivery'] = dict(status='PASS', python310_ast=len(files), bash_scripts=2, readme_bash_blocks=len(blocks),
         sync_paths=len(sync), protected_lf_sources=len(parents['sources_lf_sha256']), original_rm_suffix='PASS',
         missing=[], ignored=[], lf_whitespace='PASS', diff_check='PASS', preview=preview, unchanged_copied_lf=copied,
         trainer_ast='same except diagnostic key/docstring', runtime_staging='same except route/prefix',
         secondary_source='samsone356m_s2_l18_28x2_hybrid_attn2', rank_rng='both resume positions PASS')
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8', newline='\n')
     output = ROOT/'audit_reports/samsone356m_dual_delta_delivery.json'
     new_files = [p for p in sync if p.startswith(package.relative_to(ROOT).as_posix()+'/') or
         p.startswith('tests/') and 'dual_delta' in p or p == scripts[-1].relative_to(ROOT).as_posix()]
@@ -142,7 +142,7 @@ def delivery_checks():
         original_rm=before, production=dict(checkpoint='REMOTE_ONLY_NOT_RUN', cuda='NOT_RUN',
         nccl='NOT_RUN', gpu_memory_throughput_convergence='NOT_RUN', remote_submission='NOT_RUN'),
         constraints='Local Windows code -> GitHub -> remote Linux assets/execution; no automatic stage/commit/push/install/submission.')
-    output.write_text(json.dumps(delivery, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    output.write_text(json.dumps(delivery, ensure_ascii=False, indent=2)+'\n', encoding='utf-8', newline='\n')
     print(json.dumps(dict(acceptance=report['acceptance']['status'], tests_unique=28, checks=report['delivery'])), flush=True)
 
 
@@ -196,13 +196,13 @@ def main():
         recipe=contract.RECIPE, tested_code_identity=contract.code_identity(),
         preservation=dict(files=len(parents['sources_lf_sha256']), changed=changed, original_rm_suffix='PASS'),
         resume_comparisons=tests.LAST_RESUME_COMPARISONS,
-        scope='Real small native32 Llama/Whisper4, complete original BPE and WAV frontend; synthetic mel/S2 and GPU/vc/conda fixtures. Independent explicit two-stage attention/delta/seven-projection LoRA formulas and all gradients; primary/state/RNG parity with original delta source; 50 block/attention/FFN, own-stage prefix cache, post-colon predictor, attached/read-only cache, cross-stage/detached negative controls, original positions; real960 15:5 GQA/three path types/two reentries/projector backward, meta production inventory and two-rank production trainer full-state/RNG resume. No remote production weights/CUDA/NCCL/3090.',
+        scope='Real small native32 Llama/Whisper4, complete original BPE and WAV frontend; synthetic mel/S2 and GPU/vc/conda fixtures. Independent explicit two-stage attention/delta/seven-projection LoRA formulas and all gradients; primary/state/RNG parity with original delta source; 50 block/attention/FFN, own-stage prefix cache, options/cue/answer target, attached/read-only cache, cross-stage/detached negative controls, original positions; real960 15:5 GQA/three path types/two reentries/projector backward, meta production inventory and two-rank production trainer full-state/RNG resume. No remote production weights/CUDA/NCCL/3090.',
         production_checkpoint='REMOTE_ONLY_NOT_RUN', cuda='NOT_RUN', remote_submission='NOT_RUN')
     path = ROOT/'audit_reports/samsone356m_dual_delta_validation.json'
     if path.exists():
         old = json.loads(path.read_text(encoding='utf-8'))
         report['previous_runs'] = old.get('previous_runs', []) + [{k: v for k, v in old.items() if k != 'previous_runs'}]
-    path.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8', newline='\n')
     print(json.dumps(report['latest']), flush=True)
     return int(report['latest']['status'] != 'PASS_LOCAL_CPU')
 

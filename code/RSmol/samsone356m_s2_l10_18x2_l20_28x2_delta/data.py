@@ -43,6 +43,7 @@ def text_dataset(tokenizer):
 
 def encode_record(row, dataset):
     from samsone_s2_data_prepare.schema import validate_s2
+    import re
     validate_s2(row)
     dataset.prompts, dataset.responses = [row["input"]], [row["answer"]]
     encoded = dataset[0]
@@ -53,29 +54,29 @@ def encode_record(row, dataset):
     if (post[-1] != 0 or post.count(0) != 1 or response != [0] * start + [1] * (len(post) - start)
             or len(pre) + 52 + len(post) > MAX_TOKENS):
         raise ValueError(f"native sequence/EOS/length failed, no truncation permitted: {row['sample_key']}")
-    # Find the boundary after the FINAL appended cue colon using offsets of
-    # the original whole prompt, never independently tokenize text fragments.
+    # Split the existing whole native prompt by offsets, never tokenize two
+    # fragments separately and assume their BPE concatenation is identical.
     prompt = dataset.text_preprocessor(row["input"]) + dataset.response_prefix
-    if dataset.response_prefix != " answer: " or not prompt.endswith(" answer: "):
-        raise ValueError("native answer cue changed")
-    tokens = dataset.tokenizer(prompt, return_offsets_mapping=True)
-    ids = [dataset.reverse_map[t] for t in tokens["input_ids"]]
+    question = dataset.text_preprocessor(row["question"]).strip()
+    match = re.match(r"^\s*" + r"\s+".join(re.escape(x) for x in question.split()) + r"(?=\s)", prompt)
+    if not question or match is None:
+        raise ValueError("cannot align S2 question boundary: " + row["sample_key"])
+    encoded = dataset.tokenizer(prompt, return_offsets_mapping=True)
+    ids = [dataset.reverse_map[t] for t in encoded["input_ids"]]
     if ids != post[:start]:
         raise ValueError("full native prompt token identity changed: " + row["sample_key"])
-    boundary = len(prompt)-1  # after the final colon, before the prompt's space
-    offsets = tokens["offset_mapping"]
+    boundary = match.end()
+    offsets = encoded["offset_mapping"]
     if any(a < boundary < b for a, b in offsets):
-        raise ValueError("BPE token crosses answer colon boundary: " + row["sample_key"])
+        raise ValueError("BPE token crosses question/options boundary: " + row["sample_key"])
     cut = sum(b <= boundary for a, b in offsets)
-    # Confirm the actual final prompt token is precisely the original space,
-    # and remains UNSUPERVISED. It predicts the first supervised answer token.
-    if (not 0 < cut < start or start-cut != 1 or offsets[cut:] != [(boundary, len(prompt))]
-            or dataset.tokenizer.decode(tokens["input_ids"][cut:], clean_up_tokenization_spaces=False) != " "):
-        raise ValueError("post-colon predictor must be one native prompt space token: " + row["sample_key"])
+    if not 0 < cut < start:
+        raise ValueError("empty question/options split: " + row["sample_key"])
     return {"sample_key": row["sample_key"], "source_dataset": row["source_dataset"],
             "metadata_sha256": digest(row), "pre": pre, "post": post, "response": response,
-            "context": post[:cut], "answer_segment": post[cut:], "answer_response": response[cut:],
-            "answer_start_in_segment": 1, "split_policy": "whole-prompt-final-colon-space-v1"}
+            "question": post[:cut], "suffix": post[cut:], "suffix_response": response[cut:],
+            "question_token_count": cut, "answer_start_in_suffix": start-cut,
+            "split_policy": "whole-native-prompt-offset-boundary-v1"}
 
 
 def verify_index(root, binding=None):
@@ -203,8 +204,8 @@ def collate(items, tokenizer):
     rows, features = zip(*items)
     return {"audio_features_batch": {k: torch.cat([x[k] for x in features]) for k in features[0]},
             "metadata_batch": {AUDIO_TO_SAMPLE_ASSIGNMENT_KEY: torch.arange(len(rows))},
-            "context_ids": pad_sequence([torch.tensor(x["context"]) for x in rows], batch_first=True, padding_value=0),
-            "context_lengths": torch.tensor([len(x["context"]) for x in rows]),
-            "answer_ids": pad_sequence([torch.tensor(x["answer_segment"]) for x in rows], batch_first=True, padding_value=0),
-            "answer_lengths": torch.tensor([len(x["answer_segment"]) for x in rows]),
-            "answer_response": pad_sequence([torch.tensor(x["answer_response"]) for x in rows], batch_first=True, padding_value=0)}
+            "question_ids": pad_sequence([torch.tensor(x["question"]) for x in rows], batch_first=True, padding_value=0),
+            "question_lengths": torch.tensor([len(x["question"]) for x in rows]),
+            "suffix_ids": pad_sequence([torch.tensor(x["suffix"]) for x in rows], batch_first=True, padding_value=0),
+            "suffix_lengths": torch.tensor([len(x["suffix"]) for x in rows]),
+            "suffix_response": pad_sequence([torch.tensor(x["suffix_response"]) for x in rows], batch_first=True, padding_value=0)}
