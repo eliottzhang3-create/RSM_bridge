@@ -1,0 +1,20 @@
+{
+  "folder": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.cache\\samsone_adqa_logit_plot_qa",
+  "plots": [
+    "exit_trajectories.png",
+    "exit_trajectories.svg",
+    "label_mass_and_nll.png",
+    "label_mass_and_nll.svg",
+    "radial_angular_distributions.png",
+    "radial_angular_distributions.svg",
+    "four_corner_metrics.png",
+    "four_corner_metrics.svg",
+    "shapley_effects.png",
+    "shapley_effects.svg",
+    "projection_groups.png",
+    "projection_groups.svg",
+    "decision_transitions.png",
+    "decision_transitions.svg"
+  ],
+  "explicit_fixture": true
+}

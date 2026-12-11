@@ -1,0 +1,47 @@
+{
+  "status": "PASS_REAL_ADQA_INPUTS_CPU",
+  "rows": 3000,
+  "audit": {
+    "status": "PASS",
+    "rows": 3000,
+    "catalog_sha256": "9f2f5627b40fe1f823c8b1e22e0881f2a549584ca77392e006fa14c3fe238103",
+    "assets": {
+      "metadata_sha256": "ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3",
+      "scorer_sha256": "dab4bf0b4b13b90ba358ccdd54832440eb44e0d24a13d8d63e650f32f4fa35cb",
+      "dataset_root": "C:\\Xlance\\assets\\ADQA",
+      "audio_root": "C:\\Xlance\\assets\\ADQA"
+    },
+    "assets_sha256": "7c9b0d861a46a9ec0b43d191edb4dbc438d920ba6c1ec4a2adc8f205e3d4c05f",
+    "audio_identity": "relative path; no audio content hash",
+    "official": null,
+    "slots": {
+      "4": 2944,
+      "2": 44,
+      "3": 5,
+      "5": 7
+    },
+    "gold_available": 3000,
+    "empty_slot_rows": 1,
+    "duplicate_rows": 75
+  },
+  "widths": {
+    "min": 67,
+    "max": 311
+  },
+  "multiple_gold_ids": [
+    "eval_0413",
+    "eval_1599",
+    "eval_1605",
+    "eval_2681"
+  ],
+  "audio_decoded": false,
+  "audio_content_hashed": false,
+  "weights_loaded": false,
+  "cuda": "NOT_RUN",
+  "hidden_size": 960,
+  "query_heads": 15,
+  "kv_heads": 5,
+  "source_sha256": "d3fa8d7437076b156985ace54cad73a47859fc6829749e42027fbdd23949b2cf",
+  "seconds": 11.347168600004807,
+  "historical_outputs_required": false
+}
