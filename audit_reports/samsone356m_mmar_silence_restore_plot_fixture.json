@@ -1,0 +1,23 @@
+{
+  "explicit_fixture": true,
+  "folder": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.cache\\samsone_mmar_silence_restore_plot_qa",
+  "plots": [
+    "screening_baselines.png",
+    "screening_baselines.svg",
+    "recovery_by_entry.png",
+    "recovery_by_entry.svg",
+    "exit_recovery.png",
+    "exit_recovery.svg",
+    "equal_post_restore_compute.png",
+    "equal_post_restore_compute.svg",
+    "recovery_retention.png",
+    "recovery_retention.svg",
+    "state_changes.png",
+    "state_changes.svg",
+    "category_recovery.png",
+    "category_recovery.svg"
+  ],
+  "source_sha256": "216a034463b55417125103ec312d582c804e545c63cb408e9fc5589e92d02538",
+  "visual_review": "PASS_7_GROUPS_PNG_SVG",
+  "review_notes": "Explicit synthetic fixtures only: selection498 is not production; exit heatmaps show numerator/denominator, state axes start0, tail options remain unchanged, all group figures visually checked."
+}

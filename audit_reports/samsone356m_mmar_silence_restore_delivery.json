@@ -1,0 +1,125 @@
+{
+  "status": "DELIVERED_LOCAL_IMPLEMENTATION",
+  "source_sha256": "216a034463b55417125103ec312d582c804e545c63cb408e9fc5589e92d02538",
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 13,
+    "skipped": 0,
+    "seconds": 126.6413063,
+    "selected_tests": [
+      "test_samsone356m_mmar_silence_restore",
+      "test_samsone356m_mmar_silence_restore_pipeline"
+    ],
+    "source_sha256": "216a034463b55417125103ec312d582c804e545c63cb408e9fc5589e92d02538",
+    "source_unchanged": true,
+    "test_sources_unchanged": true,
+    "protected_files": 548,
+    "protected_changed": [],
+    "failures": []
+  },
+  "protected_files": 548,
+  "protected_changed": [],
+  "real_inputs": {
+    "status": "PASS_REAL_MMAR995_METADATA_AND_BPE",
+    "source_rows": 1000,
+    "rows": 995,
+    "metadata_sha256": "7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee",
+    "groups": {
+      "Semantic Layer": 411,
+      "Perception Layer": 404,
+      "Cultural Layer": 137,
+      "Signal Layer": 43
+    },
+    "widths": {
+      "min": 65,
+      "max": 245
+    },
+    "prompts_sha256": "cd5c905e6c290f52766315208fd6305e53c9d66932c3ed9630b924868133184a",
+    "source_sha256": "216a034463b55417125103ec312d582c804e545c63cb408e9fc5589e92d02538",
+    "audio_content_read": false,
+    "audio_existence": "NOT_RUN_LOCAL_AUDIO_IS_TAR",
+    "production_checkpoint": "NOT_RUN",
+    "cuda": "NOT_RUN"
+  },
+  "rm": {
+    "previous_bytes": 1243862,
+    "previous_sha256": "57b7a9226e20d49d496593d1a609fe26d5da2c6149ed315f5bf6e27c420fc9bc",
+    "preserved_entire_previous_bytes": true,
+    "entry_bytes": 9430
+  },
+  "sync_files": 580,
+  "conditions": [
+    {
+      "id": "R1",
+      "entry": 0,
+      "start_pass": 1,
+      "logical_before": 14,
+      "exits": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "core_blocks": 36,
+      "coda_blocks": 21,
+      "formal_blocks": 57
+    },
+    {
+      "id": "R2",
+      "entry": 1,
+      "start_pass": 2,
+      "logical_before": 26,
+      "exits": [
+        "T2",
+        "T3"
+      ],
+      "core_blocks": 24,
+      "coda_blocks": 14,
+      "formal_blocks": 38
+    },
+    {
+      "id": "R3",
+      "entry": 2,
+      "start_pass": 3,
+      "logical_before": 38,
+      "exits": [
+        "T3"
+      ],
+      "core_blocks": 12,
+      "coda_blocks": 7,
+      "formal_blocks": 19
+    },
+    {
+      "id": "R_tail",
+      "entry": 3,
+      "start_pass": 4,
+      "logical_before": 50,
+      "exits": [
+        "T3"
+      ],
+      "core_blocks": 0,
+      "coda_blocks": 7,
+      "formal_blocks": 7
+    }
+  ],
+  "screening_rows": 995,
+  "selected": "UNKNOWN_PENDING_PRODUCTION_NORMAL_SILENT_T3",
+  "formal_blocks": "139300+121*Nselected",
+  "exits": "5970+7*Nselected",
+  "resources": {
+    "partition": "pdgpu-3090",
+    "gpus": 1,
+    "cpus": 8,
+    "memory": "32G",
+    "nodes": 1
+  },
+  "default_output": "outputs/RSmol/samsone356m_mmar_silence_audio_state_restore_fp32_step12789_native_v1/loop/mmar",
+  "submission": "bash code/RSmol/run_samsone356m_mmar_silence_restore_3090.sh mmar",
+  "production": {
+    "checkpoint": "NOT_RUN",
+    "CUDA": "NOT_RUN",
+    "vc": "NOT_SUBMITTED",
+    "git_stage_commit_push": "NOT_RUN"
+  },
+  "visual_QA": "PASS_EXPLICIT_FIXTURES_ONLY",
+  "limitations": "Offline actual tiny-model and WAV/coda numerics plus real MMAR metadata/BPE; complete995 orchestration uses synthetic model/logits/GPU. No production selection count, recovery effect or 3090 memory/throughput claim."
+}

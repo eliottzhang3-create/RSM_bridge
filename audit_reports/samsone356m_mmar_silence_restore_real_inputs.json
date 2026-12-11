@@ -1,0 +1,22 @@
+{
+  "status": "PASS_REAL_MMAR995_METADATA_AND_BPE",
+  "source_rows": 1000,
+  "rows": 995,
+  "metadata_sha256": "7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee",
+  "groups": {
+    "Semantic Layer": 411,
+    "Perception Layer": 404,
+    "Cultural Layer": 137,
+    "Signal Layer": 43
+  },
+  "widths": {
+    "min": 65,
+    "max": 245
+  },
+  "prompts_sha256": "cd5c905e6c290f52766315208fd6305e53c9d66932c3ed9630b924868133184a",
+  "source_sha256": "216a034463b55417125103ec312d582c804e545c63cb408e9fc5589e92d02538",
+  "audio_content_read": false,
+  "audio_existence": "NOT_RUN_LOCAL_AUDIO_IS_TAR",
+  "production_checkpoint": "NOT_RUN",
+  "cuda": "NOT_RUN"
+}

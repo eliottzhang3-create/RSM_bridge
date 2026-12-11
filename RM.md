@@ -1,3 +1,29 @@
+## 2026-12-11：交付MMAR逐题匹配静音→正常Audio50潜状态恢复，单卡3090
+
+用户批准静音恢复计划后授权实现。隔离新增code/RSmol/samsone356m_mmar_silence_restore/及run_samsone356m_mmar_silence_restore_3090.sh；复用原schema2 strict恢复/公开前端/真实coda、原MMAR995/BPE，保留所有既有Option gate、敲除、state transfer、logits分解和训练实现。仍Windows本地仅源代码→用户GitHub同步→远程Linux权重/数据/音频/GPU；未自动stage/commit/push、安装联网、访问生产checkpoint/CUDA或实际提交GPU。548份既有文件原字节保持；本RM仅前插，之前全部历史原字节/SHA完整保留。
+
+固定原Loop concat-gate checkpoint samsone356m_s2_l14_25x3_concat_gate_frozen_embed_fp32_3epochs_gbs64_v1/formal_20261204_162009193873395/formal/checkpoints/model--step-12789.ckpt，原发布356M初始化后完整schema2 strict恢复LM/projector/学得gate、冻结原值/checksum、embedding/head绑定及step12789/3epochs/cursor[3,0]/recipe；不恢复optimizer/scheduler/RNG、不扫描训练库、不重新初始化gate。FP32/eval/inference_mode/seed1234，无AMP/TF32/cache/teacher forcing/自由生成。只原题原序选项+原生规范化与精确' answer: '，无额外letter指令，评分仅之后首个有效选项字母概率/argmax，非完整选项文本likelihood。GT只用于评分筛题，不喂模型。
+
+MMAR1000按此前同一unique-valid-GT保留995，ID原序/类别/scorer/5排除相同，Signal43/Perception404/Semantic411/Cultural137。全995题正常和静音各跑一条完整三出口基线；主集合S严格仅normal_T3对且silent_T3错，所有合格题原序全保留、不限量、不排名，不加正gold概率差过滤。逐题完成两基线后即可独立判定并算四恢复条件，最后从全部995原始记录封存selection.json，无需全库隐藏张量或第二遍音频。零合格题保留筛选证据并明确NO_ELIGIBLE_QUESTIONS、分母为0的指标null，不补样。
+
+静音逐题通过原SoundFile FP32/各声道16k/mono/裁剪或右补480000后，在feature extractor入口清零波形并保留原逐样本mask，再经原Whisper/projector；正常和静音各编码一次，不共享跨题静音编码，不清零潜状态。核对完整mask、valid_samples、音频50/两SEP/文本长度和非音频输入embedding逐值一致；mask SHA仅针对内存mask，非音频文件内容hash。仅源路径存在非空/根边界检查，不做音频hash或全库预解码。
+
+H0=L1～13后，H1/H2/H3=三遍L14～25及各原gate融合后，音频A仅零起始1～50，排除SEP0/51及Question/Options/answer读出。四条件均从未干预静音轨迹独立分支：R1将静音H0[A]替为同题正常H0[A]，第一遍开始/逻辑14前；R2替H1[A]，第二遍开始/逻辑26前；R3替H2[A]，第三遍开始/逻辑38前；R_tail替H3[A]，逻辑50前直接真实尾部。只一次同深度替换，瞬间其他行严格静音原值；保存该遍gate previous之前替换，使残差入口也含正常音频。所有后续C_t/gate沿干预轨迹重算、不改gate、不冻结非音频、不跨条件接力。记录Audio后续与正常同深度的逐值及误差诊断；Options/answer读出区域范数/RMS/余弦/距静音及正常距离单独统计，零分母null，不用全序列指标掩盖SEP，也不落完整隐藏张量。
+
+R1存T1/T2/T3，R2存T2/T3，R3和R_tail各T3；每出口都gate后完整序列运行真实L26～32、final RMSNorm/head，最后提示位置34111完整FP32 logits，非逐层lens/直接unembedding或另训浅模型。两基线各70block/三出口，恢复分别57/38/19/7block，共每screened题140block六出口、每selected额外121block七出口。全任务139300+121*Nselected正式block，5970+7*Nselected出口。原序前12题两基线对原训练no-cache T3；前12个selected题四条件对原训练临时边界hook T3、自状态替换复现静音、全状态替换复现正常各可用出口。参数只读共享，不复制整套GPU模型，异常清理hook；数值仅诊断无任意阈值，top1差异REVIEW_REQUIRED，shape/finite/身份/状态/覆盖错失败。
+
+最终T3恢复率=patched正确/Nselected。提前出口另分固定集合答对率、相同出口静音原错题中的真实修复率、原对题中的损害率，存实际分子分母和C→C/C→W/W→C/W→W/预测变化，不把原本正确算修复。R2单独T2→T3保持/损害/延迟正确/均错，并存对应静音出口正误。比较统一T3，以及恢复后同算一遍R1/T1-R2/T2-R3/T3、同算两遍R1/T2-R2/T3和各入口减R_tail。FP64稳定候选gold概率、条件/全词表NLL、label mass/log mass与分位数和低于99%/95%比例、熵、margin_top1/margin_set及候选向量，NLLfull=NLLcond-logM诊断。默认10000/seed1234按题共同bootstrap，点态95%CI非同时，selected区间以固定筛选集合为条件，不宣称代表全MMAR或包含筛选不确定性。不用可能非正/近零概率差作主恢复比，不加epsilon/clip；保留非正gap入选题数。
+
+解释边界：R2/R3优于R_tail支持尾部前计算利用新音频；接近R_tail可能主要尾部直接读音频。R2/T2恢复而T3损害及延迟答对需结合静音出口。R1已在前13层之后，文本/后SEP含静音历史，不能要求必100%恢复；失败也可能早期历史/后SEP/混合状态兼容性/剩余计算，不足以宣称丧失重听。Options状态变化或准确率改善不独证Audio→Options→Answer唯一中介。
+
+一个pdgpu-3090/1GPU/8CPU/32G/1node、原镜像/mellow_c8204d8。CPU环境/全输入BPE/strict模型检查并释放后vc，节点CPU复核，fresh worker在Torch导入前绑定唯一调度器卡，无torchrun/DDP/自动安装。每题一个事务：两基线+入选时全部恢复先原子FP32 NPZ，再questions/progress逐题fsync；中断仅重做未完成题，完整题零编码/前向。partial先备份修复/progress重建，孤儿artifact核实验/题目/入选/出口身份后重算记录差异再替换，完整坏文件/错身份/坏行拒绝。最终完整模型值/Parameter/tie、输入与源码复核，JSON往返config身份稳定、源码LF归一化。CPU分析无Torch/权重/音频依赖且不要求原远程路径存在；FP32 artifact权威，FP64归约差异只诊断、预测不同REVIEW_REQUIRED，缺Matplotlib保留数值退出2不安装。
+
+最终离线CPU13/13通过、0skip，主体119.470秒/验证126.641秒，548既有文件原字节保持。真实小Loop/学得gate/完整BPE34111头、独立原训练forward+七层原生Llama coda核两基线和四条件全部出口，音频行精准/非音频入口不变、gate残差入口错误负对照、后续Audio正常/Options传播、GT盲性、261正式block/13head、异常恢复、真实schema2全state strict恢复通过。短立体声和长WAV核零波形/原逐样本mask/两次编码。完整995编排用明确合成模型/GPU/logits但真实NPZ/fsync/fresh worker，夹具selected498/9456出口（不是生产题数/效果），负概率差入选、提前出口分母不同、R2先对后错/先错后对、13题中断续982/1964编码、完成零前向、零合格题/孤儿/progress修复/坏行错身份完整坏artifact拒绝通过。全量CPU重算、无ML/无源音频fresh分析、10000配对bootstrap、vc资源与CPU失败零提交、Bash语法/纯预览通过；实际Bash入口--check-args另用显式conda激活夹具通过，未调用vc。7组PNG/SVG视觉检查完成，状态图0起点避免恒定值浮点差放大。首6项核心、完整13项和图表/夹具修正后完整13项均PASS，历史在validation.runs，未放宽正式校验。沙箱拒读Pillow/禁止Bash信号管道后获准沙箱外离线验证，无安装联网。
+
+真实MMAR metadata SHA7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee，全995题BPE宽65～245，无截断，prompt SHA cd5c905e6c290f52766315208fd6305e53c9d66932c3ed9630b924868133184a，与原冻结cohort一致。本地音频为tar，元数据验收不声称音频已解包存在或解码；未访问生产checkpoint/CUDA/3090，实际显存/吞吐/selected题数和科学结论待远程运行。
+
+README/sync_files.txt（580路径）和audit_reports/samsone356m_mmar_silence_restore_{protected,validation,real_inputs,plot_fixture,bash,delivery}.json交付。本地用户按sync清单审阅git add/commit/push；远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_mmar_silence_restore_3090.sh mmar，同命令续跑，--check-args纯预览/--preflight-only仅CPU。默认outputs/RSmol/samsone356m_mmar_silence_audio_state_restore_fp32_step12789_native_v1/loop/mmar；完成需PASS/rows995/selected真实数/exits5970+7*selected并查scientific_status。CPU重画bash code/RSmol/samsone356m_mmar_silence_restore/run.sh analyze mmar。必须回传完整输出尤其worker/logits全部995NPZ、questions/progress/selection/report及根run_config/input_manifest。每NPZ未入选6×34111/入选13×34111，未压缩约0.76GiB加每selected0.91MiB/最大约1.65GiB，不落全序列隐藏张量。7组图screening_baselines、recovery_by_entry、exit_recovery、equal_post_restore_compute、recovery_retention、state_changes、category_recovery；另全出口、配对、恢复率、转移含对应静音正误、state、gate、汇总CSV及summary。最终源码SHA 216a034463b55417125103ec312d582c804e545c63cb408e9fc5589e92d02538。
+
 ## 2026-12-11：交付MMAR Options六种循环边界更新组合，单卡3090
 
 用户指定Options仅第一/第二/第三遍、第一二/第一三/第二三遍更新，MMAR单卡3090，并授权实现。隔离新增code/RSmol/samsone356m_mmar_option_gate/及run_samsone356m_mmar_option_gate_3090.sh；复用既有strict恢复/原生前端/稳定字母评分，复制原MMAR995 reference和原生BPE spans，旧Full/Loop敲除、Gate sweep、state transfer、logits分解及训练源码保持。仍Windows本地核心代码→用户GitHub同步→远程Linux权重/数据/音频/GPU；未自动stage/commit/push、安装联网、读取生产checkpoint或提交GPU。518份既有保护文件原字节保持；本RM仅前插，写入前最新历史完整保留并核SHA。
