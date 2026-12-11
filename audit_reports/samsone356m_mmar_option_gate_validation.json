@@ -1,0 +1,78 @@
+{
+  "runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 5,
+      "skipped": 0,
+      "seconds": 1112.180226299999,
+      "selected_tests": [
+        "test_samsone356m_mmar_option_gate"
+      ],
+      "source_sha256": "15d663851101d6a20154104a5859e491fbbb007cf473c76818dbeb5de1411756",
+      "source_unchanged": true,
+      "test_sources_unchanged": true,
+      "protected_files": 518,
+      "protected_changed": [],
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 11,
+      "skipped": 0,
+      "seconds": 465.9307148000007,
+      "selected_tests": [
+        "test_samsone356m_mmar_option_gate",
+        "test_samsone356m_mmar_option_gate_pipeline"
+      ],
+      "source_sha256": "15d663851101d6a20154104a5859e491fbbb007cf473c76818dbeb5de1411756",
+      "source_unchanged": true,
+      "test_sources_unchanged": true,
+      "protected_files": 518,
+      "protected_changed": [],
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 11,
+      "skipped": 0,
+      "seconds": 451.24360019999585,
+      "selected_tests": [
+        "test_samsone356m_mmar_option_gate",
+        "test_samsone356m_mmar_option_gate_pipeline"
+      ],
+      "source_sha256": "1836a1606a6d09153a1195c001a4d4925d1061ad4f817682ec30669c81d11fa7",
+      "source_unchanged": true,
+      "test_sources_unchanged": true,
+      "protected_files": 518,
+      "protected_changed": [],
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 11,
+    "skipped": 0,
+    "seconds": 451.24360019999585,
+    "selected_tests": [
+      "test_samsone356m_mmar_option_gate",
+      "test_samsone356m_mmar_option_gate_pipeline"
+    ],
+    "source_sha256": "1836a1606a6d09153a1195c001a4d4925d1061ad4f817682ec30669c81d11fa7",
+    "source_unchanged": true,
+    "test_sources_unchanged": true,
+    "protected_files": 518,
+    "protected_changed": [],
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1"
+  },
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "vc": "NOT_RUN"
+  },
+  "limitations": "Real tiny Loop56 all7 retained-update arms, three independent original postgate real codas, full BPE34111 head and WAV; complete995x7 logits, released initialization and CUDA/vc explicitly fixtures. Offline existing dependencies, test-only torchaudio ABI adapter."
+}

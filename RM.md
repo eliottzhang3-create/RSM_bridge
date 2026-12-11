@@ -1,3 +1,25 @@
+## 2026-12-11：交付MMAR Options六种循环边界更新组合，单卡3090
+
+用户指定Options仅第一/第二/第三遍、第一二/第一三/第二三遍更新，MMAR单卡3090，并授权实现。隔离新增code/RSmol/samsone356m_mmar_option_gate/及run_samsone356m_mmar_option_gate_3090.sh；复用既有strict恢复/原生前端/稳定字母评分，复制原MMAR995 reference和原生BPE spans，旧Full/Loop敲除、Gate sweep、state transfer、logits分解及训练源码保持。仍Windows本地核心代码→用户GitHub同步→远程Linux权重/数据/音频/GPU；未自动stage/commit/push、安装联网、读取生产checkpoint或提交GPU。518份既有保护文件原字节保持；本RM仅前插，写入前最新历史完整保留并核SHA。
+
+固定原concat-gate Loop samsone356m_s2_l14_25x3_concat_gate_frozen_embed_fp32_3epochs_gbs64_v1/formal_20261204_162009193873395/formal/checkpoints/model--step-12789.ckpt。原发布356M初始化后schema2完整strict恢复全部LM/projector/学得gate、冻结原值/checksum、embedding/head绑定、step12789/3epochs/cursor[3,0]/recipe；不恢复optimizer/scheduler/RNG，不扫描训练库。FP32/eval/inference_mode/seed1234，无AMP/TF32/cache/生成/teacher forcing。
+
+7条件：baseline保留G1/G2/G3；keep_1关闭G2/G3；keep_2关闭G1/G3；keep_3关闭G1/G2；keep_12关闭G3；keep_13关闭G2；keep_23关闭G1。不加全0条件，保留的gate是原学得张量，不是设1。每遍正常计算Core(Hprev)、原sigmoid gate及自然融合，关闭时仅将gate后Options行复制为该遍入口Hprev的Options，其他行逐值等于该边界自然融合。绝不置零潜状态/参数/gate logit，不复用baseline的C_t/G_t，后续沿自身轨迹重新计算。这是边界更新旁路，12层内部Options及Answer信息交互仍发生，不等价逐层冻结或仅Answer更新。
+
+每题公开前端编码一次、L1～13前段一次；每条件重算L14～25三遍及G1/G2/G3，逻辑边界25/37/49。gate后完整H1/H2/H3分别经真实完整L26～32、final RMSNorm及head，保存最后提示位置34111 FP32 logits。每条件36core+21coda=57正式block，七条件加共享前段共412/题、995题409940；20895出口。T3主终点，T1/T2仅固定最终权重的真实提前coda，非逐层lens或另训浅模型。原序前12题各条件另用独立原训练no-cache forward+临时gate输出hook诊断T3，参数共享只读、不复制GPU模型、异常移除hook。数值仅诊断不设新容差门槛；top1不同标REVIEW_REQUIRED，shape/finite/身份/状态/覆盖错误失败。
+
+MMAR原1000按旧同一unique-valid-GT保留995，5排除、ID/原序/类别/scorer对齐；Signal43/Perception404/Semantic411/Cultural137。全题均跑，不按模型结果筛题。只原题原序选项+原生规范化和精确' answer: '，无额外letter指令。Options为非空原槽标签/分隔符/正文BPE位置全部通道，排除Question/cue/末尾读出/SEP/audio；空槽保持原编号但不干预/不入候选。只评分answer:后首个有效选项字母概率/argmax，非完整文本likelihood或官方自由生成，GT只评分。原SoundFile FP32/各声道16k/mono/首30秒或补480000/Whisper50/两SEP；只路径存在非空/根边界检查，不做音频hash/全库预解码。
+
+FP64稳定计算条件gold概率/NLL、全词表gold概率/NLL、label mass/log mass及分位数和低于99%/95%比例、归一化选项熵、margin_top1/margin_set、候选logits/概率/预测。保留NLLfull=NLLcond-logM诊断。六条件逐题配对baseline，报告错变对/对变错/两类不变/预测变化；同次数内keep1/2/3及keep12/13/23配对，类别和baseline正误仅描述不筛题。默认10000/seed1234共同按题bootstrap，点态95%CI非同时区间或测试集选优泛化。G1正常时G2/G3关闭2×2交互I_F=keep1-keep13-keep12+baseline，按各指标方向解释。改善支持边界Options更新有害，不能独证表征坍缩或训练改法；无改善也不能排除循环内部Options变化。
+
+一个pdgpu-3090/1GPU/8CPU/32G/1node，原镜像/mellow_c8204d8。CPU完整数据/BPE/strict模型准入释放后vc，节点CPU复核，fresh worker在Torch导入前绑定唯一调度器卡，无torchrun/DDP。每题baseline后六条件，完整题零新编码/前向，部分题重做编码和干净前段一次、仅补缺条件。原子NPZ先于conditions/progress逐条件fsync，partial备份修复/progress可重建；孤儿artifact核身份后重算记录差异再替换，完整坏行/坏文件/错身份拒绝。模型完整值/Parameter/tie、输入与源码最终复核，config身份JSON往返一致、源码LF归一化。
+
+最终完整离线CPU11/11通过、0skip，主体443.861秒/验证451.244秒。真实小Loop56/学得gate/完整BPE34111头/WAV，七条件三出口对独立原训练forward+原生七层Llama coda，逐值旁路/其他行原融合/内部仍更新/候选重算/GT盲性/412block/异常恢复及实际schema2完整strict恢复通过。完整995×7=6965记录/20895出口用明确合成logits/GPU夹具但真实FP32 NPZ/fsync/fresh worker：13条件中断含partial、续6952条件/994新编码、完整零前向、孤儿/progress修复/完整损坏拒绝、CPU全量重算和无Torch/无源音频fresh分析通过。非零修复/损害与净准确率恒等式、晚交互T1/T2零、默认10000配对bootstrap、vc单卡资源及CPU失败零提交通过。7组PNG/SVG夹具视觉检查完成，label mass轴0～100%避免浮点差异放大。实际Bash入口--check-args用显式conda激活夹具通过，未调用vc。沙箱拒读Pillow/阻止Bash信号管道后获准沙箱外离线验证，无安装联网。首5项核心、完整11项、图表/日志目录/夹具修正后完整11项均PASS，validation.runs保留历史，未放宽正式校验。
+
+真实MMAR metadata SHA7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee，1000→995元数据/冻结cohort/全题BPE通过，宽65～245，无截断；prompt SHA cd5c905e6c290f52766315208fd6305e53c9d66932c3ed9630b924868133184a。本地音频为tar，此项不声称音频实际存在或解码，远程准入仍逐题检查。未加载生产checkpoint/CUDA/3090，不把夹具曲线当作生产效果，真实显存/吞吐/科学结论待远程运行。
+
+README/sync_files.txt（549路径）及audit_reports/samsone356m_mmar_option_gate_{protected,validation,real_inputs,plot_fixture,bash,delivery}.json交付。本地用户按sync清单审阅git add/commit/push；远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_mmar_option_gate_3090.sh mmar；--check-args纯预览，--preflight-only仅CPU，同命令续跑。默认outputs/RSmol/samsone356m_mmar_option_gate_retained_updates_fp32_step12789_native_v1/loop/mmar，完成应PASS/rows995/condition_records6965/exits20895，并查scientific_status。CPU重画bash code/RSmol/samsone356m_mmar_option_gate/run.sh analyze mmar。6965个NPZ各含3×34111完整FP32 logits及身份，未压缩约2.65GiB，无全序列隐藏张量；必须回传整个输出，尤其worker/logits全NPZ、conditions/progress/report和根run_config/input_manifest，不能仅传图CSV。7组图为final_condition_metrics、paired_vs_baseline、exit_trajectories、gate_effective_updates、repairs_harms、late_gate_interaction、category_deltas；另逐出口/配对/gate/交互/类别/汇总CSV及summary.json。最终源码SHA 1836a1606a6d09153a1195c001a4d4925d1061ad4f817682ec30669c81d11fa7。
+
 ## 2026-12-11：交付ADQA三出口logits模长/方向及Shapley分解，单卡3090
 
 用户批准三遍真实尾部logits重跑计划，补充四角点Shapley对称主效应、两种NLL与label mass、带符号alpha分区及两种margin后，指定单卡3090并授权实现。隔离新增code/RSmol/samsone356m_adqa_logit_decomposition/和run_samsone356m_adqa_logit_decomposition_3090.sh；复用既有strict恢复/公开前端/三遍原gate与原完整coda，复制state-transfer原生inputs/spans并改独立manifest schema。仍Windows本地核心代码→用户GitHub同步→远程Linux权重/ADQA音频/GPU；未自动stage/commit/push、安装依赖、联网、读取生产权重或实际提交作业。482份既有来源代码/资产/测试原字节保持；本RM只前插，写入前最新历史完整保留。

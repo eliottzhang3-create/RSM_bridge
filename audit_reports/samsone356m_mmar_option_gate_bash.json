@@ -1,0 +1,189 @@
+{
+  "status": "PASS_ACTUAL_BASH_PREVIEW",
+  "explicit_conda_activation_fixture": true,
+  "actual_entry_and_Python": true,
+  "vc_invoked": false,
+  "conditions": 7,
+  "resources": {
+    "gpu": 1,
+    "cpu": 8,
+    "memory": "32G",
+    "nodes": 1
+  },
+  "stdout": {
+    "arguments": {
+      "checkpoint": "C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\outputs\\RSmol\\samsone356m_s2_l14_25x3_concat_gate_frozen_embed_fp32_3epochs_gbs64_v1\\formal_20261204_162009193873395\\formal\\checkpoints\\model--step-12789.ckpt",
+      "text_model_dir": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_eval\\assets\\smollm2-360m",
+      "whisper_dir": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\assets\\whisper-tiny",
+      "report": null,
+      "task": "mmar",
+      "initial_checkpoint": "C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\models\\Samsone\\samsone_356m_model_bf16.ckpt",
+      "dataset_dir": "C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\data\\MMAR",
+      "metadata_json": "C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\data\\MMAR\\MMAR-meta.json",
+      "audio_root": "C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\data\\MMAR\\mmar-audio",
+      "evaluation_script": "C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\data\\MMAR\\code\\evaluation.py",
+      "output_dir": "C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\outputs\\RSmol\\samsone356m_mmar_option_gate_retained_updates_fp32_step12789_native_v1\\loop\\mmar",
+      "manifest": "C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\data\\samsone356m_mmar_option_gate_retained_updates_fp32_step12789_native_v1\\mmar\\manifest.json",
+      "bootstrap_repeats": 10000,
+      "check_args": true,
+      "preflight_only": false,
+      "model": "l14_25x3_concat_gate"
+    },
+    "protocol": {
+      "schema": "mmar_options_retained_gate_updates_v1",
+      "workers": 1,
+      "rows": 995,
+      "vocab": 34111,
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_l14_25x3_concat_gate_frozen_embed_fp32_3epochs_gbs64_v1/formal_20261204_162009193873395/formal/checkpoints/model--step-12789.ckpt",
+      "model": "l14_25x3_concat_gate",
+      "step": 12789,
+      "conditions": [
+        {
+          "id": "baseline",
+          "kept_updates": [
+            1,
+            2,
+            3
+          ],
+          "zeroed_updates": []
+        },
+        {
+          "id": "keep_1",
+          "kept_updates": [
+            1
+          ],
+          "zeroed_updates": [
+            2,
+            3
+          ]
+        },
+        {
+          "id": "keep_2",
+          "kept_updates": [
+            2
+          ],
+          "zeroed_updates": [
+            1,
+            3
+          ]
+        },
+        {
+          "id": "keep_3",
+          "kept_updates": [
+            3
+          ],
+          "zeroed_updates": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "keep_12",
+          "kept_updates": [
+            1,
+            2
+          ],
+          "zeroed_updates": [
+            3
+          ]
+        },
+        {
+          "id": "keep_13",
+          "kept_updates": [
+            1,
+            3
+          ],
+          "zeroed_updates": [
+            2
+          ]
+        },
+        {
+          "id": "keep_23",
+          "kept_updates": [
+            2,
+            3
+          ],
+          "zeroed_updates": [
+            1
+          ]
+        }
+      ],
+      "exits": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "dtype": "float32",
+      "autocast": false,
+      "tf32": false,
+      "seed": 1234,
+      "use_cache": false,
+      "generation": false,
+      "prompt": "native_question_original_options_then_exact_space_answer_colon_space",
+      "instruction": null,
+      "selection": "original_MMAR1000_unique_valid_GT_same995_as_prior_native_knockout",
+      "options": "all_nonempty_original_label_delimiter_body_BPE_positions_all960_channels",
+      "intervention": "selected_pass_Options_post_sigmoid_effective_gate_zero_copy_current_pass_entry",
+      "retained_gate": "actual_learned_tensor_no_override",
+      "other_positions": "natural_learned_gate_on_current_intervened_trajectory",
+      "interpretation": "boundary_update_bypass_not_within_pass_freeze_not_only_Answer_updates",
+      "recomputation": "all_core_blocks_and_natural_gates_recomputed_per_condition_no_clean_Ct_Gt_reuse",
+      "front": "L1_13_shared_once_per_incomplete_question",
+      "per_condition_core_blocks": 36,
+      "per_condition_coda_blocks": 21,
+      "per_condition_formal_blocks": 57,
+      "per_question_complete_blocks": 412,
+      "logical_gate_after": [
+        25,
+        37,
+        49
+      ],
+      "anchors": "post_gate_H1_H2_H3",
+      "readout": "full_sequence_same_L26_32_final_RMSNorm_head_last_prompt",
+      "scoring": "next_valid_original_option_letter_not_complete_option_text_or_free_generation",
+      "margins": [
+        "margin_top1",
+        "margin_set"
+      ],
+      "nll": [
+        "conditional_gold_set",
+        "full_vocab_gold_set"
+      ],
+      "numeric_controls": "diagnostic_only_no_thresholds",
+      "bootstrap": "10000_seed1234_question_paired_pointwise95CI",
+      "frontend": {
+        "decoder": "soundfile_libsndfile",
+        "decode_dtype": "float32",
+        "resampler": "torchaudio.functional.resample",
+        "resampling_method": "sinc_interp_hann",
+        "lowpass_filter_width": 6,
+        "rolloff": 0.99,
+        "ordering": "decode_then_resample_each_channel_then_native_mono_crop_pad"
+      },
+      "audio_hash_verification": "disabled_relative_path_only"
+    },
+    "vc_args": [
+      "submit",
+      "-p",
+      "pdgpu-3090",
+      "-i",
+      "docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1",
+      "-c",
+      "8",
+      "-m",
+      "32G",
+      "-g",
+      "1",
+      "-n",
+      "1",
+      "-j",
+      "s356-mmar-optgate-6a560d877d",
+      "-d",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol",
+      "JOB=1:1",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\log\\samsone356m_mmar_option_gate\\s356-mmar-optgate-6a560d877d.JOB.log",
+      "--cmd",
+      "bash samsone356m_mmar_option_gate/run.sh evaluate mmar --bootstrap-repeats 10000 --checkpoint 'C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\outputs\\RSmol\\samsone356m_s2_l14_25x3_concat_gate_frozen_embed_fp32_3epochs_gbs64_v1\\formal_20261204_162009193873395\\formal\\checkpoints\\model--step-12789.ckpt' --initial-checkpoint 'C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\models\\Samsone\\samsone_356m_model_bf16.ckpt' --dataset-dir 'C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\data\\MMAR' --metadata-json 'C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\data\\MMAR\\MMAR-meta.json' --audio-root 'C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\data\\MMAR\\mmar-audio' --evaluation-script 'C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\data\\MMAR\\code\\evaluation.py' --output-dir 'C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\outputs\\RSmol\\samsone356m_mmar_option_gate_retained_updates_fp32_step12789_native_v1\\loop\\mmar' --manifest 'C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\data\\samsone356m_mmar_option_gate_retained_updates_fp32_step12789_native_v1\\mmar\\manifest.json' --text-model-dir 'C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_eval\\assets\\smollm2-360m' --whisper-dir 'C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\assets\\whisper-tiny'"
+    ]
+  }
+}

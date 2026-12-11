@@ -1,0 +1,23 @@
+{
+  "explicit_fixture": true,
+  "folder": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.cache\\samsone_mmar_option_gate_plot_qa",
+  "plots": [
+    "final_condition_metrics.png",
+    "final_condition_metrics.svg",
+    "paired_vs_baseline.png",
+    "paired_vs_baseline.svg",
+    "exit_trajectories.png",
+    "exit_trajectories.svg",
+    "gate_effective_updates.png",
+    "gate_effective_updates.svg",
+    "repairs_harms.png",
+    "repairs_harms.svg",
+    "late_gate_interaction.png",
+    "late_gate_interaction.svg",
+    "category_deltas.png",
+    "category_deltas.svg"
+  ],
+  "source_sha256": "1836a1606a6d09153a1195c001a4d4925d1061ad4f817682ec30669c81d11fa7",
+  "visual_review": "PASS_7_GROUPS_PNG_SVG",
+  "review_notes": "Synthetic fixtures only; label-mass axis 0..100 percent; nonzero repairs/harms and matching net-delta identity; no production effects claimed."
+}

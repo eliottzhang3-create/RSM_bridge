@@ -1,0 +1,132 @@
+{
+  "status": "DELIVERED_LOCAL_IMPLEMENTATION",
+  "source_sha256": "1836a1606a6d09153a1195c001a4d4925d1061ad4f817682ec30669c81d11fa7",
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 11,
+    "skipped": 0,
+    "seconds": 451.24360019999585,
+    "selected_tests": [
+      "test_samsone356m_mmar_option_gate",
+      "test_samsone356m_mmar_option_gate_pipeline"
+    ],
+    "source_sha256": "1836a1606a6d09153a1195c001a4d4925d1061ad4f817682ec30669c81d11fa7",
+    "source_unchanged": true,
+    "test_sources_unchanged": true,
+    "protected_files": 518,
+    "protected_changed": [],
+    "failures": []
+  },
+  "protected_files": 518,
+  "protected_changed": [],
+  "real_inputs": {
+    "status": "PASS_REAL_MMAR995_METADATA_AND_BPE",
+    "rows": 995,
+    "widths": {
+      "min": 65,
+      "max": 245
+    },
+    "audio_existence": "NOT_RUN_LOCAL_AUDIO_IS_TAR"
+  },
+  "rm": {
+    "previous_bytes": 1236392,
+    "previous_sha256": "21ee512fbbc9164f7fee598abce7922e4c27f2ce9c894c7ebe8af12e4ff0f4a4",
+    "preserved_entire_previous_bytes": true,
+    "entry_bytes": 7470
+  },
+  "sync_files": 549,
+  "conditions": [
+    {
+      "id": "baseline",
+      "kept_updates": [
+        1,
+        2,
+        3
+      ],
+      "zeroed_updates": []
+    },
+    {
+      "id": "keep_1",
+      "kept_updates": [
+        1
+      ],
+      "zeroed_updates": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "keep_2",
+      "kept_updates": [
+        2
+      ],
+      "zeroed_updates": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "keep_3",
+      "kept_updates": [
+        3
+      ],
+      "zeroed_updates": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "keep_12",
+      "kept_updates": [
+        1,
+        2
+      ],
+      "zeroed_updates": [
+        3
+      ]
+    },
+    {
+      "id": "keep_13",
+      "kept_updates": [
+        1,
+        3
+      ],
+      "zeroed_updates": [
+        2
+      ]
+    },
+    {
+      "id": "keep_23",
+      "kept_updates": [
+        2,
+        3
+      ],
+      "zeroed_updates": [
+        1
+      ]
+    }
+  ],
+  "expected": {
+    "rows": 995,
+    "condition_records": 6965,
+    "exits": 20895,
+    "formal_blocks": 409940
+  },
+  "resources": {
+    "partition": "pdgpu-3090",
+    "gpus": 1,
+    "cpus": 8,
+    "memory": "32G",
+    "nodes": 1
+  },
+  "default_output": "outputs/RSmol/samsone356m_mmar_option_gate_retained_updates_fp32_step12789_native_v1/loop/mmar",
+  "submission": "bash code/RSmol/run_samsone356m_mmar_option_gate_3090.sh mmar",
+  "production": {
+    "checkpoint": "NOT_RUN",
+    "CUDA": "NOT_RUN",
+    "vc": "NOT_SUBMITTED",
+    "git_stage_commit_push": "NOT_RUN"
+  },
+  "visual_QA": "PASS_EXPLICIT_FIXTURES_ONLY",
+  "limitations": "Offline real tiny-model numerics and real MMAR metadata/BPE; full corpus orchestration uses explicit synthetic logits/GPU. Production scientific conclusions and 3090 memory/throughput await remote run."
+}
