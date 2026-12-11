@@ -1,0 +1,98 @@
+{
+  "validation_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 9,
+      "skipped": 0,
+      "seconds": 91.1332257000031,
+      "selected_tests": [
+        "test_samsone356m_dual_delta_eval.ModelTests"
+      ],
+      "failures": [],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_dual_delta_eval/arguments.py": "f62dbe944968062f61933787e76fb0066503a1f3543d9575196029ba87ff88ca",
+        "code/RSmol/samsone356m_dual_delta_eval/benchmark.py": "3d28e5456fd5e491f035c6359bcaf07d0ce09434824e0e1d26db8be927c44bdb",
+        "code/RSmol/samsone356m_dual_delta_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+        "code/RSmol/samsone356m_dual_delta_eval/decoder.py": "a185f9efb78c7813da42ec83db58afd90f0f0972aa0476f75569025bbc279c40",
+        "code/RSmol/samsone356m_dual_delta_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_dual_delta_eval/registry.py": "c5de3725dff2fab27bad1acc6db07cb1b89f158073b3c6ec83e0f79b42e8b560",
+        "code/RSmol/samsone356m_dual_delta_eval/runtime.py": "7db8a91e58d606495508a5a7c7605f1448590c67c905bf1dacd6503956dfec44",
+        "code/RSmol/samsone356m_dual_delta_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_dual_delta_eval/submit.py": "5ec33397b55dab7c83dc1656d3efb91eabc656000cc6c90e327d07f8a3db380d",
+        "code/RSmol/samsone356m_dual_delta_eval/__init__.py": "81aef0b800dcc2db1ec86f806f972e94ab0bc81c476848a296b9fbb5a842b5c5",
+        "code/RSmol/samsone356m_dual_delta_eval/run.sh": "028fb938e6454a07ac7af1e8640ae9634792e61f78ebca091ccd982f2e015b89",
+        "code/RSmol/run_samsone356m_dual_delta_eval_3090.sh": "686d12e4290f7725ca8a3b0511899ff0f449b712e307540ba7785f0818987d3c",
+        "tests/test_samsone356m_dual_delta_eval.py": "963073c3a5c581e6e7aca553e1475ffe5eda9a7c699f593c9c06569627fde072",
+        "tests/validate_samsone356m_dual_delta_eval.py": "957b73e322680f268a1980f79f29d7c8d4fbb360d9db17efcf0a2ad466c741c9"
+      },
+      "source_unchanged_during_run": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 22,
+      "skipped": 0,
+      "seconds": 360.2897348999977,
+      "selected_tests": [
+        "test_samsone356m_dual_delta_eval"
+      ],
+      "failures": [],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_dual_delta_eval/arguments.py": "f62dbe944968062f61933787e76fb0066503a1f3543d9575196029ba87ff88ca",
+        "code/RSmol/samsone356m_dual_delta_eval/benchmark.py": "3d28e5456fd5e491f035c6359bcaf07d0ce09434824e0e1d26db8be927c44bdb",
+        "code/RSmol/samsone356m_dual_delta_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+        "code/RSmol/samsone356m_dual_delta_eval/decoder.py": "a185f9efb78c7813da42ec83db58afd90f0f0972aa0476f75569025bbc279c40",
+        "code/RSmol/samsone356m_dual_delta_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_dual_delta_eval/registry.py": "c5de3725dff2fab27bad1acc6db07cb1b89f158073b3c6ec83e0f79b42e8b560",
+        "code/RSmol/samsone356m_dual_delta_eval/runtime.py": "1d1e0cf5c1421f2f0c40ff1293684b8b9f716c9de44d6ca867f6f0a995606e9e",
+        "code/RSmol/samsone356m_dual_delta_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_dual_delta_eval/submit.py": "5ec33397b55dab7c83dc1656d3efb91eabc656000cc6c90e327d07f8a3db380d",
+        "code/RSmol/samsone356m_dual_delta_eval/__init__.py": "81aef0b800dcc2db1ec86f806f972e94ab0bc81c476848a296b9fbb5a842b5c5",
+        "code/RSmol/samsone356m_dual_delta_eval/run.sh": "028fb938e6454a07ac7af1e8640ae9634792e61f78ebca091ccd982f2e015b89",
+        "code/RSmol/run_samsone356m_dual_delta_eval_3090.sh": "686d12e4290f7725ca8a3b0511899ff0f449b712e307540ba7785f0818987d3c",
+        "tests/test_samsone356m_dual_delta_eval.py": "963073c3a5c581e6e7aca553e1475ffe5eda9a7c699f593c9c06569627fde072",
+        "tests/validate_samsone356m_dual_delta_eval.py": "957b73e322680f268a1980f79f29d7c8d4fbb360d9db17efcf0a2ad466c741c9"
+      },
+      "source_unchanged_during_run": true
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 22,
+    "skipped": 0,
+    "seconds": 360.2897348999977,
+    "selected_tests": [
+      "test_samsone356m_dual_delta_eval"
+    ],
+    "failures": [],
+    "source_raw_sha256": {
+      "code/RSmol/samsone356m_dual_delta_eval/arguments.py": "f62dbe944968062f61933787e76fb0066503a1f3543d9575196029ba87ff88ca",
+      "code/RSmol/samsone356m_dual_delta_eval/benchmark.py": "3d28e5456fd5e491f035c6359bcaf07d0ce09434824e0e1d26db8be927c44bdb",
+      "code/RSmol/samsone356m_dual_delta_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+      "code/RSmol/samsone356m_dual_delta_eval/decoder.py": "a185f9efb78c7813da42ec83db58afd90f0f0972aa0476f75569025bbc279c40",
+      "code/RSmol/samsone356m_dual_delta_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+      "code/RSmol/samsone356m_dual_delta_eval/registry.py": "c5de3725dff2fab27bad1acc6db07cb1b89f158073b3c6ec83e0f79b42e8b560",
+      "code/RSmol/samsone356m_dual_delta_eval/runtime.py": "1d1e0cf5c1421f2f0c40ff1293684b8b9f716c9de44d6ca867f6f0a995606e9e",
+      "code/RSmol/samsone356m_dual_delta_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+      "code/RSmol/samsone356m_dual_delta_eval/submit.py": "5ec33397b55dab7c83dc1656d3efb91eabc656000cc6c90e327d07f8a3db380d",
+      "code/RSmol/samsone356m_dual_delta_eval/__init__.py": "81aef0b800dcc2db1ec86f806f972e94ab0bc81c476848a296b9fbb5a842b5c5",
+      "code/RSmol/samsone356m_dual_delta_eval/run.sh": "028fb938e6454a07ac7af1e8640ae9634792e61f78ebca091ccd982f2e015b89",
+      "code/RSmol/run_samsone356m_dual_delta_eval_3090.sh": "686d12e4290f7725ca8a3b0511899ff0f449b712e307540ba7785f0818987d3c",
+      "tests/test_samsone356m_dual_delta_eval.py": "963073c3a5c581e6e7aca553e1475ffe5eda9a7c699f593c9c06569627fde072",
+      "tests/validate_samsone356m_dual_delta_eval.py": "957b73e322680f268a1980f79f29d7c8d4fbb360d9db17efcf0a2ad466c741c9"
+    },
+    "source_unchanged_during_run": true
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "soundfile": "0.14.0",
+    "torchaudio": "2.9.0+cpu"
+  },
+  "scope": "Real small native32/BPE34111; learned schema12 v2 two independent reentries/rank16 banks/50 slots vs original training and independent explicit attention/delta formula; actual strict serialization/rejection,meta/960GQA, public HF generation real WAV with synthetic features/encoder; full5000 reader/scorer/journal fixtures, mount aliases, vc/conda fixtures.",
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  }
+}
