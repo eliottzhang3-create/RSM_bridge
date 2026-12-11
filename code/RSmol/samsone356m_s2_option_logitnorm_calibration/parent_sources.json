@@ -1,0 +1,89 @@
+{
+  "parent_package": "code/RSmol/samsone356m_s2_l14_25x3_concat_gate",
+  "copies": [
+    {
+      "path": "recurrent.py",
+      "parent": "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/recurrent.py",
+      "parent_sha256": "cf39f88d607f76001eed3983eb7be48671f427bad67544c589cd22750c82c2de",
+      "copy_sha256": "cf39f88d607f76001eed3983eb7be48671f427bad67544c589cd22750c82c2de",
+      "exact_bytes": true,
+      "change": "none"
+    },
+    {
+      "path": "initialization.py",
+      "parent": "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/initialization.py",
+      "parent_sha256": "45c80ec61707e34904634faed249656a43f55b8a659710fbba1226a7880b8bf5",
+      "copy_sha256": "d6116a7adb9f346f6da6f241defb49cbd94142d2b533d4559bff333b63119c25",
+      "exact_bytes": false,
+      "change": "local strict released-checkpoint loader import only"
+    },
+    {
+      "path": "native_text.py",
+      "parent": "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/native_text.py",
+      "parent_sha256": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+      "copy_sha256": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+      "exact_bytes": true,
+      "change": "none"
+    },
+    {
+      "path": "native_preprocessing.py",
+      "parent": "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/native_preprocessing.py",
+      "parent_sha256": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+      "copy_sha256": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+      "exact_bytes": true,
+      "change": "none"
+    },
+    {
+      "path": "native_template.json",
+      "parent": "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/native_template.json",
+      "parent_sha256": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+      "copy_sha256": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+      "exact_bytes": true,
+      "change": "none"
+    },
+    {
+      "path": "native_sources.json",
+      "parent": "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/native_sources.json",
+      "parent_sha256": "c5a0115e01a95f91fd0b9e989dc3b100775cd4c73c05adc13b167c543da51430",
+      "copy_sha256": "c5a0115e01a95f91fd0b9e989dc3b100775cd4c73c05adc13b167c543da51430",
+      "exact_bytes": true,
+      "change": "none"
+    },
+    {
+      "path": "upstream_assets.json",
+      "parent": "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/upstream_assets.json",
+      "parent_sha256": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999",
+      "copy_sha256": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999",
+      "exact_bytes": true,
+      "change": "none"
+    },
+    {
+      "path": "assets/smollm2-360m/config.json",
+      "parent": "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/assets/smollm2-360m/config.json",
+      "parent_sha256": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e",
+      "copy_sha256": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e",
+      "exact_bytes": true,
+      "change": "none"
+    },
+    {
+      "path": "assets/smollm2-360m/tokenizer.json",
+      "parent": "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/assets/smollm2-360m/tokenizer.json",
+      "parent_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "copy_sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "exact_bytes": true,
+      "change": "none"
+    },
+    {
+      "path": "assets/smollm2-360m/tokenizer_config.json",
+      "parent": "code/RSmol/samsone356m_s2_l14_25x3_concat_gate/assets/smollm2-360m/tokenizer_config.json",
+      "parent_sha256": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
+      "copy_sha256": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
+      "exact_bytes": true,
+      "change": "none"
+    }
+  ],
+  "strict_loader_parent": "code/RSmol/samsone_stage1/runtime.py:load_checkpoint",
+  "strict_loader_change": "Copied original loader and added explicit rejection of project training checkpoint schema/route/contract/optimizer markers.",
+  "parent_files_modified": false,
+  "phase": 1
+}

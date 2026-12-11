@@ -1,3 +1,23 @@
+## 2026-12-11：交付原始Samsone356M三出口Option-Subspace LogitNorm第一阶段1000条标定，单卡3090
+
+用户确认两阶段方案后授权仅实现第一阶段。隔离新增code/RSmol/samsone356m_s2_option_logitnorm_calibration/及run_samsone356m_option_logitnorm_calibration_3090.sh；复制原concat_gate初始化/循环/原生文本及完整360M配置BPE，9份直接复制文件字节一致，initialization只改为本包严格发布权重loader。来源见parent_sources.json。73份受保护原实现文件全部原字节保持；本RM仅前插，写入前历史1253292字节完整保留。仍Windows本地核心代码→用户GitHub同步→远程Linux权重/数据/音频/GPU；未stage/commit/push、安装联网、读取生产权重或提交GPU。
+
+初始化必须是原发布/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt，绝不是step12789或其他已训练Loop。完整strict恢复Whisper/projector/LM/SEP、34111绑定embedding/head、原32层960维/MLP2560/15:5GQA，再安装全新共享concat gate W=0、bias=-2，三遍均融合。loader额外拒绝route/contract/schema_version/optimizer等项目训练标记，每次核新gate原值。FP32/eval/inference_mode/seed1234，无AMP/TF32/cache/梯度/optimizer。
+
+原封存S2训练库s2_samsone_paths_filtered_v2先核seal、metadata、sample_key原录音映射及stat，无音频内容hash或全库预解码。random.Random(1234).sample(range(N),1000)无放回均匀抽样，保留抽取顺序/训练行号/ID/sample_key/来源计数；不按正误/模长筛题，失败不换样，少于1000拒绝。完整原生QATextDataset+BPE核原答案首字母/正文/EOS、500token上限及与teacher-forcing答案前缀逐token一致；正式仅prompt、GT不输入，无额外letter指令或题面EOS。当前原S2严格四非空选项；统计内核支持变长有效K/排空槽/多gold，gold按原正文大小写/空白等价，不因ASCII清洗碰撞错误合并。
+
+每题原SoundFile FP32/各声道16k/mono/首30秒或补480000/Whisper50及projector各一次。前L1～13→共享L14～25三遍及每遍新gate→H1/H2/H3；三个完整post-gate序列分别通过同一真实L26～32、FinalNorm、原lm_head，在最后prompt位置取完整34111 FP32 logits，Coda不回流Core。正式49共享+21尾部=70block/题、3gate/3norm/3head，全1000题70000block/3000出口。抽取顺序前12题另对原完整56block recurrent T3诊断，额外672block/12head单列。数值仅诊断无新容差门槛，top1不同REVIEW_REQUIRED，shape/非finite/参数/身份/覆盖错失败。
+
+CPU NumPy FP64从FP32 artifact重算有效选项去均值模长，T1等题权1000条中位数M和Q75用于标定；保存三出口分位数、来源/K分组、低模长比例、原始模长比T2/T1与T3/T2，分母≤1e-4记null不加epsilon。候选M/1.1M/1.2M/Q75列R及tau=1/R，红线[0.9M,1.5M]及推荐[M,1.2M]明确标记，越界不自动裁剪/采用。仅离线重构诊断：范数>1e-4才缩放，保留选项均值和非选项logits，完整词表gold集合CE、条件CE和Label Mass分开报告；保留均值不表示Label Mass数值不变。M≤1e-4报DEGENERATE_CALIBRATION，不伪造R；其他AWAITING_USER_RADIUS。selected_radius/selected_tau始终null，用户看真实报告定R/tau，本包不能启动训练。
+
+第二阶段loss只记录合同、未在此次实现Torch训练loss：L_letter=sample_mean(0.07*LN_CE_T1+0.29*LN_CE_T2+0.64*LN_CE_T3)，严格只首个选项字母位置；L_text仅T3原始logits在首字母之后全部答案token（含分隔符/正文/EOS）的token_mean CE；L_total=L_letter+1.0*L_text。两个分母独立，不额外平均二者，不加附加惩罚，不detach范数分母。推理继续原始logits，不加载/应用R；用户定温度后再单独实现训练。
+
+一个pdgpu-3090/1GPU/8CPU/32G/1node、原镜像/mellow_c8204d8。CPU环境+完整发布模型+样本准入并释放后只一次vc，节点CPU复核，fresh GPU worker在Torch导入前绑定唯一调度器卡，无DDP/torchrun/自动安装。逐题3×34111压缩FP32 NPZ及身份先原子保存，再questions/progress逐条fsync；中断只补未完成题，完成题零新编码/前向。partial先备份修复/progress可重建、孤儿先核身份后重算并记差异、完整坏行/坏artifact/错身份拒绝。输出所有权/源码LF归一化/JSON往返/完整模型state及Parameter对象/head绑定复核。复制构造器的Path参数及整数配置键在本包runtime边界规范化，完整admission/model审计可JSON保存。CPU分析不需Torch/权重/音频/原远程路径；全部NPZ未压缩约0.381GiB，无全序列隐藏张量。
+
+最终完整离线CPU14/14通过、0skip，主体101.471秒/总109.303秒，73保护文件不变。真实小32层Llama/eager+SDPA、34111头/原BPE、实际BF16发布格式strict加载及训练schema拒绝、原SoundFile WAV重采样/mono/crop；三出口对独立原recurrent+原生七层Llama Coda、gate前错误负对照、70/3/3/3调用、GT盲性/无梯度/参数不变通过。1000编排和GPU/提交接口明确夹具，真实NPZ/fsync/13中断后续987/完成零新前向/partial备份/progress补齐/孤儿及坏身份拒绝；fresh无Torch无源音频CPU重算、fresh worker导入Torch前绑卡、CPU失败零vc、成功一次vc/preflight-only零提交和完整模型审计路径序列化通过。未读取生产权重/训练库或运行CUDA，不声称实际3090显存/吞吐/M/Q75已验证。沙箱拒读既有torchaudio或阻止Bash信号管道后获准沙箱外离线验证，无安装联网。11/13/最终14项通过历史保留validation.runs，未放宽校验。
+
+本地按新包sync_files.txt精确git add，审阅git diff --cached --stat后用户自行commit/push。远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone356m_option_logitnorm_calibration_3090.sh；同命令续跑，--check-args纯预览，--preflight-only仅CPU零提交。默认outputs/RSmol/samsone356m_option_logitnorm_calibration_released_fp32_n1000_seed1234_v1/；完成需experiment_report.status=PASS、samples1000/exits3000并查scientific_status。analysis/summary.md、radius_report.json和radius_candidates.csv供用户定R/tau；须回传整个输出含全部1000NPZ、questions/progress、input_manifest/run_config/model_audit/worker_report/raw_complete。独立CPU重算：bash code/RSmol/samsone356m_s2_option_logitnorm_calibration/run.sh analyze。交付README、parent_sources、sync及audit_reports/samsone356m_option_logitnorm_calibration_{protected,validation,bash,delivery}.json。最终源码SHA256 5bb7b486d9394d61e553b5ea71aa151f4c076d258662de9d7e9a2a4d69505f76。
+
 ## 2026-12-11：交付MMAR逐题匹配静音→正常Audio50潜状态恢复，单卡3090
 
 用户批准静音恢复计划后授权实现。隔离新增code/RSmol/samsone356m_mmar_silence_restore/及run_samsone356m_mmar_silence_restore_3090.sh；复用原schema2 strict恢复/公开前端/真实coda、原MMAR995/BPE，保留所有既有Option gate、敲除、state transfer、logits分解和训练实现。仍Windows本地仅源代码→用户GitHub同步→远程Linux权重/数据/音频/GPU；未自动stage/commit/push、安装联网、访问生产checkpoint/CUDA或实际提交GPU。548份既有文件原字节保持；本RM仅前插，之前全部历史原字节/SHA完整保留。

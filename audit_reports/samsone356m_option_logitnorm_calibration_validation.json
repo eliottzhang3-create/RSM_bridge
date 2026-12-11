@@ -1,0 +1,76 @@
+{
+  "runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 11,
+      "skipped": 0,
+      "seconds": 114.8849623999995,
+      "source_sha256": "dc7c611849cac11b994b82747a052a761f0eb7c67e90afeb6b1921249ac17e6d",
+      "source_unchanged": true,
+      "test_sources_unchanged": true,
+      "protected_files": 73,
+      "protected_changed": [],
+      "selected_tests": [
+        "test_samsone356m_option_logitnorm_calibration"
+      ],
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 13,
+      "skipped": 0,
+      "seconds": 114.41610870001023,
+      "source_sha256": "dc7c611849cac11b994b82747a052a761f0eb7c67e90afeb6b1921249ac17e6d",
+      "source_unchanged": true,
+      "test_sources_unchanged": true,
+      "protected_files": 73,
+      "protected_changed": [],
+      "selected_tests": [
+        "test_samsone356m_option_logitnorm_calibration"
+      ],
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 14,
+      "skipped": 0,
+      "seconds": 109.30289269999776,
+      "source_sha256": "5bb7b486d9394d61e553b5ea71aa151f4c076d258662de9d7e9a2a4d69505f76",
+      "source_unchanged": true,
+      "test_sources_unchanged": true,
+      "protected_files": 73,
+      "protected_changed": [],
+      "selected_tests": [
+        "test_samsone356m_option_logitnorm_calibration"
+      ],
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 14,
+    "skipped": 0,
+    "seconds": 109.30289269999776,
+    "source_sha256": "5bb7b486d9394d61e553b5ea71aa151f4c076d258662de9d7e9a2a4d69505f76",
+    "source_unchanged": true,
+    "test_sources_unchanged": true,
+    "protected_files": 73,
+    "protected_changed": [],
+    "selected_tests": [
+      "test_samsone356m_option_logitnorm_calibration"
+    ],
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "numpy": "2.5.5"
+  },
+  "production": {
+    "checkpoint": "REMOTE_RELEASED_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "vc": "NOT_RUN"
+  },
+  "limitations": "Real tiny32 Llama/full34111 head/native BPE/WAV; encoder/features and sealed1003 metadata/1000 GPU logits explicit fixtures. Existing offline CPU dependencies; torchaudio native-extension ABI adapter only in test process."
+}
