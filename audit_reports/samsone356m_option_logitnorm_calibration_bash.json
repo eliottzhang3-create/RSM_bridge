@@ -1,10 +1,15 @@
 {
   "status": "PASS",
-  "bash_syntax_scripts": 2,
+  "bash_syntax_scripts": 3,
   "actual_wrapper_preview": "PASS",
   "preview_bypasses_conda": true,
   "preview_has_no_ML_dependency": true,
   "vc_called": false,
+  "source_sha256": "7b876a714240a4a31bb41ba4a45b221a62338d191199d35b85665787797bd71f",
+  "tested_wrappers": [
+    "code/RSmol/run_samsone356m_option_logitnorm_calibration_4090.sh",
+    "code/RSmol/run_samsone356m_option_logitnorm_calibration_3090.sh"
+  ],
   "preview": {
     "arguments": {
       "output_dir": "C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\outputs\\RSmol\\samsone356m_option_logitnorm_calibration_released_fp32_n1000_seed1234_v1",
@@ -12,7 +17,7 @@
       "data_dir": "C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\data\\Mizar\\s2_samsone_paths_filtered_v2",
       "text_model_dir": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_s2_option_logitnorm_calibration\\assets\\smollm2-360m",
       "whisper_dir": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\assets\\whisper-tiny",
-      "check_args": true,
+      "check_args": false,
       "preflight_only": false
     },
     "protocol": {
@@ -82,7 +87,7 @@
     "vc_args": [
       "submit",
       "-p",
-      "pdgpu-3090",
+      "pdgpu-4090",
       "-i",
       "docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1",
       "-c",
@@ -94,13 +99,124 @@
       "-n",
       "1",
       "-j",
-      "s356-lncal-7c2355b02a07",
+      "s356-lncal-983d3b256ae6",
       "-d",
       "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol",
       "JOB=1:1",
-      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\log\\samsone356m_option_logitnorm_calibration\\s356-lncal-7c2355b02a07.JOB.log",
+      "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\log\\samsone356m_option_logitnorm_calibration\\s356-lncal-983d3b256ae6.JOB.log",
       "--cmd",
-      "bash samsone356m_s2_option_logitnorm_calibration/run.sh run --config 'C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\log\\samsone356m_option_logitnorm_calibration\\20261211_201639_857304_21528.config.json'"
+      "bash samsone356m_s2_option_logitnorm_calibration/run.sh run --config fixed-handoff.config.json"
     ]
+  },
+  "verified_by": [
+    "test_samsone356m_option_logitnorm_calibration.Pipeline.test_submit_resources_failure_zero_vc_and_JSON_config_keys",
+    "test_samsone356m_option_logitnorm_calibration.Pipeline.test_actual_Bash_preview_without_conda_or_ML",
+    "test_samsone356m_option_logitnorm_calibration.Pipeline.test_successful_submission_and_preflight_only_handoff"
+  ],
+  "before_resource_change": {
+    "status": "PASS",
+    "bash_syntax_scripts": 2,
+    "actual_wrapper_preview": "PASS",
+    "preview_bypasses_conda": true,
+    "preview_has_no_ML_dependency": true,
+    "vc_called": false,
+    "preview": {
+      "arguments": {
+        "output_dir": "C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\outputs\\RSmol\\samsone356m_option_logitnorm_calibration_released_fp32_n1000_seed1234_v1",
+        "checkpoint": "C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\models\\Samsone\\samsone_356m_model_bf16.ckpt",
+        "data_dir": "C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\data\\Mizar\\s2_samsone_paths_filtered_v2",
+        "text_model_dir": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_s2_option_logitnorm_calibration\\assets\\smollm2-360m",
+        "whisper_dir": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\assets\\whisper-tiny",
+        "check_args": true,
+        "preflight_only": false
+      },
+      "protocol": {
+        "schema": "released_fresh_gate_option_logitnorm_calibration_v1",
+        "phase": 1,
+        "samples": 1000,
+        "seed": 1234,
+        "sampling": "python_random_sample_without_replacement_draw_order",
+        "pool": "sealed_S2_training_only_no_outcome_filter_no_replacement_on_failure",
+        "initialization": "complete_released_Samsone356M_not_step12789",
+        "gate": {
+          "weight": 0.0,
+          "bias": -2.0,
+          "shared": true,
+          "calls": 3,
+          "scope": "all_sequence_positions"
+        },
+        "dtype": "float32",
+        "autocast": false,
+        "tf32": false,
+        "use_cache": false,
+        "gradients": false,
+        "model_mode": "eval",
+        "optimizer_created": false,
+        "training_implemented": false,
+        "physical_layers": 32,
+        "logical_T3_layers": 56,
+        "formal_blocks": 70,
+        "shared_blocks": 49,
+        "coda_blocks": 21,
+        "final_norm_calls": 3,
+        "head_calls": 3,
+        "anchors": "H1_H2_H3_after_fresh_gate",
+        "coda": "complete_sequence_L26_32_shared_weights",
+        "prompt": "unchanged_native_S2_input_normalized_then_exact_space_answer_colon_space",
+        "readout": "last_prompt_token_predicting_first_bare_original_option_letter",
+        "calibration_input": "prompt_only_verified_against_original_teacher_forcing_prefix",
+        "vocab": 34111,
+        "candidate_scope": "valid_original_slot_bare_letter_tokens",
+        "gold": "explicit_gold_index_plus_original_case_whitespace_equivalent_gold_text_slots",
+        "radius_statistic": "equal_question_T1_valid_option_centered_L2_median_and_Q75",
+        "norm_threshold": 0.0001,
+        "radius_bounds_in_median_units": [
+          0.9,
+          1.5
+        ],
+        "radius_selection": "USER_ONLY_NO_AUTOMATIC_R_OR_TAU",
+        "audio": "SoundFile_FP32_each_channel16k_mono_first30s_or_right_pad480000_Whisper50",
+        "audio_content_hash": false,
+        "audio_predecode": false,
+        "numerical_controls": "diagnostic_only_no_thresholds",
+        "future_loss": {
+          "letter_weights": [
+            0.07,
+            0.29,
+            0.64
+          ],
+          "text_beta": 1.0,
+          "letter": "per_sample_weighted_three_exit_full_vocab_LogitNorm_gold_set_CE",
+          "text": "T3_raw_logits_token_mean_after_first_letter_including_separator_body_EOS",
+          "denominators": "independent_letter_sample_mean_and_T3_remaining_token_mean",
+          "denominator_detach": false,
+          "additional_penalties": false,
+          "inference_rescaling": false
+        }
+      },
+      "vc_args": [
+        "submit",
+        "-p",
+        "pdgpu-3090",
+        "-i",
+        "docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1",
+        "-c",
+        "8",
+        "-m",
+        "32G",
+        "-g",
+        "1",
+        "-n",
+        "1",
+        "-j",
+        "s356-lncal-7c2355b02a07",
+        "-d",
+        "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol",
+        "JOB=1:1",
+        "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\log\\samsone356m_option_logitnorm_calibration\\s356-lncal-7c2355b02a07.JOB.log",
+        "--cmd",
+        "bash samsone356m_s2_option_logitnorm_calibration/run.sh run --config 'C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\log\\samsone356m_option_logitnorm_calibration\\20261211_201639_857304_21528.config.json'"
+      ]
+    }
   }
 }

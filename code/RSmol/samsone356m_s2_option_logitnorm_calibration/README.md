@@ -28,7 +28,7 @@ Windows 本地维护代码 → 用户经 GitHub 同步 → 远程 Linux 持有�
 
 ## 正式标定前向
 
-单张 `pdgpu-3090`、8CPU、32G、1node，原镜像 `docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1`，环境 `mellow_c8204d8`。单进程，无torchrun/DDP。CPU完整模型/环境/样本准入并释放模型后提交一次vc；计算节点CPU重新准入后启动fresh GPU worker，在导入Torch前绑定唯一调度器卡。
+单张 `pdgpu-4090`、8CPU、32G、1node，原镜像 `docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1`，环境 `mellow_c8204d8`。单进程，无torchrun/DDP。CPU完整模型/环境/样本准入并释放模型后提交一次vc；计算节点CPU重新准入后启动fresh GPU worker，在导入Torch前绑定唯一调度器卡。
 
 FP32 / eval / inference_mode / seed1234，关闭autocast、TF32、cache、dropout和梯度。原SoundFile FP32→各声道16k→mono→取前30秒或右补480000点→Whisper/pooler50token→原projector，每题音频编码和projector各一次。
 
@@ -81,14 +81,16 @@ git push
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
 git pull --ff-only
-bash code/RSmol/run_samsone356m_option_logitnorm_calibration_3090.sh
+bash code/RSmol/run_samsone356m_option_logitnorm_calibration_4090.sh
 ```
+
+旧 `_3090.sh` 入口作为兼容入口也提交到单卡4090。
 
 同命令可续跑同身份输出。以下分别只预览、只CPU准入，不提交GPU：
 
 ```bash
-bash code/RSmol/run_samsone356m_option_logitnorm_calibration_3090.sh --check-args
-bash code/RSmol/run_samsone356m_option_logitnorm_calibration_3090.sh --preflight-only
+bash code/RSmol/run_samsone356m_option_logitnorm_calibration_4090.sh --check-args
+bash code/RSmol/run_samsone356m_option_logitnorm_calibration_4090.sh --preflight-only
 ```
 
 可覆盖 `--checkpoint FILE --data-dir DIR --text-model-dir DIR --whisper-dir DIR --output-dir DIR`，但源必须为完整发布权重；没有--radius/--tau/--train或训练checkpoint恢复参数。默认模型配置、完整BPE、Whisper配置随代码提供，所有权重来自发布ckpt，无联网下载或自动安装。
@@ -134,6 +136,8 @@ PYTHONPATH=code/RSmol python -B -m samsone356m_s2_option_logitnorm_calibration.a
 python -B tests/validate_samsone356m_option_logitnorm_calibration.py --dependency-dir .hrm_test_runtime/Lib/site-packages --dependency-dir .hrm_test_runtime/audio_packages
 ```
 
-实际结果见 `audit_reports/samsone356m_option_logitnorm_calibration_validation.json`。真实小32层Llama、完整BPE/34111头、原生SoundFile重采样/mono/crop、独立原训练forward和七层Coda用于数值检查；小audio features/encoder、封存样本/GPU全1000输出及vc均为明确夹具。测试专用torchaudio ABI适配不进入生产。未加载远程生产权重/数据或运行CUDA，不将CPU验收写成实际3090、吞吐或M/Q75已通过。
+实际结果见 `audit_reports/samsone356m_option_logitnorm_calibration_validation.json`。真实小32层Llama、完整BPE/34111头、原生SoundFile重采样/mono/crop、独立原训练forward和七层Coda用于数值检查；小audio features/encoder、封存样本/GPU全1000输出及vc均为明确夹具。测试专用torchaudio ABI适配不进入生产。未加载远程生产权重/数据或运行CUDA，不将CPU验收写成实际4090、吞吐或M/Q75已通过。
 
-最终完整离线CPU验证 **14/14通过、0跳过**，测试主体101.471秒，总验证109.303秒；73份受保护既有文件原字节保持。包含完整1000条的13条中断后续987条、完成零新前向、坏artifact/错身份拒绝、无Torch/无源音频的fresh CPU重算、fresh worker在Torch导入前绑定卡、CPU失败零提交及成功后只提交一次vc。模型构造器另核实Path参数和整数配置键可保存完整CPU/GPU审计JSON。CUDA/提交测试使用明确的接口夹具。源码SHA256为 `5bb7b486d9394d61e553b5ea71aa151f4c076d258662de9d7e9a2a4d69505f76`；验证历史保留在报告的 `runs`。
+资源切换前的完整离线CPU验证 **14/14通过、0跳过**，测试主体101.471秒，总验证109.303秒；73份受保护既有文件原字节保持。包含完整1000条的13条中断后续987条、完成零新前向、坏artifact/错身份拒绝、无Torch/无源音频的fresh CPU重算、fresh worker在Torch导入前绑定卡、CPU失败零提交及成功后只提交一次vc。模型构造器另核实Path参数和整数配置键可保存完整CPU/GPU审计JSON。CUDA/提交测试使用明确的接口夹具。该次完整验证源码SHA256为 `5bb7b486d9394d61e553b5ea71aa151f4c076d258662de9d7e9a2a4d69505f76`；验证历史保留在报告的 `runs`。
+
+2026-12-11资源调整：第一阶段改为 **pdgpu-4090 / 1GPU / 8CPU / 32G / 1node**。相关3项回归测试全部通过、0跳过，覆盖新旧入口真实Bash预览、提交资源、CPU失败零提交及一次vc交接；任务参数和科学协议与调整前逐值相同，固定提交命令只有partition不同。当前源码SHA256为 `7b876a714240a4a31bb41ba4a45b221a62338d191199d35b85665787797bd71f`，详情见 `audit_reports/samsone356m_option_logitnorm_calibration_4090.json`；仍未实际提交GPU。

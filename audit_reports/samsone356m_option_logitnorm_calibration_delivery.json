@@ -1,7 +1,7 @@
 {
   "status": "DELIVERED_PHASE1_IMPLEMENTATION",
   "phase": 1,
-  "source_sha256": "5bb7b486d9394d61e553b5ea71aa151f4c076d258662de9d7e9a2a4d69505f76",
+  "source_sha256": "7b876a714240a4a31bb41ba4a45b221a62338d191199d35b85665787797bd71f",
   "initialization": "ORIGINAL_RELEASED_SAMSONE356M_PLUS_FRESH_GATE_W0_Bminus2_NOT_step12789",
   "samples": 1000,
   "seed": 1234,
@@ -10,30 +10,32 @@
   "training_implemented": false,
   "validation": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 14,
+    "tests": 3,
     "skipped": 0,
-    "seconds": 109.30289269999776,
-    "source_sha256": "5bb7b486d9394d61e553b5ea71aa151f4c076d258662de9d7e9a2a4d69505f76",
+    "seconds": 10.332431299990276,
+    "source_sha256": "7b876a714240a4a31bb41ba4a45b221a62338d191199d35b85665787797bd71f",
     "source_unchanged": true,
     "test_sources_unchanged": true,
     "protected_files": 73,
     "protected_changed": [],
     "selected_tests": [
-      "test_samsone356m_option_logitnorm_calibration"
+      "test_samsone356m_option_logitnorm_calibration.Pipeline.test_submit_resources_failure_zero_vc_and_JSON_config_keys",
+      "test_samsone356m_option_logitnorm_calibration.Pipeline.test_actual_Bash_preview_without_conda_or_ML",
+      "test_samsone356m_option_logitnorm_calibration.Pipeline.test_successful_submission_and_preflight_only_handoff"
     ],
     "failures": []
   },
   "final_checks": {
     "python310_ast_files": 21,
-    "bash_syntax_scripts": 2,
+    "bash_syntax_scripts": 3,
     "actual_wrapper_preview": "PASS",
     "protected_files": 73,
     "protected_changed": [],
-    "rm_prefix_bytes": 6705,
-    "rm_old_bytes": 1253292,
-    "rm_old_sha256": "418c6a6f1a80ed050728a03d52d6a497b18d7bf8e7cbe647b75a4fdc443f3354",
+    "rm_prefix_bytes": 1670,
+    "rm_old_bytes": 1268497,
+    "rm_old_sha256": "9d2c8a397207b99e4497fac5a66e4029751ece9383346a937e5d2dae85124626",
     "rm_tail_preserved": true,
-    "sync_paths": 112,
+    "sync_paths": 114,
     "git_diff_check": "PASS",
     "sync_existing_and_unignored": true
   },
@@ -44,7 +46,8 @@
     "mizar_s3_data_prepare/io_utils.py": "36a8409aebe0ba3f3b5c97f4da89d45293b3a8ebba2550bf1ab05b38772b11bf",
     "mizar_s3_data_prepare/mapping.py": "e330c00db4926d1161cf90e4053a5fc7bd4f77f9d55cb8a69816a4e659e68ee1",
     "mizar_s3_data_prepare/prepare.py": "571c964f56d1fba03e8f5bd33308ca5c5d32974daf9c3a4d63749f416c92544c",
-    "run_samsone356m_option_logitnorm_calibration_3090.sh": "d8b5d5380f4366e3a1462e164cafc6504628d166f99e0406fe6ef3ab685ee057",
+    "run_samsone356m_option_logitnorm_calibration_3090.sh": "b5fcadfa4ea10df7c355e2f8183f6a418df1cf03f62d38f5eddd930f3677ea83",
+    "run_samsone356m_option_logitnorm_calibration_4090.sh": "d8b5d5380f4366e3a1462e164cafc6504628d166f99e0406fe6ef3ab685ee057",
     "samsone356m_s2_option_logitnorm_calibration/__init__.py": "763c31decad6db7e4f9deaaf8e5dc918cd287f6551e737f794b4c0892955d180",
     "samsone356m_s2_option_logitnorm_calibration/admission.py": "9e087440fb3f7af22f6de6407931b6a0db06f902324d7b5a73faafc3b889a767",
     "samsone356m_s2_option_logitnorm_calibration/analyze.py": "83a60e32e53a64be8a9d7e1739a23df41765d25c4fd494cc3a45753450316890",
@@ -52,7 +55,7 @@
     "samsone356m_s2_option_logitnorm_calibration/assets/smollm2-360m/config.json": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e",
     "samsone356m_s2_option_logitnorm_calibration/assets/smollm2-360m/tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
     "samsone356m_s2_option_logitnorm_calibration/assets/smollm2-360m/tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
-    "samsone356m_s2_option_logitnorm_calibration/contract.py": "6fe80526de0b701e5a8afbf714fff5f8f62a1105a52755fa724b911675bcfcb5",
+    "samsone356m_s2_option_logitnorm_calibration/contract.py": "39c3aed8fb22b0b4294495a79d8811537d409d96b8b8e3bb5132bee3c85d7723",
     "samsone356m_s2_option_logitnorm_calibration/initialization.py": "d6116a7adb9f346f6da6f241defb49cbd94142d2b533d4559bff333b63119c25",
     "samsone356m_s2_option_logitnorm_calibration/inputs.py": "29152e708bbf262e778389bb738fbe6d2bef9263f4e445398f036e33cc26020c",
     "samsone356m_s2_option_logitnorm_calibration/io.py": "2eb2b88d23a5de7d0fe43527acad2dd9f68218a3364633fb87b5e497d8ae75e2",
@@ -67,7 +70,7 @@
     "samsone356m_s2_option_logitnorm_calibration/runtime.py": "0d0dc6ab8616b4efbc50eb70d721117b7e8cd859ca98042aff03172ba2db7409",
     "samsone356m_s2_option_logitnorm_calibration/statistics.py": "add655318841b729cdd2dc05949c213aed4d6fb0181e10f3ed9f17c813786631",
     "samsone356m_s2_option_logitnorm_calibration/storage.py": "1d84165e1b05cb39d672911bac6bd5a64d534e33cd52c4c21abd684b490a90b7",
-    "samsone356m_s2_option_logitnorm_calibration/submit.py": "c496713563e0bc071e167a74fc650f2fff73231c35b9ea4920408f9cb20332ca",
+    "samsone356m_s2_option_logitnorm_calibration/submit.py": "abcd1553f021aa6129c8eb26dfe8af737d9122c599894285f737a556a299719e",
     "samsone356m_s2_option_logitnorm_calibration/upstream_assets.json": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999",
     "samsone356m_s2_option_logitnorm_calibration/worker.py": "b7b9afb01aa68fa426c5ed652dcccdc608dda20e59ad754305ed2de11e6235d8",
     "samsone_s2_data_prepare/__init__.py": "3c2a972778a59625c21c7896259472e5c734686f1dfbe7e5f2743fa636b5cb81",
@@ -116,9 +119,10 @@
   },
   "paths": {
     "package": "code/RSmol/samsone356m_s2_option_logitnorm_calibration",
-    "wrapper": "code/RSmol/run_samsone356m_option_logitnorm_calibration_3090.sh",
+    "wrapper": "code/RSmol/run_samsone356m_option_logitnorm_calibration_4090.sh",
     "sync_file": "code/RSmol/samsone356m_s2_option_logitnorm_calibration/sync_files.txt",
-    "default_output": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_option_logitnorm_calibration_released_fp32_n1000_seed1234_v1"
+    "default_output": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_option_logitnorm_calibration_released_fp32_n1000_seed1234_v1",
+    "compatibility_wrapper": "code/RSmol/run_samsone356m_option_logitnorm_calibration_3090.sh"
   },
   "production": {
     "checkpoint": "REMOTE_RELEASED_NOT_LOADED",
@@ -130,6 +134,31 @@
   "limitations": [
     "Real tiny32 Llama, native34111 BPE/head and WAV frontend tested.",
     "Small audio encoder/features, fixed1000 GPU logits and vc/CUDA interfaces are explicit test fixtures.",
-    "Actual3090 memory, throughput, M and Q75 await remote execution."
-  ]
+    "Actual4090 memory, throughput, M and Q75 await remote execution."
+  ],
+  "validation_before_resource_change": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 14,
+    "skipped": 0,
+    "seconds": 109.30289269999776,
+    "source_sha256": "5bb7b486d9394d61e553b5ea71aa151f4c076d258662de9d7e9a2a4d69505f76",
+    "source_unchanged": true,
+    "test_sources_unchanged": true,
+    "protected_files": 73,
+    "protected_changed": [],
+    "selected_tests": [
+      "test_samsone356m_option_logitnorm_calibration"
+    ],
+    "failures": []
+  },
+  "resource_change": {
+    "report": "audit_reports/samsone356m_option_logitnorm_calibration_4090.json",
+    "partition": "pdgpu-4090",
+    "gpus": 1,
+    "cpus": 8,
+    "memory": "32G",
+    "nodes": 1,
+    "protocol_unchanged": true,
+    "arguments_unchanged": true
+  }
 }

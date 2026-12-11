@@ -44,20 +44,39 @@
         "test_samsone356m_option_logitnorm_calibration"
       ],
       "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "skipped": 0,
+      "seconds": 10.332431299990276,
+      "source_sha256": "7b876a714240a4a31bb41ba4a45b221a62338d191199d35b85665787797bd71f",
+      "source_unchanged": true,
+      "test_sources_unchanged": true,
+      "protected_files": 73,
+      "protected_changed": [],
+      "selected_tests": [
+        "test_samsone356m_option_logitnorm_calibration.Pipeline.test_submit_resources_failure_zero_vc_and_JSON_config_keys",
+        "test_samsone356m_option_logitnorm_calibration.Pipeline.test_actual_Bash_preview_without_conda_or_ML",
+        "test_samsone356m_option_logitnorm_calibration.Pipeline.test_successful_submission_and_preflight_only_handoff"
+      ],
+      "failures": []
     }
   ],
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 14,
+    "tests": 3,
     "skipped": 0,
-    "seconds": 109.30289269999776,
-    "source_sha256": "5bb7b486d9394d61e553b5ea71aa151f4c076d258662de9d7e9a2a4d69505f76",
+    "seconds": 10.332431299990276,
+    "source_sha256": "7b876a714240a4a31bb41ba4a45b221a62338d191199d35b85665787797bd71f",
     "source_unchanged": true,
     "test_sources_unchanged": true,
     "protected_files": 73,
     "protected_changed": [],
     "selected_tests": [
-      "test_samsone356m_option_logitnorm_calibration"
+      "test_samsone356m_option_logitnorm_calibration.Pipeline.test_submit_resources_failure_zero_vc_and_JSON_config_keys",
+      "test_samsone356m_option_logitnorm_calibration.Pipeline.test_actual_Bash_preview_without_conda_or_ML",
+      "test_samsone356m_option_logitnorm_calibration.Pipeline.test_successful_submission_and_preflight_only_handoff"
     ],
     "failures": []
   },

@@ -1,3 +1,11 @@
+## 2026-12-11：第一阶段Option-Subspace LogitNorm标定改为单卡4090
+
+用户要求第一阶段任务改4090单卡，其他不变。新入口code/RSmol/run_samsone356m_option_logitnorm_calibration_4090.sh；旧_3090.sh兼容转发同一4090入口。隔离包submit.py队列改pdgpu-4090，仍1GPU/8CPU/32G/1node、原镜像/mellow_c8204d8。原发布Samsone356M+新gate W0/b-2、封存S2训练集随机1000/seed1234、FP32/三出口真实尾部、用户定R/tau及原输出目录完全保持，protocol和全部CLI默认参数逐值相同；固定tag/config提交命令逐参数比较仅partition从pdgpu-3090变pdgpu-4090。科学计算和初始化代码原字节未改。
+
+源码清单加入新入口并保留旧入口，README/sync_files.txt及delivery/bash/validation审计同步。此前全14项CPU验证历史保留；本次资源相关3项回归全部通过、0skip，实测新旧Bash入口都预览4090/1GPU/8CPU/32G/1node，3脚本Bash语法通过，CPU失败零提交/preflight-only零提交/成功一次vc交接均用明确接口夹具。73受保护原文件不变；当前源码SHA256 7b876a714240a4a31bb41ba4a45b221a62338d191199d35b85665787797bd71f。资源改动证据见audit_reports/samsone356m_option_logitnorm_calibration_4090.json。未访问生产权重/音频或实际提交GPU，不宣称4090实跑完成。RM仅前插保留本次写入前最新全部历史字节。
+
+同步后远程仓库根git pull --ff-only，再bash code/RSmol/run_samsone356m_option_logitnorm_calibration_4090.sh；纯预览加--check-args，仅CPU加--preflight-only。仍回传完整输出，用户据analysis/summary.md的M/Q75和候选R/tau再决定第二阶段。
+
 ## 2026-12-11：交付schema12双区间delta v2 step8526的MMAU/MMAR/ADQA评测
 
 按用户确认计划隔离新增code/RSmol/samsone356m_dual_delta_eval/及run_samsone356m_dual_delta_eval_3090.sh。精确固定samsone356m_s2_l10_18x2_l20_28x2_delta_fp32_2epochs_gbs64_v2/formal_20261210_205029166359991/formal/checkpoints/model--step-8526.ckpt，模型key l10_18x2_l20_28x2_delta_v2，不搜索latest。仍Windows本地核心代码→用户GitHub中转→远程Linux权重/数据/音频/GPU；未自动stage/commit/push、安装依赖、联网、读取服务器生产权重或提交任务。852份既有训练/评测/vendor/测试报告来源原字节保护，旧实现不修改。RM仅前插并保留此前完整历史原字节。

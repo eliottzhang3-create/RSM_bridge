@@ -376,7 +376,7 @@ class Pipeline(unittest.TestCase):
     def test_submit_resources_failure_zero_vc_and_JSON_config_keys(self):
         a = arguments.parse(['--checkpoint', 'source with spaces.ckpt', '--output-dir', 'out with spaces'])
         cmd = submit.command(a, Path('config with spaces.json'), 'tag')
-        for key, value in (('-p','pdgpu-3090'),('-g','1'),('-c','8'),('-m','32G'),('-n','1')):
+        for key, value in (('-p','pdgpu-4090'),('-g','1'),('-c','8'),('-m','32G'),('-n','1')):
             self.assertEqual(cmd[cmd.index(key)+1], value)
         compute = shlex.split(cmd[-1]); self.assertEqual(compute[-1], 'config with spaces.json')
         self.assertEqual(io.stable({'id2label': {0:'a'}}), {'id2label': {'0':'a'}})
@@ -391,14 +391,18 @@ class Pipeline(unittest.TestCase):
 
     def test_actual_Bash_preview_without_conda_or_ML(self):
         bash = 'C:/Program Files/Git/bin/bash.exe' if os.name=='nt' else 'bash'
-        wrapper = contract.ROOT/'run_samsone356m_option_logitnorm_calibration_3090.sh'
+        wrappers = [contract.ROOT/f'run_samsone356m_option_logitnorm_calibration_{gpu}.sh'
+                    for gpu in ('4090', '3090')]
         env = {**os.environ, 'SAMSONE_PREVIEW_PYTHON': sys.executable.replace('\\','/'), 'RSMOL_CONDA_BASE':'NO_SUCH_CONDA'}
-        done = subprocess.run([bash, str(wrapper), '--check-args', '--output-dir', 'output with spaces'], env=env, capture_output=True, text=True)
-        self.assertEqual(done.returncode, 0, done.stderr)
-        preview = json.loads(done.stdout); self.assertEqual(preview['protocol']['samples'], 1000)
-        self.assertEqual(preview['vc_args'][preview['vc_args'].index('-g')+1], '1')
-        self.assertFalse(preview['protocol']['training_implemented'])
-        for source in (wrapper, contract.PACKAGE/'run.sh'):
+        for wrapper in wrappers:
+            done = subprocess.run([bash, str(wrapper), '--check-args', '--output-dir', 'output with spaces'], env=env, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            preview = json.loads(done.stdout); self.assertEqual(preview['protocol']['samples'], 1000)
+            for key, value in (('-p','pdgpu-4090'),('-g','1'),('-c','8'),('-m','32G'),('-n','1')):
+                self.assertEqual(preview['vc_args'][preview['vc_args'].index(key)+1], value)
+            self.assertTrue(preview['arguments']['output_dir'].endswith('output with spaces'))
+            self.assertFalse(preview['protocol']['training_implemented'])
+        for source in (*wrappers, contract.PACKAGE/'run.sh'):
             syntax = subprocess.run([bash, '-n', str(source)], capture_output=True, text=True)
             self.assertEqual(syntax.returncode, 0, syntax.stderr)
 
@@ -431,6 +435,7 @@ class Pipeline(unittest.TestCase):
                     self.assertEqual(submit.main(['--output-dir',str(root/'output')]),0)
                 self.assertEqual(vc.call_count,1)
                 submitted=vc.call_args.args[0]; self.assertEqual(submitted[:2],['vc','submit'])
+                self.assertEqual(submitted[submitted.index('-p')+1],'pdgpu-4090')
                 self.assertEqual(submitted[submitted.index('-g')+1],'1')
                 configs=list((root/'log/samsone356m_option_logitnorm_calibration').glob('*.config.json'))
                 self.assertEqual(len(configs),2)

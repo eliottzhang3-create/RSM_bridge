@@ -52,7 +52,7 @@ def source_inventory():
     from .io import sha_bytes
     paths = list(PACKAGE.rglob('*.py')) + list((PACKAGE / 'assets').rglob('*.json'))
     paths += [PACKAGE / n for n in ('native_template.json', 'native_sources.json', 'upstream_assets.json', 'run.sh')]
-    paths += [ROOT / 'run_samsone356m_option_logitnorm_calibration_3090.sh']
+    paths += [ROOT / f'run_samsone356m_option_logitnorm_calibration_{gpu}.sh' for gpu in ('4090', '3090')]
     for name in ('samsone_stage1', 'samsone_s2_data_prepare', 'mizar_s3_data_prepare'):
         paths += list((ROOT / name).rglob('*.py'))
     paths += list((ROOT / 'samsone_stage1/assets').rglob('*.json'))

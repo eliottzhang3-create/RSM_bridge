@@ -1,4 +1,4 @@
-"""One single3090 job after CPU admission; preview has no ML imports or asset reads."""
+"""One single4090 job after CPU admission; preview has no ML imports or asset reads."""
 from datetime import datetime
 import json
 import os
@@ -12,7 +12,7 @@ def command(a, config_path, tag):
     name = 's356-lncal-' + io.digest(dict(tag=tag, output=str(a.output_dir)))[:12]
     script = shlex.join(['bash', 'samsone356m_s2_option_logitnorm_calibration/run.sh',
                          'run', '--config', str(config_path)])
-    return ['submit', '-p', 'pdgpu-3090', '-i', 'docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1',
+    return ['submit', '-p', 'pdgpu-4090', '-i', 'docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1',
         '-c', '8', '-m', '32G', '-g', '1', '-n', '1', '-j', name, '-d', str(contract.ROOT),
         'JOB=1:1', str(contract.ROOT / 'log/samsone356m_option_logitnorm_calibration' / (name+'.JOB.log')),
         '--cmd', script]
