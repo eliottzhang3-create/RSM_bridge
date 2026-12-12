@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "scripts": 2,
+  "README_Bash_blocks": 4,
+  "actual_preview": "queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1\nrecipe=Samsone356M FP32 no_autocast no_TF32 projector_and_LM32 frozen_Whisper_SEP_embedding_tied_head epochs3 GBS64 micro2 GA4 max_lr1e-5 min_lr1e-6 warmup5pct_ceil L14-25x3_shared_concat_channel_gate_w0_b-2 gate_all3passes\nlora=pass2_pass3_independent_rank8_alpha32_scale4_A_random_B0_drop0_stepbias2_stepbias3_zero\nlr_gate_lora_stepbias=4e-5/2e-6 lr_other=1e-5/1e-6\nloss=R3.5195_tau_derived_letter_T1T2T3_weights0.07_0.29_0.64_plus_T3_remaining_token_CE_beta1_global_independent_denominators\ndata_dir=/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_paths_filtered_v2\ncheckpoint=/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt\ntext_model_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone356m_s2_multipass_option_logitnorm_lora_r8_stepbias/assets/smollm2-360m\nwhisper_dir=/c/Xlance/GZ_bridge/Recursive_SALM/RSM_bridge/code/RSmol/samsone_stage1/assets/whisper-tiny\noutput_root=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_logitnorm_lora_r8_a32_stepbias_r3p5195_fp32_3epochs_gbs64_v1/formal_20261212_191117376550300\nresume=\nsteps=3*ceil(N/64), N from sealed S2 StrongAC-direct/AVQA\n",
+  "GPU_submitted": false,
+  "production_assets_loaded": false
+}

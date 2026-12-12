@@ -1,0 +1,151 @@
+{
+  "parent": "code/RSmol/samsone356m_s2_multipass_option_logitnorm",
+  "files": [
+    {
+      "path": "__init__.py",
+      "parent_sha256_lf": "eae59cec12acbd01a0ac1a9e7937272ea767b62b351e61b3db9558621015fce5",
+      "copy_sha256_lf": "eae59cec12acbd01a0ac1a9e7937272ea767b62b351e61b3db9558621015fce5",
+      "identical_lf": true
+    },
+    {
+      "path": "assets/smollm2-360m/config.json",
+      "parent_sha256_lf": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e",
+      "copy_sha256_lf": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e",
+      "identical_lf": true
+    },
+    {
+      "path": "assets/smollm2-360m/tokenizer.json",
+      "parent_sha256_lf": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "copy_sha256_lf": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "identical_lf": true
+    },
+    {
+      "path": "assets/smollm2-360m/tokenizer_config.json",
+      "parent_sha256_lf": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
+      "copy_sha256_lf": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
+      "identical_lf": true
+    },
+    {
+      "path": "checkpoint.py",
+      "parent_sha256_lf": "76a8b0f1186f7e91f5e22c2cfbe805c259e4ce100cd67971bc4662a54dfab1bf",
+      "copy_sha256_lf": "76a8b0f1186f7e91f5e22c2cfbe805c259e4ce100cd67971bc4662a54dfab1bf",
+      "identical_lf": true
+    },
+    {
+      "path": "contract.py",
+      "parent_sha256_lf": "559cd59c594a3c410c5bea29fbf91e288ee398f2ba59f0a2c7b0b6c89e0503fc",
+      "copy_sha256_lf": "af117235dbdf6f515b459d2947c9a7806c45f119a9901e709acc11cc4f69cd88",
+      "identical_lf": false
+    },
+    {
+      "path": "data.py",
+      "parent_sha256_lf": "6da3d1c86d4609ac1e52cf5fac6b125e5e64d1a307f3a7015fb93d8efdfb7491",
+      "copy_sha256_lf": "6da3d1c86d4609ac1e52cf5fac6b125e5e64d1a307f3a7015fb93d8efdfb7491",
+      "identical_lf": true
+    },
+    {
+      "path": "inference.py",
+      "parent_sha256_lf": "b291f6bec7620718c0e4d0ea07349674d28cf13c2b234d4d3403c71a06fb4986",
+      "copy_sha256_lf": "b291f6bec7620718c0e4d0ea07349674d28cf13c2b234d4d3403c71a06fb4986",
+      "identical_lf": true
+    },
+    {
+      "path": "initialization.py",
+      "parent_sha256_lf": "d6116a7adb9f346f6da6f241defb49cbd94142d2b533d4559bff333b63119c25",
+      "copy_sha256_lf": "d6116a7adb9f346f6da6f241defb49cbd94142d2b533d4559bff333b63119c25",
+      "identical_lf": true
+    },
+    {
+      "path": "loss.py",
+      "parent_sha256_lf": "4bf420ba0c461ac2b87a680c3d090186405403ccb19939aba47761fdb2dace9b",
+      "copy_sha256_lf": "4bf420ba0c461ac2b87a680c3d090186405403ccb19939aba47761fdb2dace9b",
+      "identical_lf": true
+    },
+    {
+      "path": "model.py",
+      "parent_sha256_lf": "480cd9bc5284bb88bd0d7ae1e083b05427afcbc3dae67ba7dcc09e3847c9b758",
+      "copy_sha256_lf": "8f43c2bfbeebb3546ed9692b0e86678b1a46c4b2d209f045ae8dfb0b30d8e2ed",
+      "identical_lf": false
+    },
+    {
+      "path": "native_preprocessing.py",
+      "parent_sha256_lf": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+      "copy_sha256_lf": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+      "identical_lf": true
+    },
+    {
+      "path": "native_sources.json",
+      "parent_sha256_lf": "c5a0115e01a95f91fd0b9e989dc3b100775cd4c73c05adc13b167c543da51430",
+      "copy_sha256_lf": "c5a0115e01a95f91fd0b9e989dc3b100775cd4c73c05adc13b167c543da51430",
+      "identical_lf": true
+    },
+    {
+      "path": "native_template.json",
+      "parent_sha256_lf": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+      "copy_sha256_lf": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+      "identical_lf": true
+    },
+    {
+      "path": "native_text.py",
+      "parent_sha256_lf": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+      "copy_sha256_lf": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+      "identical_lf": true
+    },
+    {
+      "path": "options.py",
+      "parent_sha256_lf": "5490d9d9c6cba6d8e148baff964a24e824128e62f054f5b2981b2a46e82f184e",
+      "copy_sha256_lf": "5490d9d9c6cba6d8e148baff964a24e824128e62f054f5b2981b2a46e82f184e",
+      "identical_lf": true
+    },
+    {
+      "path": "preflight.py",
+      "parent_sha256_lf": "8f4f802585082a34d4d1526fcc7e18bef4eb998d70ae59ac71239c2f072b57b3",
+      "copy_sha256_lf": "8f4f802585082a34d4d1526fcc7e18bef4eb998d70ae59ac71239c2f072b57b3",
+      "identical_lf": true
+    },
+    {
+      "path": "raw_generation.py",
+      "parent_sha256_lf": "3915d6c2b0e77066aded4697eede2ed0388e5e434f7b518709663e14304dcd43",
+      "copy_sha256_lf": "3915d6c2b0e77066aded4697eede2ed0388e5e434f7b518709663e14304dcd43",
+      "identical_lf": true
+    },
+    {
+      "path": "recurrent.py",
+      "parent_sha256_lf": "7771ca5f1c3add4524e50a2ea5ec6eff50ec83de3e7476e6b1206586bf609708",
+      "copy_sha256_lf": "67b2b90dea324ddca466546c5b6c355aba078a7eb8796eff9b8bc36283f2ea69",
+      "identical_lf": false
+    },
+    {
+      "path": "released_state.py",
+      "parent_sha256_lf": "9e1eeb0ef3a8410ba4764780fe0539ba1473f78328f038c88a870e1a9bbf15e2",
+      "copy_sha256_lf": "9e1eeb0ef3a8410ba4764780fe0539ba1473f78328f038c88a870e1a9bbf15e2",
+      "identical_lf": true
+    },
+    {
+      "path": "run.sh",
+      "parent_sha256_lf": "f653c9faa19c62fe4a15b7906213e1956ba4486f900c18eef2c6cc45359023a8",
+      "copy_sha256_lf": "656d36f1b34117729714668e59ad84f4c556f9b831f5585373e5d3d504be5ea4",
+      "identical_lf": false
+    },
+    {
+      "path": "staging.py",
+      "parent_sha256_lf": "c0e01fb552b54b35c90e3b95ece6c4abdb133c237b1b5dd83ad6f0d307ce7974",
+      "copy_sha256_lf": "c0e01fb552b54b35c90e3b95ece6c4abdb133c237b1b5dd83ad6f0d307ce7974",
+      "identical_lf": true
+    },
+    {
+      "path": "train.py",
+      "parent_sha256_lf": "81f7f143eea055e56dbb545ba79436df4c1c5c3d2f508ff985f0537224ad9bac",
+      "copy_sha256_lf": "81f7f143eea055e56dbb545ba79436df4c1c5c3d2f508ff985f0537224ad9bac",
+      "identical_lf": true
+    },
+    {
+      "path": "upstream_assets.json",
+      "parent_sha256_lf": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999",
+      "copy_sha256_lf": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999",
+      "identical_lf": true
+    }
+  ],
+  "changes": "Independent pass2/pass3 LoRA rank8/alpha32/drop0 and zero960 step biases; H1/H2 exits before next bias; gate residual uses biased current input; all new params in gate LR group; schema102/isolated route.",
+  "phase1_and_parent_modified": false
+}

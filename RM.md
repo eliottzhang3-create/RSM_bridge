@@ -1,3 +1,21 @@
+## 2026-12-12：交付三出口LogitNorm第二/三遍独立LoRA r8/a32与零初始化循环偏置，8×3090
+
+用户确认计划后授权实现。复制当前samsone356m_s2_multipass_option_logitnorm到code/RSmol/samsone356m_s2_multipass_option_logitnorm_lora_r8_stepbias/，新增run_samsone356m_logitnorm_lora_r8_stepbias_8gpu_3090.sh。保留母本/第一阶段标定/旧实验，139份受保护既有源码/资产/测试原字节不变。仍Windows本地源代码→用户GitHub同步→远程Linux权重/封存S2/音频/GPU；未stage/commit/push、安装联网、读取生产权重/训练库或实际提交GPU。RM只前插并保留写入前最新全部历史字节。
+
+仅L14～25的q/k/v/o_proj及MLP gate/up/down_proj增加第二遍pass2、第三遍pass3两套独立LoRA，rank8/alpha32/scale4/dropout0，第一遍及三个Coda均base only。原融合concat gate不加LoRA。A逐模块独立Kaiming随机、B全零，安装隔离RNG不改变母本训练随机流；保留原weight/bias Parameter对象/state键，基础LM仍训练，未切换LoRA-only。双bank总3256320参数。新增独立e2/e3各960维全零，总1920参数，新增合计3258240。
+
+精确轨迹：H0=Front(X)；H1=Gate(Core_base(H0),H0)，T1=Coda(H1)；U2=H1+e2，H2=Gate(Core_base+LoRA2(U2),U2)，T2=Coda(H2)；U3=H2+e3，H3=Gate(Core_base+LoRA3(U3),U3)，T3=Coda(H3)。偏置全序列逐位置广播，每遍入口仅一次，不新增token/位置或改变mask。T1/T2出口严格融合后H1/H2，未加下一遍偏置；非原地加法防污染锚点。gate的previous同该遍带偏置入口，Coda不回流Core。每block只启用对应bank，finally复位，不merge进共享W；异常和后续推理不会残留错bank。
+
+新增LoRA A/B及e2/e3全部加入原gate LR组，max4e-5/min2e-6，同原warmup/cosine/AdamW .9/.999 eps1e-8 wd.01；原常规max1e-5/min1e-6。新schema102/独立route完整保存恢复双bank/双bias及optimizer/RNG；严格rank/alpha/偏置位置/出口/初始化/data/source/environment/loss合同，拒绝旧schema101及其他路线。首步B0导致A梯度为0预期，B和bias获得梯度，更新后A有梯度；梯度审计按角色区分，不误报断图。
+
+其余全保持当前实现：R3.5195、tau只派生1/R=0.28413126864611454，三出口首字母全34111 LogitNorm gold集合CE权重.07/.29/.64＋仅T3首字母后分隔符/正文/EOS原始CE beta1；样本N与tokenU覆盖全rank/GA独立分母，world/N和world/U抵消DDP均值不除GA，无额外惩罚/范数detach。原生答案/单EOS/500上限/因果/首字母移位及EOS-PAD掩码保持。loss/data/options/train/checkpoint/initialization/released_state/preflight/inference/raw_generation/staging/native_text/native_preprocessing共13核心文件与母本字节一致。原始发布Samsone356M SHA8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8+新gate W0/b-2+新适配器从头，原Whisper/SEP/绑定embedding-head冻结、projector/LM32/FinalNorm训练。8×3090/64CPU/256G/1node、原镜像/mellow_c8204d8、FP32/noAMP/noTF32/noScaler/noClip/noCheckpoint/noCache、micro2/GA4/GBS64、3epochs/seed1234、完整封存S2。若N272824则4263更新/轮、12789总步、warmup640，服务器重核。
+
+正式训练70block/3gate/3norm/3head，推理56block且使用学得双LoRA/双bias，最终原始logits不应用R缩放；母本实例内完整前缀无cache HF生成适配保持。训练日志、tmpfs原字节复制和完成切换、每半轮完整checkpoint/最新4份、严格冻结及head绑定、模型/AdamW/RNG/游标恢复保持。初始B0/e0三出口与母本逐值一致，参数共享及RNG保留。
+
+最终完整离线CPU18/18通过、0skip，主体101.129秒/总106.035秒，139保护文件不变。真实小native32/eager+SDPA/34111头/BPE/WAV/Autograd/AdamW、非零LoRA的独立dense W+4BA参考、错误gate residual与错误偏置后出口负对照、T1无后两遍新参数直接梯度/T2无第三遍直接梯度、遍次独立/异常清理、初始等价及首后步A/B/bias梯度、全尺寸960/320GQA形状和3258240计数、同gate LR且optimizer唯一成员均通过。原双分母/小模长/径向梯度/multigold/EOS掩码、真实两进程Gloo完整3轮/尾批1样本空rank/轮内中断模型和AdamW比较、独立2步smoke、新schema strict拒绝与原始logits/HF生成恢复通过。Bash两脚本语法/4文档块/真实纯预览、CPU失败零提交/preflight-only零提交/成功一次vc接口夹具通过。小audio/features、封存9条元数据和调度接口明确夹具，不声称生产CUDA/NCCL/3090显存吞吐/收敛通过。Windows测试仅现有torchaudio ABI适配/文件rendezvous，不进入Linux。首两次失败分别为测试将GQA/MLP当方阵计数及将stack反向零梯度当None，修正测试并保留validation.runs，生产源码在这些验收期间未变。
+
+本地按新包sync_files.txt精确git add，审阅后用户commit/push；远程RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone356m_logitnorm_lora_r8_stepbias_8gpu_3090.sh直接提交正式训练，短测非强制。--check-args纯预览，--preflight-only仅CPU，--smoke-updates 2独立可选短测；--resume-checkpoint绝对路径仅恢复本新实验自身。默认outputs/RSmol/samsone356m_s2_logitnorm_lora_r8_a32_stepbias_r3p5195_fp32_3epochs_gbs64_v1/formal_TAG/formal；正式完成需training_report PASS/3epochs全覆盖/精确total_steps和最终模型重载，smoke仅PASS_SMOKE。README/parent_sources/sync（184路径）与audit_reports/samsone356m_logitnorm_lora_r8_stepbias_{protected,validation,bash,delivery}.json交付。当前源码SHA256 a2c3e721372d1bbf36281ba7a1b87861e793e2b7f497d2485bc13798a8770a37。
+
 ## 2026-12-12：交付Samsone356M三出口Option-Subspace LogitNorm正式训练，R3.5195，8×3090
 
 用户确认第二阶段计划后授权实现。隔离复制原samsone356m_s2_l14_25x3_concat_gate到code/RSmol/samsone356m_s2_multipass_option_logitnorm/，新增run_samsone356m_multipass_option_logitnorm_8gpu_3090.sh；保留第一阶段标定包及108份既有训练/标定/vendor/数据代码原字节。仍Windows本地源代码→用户GitHub同步→远程Linux权重/封存S2/原音频/GPU；未stage/commit/push、安装联网、读取远程生产权重/训练库或实际提交GPU。本RM仅前插，保留写入前最新历史全部字节。

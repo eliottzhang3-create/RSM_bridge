@@ -1,0 +1,316 @@
+{
+  "runs": [
+    {
+      "status": "FAILED",
+      "tests": 9,
+      "skipped": 0,
+      "seconds": 29.848713899998984,
+      "source_sha256": "a2c3e721372d1bbf36281ba7a1b87861e793e2b7f497d2485bc13798a8770a37",
+      "source_unchanged": true,
+      "protected_files": 139,
+      "protected_changed": [],
+      "selected_tests": [
+        "test_samsone356m_logitnorm_lora_r8_stepbias.Adapters",
+        "test_samsone356m_logitnorm_lora_r8_stepbias.Native",
+        "test_samsone356m_logitnorm_lora_r8_stepbias.Mathematics"
+      ],
+      "failures": [
+        {
+          "test": "test_zero_init_matches_current_parent_and_preserves_base_objects_RNG (test_samsone356m_logitnorm_lora_r8_stepbias.Adapters.test_zero_init_matches_current_parent_and_preserves_base_objects_RNG)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_lora_r8_stepbias.py\", line 129, in test_zero_init_matches_current_parent_and_preserves_base_objects_RNG\n    self.assertEqual(counts['lora'],84*2*8*(16+16))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 49152 != 43008\n"
+        }
+      ]
+    },
+    {
+      "status": "FAILED",
+      "tests": 18,
+      "skipped": 0,
+      "seconds": 108.15799759999936,
+      "source_sha256": "a2c3e721372d1bbf36281ba7a1b87861e793e2b7f497d2485bc13798a8770a37",
+      "source_unchanged": true,
+      "protected_files": 139,
+      "protected_changed": [],
+      "selected_tests": [
+        "test_samsone356m_logitnorm_lora_r8_stepbias"
+      ],
+      "failures": [
+        {
+          "test": "test_early_losses_have_no_direct_path_to_later_adapter_or_bias (test_samsone356m_logitnorm_lora_r8_stepbias.Adapters.test_early_losses_have_no_direct_path_to_later_adapter_or_bias)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_lora_r8_stepbias.py\", line 221, in test_early_losses_have_no_direct_path_to_later_adapter_or_bias\n    self.assertEqual(first,(None,None,None,None))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: (tensor([[0., 0., 0., 0., 0., 0., 0., 0.],[1449 chars]0.])) != (None, None, None, None)\n\nFirst differing element 0:\ntensor([[0., 0., 0., 0., 0., 0., 0., 0.],[626 chars]0.]])\nNone\n\nDiff is 1595 characters long. Set self.maxDiff to None to see it.\n"
+        }
+      ]
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 18,
+      "skipped": 0,
+      "seconds": 106.03527450000547,
+      "source_sha256": "a2c3e721372d1bbf36281ba7a1b87861e793e2b7f497d2485bc13798a8770a37",
+      "source_unchanged": true,
+      "protected_files": 139,
+      "protected_changed": [],
+      "selected_tests": [
+        "test_samsone356m_logitnorm_lora_r8_stepbias"
+      ],
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 18,
+    "skipped": 0,
+    "seconds": 106.03527450000547,
+    "source_sha256": "a2c3e721372d1bbf36281ba7a1b87861e793e2b7f497d2485bc13798a8770a37",
+    "source_unchanged": true,
+    "protected_files": 139,
+    "protected_changed": [],
+    "selected_tests": [
+      "test_samsone356m_logitnorm_lora_r8_stepbias"
+    ],
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "numpy": "2.5.5"
+  },
+  "recipe": {
+    "route": "samsone356m_s2_logitnorm_lora_r8_a32_stepbias_r3p5195_fp32_3epochs_gbs64_v1",
+    "training_data_format": "samsone_s2_original_recording_paths_filtered_v2",
+    "epochs": 3,
+    "seed": 1234,
+    "world_size": 8,
+    "microbatch": 2,
+    "accumulation": 4,
+    "dtype": "float32",
+    "autocast": false,
+    "tf32": false,
+    "grad_scaler": false,
+    "gradient_clipping": null,
+    "use_cache": false,
+    "gradient_checkpointing": false,
+    "trainable": [
+      "projector.*",
+      "text_model.* except shared embedding/head weight"
+    ],
+    "frozen_eval": [
+      "audio_encoder.*"
+    ],
+    "embedding_trainable": false,
+    "tied_output_head_trainable": false,
+    "sep_trainable": false,
+    "physical_layers": 32,
+    "projector_dropout": 0.5,
+    "adamw": {
+      "max_lr": 1e-05,
+      "min_lr": 1e-06,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01,
+      "amsgrad": false,
+      "maximize": false,
+      "foreach": null,
+      "capturable": false,
+      "differentiable": false,
+      "fused": null
+    },
+    "recurrence": {
+      "layers_one_based": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "passes": 3,
+      "schedule_zero_based": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "logical_layers": 56,
+      "gate": "sigmoid(Linear(cat(candidate, previous), dim=-1)); g*candidate+(1-g)*previous",
+      "gate_shared": true,
+      "gate_calls": 3,
+      "gate_first_pass": true,
+      "gate_weight_init": 0.0,
+      "gate_bias_init": -2.0,
+      "gate_output": "token_and_channel",
+      "gate_scope": "all sequence positions",
+      "detach": false,
+      "final_norm_calls": 3,
+      "shared_gradient": "full autograd sum across three uses; no pass-count division"
+    },
+    "lr_groups": {
+      "gate": {
+        "max_lr": 4e-05,
+        "min_lr": 2e-06
+      },
+      "other": {
+        "max_lr": 1e-05,
+        "min_lr": 1e-06
+      }
+    },
+    "warmup_ratio": 0.05,
+    "warmup_rounding": "ceil",
+    "lr": "first update=min; warmup last=max; cosine last actual update=min",
+    "sequence": "native AudioLM: empty pretext, learned SEP, audio50, learned SEP, normalized prompt + ' answer: ', separately tokenized complete normalized answer + EOS",
+    "max_sequence_tokens": 500,
+    "truncation": "forbidden",
+    "adapters": {
+      "rank": 8,
+      "alpha": 32.0,
+      "scale": 4.0,
+      "dropout": 0.0,
+      "layers_one_based": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "targets": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "banks": [
+        "pass2",
+        "pass3"
+      ],
+      "independent_banks": true,
+      "first_pass": "base_only",
+      "coda": "base_only",
+      "base_trainable": true,
+      "A_init": "kaiming_uniform",
+      "B_init": 0.0,
+      "step_bias": {
+        "count": 2,
+        "width": 960,
+        "init": 0.0,
+        "scope": "broadcast_all_sequence_positions",
+        "placement": "after_previous_gate_before_next_core",
+        "gate_previous": "biased_current_pass_input",
+        "exits": "unbiased_previous_gate_output"
+      },
+      "optimizer_group": "gate",
+      "full_width_added_parameters": 3258240
+    },
+    "loss": {
+      "name": "multi_pass_option_subspace_LogitNorm_full_vocab_CE_v1",
+      "radius": 3.5195,
+      "tau_derived": 0.28413126864611454,
+      "norm_threshold": 0.0001,
+      "radius_source": "user_confirmed_1p5M_rounded_four_decimals",
+      "calibration_M": 2.3463201714220467,
+      "calibration_Q75": 3.166687833329156,
+      "calibration_samples": 1000,
+      "calibration_seed": 1234,
+      "calibration_released_sha256": "8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8",
+      "letter_weights": [
+        0.07,
+        0.29,
+        0.64
+      ],
+      "text_beta": 1.0,
+      "letter_scope": "first_original_option_letter_only_all_three_post_gate_real_codas",
+      "letter_reduction": "sum_weighted_sample_losses_over_actual_global_update_samples",
+      "text_scope": "T3_raw_logits_all_answer_tokens_after_first_letter_including_separator_body_EOS",
+      "text_reduction": "sum_token_CE_over_actual_global_update_remaining_answer_tokens",
+      "norm_denominator_detached": false,
+      "preserve_mean": true,
+      "preserve_non_options": true,
+      "small_norm": "identity_when_norm_le_1e-4_no_epsilon",
+      "gold": "valid_original_slots_case_whitespace_equivalent_original_gold_text",
+      "extra_penalties": false,
+      "inference_rescaling": false
+    },
+    "training_formal_blocks": 70,
+    "inference_T3_blocks": 56,
+    "audio": "SoundFile FP32 -> each-channel16k -> native mono/first30/right-pad480000 -> Whisper features",
+    "sampling": "each epoch exact whole manifest permutation; no replacement, padding or dropped tail",
+    "audio_audit": "stat-only dataset; no pre-training full-audio decode pass"
+  },
+  "production": {
+    "checkpoint": "REMOTE_NOT_LOADED",
+    "dataset": "REMOTE_NOT_ACCESSED",
+    "cuda": "NOT_RUN",
+    "vc": "NOT_SUBMITTED"
+  },
+  "limitations": "Real tiny32 LM,34111 head,BPE,WAV,autograd,independent loop LoRA/stepbias,AdamW,Gloo; tiny audio encoder/features and metadata/job interfaces are explicit fixtures. Test-only torchaudio ABI adapter."
+}
