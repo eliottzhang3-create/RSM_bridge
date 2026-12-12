@@ -1,0 +1,127 @@
+{
+  "parent": "code/RSmol/samsone356m_s2_l14_25x3_concat_gate",
+  "files": [
+    {
+      "path": "checkpoint.py",
+      "parent_sha256_lf": "c24f0b680edc8af81744aa2fcff02b54a7b52a7623346c4b36a0993df3c6acc3",
+      "copy_sha256_lf": "76a8b0f1186f7e91f5e22c2cfbe805c259e4ce100cd67971bc4662a54dfab1bf",
+      "identical_lf": false
+    },
+    {
+      "path": "contract.py",
+      "parent_sha256_lf": "3b7e957bb6fe3aa371b7a572ca5a9993648564c6c400a14c1af38f12411e533e",
+      "copy_sha256_lf": "559cd59c594a3c410c5bea29fbf91e288ee398f2ba59f0a2c7b0b6c89e0503fc",
+      "identical_lf": false
+    },
+    {
+      "path": "data.py",
+      "parent_sha256_lf": "5f89c83c2be2ef74558b51f16d0544df62cdbbbbf706238193bf1c684c691520",
+      "copy_sha256_lf": "6da3d1c86d4609ac1e52cf5fac6b125e5e64d1a307f3a7015fb93d8efdfb7491",
+      "identical_lf": false
+    },
+    {
+      "path": "initialization.py",
+      "parent_sha256_lf": "45c80ec61707e34904634faed249656a43f55b8a659710fbba1226a7880b8bf5",
+      "copy_sha256_lf": "d6116a7adb9f346f6da6f241defb49cbd94142d2b533d4559bff333b63119c25",
+      "identical_lf": false
+    },
+    {
+      "path": "model.py",
+      "parent_sha256_lf": "6807fba86e20a8e9887295ebb961fa3079c3944fd5a39be598ecd69e514e39c8",
+      "copy_sha256_lf": "480cd9bc5284bb88bd0d7ae1e083b05427afcbc3dae67ba7dcc09e3847c9b758",
+      "identical_lf": false
+    },
+    {
+      "path": "native_preprocessing.py",
+      "parent_sha256_lf": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+      "copy_sha256_lf": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+      "identical_lf": true
+    },
+    {
+      "path": "native_sources.json",
+      "parent_sha256_lf": "c5a0115e01a95f91fd0b9e989dc3b100775cd4c73c05adc13b167c543da51430",
+      "copy_sha256_lf": "c5a0115e01a95f91fd0b9e989dc3b100775cd4c73c05adc13b167c543da51430",
+      "identical_lf": true
+    },
+    {
+      "path": "native_template.json",
+      "parent_sha256_lf": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+      "copy_sha256_lf": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+      "identical_lf": true
+    },
+    {
+      "path": "native_text.py",
+      "parent_sha256_lf": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+      "copy_sha256_lf": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+      "identical_lf": true
+    },
+    {
+      "path": "parent_sources.json",
+      "parent_sha256_lf": "27981597616544b7a8e8b2e2bc3be80fd3e0d5f3b5b2181bc3c3f5467869f023",
+      "copy_sha256_lf": "8d61b0d25bd4c31655f06ac29533761548d68e6ddc7e97d23c8ef72a757955c9",
+      "identical_lf": false
+    },
+    {
+      "path": "preflight.py",
+      "parent_sha256_lf": "84b1c1aa1eb6358e6724e23e80d0eeda1907c2d19b3218f1528d28bc38db8d9e",
+      "copy_sha256_lf": "8f4f802585082a34d4d1526fcc7e18bef4eb998d70ae59ac71239c2f072b57b3",
+      "identical_lf": false
+    },
+    {
+      "path": "recurrent.py",
+      "parent_sha256_lf": "cf39f88d607f76001eed3983eb7be48671f427bad67544c589cd22750c82c2de",
+      "copy_sha256_lf": "7771ca5f1c3add4524e50a2ea5ec6eff50ec83de3e7476e6b1206586bf609708",
+      "identical_lf": false
+    },
+    {
+      "path": "run.sh",
+      "parent_sha256_lf": "c8254596af21b17435b5bbb0d51be42206293b3bbd041e5ae3eb9e49a0491d12",
+      "copy_sha256_lf": "f653c9faa19c62fe4a15b7906213e1956ba4486f900c18eef2c6cc45359023a8",
+      "identical_lf": false
+    },
+    {
+      "path": "staging.py",
+      "parent_sha256_lf": "c0e01fb552b54b35c90e3b95ece6c4abdb133c237b1b5dd83ad6f0d307ce7974",
+      "copy_sha256_lf": "c0e01fb552b54b35c90e3b95ece6c4abdb133c237b1b5dd83ad6f0d307ce7974",
+      "identical_lf": true
+    },
+    {
+      "path": "train.py",
+      "parent_sha256_lf": "61ebe1a0cc3027cbd1e1923236fc6769d277e738a0352ae1acab8cc6499516c1",
+      "copy_sha256_lf": "81f7f143eea055e56dbb545ba79436df4c1c5c3d2f508ff985f0537224ad9bac",
+      "identical_lf": false
+    },
+    {
+      "path": "upstream_assets.json",
+      "parent_sha256_lf": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999",
+      "copy_sha256_lf": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999",
+      "identical_lf": true
+    },
+    {
+      "path": "__init__.py",
+      "parent_sha256_lf": "eae59cec12acbd01a0ac1a9e7937272ea767b62b351e61b3db9558621015fce5",
+      "copy_sha256_lf": "eae59cec12acbd01a0ac1a9e7937272ea767b62b351e61b3db9558621015fce5",
+      "identical_lf": true
+    },
+    {
+      "path": "assets/smollm2-360m/config.json",
+      "parent_sha256_lf": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e",
+      "copy_sha256_lf": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e",
+      "identical_lf": true
+    },
+    {
+      "path": "assets/smollm2-360m/tokenizer.json",
+      "parent_sha256_lf": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "copy_sha256_lf": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "identical_lf": true
+    },
+    {
+      "path": "assets/smollm2-360m/tokenizer_config.json",
+      "parent_sha256_lf": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
+      "copy_sha256_lf": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
+      "identical_lf": true
+    }
+  ],
+  "released_loader_parent": "code/RSmol/samsone356m_s2_option_logitnorm_calibration/released_state.py",
+  "changes": "Isolated three-exit training, differentiable option-subspace loss, global sample/token denominators, strict schema101, independent smoke and raw T3 inference; original packages unchanged."
+}

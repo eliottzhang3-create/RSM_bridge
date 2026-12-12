@@ -1,3 +1,23 @@
+## 2026-12-12：交付Samsone356M三出口Option-Subspace LogitNorm正式训练，R3.5195，8×3090
+
+用户确认第二阶段计划后授权实现。隔离复制原samsone356m_s2_l14_25x3_concat_gate到code/RSmol/samsone356m_s2_multipass_option_logitnorm/，新增run_samsone356m_multipass_option_logitnorm_8gpu_3090.sh；保留第一阶段标定包及108份既有训练/标定/vendor/数据代码原字节。仍Windows本地源代码→用户GitHub同步→远程Linux权重/封存S2/原音频/GPU；未stage/commit/push、安装联网、读取远程生产权重/训练库或实际提交GPU。本RM仅前插，保留写入前最新历史全部字节。
+
+首次严格从原发布models/Samsone/samsone_356m_model_bf16.ckpt完整加载，拒绝项目训练payload并核标定原初始化SHA8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8。安装全新共享concat gate W0/b-2，原32层/960/MLP2560/15:5GQA/34111绑定embedding-head。R唯一配置源固定3.5195，tau只派生1/R=0.28413126864611454，记录用户确认1.5M四位小数舍入来源及标定M/Q75，不重跑标定、不退回step12789、不动态调R。训练projector/LM32/FinalNorm/gate，冻结Whisper并eval、SEP及绑定embedding/head；原dropout.5、FP32/noAMP/noTF32/noScaler/noClip/noGradientCheckpoint/noCache保持。
+
+L1～13一次、共享L14～25三遍且每遍全序列gate后H1/H2/H3各过同一完整L26～32及FinalNorm/head；Coda不回流Core。正式49共享+21尾部=70block/3gate/3norm/3head。T1/T2 head仅首字母预测行，T3 head合并首字母与剩余答案有效行后拆开监督，避免全题面/pad的词表矩阵。三出口仅首字母有效选项logits去均值，r>1e-4可微归一化到R、分母不detach，小模长原值分支同时避免sqrt0梯度NaN；scatter仅有效原槽，保留均值及其他词logits。完整34111 log_softmax后gold集合logsumexp负值；不加NLL铰链/模长惩罚。gold按原正文大小写/空白等价，不按ASCII清洗碰撞。
+
+L_letter=sum_samples(0.07 CE_LN_T1+0.29 CE_LN_T2+0.64 CE_LN_T3)/N_actual；L_text=sum_T3_raw_CE_after_first_letter_including_separator_body_EOS/U_actual；L_total=L_letter+1.0L_text。两个分母覆盖整个optimizer更新的全部rank/累积微批，反向world/N和world/U抵消DDP平均，不额外除GA、不平均微批均值。原首字母目标位置a用a-1 logits，正文从目标a+1开始；EOS和PAD同token0时按response/attention mask区分，EOS保留，首字母不重复计正文。完整原生题面/answer cue/答案+单EOS/500上限/禁止截断及因果保持。原S2仍四非空选项，loss内核支持变长K/有效mask/多gold。K4单gold条件CE下界约.05025776，推理原始CE不受该固定半径下界约束。
+
+正式8×3090/64CPU/256G/1node、原镜像/mellow_c8204d8；第一阶段4090设置不扩展到正式训练。全封存S2训练集3epochs/seed1234，micro2/GA4/GBS64，原AdamW .9/.999 eps1e-8 wd.01，常规max1e-5/min1e-6、gate max4e-5/min2e-6，ceil5%warmup+cosine。若N仍272824则4263步/轮、12789总步、warmup640、尾批56，服务器重新核N。每半轮保存完整schema101模型/AdamW/两组scheduler游标/每rank RNG，最新4文件；严格新route/loss/R/source/data/index/init/environment/frozen/tie/inventory恢复，拒绝旧schema2或不同R/其他路线。日志超恢复点先备份后回退。
+
+CPU功能环境/完整数据映射stat与原生BPE索引/严格模型准入后才一次vc，失败零提交。节点8rank复核；原tmpfs raw-byte后台复制完成再切换本地读，拥有token匹配才清理，不全库预解码或计算音频内容hash。默认独立outputs/RSmol/samsone356m_s2_multipass_option_logitnorm_r3p5195_fp32_3epochs_gbs64_v1/formal_TAG/formal。--smoke-updates 2另起smoke_TAG/formal，使用真实正式架构/数据/调度，保存重载校验后PASS_SMOKE；不自动启动正式训练，smoke checkpoint不允许正式初始化/恢复。原始参数预览和--preflight-only保留。metrics单独记录三出口LNCE/letter/text/实际N-U/原模长与比值/LabelMass/准确率/低模长比例、梯度和LR，以及最慢rank耗时/吞吐和max-rank峰值CUDA allocated显存。
+
+inference.py提供新schema严格恢复，普通前向仅原56block T3及原始logits，不应用R或恢复optimizer/RNG到模型。HF4.54对inputs_embeds会强制cache，故仅该恢复实例采用raw_generation输入准备适配，拼原多模态前缀和已生成token、无cache完整重算，不改层计算/参数/评分/停止规则；HF greedy与独立逐步原56block结果逐token一致验证通过。旧评测只支持旧schema时须使用新恢复入口，不能强塞。原始模长比是否趋近1、净纠错率是否改善仍为实际训练后结果，不作通过门槛。
+
+最终完整离线CPU11/11通过、0skip，主体92.361秒/总98.459秒。真实小native32/eager+SDPA/34111头/BPE/原SoundFile WAV、三出口对独立原recurrent及原生七层Coda、70/3/3/3实测、共享Coda梯度累加和全部32层/projector/gate/FinalNorm梯度、径向梯度/均值与非选项/零与阈值分支、多gold/无ASCII误并、首字母与正文/EOS掩码通过。两个真实CPU Gloo进程用明确小audio/features及封存9条夹具，实际DDP/AdamW/全3轮/尾批1样本空rank、不同微批/token数手算全局梯度、轮内中断恢复完整模型/AdamW比较和独立2步smoke保存重载通过。实际Bash预览/语法、CPU失败零vc/preflight-only零vc/成功一次vc接口夹具、CPU准入JSON Path及整数键往返、发布SHA拒绝、新schema恢复/原始logits和HF生成通过。最初Windows libuv及HF强制cache边界失败保留validation.runs，修复后完整通过，未跳过或放宽正式校验。Windows测试用torchaudio ABI适配和文件rendezvous，Linux生产不引入这些测试适配。未运行生产checkpoint/CUDA/NCCL/3090，实际显存吞吐与收敛待远程短测/正式训练。
+
+本地按新包sync_files.txt精确git add，审阅后用户commit/push；远程RSLAM根git pull --ff-only，先bash code/RSmol/run_samsone356m_multipass_option_logitnorm_8gpu_3090.sh --smoke-updates 2查看PASS_SMOKE，再同脚本无参数独立提交正式3轮。恢复加--resume-checkpoint绝对路径，自动使用原outer目录。正式须training_report.status=PASS、完整3轮覆盖/精确total_steps和最终重载通过。交付README/parent_sources/sync及audit_reports/samsone356m_multipass_option_logitnorm_{protected,validation,delivery}.json。当前源码SHA256 618cb2f34c4a4fb4e2dd391166672fdb2729f5d0c83a4f004007f489e703f2c2。
+
 ## 2026-12-11：第一阶段Option-Subspace LogitNorm标定改为单卡4090
 
 用户要求第一阶段任务改4090单卡，其他不变。新入口code/RSmol/run_samsone356m_option_logitnorm_calibration_4090.sh；旧_3090.sh兼容转发同一4090入口。隔离包submit.py队列改pdgpu-4090，仍1GPU/8CPU/32G/1node、原镜像/mellow_c8204d8。原发布Samsone356M+新gate W0/b-2、封存S2训练集随机1000/seed1234、FP32/三出口真实尾部、用户定R/tau及原输出目录完全保持，protocol和全部CLI默认参数逐值相同；固定tag/config提交命令逐参数比较仅partition从pdgpu-3090变pdgpu-4090。科学计算和初始化代码原字节未改。
