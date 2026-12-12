@@ -1,0 +1,101 @@
+{
+  "status": "CODE_READY_CPU_AND_OFFICIAL_PROMPTS_VALIDATED",
+  "checks": {
+    "status": "PASS",
+    "python310_ast": 13,
+    "bash_scripts": 2,
+    "readme_bash_blocks": 3,
+    "protected_existing_files": 136,
+    "sync_paths": 414,
+    "previous_rm_bytes_preserved": 1282423,
+    "resources": "pdgpu-3090/1GPU/8CPU/32G/1node",
+    "original_cached56_algorithm_unchanged_except_schema101_namespace": true,
+    "original_generate_and_training_cache_reference_AST_unchanged": true,
+    "both_official1000_native_prompt_IDs_identical_to_previous": true
+  },
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 24,
+    "skipped": 0,
+    "seconds": 142.56276200000138,
+    "selected_tests": [
+      "test_samsone356m_logitnorm_eval"
+    ],
+    "failures": [],
+    "source_unchanged_during_run": true
+  },
+  "local_metadata_prompts": {
+    "status": "PASS_LOCAL_OFFICIAL_METADATA_PROMPTS",
+    "tasks": {
+      "mmau": {
+        "status": "PASS_TEXT_ONLY",
+        "rows": 1000,
+        "metadata_sha256": "9f18fda99f8dbc2bc5ecd6323fb5063309f54969810b5c6f1caeb3b8d904cf1c",
+        "text": {
+          "status": "PASS",
+          "rows": 1000,
+          "prompt_width_min": 65,
+          "prompt_width_max": 178,
+          "native_prompt_sha256": "6b63f17c2a07012971ea52b8d5c1075585dfde7ec0aab024cf8cb4fe62fc5ff3",
+          "gold_used": false,
+          "truncation": false,
+          "question_options_split": false,
+          "context_limit": 8192,
+          "max_new_tokens": 100
+        },
+        "order": "metadata order for this audit; production retains physical parquet/MMAR order",
+        "audio_and_reference_artifacts": "NOT_READ_FULL_REMOTE_ADMISSION_REQUIRED"
+      },
+      "mmar": {
+        "status": "PASS_TEXT_ONLY",
+        "rows": 1000,
+        "metadata_sha256": "7240ecca11b252c782ef44d4d19f711dd9b8424656a2bc3f92c548e318d25cee",
+        "text": {
+          "status": "PASS",
+          "rows": 1000,
+          "prompt_width_min": 65,
+          "prompt_width_max": 245,
+          "native_prompt_sha256": "841e1df16c6069a2bc1ca5f38c4312915005611bfce33e8c6dd36ac62b188f70",
+          "gold_used": false,
+          "truncation": false,
+          "question_options_split": false,
+          "context_limit": 8192,
+          "max_new_tokens": 100
+        },
+        "order": "metadata order for this audit; production retains physical parquet/MMAR order",
+        "audio_and_reference_artifacts": "NOT_READ_FULL_REMOTE_ADMISSION_REQUIRED"
+      }
+    },
+    "checkpoint": "NOT_LOADED",
+    "inference": "NOT_RUN",
+    "cuda": "NOT_RUN",
+    "source_sha256": "d339c8c7729f9fc0a8d87bf78348a0757f14158ba0c013bd678e6c9379424750"
+  },
+  "files_raw_sha256": {
+    "code/RSmol/samsone356m_logitnorm_eval/arguments.py": "ccfd8e07c234dd104173757bba6da2989550b791f9b3cfd39278a9a45fc3564c",
+    "code/RSmol/samsone356m_logitnorm_eval/benchmark.py": "345cab4913b280d5aa6438b73e47f6d414e28d5d61fcef25351780599f889465",
+    "code/RSmol/samsone356m_logitnorm_eval/data.py": "b04582554ca5d442d1c7fe6558421a4278755d65412131c1165ae157742166ef",
+    "code/RSmol/samsone356m_logitnorm_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+    "code/RSmol/samsone356m_logitnorm_eval/recurrent.py": "d550bab6db11ec830662ff1ea9cbbf1e659eaa40a9d9afc058a92291c6ec0a15",
+    "code/RSmol/samsone356m_logitnorm_eval/registry.py": "76e2f45a61e3d26be7ea19a3dfc20e1bba2c1c8f5a91edf646239fe3494906ed",
+    "code/RSmol/samsone356m_logitnorm_eval/runtime.py": "3781d3db6cd9b157c62f8f836231a7a1a2e53ef75bc42243ba53700b3f27906e",
+    "code/RSmol/samsone356m_logitnorm_eval/submit.py": "68f4c3cadaeb4b35aa632ac2a18af344bb0ea70e98e302a8fdb440628161f169",
+    "code/RSmol/samsone356m_logitnorm_eval/__init__.py": "f12415bf706afd60a52a8ab47f0fca47a9b0a02bb3a8ec264830a88d41a86e3d",
+    "tests/test_samsone356m_logitnorm_eval.py": "62d6f4ac9ea28d362c23d771688c3b07e20127cf33886dd1b5ad10386aa0a745",
+    "tests/validate_samsone356m_logitnorm_eval.py": "2a6aaf11fdf4dbe4ae5a6b1831fe9cdc55a3bb8b2607b3f50c3029ebcb2a038c",
+    "tests/audit_samsone356m_logitnorm_eval_local_prompts.py": "283a2489b91a0d18a989017a692cdf4ba83eb18eb7e25fdca836073bbddba06a",
+    "tests/check_samsone356m_logitnorm_eval_delivery.py": "176a264d25ccc734e6deca8e7acf7b24c19168cbe1f3baec48fa550ec79ba929",
+    "code/RSmol/samsone356m_logitnorm_eval/run.sh": "402760e9ed0c0733daeb40a3d02f61ede2f84a8826b7ce4e9d035ef7596c3091",
+    "code/RSmol/run_samsone356m_logitnorm_eval_3090.sh": "fbcb9f77a468557584f43f9af67d5f2d3da578c83260fd7f7b0efa7713d030e9",
+    "code/RSmol/samsone356m_logitnorm_eval/parent_sources.json": "8095c826818653b00e62b7ae3826b51c1c5e2960221417ea205d45495a540cf2",
+    "code/RSmol/samsone356m_logitnorm_eval/rm_before.json": "f0a02fc3e5d1256e291688165775c23e1788b057ea0ea64b091aa30b4cea4668",
+    "code/RSmol/samsone356m_logitnorm_eval/README.md": "45560fd97a0f9736d06c85828979f2345c47cf1a48d5683124c536b6c727cb1b",
+    "code/RSmol/samsone356m_logitnorm_eval/sync_files.txt": "b39101dad2247581a96c0ea976e66c0252912d961948fdc6f930193018595983"
+  },
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  },
+  "constraints": "Windows local code -> user GitHub sync -> remote Linux assets/execution; no automatic stage/commit/push/install/submission"
+}

@@ -1,0 +1,155 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 24,
+      "skipped": 0,
+      "seconds": 24.175390200005495,
+      "selected_tests": [
+        "test_samsone356m_logitnorm_eval"
+      ],
+      "failures": [
+        {
+          "test": "test_actual_mmar_cross_root_binding_generation_and_completed_resume (test_samsone356m_logitnorm_eval.MountAliasTests.test_actual_mmar_cross_root_binding_generation_and_completed_resume)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 513, in test_actual_mmar_cross_root_binding_generation_and_completed_resume\n    left,right=self.roots(temp,'mmar')\n               ~~~~~~~~~~^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 453, in roots\n    left,_=fixture.fixture(Path(temp)/'login'/'data',task)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 307, in fixture\n    a=arguments.parse(['--benchmark',task,'--metadata-json',str(old.metadata_json),'--audio-root',str(old.audio_root),\n        '--evaluation-script',str(old.evaluation_script),'--output-dir',str(folder/'new_out'),'--reference-root',str(folder/'reference'),\n        *(['--parquet',str(old.parquet)] if task=='mmau' else [])])\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_logitnorm_eval\\arguments.py\", line 55, in parse\n    return resolve(parser(__doc__).parse_args(argv))\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_logitnorm_eval\\arguments.py\", line 50, in resolve\n    raise ValueError('output must be separate from assets, checkpoints and reference results')\nValueError: output must be separate from assets, checkpoints and reference results\n"
+        },
+        {
+          "test": "test_changed_audio_or_metadata_still_fails_original_reference (test_samsone356m_logitnorm_eval.MountAliasTests.test_changed_audio_or_metadata_still_fails_original_reference)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 542, in test_changed_audio_or_metadata_still_fails_original_reference\n    left,right=self.roots(temp,'mmar')\n               ~~~~~~~~~~^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 453, in roots\n    left,_=fixture.fixture(Path(temp)/'login'/'data',task)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 307, in fixture\n    a=arguments.parse(['--benchmark',task,'--metadata-json',str(old.metadata_json),'--audio-root',str(old.audio_root),\n        '--evaluation-script',str(old.evaluation_script),'--output-dir',str(folder/'new_out'),'--reference-root',str(folder/'reference'),\n        *(['--parquet',str(old.parquet)] if task=='mmau' else [])])\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_logitnorm_eval\\arguments.py\", line 55, in parse\n    return resolve(parser(__doc__).parse_args(argv))\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_logitnorm_eval\\arguments.py\", line 50, in resolve\n    raise ValueError('output must be separate from assets, checkpoints and reference results')\nValueError: output must be separate from assets, checkpoints and reference results\n"
+        },
+        {
+          "test": "test_real_readers_two_roots_same_hash_reference_pass_and_transient_paths (test_samsone356m_logitnorm_eval.MountAliasTests.test_real_readers_two_roots_same_hash_reference_pass_and_transient_paths)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 488, in test_real_readers_two_roots_same_hash_reference_pass_and_transient_paths\n    left,right=self.roots(Path(temp)/task,task)\n               ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 453, in roots\n    left,_=fixture.fixture(Path(temp)/'login'/'data',task)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 307, in fixture\n    a=arguments.parse(['--benchmark',task,'--metadata-json',str(old.metadata_json),'--audio-root',str(old.audio_root),\n        '--evaluation-script',str(old.evaluation_script),'--output-dir',str(folder/'new_out'),'--reference-root',str(folder/'reference'),\n        *(['--parquet',str(old.parquet)] if task=='mmau' else [])])\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_logitnorm_eval\\arguments.py\", line 55, in parse\n    return resolve(parser(__doc__).parse_args(argv))\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_logitnorm_eval\\arguments.py\", line 50, in resolve\n    raise ValueError('output must be separate from assets, checkpoints and reference results')\nValueError: output must be separate from assets, checkpoints and reference results\n"
+        },
+        {
+          "test": "test_two_full1000_original_scorers_raw_text_empty_denominator_and_completed_resume (test_samsone356m_logitnorm_eval.Pipeline.test_two_full1000_original_scorers_raw_text_empty_denominator_and_completed_resume)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 326, in test_two_full1000_original_scorers_raw_text_empty_denominator_and_completed_resume\n    a,records=self.fixture(Path(temp)/task,task);calls=[]\n              ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 307, in fixture\n    a=arguments.parse(['--benchmark',task,'--metadata-json',str(old.metadata_json),'--audio-root',str(old.audio_root),\n        '--evaluation-script',str(old.evaluation_script),'--output-dir',str(folder/'new_out'),'--reference-root',str(folder/'reference'),\n        *(['--parquet',str(old.parquet)] if task=='mmau' else [])])\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_logitnorm_eval\\arguments.py\", line 55, in parse\n    return resolve(parser(__doc__).parse_args(argv))\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_logitnorm_eval\\arguments.py\", line 50, in resolve\n    raise ValueError('output must be separate from assets, checkpoints and reference results')\nValueError: output must be separate from assets, checkpoints and reference results\n"
+        },
+        {
+          "test": "test_two_tasks_interruption13_then987_partial_backup_reference_and_protocol_guards (test_samsone356m_logitnorm_eval.Pipeline.test_two_tasks_interruption13_then987_partial_backup_reference_and_protocol_guards)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 347, in test_two_tasks_interruption13_then987_partial_backup_reference_and_protocol_guards\n    a,_=self.fixture(Path(temp)/task,task);count=0\n        ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 307, in fixture\n    a=arguments.parse(['--benchmark',task,'--metadata-json',str(old.metadata_json),'--audio-root',str(old.audio_root),\n        '--evaluation-script',str(old.evaluation_script),'--output-dir',str(folder/'new_out'),'--reference-root',str(folder/'reference'),\n        *(['--parquet',str(old.parquet)] if task=='mmau' else [])])\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_logitnorm_eval\\arguments.py\", line 55, in parse\n    return resolve(parser(__doc__).parse_args(argv))\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_logitnorm_eval\\arguments.py\", line 50, in resolve\n    raise ValueError('output must be separate from assets, checkpoints and reference results')\nValueError: output must be separate from assets, checkpoints and reference results\n"
+        },
+        {
+          "test": "test_native_prompt_context8192_no_training500_cap_no_question_EOS (test_samsone356m_logitnorm_eval.Numerics.test_native_prompt_context8192_no_training500_cap_no_question_EOS)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 215, in test_native_prompt_context8192_no_training500_cap_no_question_EOS\n    self.assertGreater(got['prompt_width_max'],500);self.assertEqual(got['context_limit'],8192)\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 55 not greater than 500\n"
+        }
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_logitnorm_eval/arguments.py": "0b594f064fa85ae036cf7640a6013a94d86090236313276cb53b753dc8ccfb90",
+        "code/RSmol/samsone356m_logitnorm_eval/benchmark.py": "345cab4913b280d5aa6438b73e47f6d414e28d5d61fcef25351780599f889465",
+        "code/RSmol/samsone356m_logitnorm_eval/data.py": "b04582554ca5d442d1c7fe6558421a4278755d65412131c1165ae157742166ef",
+        "code/RSmol/samsone356m_logitnorm_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_logitnorm_eval/recurrent.py": "d550bab6db11ec830662ff1ea9cbbf1e659eaa40a9d9afc058a92291c6ec0a15",
+        "code/RSmol/samsone356m_logitnorm_eval/registry.py": "76e2f45a61e3d26be7ea19a3dfc20e1bba2c1c8f5a91edf646239fe3494906ed",
+        "code/RSmol/samsone356m_logitnorm_eval/runtime.py": "3781d3db6cd9b157c62f8f836231a7a1a2e53ef75bc42243ba53700b3f27906e",
+        "code/RSmol/samsone356m_logitnorm_eval/submit.py": "525990c3848217fac3d86d49a992f5e8a7ec497b1b7cad113ca9afae2267ea5c",
+        "code/RSmol/samsone356m_logitnorm_eval/__init__.py": "f12415bf706afd60a52a8ab47f0fca47a9b0a02bb3a8ec264830a88d41a86e3d",
+        "code/RSmol/samsone356m_logitnorm_eval/run.sh": "402760e9ed0c0733daeb40a3d02f61ede2f84a8826b7ce4e9d035ef7596c3091",
+        "code/RSmol/run_samsone356m_logitnorm_eval_4090.sh": "fbcb9f77a468557584f43f9af67d5f2d3da578c83260fd7f7b0efa7713d030e9",
+        "tests/test_samsone356m_logitnorm_eval.py": "53d4ae19220236f57b04b5ec3cfaf95bb870fbd1a378389871f38c2f1ec9a2ab",
+        "tests/validate_samsone356m_logitnorm_eval.py": "3cc7261ca414e272a5c032661be398b2296ff9f75e926582ce344a2e7b2a6df5"
+      },
+      "source_unchanged_during_run": true
+    },
+    {
+      "status": "FAILED",
+      "tests": 24,
+      "skipped": 0,
+      "seconds": 92.35954499999934,
+      "selected_tests": [
+        "test_samsone356m_logitnorm_eval"
+      ],
+      "failures": [
+        {
+          "test": "test_two_full1000_original_scorers_raw_text_empty_denominator_and_completed_resume (test_samsone356m_logitnorm_eval.Pipeline.test_two_full1000_original_scorers_raw_text_empty_denominator_and_completed_resume)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 334, in test_two_full1000_original_scorers_raw_text_empty_denominator_and_completed_resume\n    self.assertEqual(report['status'],'PASS',report);self.assertEqual(len(calls),1001)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'FAILED' != 'PASS'\n- FAILED\n+ PASS\n : {'status': 'FAILED', 'benchmark': 'mmar', 'model': 'multipass_option_logitnorm_r3p5195', 'protocol': {'model': 'Samsone356M', 'dtype': 'float32', 'sample_rate': 16000, 'audio_backend': {'decoder': 'soundfile_libsndfile', 'decode_dtype': 'float32', 'resampler': 'torchaudio.functional.resample', 'resampling_method': 'sinc_interp_hann', 'lowpass_filter_width': 6, 'rolloff': 0.99, 'ordering': 'decode_then_resample_each_channel_then_native_mono_crop_pad'}, 'audio_samples': 480000, 'crop': 'first30s_or_right_zero_pad', 'audio_tokens': 50, 'sep': 'learned_checkpoint_vector_before_and_after_audio', 'prompt': 'fixed_order_choices_then_native_normalization_then_space_answer_colon_space', 'prompt_eos_appended': False, 'fixed_prompt_length': None, 'generation': 'native_hf_generate', 'do_sample': False, 'num_beams': 1, 'use_cache': 'native_config_true', 'max_new_tokens': 100, 'decode_skip_special_tokens': True, 'public_api_strip': True, 'official_scoring': 'original_dataset_evaluation_py_raw_generated_text', 'training': 'NOT_IMPLEMENTED', 'expected_rows': 1000, 'failed_rows': 'stop_and_resume_no_skips', 'batch_size': 1}, 'expected_rows': 1000, 'rows_completed': 0, 'rows_reused': 0, 'training': 'NOT_RUN', 'scoring': {'status': 'NOT_RUN'}, 'official_evaluation': {'status': 'NOT_RUN'}, 'environment': {'status': 'ENVIRONMENT_READY', 'checks': []}, 'dataset_audit': {'status': 'PASS', 'fixture': True, 'comparison': {'status': 'PASS', 'reference_dir': 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmp6lzcmny4\\\\reference\\\\mmar', 'rows': 1000, 'reference_model': 'Samsone134M', 'model': 'Samsone356M', 'evaluation_settings_equal_except_model': True, 'prompt_order_audio_content_equal': True, 'checkpoint_equality_required': False, 'prefix_equality_required': False, 'reference_artifacts': {'run_config.json': '9649da4a6a65fbfe04765621b3d8a52e5e687cfee40aa03bdb9072ca6482b96a', 'input_catalog.json': 'db499a0f0d285fbaeda712e1745a35f0531c9106f08bd7627dbd1e52414e7ab8', 'evaluation_report.json': '2364675e038d85274e8dfb5dd93e227ad5cf52f113537df563d973bdf865f5f4'}}, 'legacy_absolute_catalog_sha256': 'ccc95dc53fd354695596f03971750d76e47a4acc4f9baa7c7c31883307dce70e', 'catalog_path_policy': 'resolved_audio_root_or_dataset_relative_path_with_encoded_content_sha256_v1', 'catalog_sha256': '4e932aac2649b0dc92df0a759f9bd2b9dc1c6d6a7013ef54627e6a3592aae15b', 'assets': {'metadata_sha256': '99e027161c225f974fd5f2b685d30c2aa841fbb22845e237cd139ae41f573c7d', 'scorer_sha256': 'a3c57b829e40e67e3f7f0bbe7d54a112ea06ed7a781534241ecc5d3751486198'}, 'assets_sha256': 'd6c72967afd6c4ee0a5a21524fa04e89196be7e095a14e011d677825c23a1292'}, 'model_audit': {'checkpoint_sha256': 'explicit_fixture_checkpoint', 'tokenizer': {'fixture': True}, 'whisper_config': {'fixture': True}, 'text_config': {'fixture': True}, 'feature_extractor_config': {'fixture': True}, 's2_restore': {'fixture': True}}, 'text_audit': {'native_prompt_sha256': 'tokens'}, 'error': \"ValueError('ReasonAQA checkpoint/data/audio/code/protocol identity changed; use a new output directory')\", 'traceback': 'Traceback (most recent call last):\\n  File \"C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\code\\\\RSmol\\\\samsone356m_logitnorm_eval\\\\benchmark.py\", line 59, in execute\\n    storage.claim_output(a.output_dir, binding); claimed = True\\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\code\\\\RSmol\\\\mizar_s1_ced_reasonaqa5000_eval\\\\storage.py\", line 81, in claim_output\\n    raise ValueError(\\'ReasonAQA checkpoint/data/audio/code/protocol identity changed; use a new output directory\\')\\nValueError: ReasonAQA checkpoint/data/audio/code/protocol identity changed; use a new output directory\\n', 'failed_phase': 'claim_output', 'elapsed_seconds': 1.9973288999899523, 'report_path': 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmp6lzcmny4\\\\new_out.failure-8464-1797088251228193500.json'}\n"
+        },
+        {
+          "test": "test_two_tasks_interruption13_then987_partial_backup_reference_and_protocol_guards (test_samsone356m_logitnorm_eval.Pipeline.test_two_tasks_interruption13_then987_partial_backup_reference_and_protocol_guards)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_eval.py\", line 361, in test_two_tasks_interruption13_then987_partial_backup_reference_and_protocol_guards\n    self.assertEqual(first['rows_completed'],13,first)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 13 : {'status': 'FAILED', 'benchmark': 'mmar', 'model': 'multipass_option_logitnorm_r3p5195', 'protocol': {'model': 'Samsone356M', 'dtype': 'float32', 'sample_rate': 16000, 'audio_backend': {'decoder': 'soundfile_libsndfile', 'decode_dtype': 'float32', 'resampler': 'torchaudio.functional.resample', 'resampling_method': 'sinc_interp_hann', 'lowpass_filter_width': 6, 'rolloff': 0.99, 'ordering': 'decode_then_resample_each_channel_then_native_mono_crop_pad'}, 'audio_samples': 480000, 'crop': 'first30s_or_right_zero_pad', 'audio_tokens': 50, 'sep': 'learned_checkpoint_vector_before_and_after_audio', 'prompt': 'fixed_order_choices_then_native_normalization_then_space_answer_colon_space', 'prompt_eos_appended': False, 'fixed_prompt_length': None, 'generation': 'native_hf_generate', 'do_sample': False, 'num_beams': 1, 'use_cache': 'native_config_true', 'max_new_tokens': 100, 'decode_skip_special_tokens': True, 'public_api_strip': True, 'official_scoring': 'original_dataset_evaluation_py_raw_generated_text', 'training': 'NOT_IMPLEMENTED', 'expected_rows': 1000, 'failed_rows': 'stop_and_resume_no_skips', 'batch_size': 1}, 'expected_rows': 1000, 'rows_completed': 0, 'rows_reused': 0, 'training': 'NOT_RUN', 'scoring': {'status': 'NOT_RUN'}, 'official_evaluation': {'status': 'NOT_RUN'}, 'environment': {'status': 'ENVIRONMENT_READY', 'checks': []}, 'dataset_audit': {'status': 'PASS', 'fixture': True, 'comparison': {'status': 'PASS', 'reference_dir': 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmpmjd4fdc2\\\\reference\\\\mmar', 'rows': 1000, 'reference_model': 'Samsone356M', 'model': 'Samsone356M', 'evaluation_settings_equal_except_model': True, 'prompt_order_audio_content_equal': True, 'checkpoint_equality_required': False, 'prefix_equality_required': False, 'reference_artifacts': {'run_config.json': '3f52d5c59b76906cc61e2e1e444887d57203597b0cb7d22230d20cbae5c0f7d4', 'input_catalog.json': '815307ae69cf0ce54800b6d1b0e5e00c4cfc44b06a54f0a0771c9159366491ae', 'evaluation_report.json': '2364675e038d85274e8dfb5dd93e227ad5cf52f113537df563d973bdf865f5f4'}}, 'legacy_absolute_catalog_sha256': '085490137b3a4f64ef2c4a6265dfb82157c058a3142fef4b3466a1f967d95209', 'catalog_path_policy': 'resolved_audio_root_or_dataset_relative_path_with_encoded_content_sha256_v1', 'catalog_sha256': '4e932aac2649b0dc92df0a759f9bd2b9dc1c6d6a7013ef54627e6a3592aae15b', 'assets': {'metadata_sha256': '99e027161c225f974fd5f2b685d30c2aa841fbb22845e237cd139ae41f573c7d', 'scorer_sha256': 'a3c57b829e40e67e3f7f0bbe7d54a112ea06ed7a781534241ecc5d3751486198'}, 'assets_sha256': 'd6c72967afd6c4ee0a5a21524fa04e89196be7e095a14e011d677825c23a1292'}, 'model_audit': {'checkpoint_sha256': 'explicit_fixture_checkpoint', 'tokenizer': {'fixture': True}, 'whisper_config': {'fixture': True}, 'text_config': {'fixture': True}, 'feature_extractor_config': {'fixture': True}, 's2_restore': {'fixture': True}}, 'text_audit': {'native_prompt_sha256': 'tokens'}, 'error': \"ValueError('ReasonAQA checkpoint/data/audio/code/protocol identity changed; use a new output directory')\", 'traceback': 'Traceback (most recent call last):\\n  File \"C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\code\\\\RSmol\\\\samsone356m_logitnorm_eval\\\\benchmark.py\", line 59, in execute\\n    storage.claim_output(a.output_dir, binding); claimed = True\\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"C:\\\\Xlance\\\\GZ_bridge\\\\Recursive_SALM\\\\RSM_bridge\\\\code\\\\RSmol\\\\mizar_s1_ced_reasonaqa5000_eval\\\\storage.py\", line 81, in claim_output\\n    raise ValueError(\\'ReasonAQA checkpoint/data/audio/code/protocol identity changed; use a new output directory\\')\\nValueError: ReasonAQA checkpoint/data/audio/code/protocol identity changed; use a new output directory\\n', 'failed_phase': 'claim_output', 'elapsed_seconds': 1.9402456000098027, 'report_path': 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmpmjd4fdc2\\\\new_out.failure-8464-1797088266855735300.json'}\n"
+        }
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_logitnorm_eval/arguments.py": "919757aa36343c6ff66e45b3aa05f41d50a5e6d6c102584492ba92429c02100b",
+        "code/RSmol/samsone356m_logitnorm_eval/benchmark.py": "345cab4913b280d5aa6438b73e47f6d414e28d5d61fcef25351780599f889465",
+        "code/RSmol/samsone356m_logitnorm_eval/data.py": "b04582554ca5d442d1c7fe6558421a4278755d65412131c1165ae157742166ef",
+        "code/RSmol/samsone356m_logitnorm_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_logitnorm_eval/recurrent.py": "d550bab6db11ec830662ff1ea9cbbf1e659eaa40a9d9afc058a92291c6ec0a15",
+        "code/RSmol/samsone356m_logitnorm_eval/registry.py": "76e2f45a61e3d26be7ea19a3dfc20e1bba2c1c8f5a91edf646239fe3494906ed",
+        "code/RSmol/samsone356m_logitnorm_eval/runtime.py": "3781d3db6cd9b157c62f8f836231a7a1a2e53ef75bc42243ba53700b3f27906e",
+        "code/RSmol/samsone356m_logitnorm_eval/submit.py": "68f4c3cadaeb4b35aa632ac2a18af344bb0ea70e98e302a8fdb440628161f169",
+        "code/RSmol/samsone356m_logitnorm_eval/__init__.py": "f12415bf706afd60a52a8ab47f0fca47a9b0a02bb3a8ec264830a88d41a86e3d",
+        "code/RSmol/samsone356m_logitnorm_eval/run.sh": "402760e9ed0c0733daeb40a3d02f61ede2f84a8826b7ce4e9d035ef7596c3091",
+        "code/RSmol/run_samsone356m_logitnorm_eval_3090.sh": "fbcb9f77a468557584f43f9af67d5f2d3da578c83260fd7f7b0efa7713d030e9",
+        "tests/test_samsone356m_logitnorm_eval.py": "add15331b989c573b6e8c6e6f7e2bec9bc68a15d003b15cf58e15626dc372b30",
+        "tests/validate_samsone356m_logitnorm_eval.py": "2a6aaf11fdf4dbe4ae5a6b1831fe9cdc55a3bb8b2607b3f50c3029ebcb2a038c"
+      },
+      "source_unchanged_during_run": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 24,
+      "skipped": 0,
+      "seconds": 142.56276200000138,
+      "selected_tests": [
+        "test_samsone356m_logitnorm_eval"
+      ],
+      "failures": [],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_logitnorm_eval/arguments.py": "ccfd8e07c234dd104173757bba6da2989550b791f9b3cfd39278a9a45fc3564c",
+        "code/RSmol/samsone356m_logitnorm_eval/benchmark.py": "345cab4913b280d5aa6438b73e47f6d414e28d5d61fcef25351780599f889465",
+        "code/RSmol/samsone356m_logitnorm_eval/data.py": "b04582554ca5d442d1c7fe6558421a4278755d65412131c1165ae157742166ef",
+        "code/RSmol/samsone356m_logitnorm_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_logitnorm_eval/recurrent.py": "d550bab6db11ec830662ff1ea9cbbf1e659eaa40a9d9afc058a92291c6ec0a15",
+        "code/RSmol/samsone356m_logitnorm_eval/registry.py": "76e2f45a61e3d26be7ea19a3dfc20e1bba2c1c8f5a91edf646239fe3494906ed",
+        "code/RSmol/samsone356m_logitnorm_eval/runtime.py": "3781d3db6cd9b157c62f8f836231a7a1a2e53ef75bc42243ba53700b3f27906e",
+        "code/RSmol/samsone356m_logitnorm_eval/submit.py": "68f4c3cadaeb4b35aa632ac2a18af344bb0ea70e98e302a8fdb440628161f169",
+        "code/RSmol/samsone356m_logitnorm_eval/__init__.py": "f12415bf706afd60a52a8ab47f0fca47a9b0a02bb3a8ec264830a88d41a86e3d",
+        "code/RSmol/samsone356m_logitnorm_eval/run.sh": "402760e9ed0c0733daeb40a3d02f61ede2f84a8826b7ce4e9d035ef7596c3091",
+        "code/RSmol/run_samsone356m_logitnorm_eval_3090.sh": "fbcb9f77a468557584f43f9af67d5f2d3da578c83260fd7f7b0efa7713d030e9",
+        "tests/test_samsone356m_logitnorm_eval.py": "62d6f4ac9ea28d362c23d771688c3b07e20127cf33886dd1b5ad10386aa0a745",
+        "tests/validate_samsone356m_logitnorm_eval.py": "2a6aaf11fdf4dbe4ae5a6b1831fe9cdc55a3bb8b2607b3f50c3029ebcb2a038c"
+      },
+      "source_unchanged_during_run": true
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 24,
+    "skipped": 0,
+    "seconds": 142.56276200000138,
+    "selected_tests": [
+      "test_samsone356m_logitnorm_eval"
+    ],
+    "failures": [],
+    "source_raw_sha256": {
+      "code/RSmol/samsone356m_logitnorm_eval/arguments.py": "ccfd8e07c234dd104173757bba6da2989550b791f9b3cfd39278a9a45fc3564c",
+      "code/RSmol/samsone356m_logitnorm_eval/benchmark.py": "345cab4913b280d5aa6438b73e47f6d414e28d5d61fcef25351780599f889465",
+      "code/RSmol/samsone356m_logitnorm_eval/data.py": "b04582554ca5d442d1c7fe6558421a4278755d65412131c1165ae157742166ef",
+      "code/RSmol/samsone356m_logitnorm_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+      "code/RSmol/samsone356m_logitnorm_eval/recurrent.py": "d550bab6db11ec830662ff1ea9cbbf1e659eaa40a9d9afc058a92291c6ec0a15",
+      "code/RSmol/samsone356m_logitnorm_eval/registry.py": "76e2f45a61e3d26be7ea19a3dfc20e1bba2c1c8f5a91edf646239fe3494906ed",
+      "code/RSmol/samsone356m_logitnorm_eval/runtime.py": "3781d3db6cd9b157c62f8f836231a7a1a2e53ef75bc42243ba53700b3f27906e",
+      "code/RSmol/samsone356m_logitnorm_eval/submit.py": "68f4c3cadaeb4b35aa632ac2a18af344bb0ea70e98e302a8fdb440628161f169",
+      "code/RSmol/samsone356m_logitnorm_eval/__init__.py": "f12415bf706afd60a52a8ab47f0fca47a9b0a02bb3a8ec264830a88d41a86e3d",
+      "code/RSmol/samsone356m_logitnorm_eval/run.sh": "402760e9ed0c0733daeb40a3d02f61ede2f84a8826b7ce4e9d035ef7596c3091",
+      "code/RSmol/run_samsone356m_logitnorm_eval_3090.sh": "fbcb9f77a468557584f43f9af67d5f2d3da578c83260fd7f7b0efa7713d030e9",
+      "tests/test_samsone356m_logitnorm_eval.py": "62d6f4ac9ea28d362c23d771688c3b07e20127cf33886dd1b5ad10386aa0a745",
+      "tests/validate_samsone356m_logitnorm_eval.py": "2a6aaf11fdf4dbe4ae5a6b1831fe9cdc55a3bb8b2607b3f50c3029ebcb2a038c"
+    },
+    "source_unchanged_during_run": true
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "soundfile": "0.14.0",
+    "torchaudio": "2.9.0+cpu"
+  },
+  "scope": "Actual schema101 model-only restoration; small native32/learned gate/56 logical KV vs training T3, public greedy EOS100/full BPE34111/WAV, full MMAU1000 and MMAR1000 official scoring and durable resume fixtures; mount aliases; CPU and vc interfaces explicit fixtures.",
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  }
+}
