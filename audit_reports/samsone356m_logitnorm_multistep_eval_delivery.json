@@ -1,0 +1,61 @@
+{
+  "status": "CODE_READY_CPU_AND_REAL_INPUTS_VALIDATED",
+  "checks": {
+    "status": "PASS",
+    "python310_ast": 14,
+    "bash_scripts": 2,
+    "readme_bash_blocks": 4,
+    "protected_existing_files": 136,
+    "sync_paths": 913,
+    "previous_rm_bytes_preserved": 1289170,
+    "resources": "each pdgpu-3090/1GPU/8CPU/32G/1node",
+    "four_requested_targets_only": true,
+    "old_cached56_generation_and_strict_state_restore_unchanged": true,
+    "original_data_and_ADQA_v3_scorer_unchanged": true,
+    "two_steps_keep3epoch_recipe": true
+  },
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 19,
+    "skipped": 0,
+    "seconds": 167.75530730000173,
+    "selected_tests": [
+      "test_samsone356m_logitnorm_multistep_eval"
+    ],
+    "failures": [],
+    "source_unchanged_during_run": true
+  },
+  "inputs": {
+    "status": "PASS_LOCAL_OFFICIAL_INPUTS",
+    "seconds": 49.14958589999878,
+    "source_sha256": "0da41070215ece6448f0ddf4f99c4dd63e90ef7c4319a2d452e475ff4fd24a03"
+  },
+  "files_raw_sha256": {
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/arguments.py": "0039a16de87135b03c92152ea007c2e227358906891df573961ef5664078ca9d",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/benchmark.py": "e4d53d764d19c0b2f44b968e12177a729a917e245fba1a99d9d4aa01d18707ee",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/recurrent.py": "d550bab6db11ec830662ff1ea9cbbf1e659eaa40a9d9afc058a92291c6ec0a15",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/registry.py": "d8621eb6b97d7b36d58793232ac516ac925b2dae2d5cee96ac1f095dfde82d7b",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/runtime.py": "e043a0539fbdc0d7eba2c487bc3d463d6567e03a76b0728571371b2fd8a72515",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/submit.py": "7c1f385cd53f56762e2fe631677ce71b3c2361cf09f6e00dd10606982ebd7c08",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/__init__.py": "3cf0d02fdf346dfb321de4a5d81b92bbc3aeca36135142c164ae143a977c7e6d",
+    "tests/test_samsone356m_logitnorm_multistep_eval.py": "5ab2bc3047301e56591b611b144615de3d65a6452e6e2fee26919a68d4003a43",
+    "tests/validate_samsone356m_logitnorm_multistep_eval.py": "10ef715c780145435f5a9e403ad234626c85781f5b54a9370ef1160c25cfc628",
+    "tests/audit_samsone356m_logitnorm_multistep_eval_inputs.py": "07b464255e3c413372dae2412e43a1b14461e0882e21f7e0c4c6e87d79879396",
+    "tests/check_samsone356m_logitnorm_multistep_eval_delivery.py": "20a44fd4799c0057b597817f830fc9daf186240ac9ddeb6cb2cf52858d137dbf",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/run.sh": "873430646bc36d0eecdd04475eb237f066d4133684dc12ab267b9e646c37fe8d",
+    "code/RSmol/run_samsone356m_logitnorm_multistep_eval_3090.sh": "5202311f59aac8dae0efa1b9335db99b5d20eec78dcb729670628ef0b29eabbd",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/parent_sources.json": "3916a60be9d09147ab026954643de17a3f52f4f75d769cb2992d8137365d395b",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/rm_before.json": "72f4aa2b348db21ab5edd499cc145b5f5afc2536381e7d260bdfe1348be0d8b8",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/README.md": "96f2451e4cdd7040aac6d622d244e56ff47491d631753203514680adbe5b4c5c",
+    "code/RSmol/samsone356m_logitnorm_multistep_eval/sync_files.txt": "a8e4477bec9acf4808ca7b4644ebd97cde5f8147fef255c77117bfab4e55251d"
+  },
+  "production": {
+    "checkpoints": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "submission": "NOT_RUN"
+  },
+  "constraints": "local Windows code -> user GitHub sync -> remote Linux weights/data/GPU; no automatic stage/commit/push/install/submission"
+}
