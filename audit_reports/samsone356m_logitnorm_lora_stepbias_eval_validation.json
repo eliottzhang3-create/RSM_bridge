@@ -1,0 +1,130 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 27,
+      "skipped": 0,
+      "seconds": 259.59437700000126,
+      "selected_tests": [
+        "test_samsone356m_logitnorm_lora_stepbias_eval"
+      ],
+      "failures": [
+        {
+          "test": "test_preview_without_ML_and_real_bash_chain_and_no_ML_CPU_rescore (test_samsone356m_logitnorm_lora_stepbias_eval.Entries.test_preview_without_ML_and_real_bash_chain_and_no_ML_CPU_rescore)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_logitnorm_lora_stepbias_eval.py\", line 532, in test_preview_without_ML_and_real_bash_chain_and_no_ML_CPU_rescore\n    self.assertEqual(child.returncode,0,child.stderr);self.assertEqual(len(child.stdout.splitlines()),3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : Traceback (most recent call last):\n  File \"<string>\", line 7, in <module>\n    runpy.run_module('samsone356m_logitnorm_lora_stepbias_eval.submit',run_name='__main__')\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen runpy>\", line 229, in run_module\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_logitnorm_lora_stepbias_eval\\submit.py\", line 11, in <module>\n    from . import arguments,data,preflight,registry,runtime\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_logitnorm_lora_stepbias_eval\\preflight.py\", line 3, in <module>\n    from . import runtime\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_logitnorm_lora_stepbias_eval\\runtime.py\", line 8, in <module>\n    from samsone356m_s2_multipass_option_logitnorm_lora_r8_stepbias import adapters\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_s2_multipass_option_logitnorm_lora_r8_stepbias\\adapters.py\", line 4, in <module>\n    import torch\n  File \"<frozen importlib._bootstrap>\", line 1360, in _find_and_load\n  File \"<frozen importlib._bootstrap>\", line 1322, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 1262, in _find_spec\n  File \"<string>\", line 4, in find_spec\n    if name.split('.')[0] in ('torch','transformers','soundfile','torchaudio'):raise RuntimeError('unexpected ML import')\n                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: unexpected ML import\n\n"
+        }
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/arguments.py": "5e654470e868302821144a38d63362be718bc1480ff7f49ae1a6cd117ea2727a",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/benchmark.py": "e4d53d764d19c0b2f44b968e12177a729a917e245fba1a99d9d4aa01d18707ee",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/recurrent.py": "2def20f8cff865eb6f42fdbbfddec785ffdfa0db0ca1c61f09267b03a17bc9dd",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/registry.py": "9995625485bb64311be94c649fcb071ef2ec82521777ef2fe8f4a880294f8756",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/runtime.py": "db8bc2c7caf878052ec8ee5d465d49a179a497def144597309ef4152f8913b48",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/submit.py": "1ad1c5c00503ade1aef30591a899bbcbab583a26146ebb0372ea35d9f0d6061e",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/__init__.py": "5a5b67ecf221bc6842fa4986146e79ede02ce92161a6b32991e22563cbb69415",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/run.sh": "55ff49776dfba41fd499a8e9a7f879683fc21653baaf693945b9b9721aa66413",
+        "code/RSmol/run_samsone356m_logitnorm_lora_stepbias_eval_3090.sh": "3ce9863d7b330046ff06d9d71a1f7c1647e46a896fadaaaf17e0fe6239db83b0",
+        "tests/test_samsone356m_logitnorm_lora_stepbias_eval.py": "4bead8be302ec54e9c47214b253b5efd9267e37afb1538a9b097e70708d94ed4",
+        "tests/validate_samsone356m_logitnorm_lora_stepbias_eval.py": "9a350573652075d64fcdb083535d36f4332959d87bfd7ee382d10057a5534642"
+      },
+      "source_unchanged_during_run": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 1,
+      "skipped": 0,
+      "seconds": 12.343377800003509,
+      "selected_tests": [
+        "test_samsone356m_logitnorm_lora_stepbias_eval.Entries.test_preview_without_ML_and_real_bash_chain_and_no_ML_CPU_rescore"
+      ],
+      "failures": [],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/arguments.py": "5e654470e868302821144a38d63362be718bc1480ff7f49ae1a6cd117ea2727a",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/benchmark.py": "e4d53d764d19c0b2f44b968e12177a729a917e245fba1a99d9d4aa01d18707ee",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/recurrent.py": "2def20f8cff865eb6f42fdbbfddec785ffdfa0db0ca1c61f09267b03a17bc9dd",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/registry.py": "9995625485bb64311be94c649fcb071ef2ec82521777ef2fe8f4a880294f8756",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/runtime.py": "db5816683bdc68301fb9dce7eec1814dc89a61d101ecee8be05e4fb5351eaa55",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/submit.py": "1ad1c5c00503ade1aef30591a899bbcbab583a26146ebb0372ea35d9f0d6061e",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/__init__.py": "5a5b67ecf221bc6842fa4986146e79ede02ce92161a6b32991e22563cbb69415",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/run.sh": "55ff49776dfba41fd499a8e9a7f879683fc21653baaf693945b9b9721aa66413",
+        "code/RSmol/run_samsone356m_logitnorm_lora_stepbias_eval_3090.sh": "3ce9863d7b330046ff06d9d71a1f7c1647e46a896fadaaaf17e0fe6239db83b0",
+        "tests/test_samsone356m_logitnorm_lora_stepbias_eval.py": "c25251274050b5b12baf88fe7355ae8efe6d7f51e95c45c5d4a4408ee5182a98",
+        "tests/validate_samsone356m_logitnorm_lora_stepbias_eval.py": "9a350573652075d64fcdb083535d36f4332959d87bfd7ee382d10057a5534642"
+      },
+      "source_unchanged_during_run": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 27,
+      "skipped": 0,
+      "seconds": 275.2753914999994,
+      "selected_tests": [
+        "test_samsone356m_logitnorm_lora_stepbias_eval"
+      ],
+      "failures": [],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/arguments.py": "5e654470e868302821144a38d63362be718bc1480ff7f49ae1a6cd117ea2727a",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/benchmark.py": "e4d53d764d19c0b2f44b968e12177a729a917e245fba1a99d9d4aa01d18707ee",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/recurrent.py": "2def20f8cff865eb6f42fdbbfddec785ffdfa0db0ca1c61f09267b03a17bc9dd",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/registry.py": "9995625485bb64311be94c649fcb071ef2ec82521777ef2fe8f4a880294f8756",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/runtime.py": "db5816683bdc68301fb9dce7eec1814dc89a61d101ecee8be05e4fb5351eaa55",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/submit.py": "1ad1c5c00503ade1aef30591a899bbcbab583a26146ebb0372ea35d9f0d6061e",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/__init__.py": "5a5b67ecf221bc6842fa4986146e79ede02ce92161a6b32991e22563cbb69415",
+        "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/run.sh": "55ff49776dfba41fd499a8e9a7f879683fc21653baaf693945b9b9721aa66413",
+        "code/RSmol/run_samsone356m_logitnorm_lora_stepbias_eval_3090.sh": "3ce9863d7b330046ff06d9d71a1f7c1647e46a896fadaaaf17e0fe6239db83b0",
+        "tests/test_samsone356m_logitnorm_lora_stepbias_eval.py": "c25251274050b5b12baf88fe7355ae8efe6d7f51e95c45c5d4a4408ee5182a98",
+        "tests/validate_samsone356m_logitnorm_lora_stepbias_eval.py": "9a350573652075d64fcdb083535d36f4332959d87bfd7ee382d10057a5534642"
+      },
+      "source_unchanged_during_run": true
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 27,
+    "skipped": 0,
+    "seconds": 275.2753914999994,
+    "selected_tests": [
+      "test_samsone356m_logitnorm_lora_stepbias_eval"
+    ],
+    "failures": [],
+    "source_raw_sha256": {
+      "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/arguments.py": "5e654470e868302821144a38d63362be718bc1480ff7f49ae1a6cd117ea2727a",
+      "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/benchmark.py": "e4d53d764d19c0b2f44b968e12177a729a917e245fba1a99d9d4aa01d18707ee",
+      "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+      "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+      "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/recurrent.py": "2def20f8cff865eb6f42fdbbfddec785ffdfa0db0ca1c61f09267b03a17bc9dd",
+      "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/registry.py": "9995625485bb64311be94c649fcb071ef2ec82521777ef2fe8f4a880294f8756",
+      "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/runtime.py": "db5816683bdc68301fb9dce7eec1814dc89a61d101ecee8be05e4fb5351eaa55",
+      "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+      "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/submit.py": "1ad1c5c00503ade1aef30591a899bbcbab583a26146ebb0372ea35d9f0d6061e",
+      "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/__init__.py": "5a5b67ecf221bc6842fa4986146e79ede02ce92161a6b32991e22563cbb69415",
+      "code/RSmol/samsone356m_logitnorm_lora_stepbias_eval/run.sh": "55ff49776dfba41fd499a8e9a7f879683fc21653baaf693945b9b9721aa66413",
+      "code/RSmol/run_samsone356m_logitnorm_lora_stepbias_eval_3090.sh": "3ce9863d7b330046ff06d9d71a1f7c1647e46a896fadaaaf17e0fe6239db83b0",
+      "tests/test_samsone356m_logitnorm_lora_stepbias_eval.py": "c25251274050b5b12baf88fe7355ae8efe6d7f51e95c45c5d4a4408ee5182a98",
+      "tests/validate_samsone356m_logitnorm_lora_stepbias_eval.py": "9a350573652075d64fcdb083535d36f4332959d87bfd7ee382d10057a5534642"
+    },
+    "source_unchanged_during_run": true
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "soundfile": "0.14.0",
+    "torchaudio": "2.9.0+cpu"
+  },
+  "scope": "Schema102 final12789 model-only restoration; nonzero independent pass LoRA/bias/gate, small native32/56 logical KV vs actual training and independent dense W+4BA; public greedy EOS100/full BPE34111/WAV, three full5000 MMAU/MMAR/ADQA unchanged scoring and durable resume fixtures; CPU and vc interfaces explicit fixtures.",
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  }
+}
