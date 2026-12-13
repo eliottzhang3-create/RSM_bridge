@@ -1,0 +1,26 @@
+{
+  "upstream": "https://github.com/SamsungLabs/samsone",
+  "files": [
+    {
+      "source": "src/samsone/data/datasets/text_datasets.py",
+      "target": "native_text.py",
+      "source_sha256": "f089ef253da382238e0b6839f1332702ce0ebc8f0ffd1b0a2cd2a7793a4c8748",
+      "target_sha256": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+      "adaptation": "namespace import only"
+    },
+    {
+      "source": "src/samsone/data/preprocessing/text/augmentation/base.py",
+      "target": "native_preprocessing.py",
+      "source_sha256": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+      "target_sha256": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+      "adaptation": "none"
+    },
+    {
+      "source": "src/samsone/data/datasets/prompt_templates/HuggingFaceTB/SmolLM2-360M.json",
+      "target": "native_template.json",
+      "source_sha256": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+      "target_sha256": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+      "adaptation": "none"
+    }
+  ]
+}

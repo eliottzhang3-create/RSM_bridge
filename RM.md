@@ -1,3 +1,19 @@
+## 2026-12-13：交付三组 step12789 权重初始化的选项范数1000步诊断训练，8×3090
+
+用户确认简化计划后授权实现。隔离复制原full_finetune、l14_25x3_concat_gate与multipass_option_logitnorm到samsone356m_s2_{full,loop_ce,loop_logitnorm}_option_norm_diagnostic三个包，新增公共samsone356m_option_norm_diagnostic和run_samsone356m_option_norm_diagnostic_8gpu_3090.sh。原三路线及其运行作业源码/输出/恢复身份保持；Windows本地代码→用户GitHub同步→远程Linux生产权重/封存S2/音频/GPU，未自动stage/commit/push、安装联网、读取远程生产权重/训练库或提交真实GPU。本文仅前插保留写入前全部历史原字节。
+
+精确固定原Full32 formal_20261203_171653358432114、普通Loop formal_20261204_162009193873395、LogitNorm formal_20261212_151349137648162的model--step-12789.ckpt，完整路径在protocol.EXPERIMENTS；源schema1/2/101及route/recipe/完整3epoch游标/geometry/发布SHA/冻结值/head绑定/模型与原optimizer-RNG载荷严格校验，仅恢复完整模型权重，包括已学得projector/LM32/FinalNorm/gate。新建AdamW、scheduler及seed1234随机状态，局部1～1000步；不恢复原optimizer/RNG、不重置学得gate、不寻找latest。
+
+各自原loss和optimizer_update算术保持：单遍完整答案/EOS普通CE；普通Loop仅T3普通CE；LogitNorm仍R3.5195、首字母三出口.07/.29/.64加T3后续文本CE、独立样本/剩余token全局分母。8×3090/64CPU/256G/1node、原镜像/mellow_c8204d8/Transformers4.54.1、FP32/noAMP/noTF32/noScaler/noClip/noCheckpointing/noCache、micro2/GA4/GBS64、原冻结范围/dropout/LR组。三组同封存S2/seed/epoch0样本顺序，原3epoch学习率日程从局部0重新运行前1000步；若N272824仍total12789/warmup640，不压缩为1000步日程。
+
+仅step25、50……1000在当前optimizer更新所有rank/GA真实样本上汇总，40条JSON打印并落formal/metrics.jsonl；附current_batch_sha256及train_forward_before_optimizer_update。统一option_diagnostic仅取原生answer cue末尾、首个答案字母预测位的有效候选token原始logits：原始及去均值L2范数、选项准确率/最大条件概率/低范数比例；Loop T1/T2/T3和逐样本平均T2/T1、T3/T2（1e-4有效分母计数），三对出口错→对/对→错/净纠错/预测不变，以及不变且始终错误的概率增量/样本数，空组null。LogitNorm统计归一化前logits。普通Loop仅打印步复用实际post-gate H1/H2各过完整共享L26～32/FinalNorm/head，无梯度、保存恢复RNG、hooks异常清理；不增加中间监督、额外audio/projector前向或固定评测集。
+
+完全不保存训练checkpoint。精确1000步预算完成、40间隔日志、覆盖和冻结值检查后training_report PASS/optimizer_steps1000/diagnostic_records40/checkpoint_saved=false；不宣称完整新3epochs。后台原字节复制可在预算结束停止，按ownership清理，不等待全库完成。普通输出根outputs/RSmol/samsone356m_option_norm_diagnostic_from12789_1000updates_fp32_v1/<tag>/{full32,loop_ce,loop_logitnorm}/formal，log在code/RSmol/log/samsone356m_option_norm_diagnostic。all提交三个独立8卡作业，单项失败隔离；check-args纯预览，preflight-only仅CPU，无resume/smoke/save开关。compare模块只读三组完成日志，核同数据/几何/每步batch hash，可打印汇总或--csv输出120条；不同loss只比较自身趋势，组间原监督差异不能归因于单一归一化效果。
+
+完整离线CPU8/8通过0skip，98.59秒；另三组CPU准入JSON往返/五Bash语法定向1/1通过0skip，12.88秒，源码身份相同且受保护源未变。含真实小native32/34111头/完整BPE/eager与SDPA，监测开关loss/全部梯度/RNG逐值完全一致、真实早出口尾部和首字母未来因果性、完整源payload的mmap严格恢复/错route-step拒绝、新optimizer空moments/minLR；两个真实Gloo进程运行三个生产trainer各1000步、尾5样本/空微批、40记录/零checkpoint及比较器匹配/错批拒绝。1000步控制流使用明确小参数训练夹具，不声称生产模型1000步实跑；小audio/features及生产权重/环境/作业边界为明确夹具。Windows既有torchaudio ABI适配仅测试，沙箱依赖读取限制后经授权在外离线核验，无安装联网。实际生产checkpoint/CUDA/NCCL/3090显存吞吐与结果待用户服务器提交。
+
+交付公共README/parent_sources/sync_files与audit_reports/samsone356m_option_norm_diagnostic_{protected,validation,delivery}.json。用户本地按公共sync_files精确审阅git add/commit/push，远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_option_norm_diagnostic_8gpu_3090.sh all，或分别full32、loop_ce、loop_logitnorm（三项与all二选一）。源码SHA256：2416ae50fe11f7cce4c119d803bd48f6b5cf3c929e79c73af7052b97bd8bf649。
+
 ## 2026-12-13：交付L14～28三遍delta reentry全参LogitNorm＋LoRA8/16，b2=-1/b3=-2，clip1
 
 用户确认最终计划后授权实现。复制隔离当前samsone356m_s2_multipass_option_logitnorm_lora_r8_stepbias为code/RSmol/samsone356m_s2_l14_28x3_delta_logitnorm_lora_r8/，新增run_samsone356m_l14_28x3_delta_logitnorm_lora_r8_8gpu_3090.sh。仅借samsone356m_s2_l18_28x3_fullseq_delta_reentry_sigmoid0的残差数学结构，不导入其LoRA-only冻结基础或primary LoRA/2epochs/高LR配方。196份受保护原训练/标定/参考/vendor/数据/测试文件原字节保持；RM仅前插保留写入前最新全部历史原字节。仍Windows本地代码→用户GitHub同步→远程Linux生产权重/封存S2/原音频/GPU，未stage/commit/push、安装联网、读取生产权重/训练库或实际提交GPU。

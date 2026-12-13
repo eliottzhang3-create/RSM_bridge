@@ -1,0 +1,54 @@
+{
+  "runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 7,
+      "skipped": 0,
+      "seconds": 28.674863899999764,
+      "protected_files": 64,
+      "protected_changed": [],
+      "source_sha256": "8fbf24e653017c038b65663e589a6e78f7a9ebf33802d9f31853cd8246d73782",
+      "source_unchanged": true,
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 8,
+      "skipped": 0,
+      "seconds": 98.58701879999717,
+      "protected_files": 64,
+      "protected_changed": [],
+      "source_sha256": "8fbf24e653017c038b65663e589a6e78f7a9ebf33802d9f31853cd8246d73782",
+      "source_unchanged": true,
+      "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 1,
+      "skipped": 0,
+      "seconds": 12.880203599997913,
+      "protected_files": 64,
+      "protected_changed": [],
+      "source_sha256": "8fbf24e653017c038b65663e589a6e78f7a9ebf33802d9f31853cd8246d73782",
+      "source_unchanged": true,
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 1,
+    "skipped": 0,
+    "seconds": 12.880203599997913,
+    "protected_files": 64,
+    "protected_changed": [],
+    "source_sha256": "8fbf24e653017c038b65663e589a6e78f7a9ebf33802d9f31853cd8246d73782",
+    "source_unchanged": true,
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1"
+  },
+  "limitations": "Tiny real native32/34111-head/BPE/AdamW; tiny audio/features and shell interfaces are explicit fixtures. Production checkpoints/dataset/CUDA/NCCL/3090/vc not run. Test-only torchaudio ABI adapter."
+}

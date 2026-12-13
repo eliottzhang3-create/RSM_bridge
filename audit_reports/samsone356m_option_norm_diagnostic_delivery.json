@@ -1,0 +1,28 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "source_sha256": "2416ae50fe11f7cce4c119d803bd48f6b5cf3c929e79c73af7052b97bd8bf649",
+  "validated_computation_sha256": "8fbf24e653017c038b65663e589a6e78f7a9ebf33802d9f31853cd8246d73782",
+  "metadata_only_change": "rm_before.json added after CPU tests; executable and tensor computations unchanged",
+  "full_suite": {
+    "tests": 8,
+    "skipped": 0,
+    "status": "PASS_LOCAL_CPU"
+  },
+  "additional_targeted": {
+    "tests": 1,
+    "skipped": 0,
+    "status": "PASS_LOCAL_CPU"
+  },
+  "protected_files": 116,
+  "protected_changed": [],
+  "rm_history_preserved": true,
+  "sync_paths": 239,
+  "missing_paths": [],
+  "production": {
+    "source_checkpoints": "REMOTE_NOT_LOADED",
+    "dataset": "REMOTE_NOT_READ",
+    "cuda": "NOT_RUN",
+    "vc": "NOT_SUBMITTED"
+  },
+  "git_actions": "NOT_STAGED_COMMITTED_OR_PUSHED"
+}
