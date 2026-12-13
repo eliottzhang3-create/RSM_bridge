@@ -1,3 +1,33 @@
+## 2026-12-13：Eureka单遍LoRA对照基线原地改为1 epoch
+
+用户要求run_eureka_s2_singlepass_lora_baseline_8gpu_3090.sh作为对照也改1epoch，已直接修改原入口与训练contract.EPOCHS=1、节点完成验收epochs1及trainer文案。route/output/index_cache改eureka_instruct_s2_singlepass_lora_baseline_bf16_1epoch_gbs32_8gpu3090_v1，首次仍原发布Eureka新训练，旧2epochs checkpoint因route/recipe/调度合同不同而拒绝，schema2完整载荷格式保持。学习率按完整1epoch重新计算warmup/cosine，不截取旧两轮日程前半段；N272824时总8526updates、warmup427、尾24、保存4263/8526。其余8×3090/64CPU/256G/原镜像与Eureka环境、BF16前向、GBS32=micro1×GA4×8、seed1234、原全28层七投影r16-alpha32-drop0、全部原参数/音频MoE冻结、普通完整答案EOS CE、原S2与native enable_thinking=False输入、AdamW/LR/clip1/数据顺序和恢复机制保持。
+
+adapters/model/data/decoder/checkpoint/preflight/staging七份生产实现与HEAD逐文件LF字节内容一致，trainer仅文案改one-epoch，循环训练实现未改。完整本地离线CPU13/13通过、0skip，主体81.308秒/总90.269秒，源码SHA66c43b927b5ce6be4ecef05ae508d18319d9342e4c2ccbe68a0e9bb35c10fc41稳定。含真实小Qwen3-28/Whisper2/MoE/完整tokenizer与WAV、实际2048/6144/16:8GQA BF16反向、原冻结状态与独立LoRA数学、普通CE及完整native输入/监督保持；与新循环版相同1epoch LR逐update一致，实际双Gloo进程trainer一轮/尾批空rank/半轮中断后完整模型-AdamW-scheduler-cursor及所有rank RNG逐值一致。Bash/vc为明确夹具，epochs1/独立1epoch输出、CPU失败零提交、一次8×3090资源/torchrun8通过；14份Python3.10语法、两Bash/README命令、58同步路径及80既有来源保持。现有测试依赖沙箱拒读后经授权沙箱外离线执行，无安装联网或远程提交；生产权重/CUDA/NCCL/3090显存吞吐收敛未运行。
+
+新报告audit_reports/eureka_singlepass_lora_1epoch_validation.json，保留旧两轮报告；更新原README/sync_files与对应回归测试。本地按原包sync_files审阅git add/commit/push；远程RSLAM根git pull --ff-only后仍bash code/RSmol/run_eureka_s2_singlepass_lora_baseline_8gpu_3090.sh，不传旧checkpoint。本条仅前插保留写入前当前全部RM字节及原记录尾部SHA，未自动stage/commit/push或提交GPU。
+
+## 2026-12-13：原地更新Eureka入口为L9～22三遍Audio-only KV delta＋LogitNorm，1 epoch
+
+按用户确认计划直接修改code/RSmol/run_eureka_s2_l9_15attn2_l18_26x2_options_answer_8gpu_3090.sh及其对应同名训练包，保留文件名但实际结构全部更新；不再是旧L9～15层内attention2＋L18～26两遍。仍Windows本地代码→用户GitHub→远程Linux原发布Eureka权重/封存S2/录音/GPU；未自动stage/commit/push、安装联网或实际提交远程任务。94份旧答案区/基线/共享前端及指定Samsone参考源码LF摘要保护；RM仅前插保留写入前全部原字节，起始1316653字节尾SHA保持。
+
+Front=L1～8、Core=L9～22十四层三遍、Coda=L23～28六层。首遍完整native序列，逐物理Core层保存首次post-QKnorm/RoPE的Audio-only KV。仅token_type_ids==3为Audio，audio_start/end、音频前模板、Question/Options/原生assistant空think/最后首答案预测位/完整答案EOS全部非音频位置在第二三遍重算完整Attention/FFN。内部AudioSlot按原索引拼装首次Audio KV和本遍新nonaudio KV，原全局位置/RoPE和按query/key位置的因果mask保持；不冻结连续Prefix、不混入首次Question/Options KV、不跨层/forward缓存。Audio KV clone只读、独立存储且保留autograd图，不detach；只有原冻结音频前端no_grad。
+
+两次delta重入沿指定Samsone参考：U2=U1+sigmoid(b2)*RMSNorm(P*(Y1-U1))+e2；U3=U2+sigmoid(b3)*RMSNorm(P*(Y2-U2))+e3，仅nonaudio，P共享2048×2048无bias单位阵、RMSNorm共享gamma1/eps1e-5，独立b2=-1/b3=-2、独立e2/e3全零。残差加同遍输入U，先P再RMSNorm、再gate。每遍L22原Y出口与首次L22 Audio隐藏按原位重组，分别过完整共享Coda/FinalNorm/head得T1/T2/T3，Coda不回流Core。训练8+42+18=68block/Attention/FFN、两reentry/三FinalNorm；最终T3路径56block/一次FinalNorm。
+
+全部原Parameter/原模块冻结eval，包括Whisper/整个音频MoE adaptor/Qwen3基础矩阵及norm/embedding绑定head/FinalNorm。保留Eureka原全28层七projection primary r16-alpha32-drop0，Core第二三遍各独立七projection r16-alpha32-drop.05；exclusive Base+当前bank，不叠加primary。A Kaiming/B0，primary及安装后CPU RNG和原单遍逐值一致，extras隔离初始化。新增可训练39069696=primary17432576+两repeat17432576+P/norm/双gate/双bias4204544。BF16前向和matmul、新增master/梯度/AdamW moments及loss累积FP32，SDPA、noTF32/noScaler/noActivationCheckpoint，外部use_cache=False。
+
+LogitNorm损失从参考loss复制保持算术，仅全词表改Eureka151936。固定R3.5195/tau=1/R，明确为参考Samsone半径迁移而非Eureka标定。首字母T1/T2/T3有效选项去均值归一化，r>1e-4缩放至R、加回均值并可微scatter；小模长原值，完整范数梯度、非选项保持，全词表gold集合CE权重.07/.29/.64。仅T3首字母后分隔符/正文/EOS原始CE beta1，首字母不重复计入。N真实样本/U剩余答案token分别覆盖整个update所有rank/GA，world/N/world/U抵消DDP平均，无额外除GA；空rank/dummy零分母贡献，统一完成GA/DDP后新增参数clip1。metrics保存total/三letterCE/两项loss/N-U/原模长均值-labelmass-准确率/小模长及常规LR梯度性能；推理原T3不应用R。
+
+原封存s2_samsone_paths_filtered_v2、原输入/选项/答案/音频映射、Eureka原生template/enable_thinking=False、完整录音、原单EOS151645保持；没有Samsone清洗/30秒/audio50/500token或额外回复句。新增CPU索引校验原生裸字母单token及prefix-preserving/full-answer边界，原数据和tokens不改，仍micro1无padding/超32768拒绝截断。8×3090/64CPU/256G/1node、原镜像/Eureka/Transformers4.57.6，**1epoch**/seed1234/micro1×GA4×8=GBS32；原LR1e-6→ceil5%warmup1e-4→cosine1e-5，矩阵WD.01/norm-gate-bias WD0、AdamW(.9,.999)/eps1e-8。若N272824则8526updates、warmup427、尾24、保存4263/8526；服务器重核seal。
+
+schema5/新route=eureka_instruct_s2_l9_22x3_audioKV_delta_logitnorm_r16a32_bm1m2_bf16_1epoch_gbs32_8gpu3090_v1，完整原/新增state、具名AdamW/调度/游标/各rank RNG/输入及代码权重环境合同，拒绝旧schema4及错bank/gate/loss/frozen/tie；首次从原发布Eureka新训练，不读旧checkpoint。原CPU准入后一次vc、节点复核/torchrun8、输出锁/原子checkpoint/metrics恢复备份、全覆盖与冻结值/最终checkpoint逐值重读保持；默认shared，可选stage后台原字节tmpfs/全量+64GiB/更新边界切换及owner清理保持，新staging前缀隔离。
+
+最终完整离线CPU18/18通过、0skip，主体86.934秒/含交付检查92.853秒；源码SHA1d22298c4097f99b4ad9e59c1ef662134355f50663935530228c3bc3bbf602d5全程稳定。真实小Qwen3-28/Whisper2/MoE/完整BPE与151936头/WAV，独立dense QKV/原QKnorm/RoPE/显式softmax/FFN三出口输出与全部梯度对照、detach错误残差负对照、真实Audio-only Query/firstKV来源/原位置/readonly/错层及重复update拒绝、因果未来不泄漏/T1原native primary逐值、早出口无后遍bank直接梯度通过。实际2048/6144/16:8GQA BF16三遍block/共享回环反向、全原参数冻结/primary初始化保持、LogitNorm全词表数值与梯度/低范数及多gold、原native token/标签保持、独立首字母与正文EOS前驱CE位置通过。两实际Gloo进程以不等token数和dummy微批验证生产optimizer_update的N=3/U=9、preclip4.17及一次clip参数更新独立手算一致；真实trainer一轮/尾5样本/空rank、中断step1至最终step2，完整模型/AdamW/调度/游标/所有rank RNG逐值恢复一致。CPU全准入、Bash/vc资源与失败零提交/一次8卡提交/torchrun8为空格路径夹具；16份Python3.10/60同步路径/94既有源码保持通过。
+
+开发首轮4核心及完整16项通过。新增最后监督位置复核一度17/18：测试参考decoder未开BF16 autocast导致后两遍数值不同；统一测试精度后保持严格原误差阈值，定向1项及最终完整18项通过，生产算法未因此改变。验证runs保留历史。沙箱拒读既有依赖后经授权沙箱外离线核验，无安装联网。未加载远程生产权重/完整S2或运行CUDA/NCCL/3090，显存吞吐收敛以真实计算节点为准。
+
+交付现包README/sync_files与audit_reports/eureka_l9_22_audio_delta_logitnorm_validation.json；旧报告只对应旧实现。用户本地按原包sync_files审阅git add/commit/push；远程RSLAM根git pull --ff-only后仍执行bash code/RSmol/run_eureka_s2_l9_15attn2_l18_26x2_options_answer_8gpu_3090.sh。支持--check-args/--preflight-only；正式完成需training_report PASS/epochs1/完整覆盖及checkpoint重读。后续评测需schema5专用恢复，旧eval不直接使用。
+
 ## 2026-12-13：交付三组 step12789 权重初始化的选项范数1000步诊断训练，8×3090
 
 用户确认简化计划后授权实现。隔离复制原full_finetune、l14_25x3_concat_gate与multipass_option_logitnorm到samsone356m_s2_{full,loop_ce,loop_logitnorm}_option_norm_diagnostic三个包，新增公共samsone356m_option_norm_diagnostic和run_samsone356m_option_norm_diagnostic_8gpu_3090.sh。原三路线及其运行作业源码/输出/恢复身份保持；Windows本地代码→用户GitHub同步→远程Linux生产权重/封存S2/音频/GPU，未自动stage/commit/push、安装联网、读取远程生产权重/训练库或提交真实GPU。本文仅前插保留写入前全部历史原字节。

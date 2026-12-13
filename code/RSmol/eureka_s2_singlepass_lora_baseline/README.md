@@ -1,6 +1,7 @@
 # Eureka Instruct S2：单遍 LoRA 基线，8×3090
 
 本地Windows维护代码，经GitHub同步到远程Linux；生产模型、数据、音频和训练产物在远程。
+2026-12-13按用户要求原地改为**1 epoch**，模型/普通CE/优化器/输入和资源保持。
 独立路线 `eureka_s2_singlepass_lora_baseline`，复用并隔离Eureka既有原生数据/BF16/DDP/完整恢复基础。
 LoRA配置参考Samsone singlepass baseline；按用户确认，**Eureka整个原音频MoE adaptor冻结**。
 既有循环训练、推理、eval和Samsone源码不修改，复制前来源LF摘要见`parent_sources.json`。
@@ -34,7 +35,7 @@ LoRA配置参考Samsone singlepass baseline；按用户确认，**Eureka整个�
 | 容器 | docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1 |
 | 环境 | conda Eureka、Transformers4.57.6，保留现有Torch/CUDA环境 |
 | 数据 | data/Mizar/s2_samsone_paths_filtered_v2原封存S2 |
-| Epochs / seed | 2 / 1234 |
+| Epochs / seed | 1 / 1234 |
 | Batch | 每卡micro1 × GA4 × 8卡 = GBS32 |
 | 前向 | BF16 autocast，原底座BF16；Whisper/Qwen3均SDPA |
 | 可训练master/梯度/moments | FP32 |
@@ -46,8 +47,8 @@ LoRA配置参考Samsone singlepass baseline；按用户确认，**Eureka整个�
 没有音频/projector学习率组。原Samsone同时训练projector，用户明确本Eureka路线仅训练LLM LoRA。
 这是全层七投影的标准单遍LoRA基线，与此前Eureka LoopQwen的六目标/部分层/不同学习率有差别，不是仅移除循环的单因素消融。
 
-每轮精确shuffle，不补齐重复行、不丢尾批。N以实际seal为准；N272824时8526更新/轮、总17052，warmup853，尾24条各rank实际GA3。
-四次半轮保存点4263/8526/12789/17052，keep4。micro内答案token均值，再对实际GA和活跃rank平均。
+每轮精确shuffle，不补齐重复行、不丢尾批。N以实际seal为准；N272824时8526更新/轮、总8526，warmup427，尾24条各rank实际GA3。
+半轮/末轮保存点4263/8526，keep4。micro内答案token均值，再对实际GA和活跃rank平均。
 首版不宣称3090显存已实测；计算节点记录峰值显存和更新耗时，超context/非finite明确失败，不静默截断或跳过样本。
 
 ## 原生Eureka输入
@@ -70,7 +71,7 @@ micro固定1；显式2D有效mask、原HF causal mask/position IDs，超过原32
 ```powershell
 git add --pathspec-from-file=code/RSmol/eureka_s2_singlepass_lora_baseline/sync_files.txt
 git diff --cached --stat
-git commit -m "Add frozen Eureka single-pass LoRA S2 baseline"
+git commit -m "Set Eureka single-pass LoRA baseline to one epoch"
 git push
 ```
 
@@ -98,7 +99,7 @@ stage须有全部唯一原始文件大小加64GiB余量；退出清理严格验�
 原镜像、环境和GPU资源由既有vc机制管理，不在登录节点配置或检测物理GPU。
 
 默认输出根为：
-`/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_s2_singlepass_lora_baseline_bf16_2epochs_gbs32_8gpu3090_v1/formal_<timestamp>/formal`。
+`/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_s2_singlepass_lora_baseline_bf16_1epoch_gbs32_8gpu3090_v1/formal_<timestamp>/formal`。
 入口打印config/output/log；日志位于`code/RSmol/log/eureka_s2_singlepass_lora_baseline/`。
 metrics记录loss、实际LR、梯度范数、更新耗时、rank0峰值显存及定期单遍有效token RMS。
 
@@ -106,22 +107,25 @@ metrics记录loss、实际LR、梯度范数、更新耗时、rank0峰值显存�
 
 ```bash
 bash code/RSmol/run_eureka_s2_singlepass_lora_baseline_8gpu_3090.sh \
-  --resume-checkpoint /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_s2_singlepass_lora_baseline_bf16_2epochs_gbs32_8gpu3090_v1/formal_TIMESTAMP/formal/checkpoints/model--step-4263.ckpt
+  --resume-checkpoint /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/eureka_instruct_s2_singlepass_lora_baseline_bf16_1epoch_gbs32_8gpu3090_v1/formal_TIMESTAMP/formal/checkpoints/model--step-4263.ckpt
 ```
 
 schema2独立checkpoint保存完整原模型/LoRA A/B、具名AdamW和FP32 moments、scheduler游标、各rank Python/NumPy/Torch/CUDA RNG及代码/模型/数据/环境合同。
+本版使用独立1epoch输出根；旧2epochs checkpoint因route/recipe/调度合同不同而拒绝，首次从原发布模型新训练。
 拒绝旧循环schema/route、不同配方、缺/额外参数、原冻结值/绑定别名被修改、坏moments/LR/游标及较旧checkpoint覆盖已有较新checkpoint。
 输出根flock独占；新任务拒绝覆盖已有formal目录，恢复metrics先备份再回退到durable checkpoint。
-两轮完整覆盖、冻结状态一致、最终完整checkpoint重读通过，才写training_report PASS并输出TRAINING_PASS。
+一轮完整覆盖、冻结状态一致、最终完整checkpoint重读通过，才写training_report PASS并输出TRAINING_PASS。
 
 ## 验证边界
 
-离线CPU验证：`tests/validate_eureka_singlepass_lora.py`，报告`audit_reports/eureka_singlepass_lora_validation.json`。
+离线CPU验证：`tests/validate_eureka_singlepass_lora.py`，本版报告`audit_reports/eureka_singlepass_lora_1epoch_validation.json`。
 真实小Qwen3-28/Whisper2/MoE、完整Eureka tokenizer/template及真实WAV；S2和生产资产准入为显式小夹具。
 检查生产维度meta库存、B0原生等价、学习后LoRA有效矩阵合并与全部梯度、BF16反向/冻结、完整监督、尾批和完整恢复。
-两个实际CPU Gloo进程运行本训练器，比较连续、轮内和轮边界恢复的模型/AdamW/调度与各rank RNG。
+两个实际CPU Gloo进程运行本训练器，比较一轮连续与半轮中断恢复的模型/AdamW/调度与各rank RNG。
 真实Bash链以显式vc/torchrun/conda夹具验证资源、预检失败零提交、8rank和含空格路径，不向服务器提交。
 CPU torchaudio ABI适配仅测试使用，不进入生产源码。生产权重、CUDA/NCCL和3090显存/吞吐/收敛需远程验证。
 当前交付训练实现；既有eval尚无本schema2加载入口，后续需恢复这条单遍LoRA结构后评测，原28层KV结构可保留。
 
-2026-12-10最终完整13/13离线CPU检查通过、0skip，约85秒。两个恢复位置的最终模型/AdamW逐tensor相同、max_abs0，调度/游标和每rank RNG一致。14份源码Python3.10语法、两Bash入口及README命令语法、58同步路径和80份原来源保持检查通过。生产CUDA/NCCL/3090尚未运行。
+历史2epochs版本（报告eureka_singlepass_lora_validation.json）：2026-12-10最终完整13/13离线CPU检查通过、0skip，约85秒。两个恢复位置的最终模型/AdamW逐tensor相同、max_abs0，调度/游标和每rank RNG一致。14份源码Python3.10语法、两Bash入口及README命令语法、58同步路径和80份原来源保持检查通过。生产CUDA/NCCL/3090尚未运行。
+
+2026-12-13本版1epoch完整离线CPU **13/13通过、0skip**，主体81.308秒/含交付检查90.269秒，源码身份`66c43b927b5ce6be4ecef05ae508d18319d9342e4c2ccbe68a0e9bb35c10fc41`。包含实际双进程Gloo的一轮/尾批空rank和半轮中断后完整模型/AdamW/调度/各rank RNG逐值恢复、与新Eureka循环版相同1epoch日程逐update比较、Bash预览epochs1/独立输出和8卡资源验证。adapter/model/data/decoder/checkpoint/preflight/staging七份实现保持原字节内容（LF规范化）。未提交远程GPU或加载生产权重。

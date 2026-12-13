@@ -1,4 +1,4 @@
-"""Exclusive primary/inner/outer LoRA, channel gates and identity delta reentry."""
+"""Frozen base with exclusive primary/pass2/pass3 LoRA and shared delta reentry."""
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 import math
@@ -12,27 +12,24 @@ class AdapterConfig:
     primary_rank: int = 16
     primary_alpha: float = 32.
     primary_dropout: float = 0.
-    inner_rank: int = 16
-    inner_alpha: float = 32.
-    inner_dropout: float = .05
     outer_rank: int = 16
     outer_alpha: float = 32.
     outer_dropout: float = .05
     norm_eps: float = 1e-5
-    inner_gate_logit_init: float = -2.
-    beta_logit_init: float = 0.
-    outer_passes: int = 2
+    gate2_init: float = -1.
+    gate3_init: float = -2.
+    outer_passes: int = 3
     initialization: str = 'primary_matches_Eureka_baseline_extras_fork_cpu_v1'
-    layout: str = 'inner_and_outer_full_options_suffix_v1'
+    layout: str = 'L9_22_three_pass_audio_only_KV_v1'
 
     def __post_init__(self):
-        if (any(type(r) is not int or r <= 0 for r in (self.primary_rank,self.inner_rank,self.outer_rank))
-                or any(not math.isfinite(a) or a <= 0 for a in (self.primary_alpha,self.inner_alpha,self.outer_alpha))
-                or self.primary_dropout != 0. or self.inner_dropout != .05 or self.outer_dropout != .05
-                or self.norm_eps != 1e-5 or self.inner_gate_logit_init != -2. or self.beta_logit_init != 0.
-                or self.outer_passes != 2 or self.layout != 'inner_and_outer_full_options_suffix_v1'
+        if (any(type(r) is not int or r <= 0 for r in (self.primary_rank,self.outer_rank))
+                or any(not math.isfinite(a) or a <= 0 for a in (self.primary_alpha,self.outer_alpha))
+                or self.primary_dropout != 0. or self.outer_dropout != .05
+                or self.norm_eps != 1e-5 or self.gate2_init != -1. or self.gate3_init != -2.
+                or self.outer_passes != 3 or self.layout != 'L9_22_three_pass_audio_only_KV_v1'
                 or self.initialization != 'primary_matches_Eureka_baseline_extras_fork_cpu_v1'):
-            raise ValueError('invalid Eureka inner/outer options-suffix configuration')
+            raise ValueError('invalid Eureka L9-22 audio-only KV configuration')
 
     def to_dict(self):
         return asdict(self)
@@ -108,17 +105,16 @@ def accumulation_dtype(x):
 class HybridAdapters(nn.Module):
     def __init__(self,width,cfg,device):
         super().__init__()
-        from .contract import INNER_LAYERS
         self.norm = nn.RMSNorm(width,eps=cfg.norm_eps,device=device,dtype=torch.float32)
         self.reentry = nn.Linear(width,width,bias=False,device=device,dtype=torch.float32)
         nn.init.eye_(self.reentry.weight)
-        self.beta_logits = nn.Parameter(torch.full((1,1,width),cfg.beta_logit_init,device=device))
-        self.step_embedding = nn.Parameter(torch.zeros(1,1,width,device=device))
-        self.inner_gate_logits = nn.ParameterDict({str(i):nn.Parameter(torch.full(
-            (1,1,width),cfg.inner_gate_logit_init,device=device)) for i in INNER_LAYERS})
+        self.beta_logits = nn.ParameterDict({name:nn.Parameter(torch.full((1,1,width),value,device=device))
+            for name,value in (('pass2',cfg.gate2_init),('pass3',cfg.gate3_init))})
+        self.step_biases = nn.ParameterDict({name:nn.Parameter(torch.zeros(1,1,width,device=device))
+            for name in ('pass2','pass3')})
 
-    def enter(self,u1,y1):
-        if u1.shape != y1.shape:
+    def enter(self,u1,y1,bank):
+        if bank not in self.beta_logits or u1.shape != y1.shape:
             raise ValueError('delta reentry requires token-aligned input and output')
         dtype = accumulation_dtype(u1)
         # Matmul uses the enclosing BF16 autocast; normalization/gates/residual
@@ -127,21 +123,14 @@ class HybridAdapters(nn.Module):
         projected = self.reentry(delta.to(self.reentry.weight.dtype))
         with torch.autocast(u1.device.type,enabled=False):
             normalized = self.norm(projected.to(dtype))
-            beta = self.beta_logits.sigmoid()
+            beta = self.beta_logits[bank].sigmoid()
             update = beta*normalized
-            result = u1.to(dtype)+update+self.step_embedding
+            result = u1.to(dtype)+update+self.step_biases[bank]
         return result.to(u1.dtype),dict(delta=delta,projected=projected,normalized=normalized,beta=beta,update=update)
-
-
-def gated_attention(x,extra,logit):
-    with torch.autocast(x.device.type,enabled=False):
-        dtype = accumulation_dtype(x)
-        update = logit.sigmoid()*extra.to(dtype)
-        return (x.to(dtype)+update).to(x.dtype),update
 
 
 def expected_parameters(hidden=2048,intermediate=6144,kv_width=1024,cfg=AdapterConfig()):
     unit = 9*hidden+2*kv_width+3*intermediate
     return dict(primary_lora=28*cfg.primary_rank*unit,
-        outer_lora=9*cfg.outer_rank*unit,inner_lora=7*cfg.inner_rank*(6*hidden+2*kv_width),
-        reentry_norm_step_beta=hidden*hidden+3*hidden,inner_gates=7*hidden)
+        outer_lora=2*14*cfg.outer_rank*unit,
+        reentry_norm_step_beta=hidden*hidden+5*hidden)

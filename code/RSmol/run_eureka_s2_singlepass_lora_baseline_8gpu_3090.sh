@@ -4,7 +4,7 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 BASE=/hpc_stor03/sjtu_home/jinwei.zhang
 MODEL_DIR="$BASE/models/Eureka"
 DATA_DIR="$BASE/data/Mizar/s2_samsone_paths_filtered_v2"
-ROUTE=eureka_instruct_s2_singlepass_lora_baseline_bf16_2epochs_gbs32_8gpu3090_v1
+ROUTE=eureka_instruct_s2_singlepass_lora_baseline_bf16_1epoch_gbs32_8gpu3090_v1
 OUTPUT_ROOT=""
 RESUME=""
 CACHE_ROOT="$BASE/outputs/RSmol/$ROUTE/index_cache"
@@ -42,7 +42,7 @@ fi
 OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/$ROUTE/formal_$RUN_TAG}
 if [[ $CHECK == 1 ]]; then
   printf 'queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1 env=Eureka\n'
-  printf 'recipe=Eureka-Instruct native_S2 thinkingFalse BF16_autocast FP32_new_params_original_FROZEN singlepass28 all28_seven_LoRA16/32/drop0 audio_MoE_FROZEN 17432576trainable epochs2 micro1 GA4 GBS32 seed1234 SDPA startLR1e-6 maxLR1e-4 minLR1e-5 warmup5pct clip1\n'
+  printf 'recipe=Eureka-Instruct native_S2 thinkingFalse BF16_autocast FP32_new_params_original_FROZEN singlepass28 all28_seven_LoRA16/32/drop0 audio_MoE_FROZEN 17432576trainable epochs1 micro1 GA4 GBS32 seed1234 SDPA startLR1e-6 maxLR1e-4 minLR1e-5 warmup5pct clip1\n'
   printf 'model_dir=%s\ndata_dir=%s\noutput_root=%s\nresume=%s\naudio_mode=%s\n' "$MODEL_DIR" "$DATA_DIR" "$OUTPUT_ROOT" "$RESUME" "$AUDIO_MODE"
   exit 0
 fi

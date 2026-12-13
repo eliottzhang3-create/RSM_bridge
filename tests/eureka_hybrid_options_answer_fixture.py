@@ -15,7 +15,7 @@ def tiny_bundle(attention='sdpa',rank=2,wrap=True):
     native = EurekaSDPA(cfg).to(torch.bfloat16).eval()
     native.backbone.set_attn_implementation(attention)
     ac = AdapterConfig(primary_rank=rank,primary_alpha=2.*rank,
-        inner_rank=rank,inner_alpha=2.*rank,outer_rank=rank,outer_alpha=2.*rank)
+        outer_rank=rank,outer_alpha=2.*rank)
     wrapped = TrainingModel(native,ac) if wrap else native
     instance = SimpleNamespace(model=native,processor=processor(),model_dir=REFERENCE)
     return wrapped,instance,dict(fixture='real small Qwen3-28/Whisper2/MoE, full tokenizer and WAV',
@@ -27,5 +27,4 @@ def perturb(model):
         for n,p in model.named_parameters():
             if p.requires_grad:
                 if n.endswith('.lora_b'):p.normal_(std=.03)
-                elif 'inner_gate_logits' in n:p.fill_(-.7)
-                elif 'step_embedding' in n:p.normal_(std=.01)
+                elif 'step_biases' in n:p.normal_(std=.01)

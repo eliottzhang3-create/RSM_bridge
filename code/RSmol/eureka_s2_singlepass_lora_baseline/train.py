@@ -1,4 +1,4 @@
-"""Exact two-epoch BF16 native Eureka DDP trainer, including full-state resume."""
+"""Exact one-epoch BF16 native Eureka DDP trainer, including full-state resume."""
 from __future__ import annotations
 
 import argparse
@@ -271,7 +271,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
             write_json(run / f"epoch{current_epoch+1}_rank{rank}_from{start_update}.json",
                        {"status": "PASS", "rows": len(seen), "unique_rows": len(set(seen)), "coverage_sha256": digest(seen)})
         if step != g["total_steps"]:
-            raise ValueError("wrong two-epoch horizon")
+            raise ValueError("wrong one-epoch horizon")
         def wait_copy():
             if rank == 0 and stager is not None:
                 stager.thread.join()
@@ -329,7 +329,7 @@ def main():
     args = p.parse_args()
     config = load_sealed(args.config)
     if config["contract"]["geometry"] != geometry(config["contract"]["geometry"]["rows"]):
-        raise ValueError("production requires fixed 8-GPU/micro1/GA4/GBS32/two-epoch recipe")
+        raise ValueError("production requires fixed 8-GPU/micro1/GA4/GBS32/one-epoch recipe")
     local = int(os.environ["LOCAL_RANK"])
     if int(os.environ["WORLD_SIZE"]) != WORLD_SIZE or not torch.cuda.is_available():
         raise RuntimeError("use the 8-GPU vc wrapper for production training")

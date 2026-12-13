@@ -61,7 +61,22 @@ def encode_record(row,processor):
     answer = tok.encode(target,add_special_tokens=False)+[common.EOS]
     if len(answer) < 2 or answer.count(common.EOS) != 1 or common.PAD in answer:
         raise ValueError('answer must be complete nonempty text and a single EOS')
-    return dict(sample_key=row['sample_key'],source_dataset=row['source_dataset'],prompt=prompt,target=target,
+    option_ids = []
+    normalize = lambda text: ' '.join(text.split()).casefold()
+    gold = [bool(c.strip()) and normalize(c) == normalize(row['gold_choice']) for c in row['choices']]
+    for slot,choice in enumerate(row['choices']):
+        ids = tok.encode(chr(97+slot),add_special_tokens=False)
+        if (len(ids) != 1 or ids[0] in tok.all_special_ids
+                or tok.encode(after+chr(97+slot),add_special_tokens=False) != after_ids+ids):
+            raise ValueError('native first option letter must be one prefix-preserving token')
+        option_ids.append(ids[0] if choice.strip() else -1)
+    valid = [x for x in option_ids if x >= 0]
+    if (len(valid) < 2 or len(set(valid)) != len(valid) or not gold[row['gold_option_index']]
+            or answer[0] != option_ids[row['gold_option_index']]
+            or tok.encode(after+target,add_special_tokens=False) != after_ids+answer[:-1]):
+        raise ValueError('native complete answer/first gold letter boundary differs')
+    return dict(option_token_ids=option_ids,gold_option_mask=gold,remaining_answer_tokens=len(answer)-1,
+        sample_key=row['sample_key'],source_dataset=row['source_dataset'],prompt=prompt,target=target,
         metadata_sha256=digest(row),before_audio=before_ids,after_audio=after_ids,answer_ids=answer,
         options_offset=options_offset,options_character=character,
         answer_readout_offset=len(after_ids)-1)
@@ -71,7 +86,7 @@ def verify_index(root,binding=None):
     root = Path(root)
     seal = load_sealed(root/'index.json')
     if (seal.get('status') != 'PASS' or seal.get('binding',{}).get('training_data_format') != FORMAT
-            or seal['binding'].get('input_format') != 'eureka_native_options_answer_readout_v1'
+            or seal['binding'].get('input_format') != 'eureka_native_audioKV_three_exit_logitnorm_v2'
             or (binding is not None and seal['binding'] != binding)):
         raise ValueError('index belongs to different data/tokenizer/code/input format')
     if set(seal['files']) != {'records.jsonl','offsets.u64'}:
@@ -91,7 +106,7 @@ def build_index(data_dir,model_dir,cache_root,*,processor=None):
     data = verify_dataset(data_dir)
     processor = processor if processor is not None else processor_check(model_dir)
     assets = {p.name:sha256_file(p) for p in sorted(model_dir.glob('*.json'))}
-    binding = dict(training_data_format=FORMAT,input_format='eureka_native_options_answer_readout_v1',
+    binding = dict(training_data_format=FORMAT,input_format='eureka_native_audioKV_three_exit_logitnorm_v2',
         dataset_seal=data['seal_sha256'],dataset_dir=str(data_dir),tokenizer_files=assets,code=code_identity())
     cache = Path(cache_root).resolve()
     cache.mkdir(parents=True,exist_ok=True)
@@ -199,6 +214,8 @@ class AudioDataset:
                 AudioAuditor.verify_saved_stat(path,item['stat'],context='audio changed during decode')
             return dict(input_ids=ids,token_type_ids=types,attention_mask=torch.ones_like(ids),
                 labels=labels,mel_batch_list=prepared['mels'],
+                option_token_ids=torch.tensor([item['option_token_ids']],dtype=torch.long),
+                gold_option_mask=torch.tensor([item['gold_option_mask']],dtype=torch.bool),
                 options_start=torch.tensor([options_start]),answer_start=torch.tensor([answer_start]))
         except Exception as error:
             raise RuntimeError(f'native Eureka input failed: sample={item["sample_key"]} row={index} audio={path}: {error}') from error

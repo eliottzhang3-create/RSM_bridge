@@ -183,7 +183,7 @@ class EurekaSinglePassTests(unittest.TestCase):
         self.assertEqual(checkpoint.validate(saved,wrapped,opt,c),1)
         fresh = tiny_bundle()[0];fresh.load_state_dict(saved['state_dict'],strict=True)
         for name,p in fresh.state_dict().items():self.assertTrue(torch.equal(p,saved['state_dict'][name]),name)
-        for edit in (dict(schema_version=1),dict(route='eureka_loopedqwen'),dict(epochs=3),
+        for edit in (dict(schema_version=1),dict(route='eureka_loopedqwen'),dict(epochs=2),
                      dict(precision='float32'),dict(adapter_config={**saved['adapter_config'],'rank':8})):
             with self.assertRaises(ValueError):checkpoint.validate({**saved,**edit},wrapped,opt,c)
         for kind in ('frozen','lora','moment','lr','extra_loop'):
@@ -219,10 +219,10 @@ class EurekaSinglePassTests(unittest.TestCase):
 
     def test_geometry_lr_tail_coverage(self):
         g = contract.geometry(272824)
-        self.assertEqual((g['global_batch_size'],g['steps_per_epoch'],g['total_steps'],g['warmup_steps']),(32,8526,17052,853))
-        self.assertEqual(g['checkpoint_steps'],[4263,8526,12789,17052])
-        self.assertEqual([contract.lr_at(i,g) for i in (0,852,17051)],[1e-6,1e-4,1e-5])
-        from samsone356m_s2_singlepass_lora_baseline import contract as reference
+        self.assertEqual((g['global_batch_size'],g['steps_per_epoch'],g['total_steps'],g['warmup_steps']),(32,8526,8526,427))
+        self.assertEqual(g['checkpoint_steps'],[4263,8526])
+        self.assertEqual([contract.lr_at(i,g) for i in (0,426,8525)],[1e-6,1e-4,1e-5])
+        from eureka_s2_l9_15attn2_l18_26x2_options_answer import contract as reference
         for step in range(g['total_steps']):
             self.assertEqual(contract.lr_at(step,g),reference.lr_at(step,g,'other'))
         for rows in (1,7,8,24,31,32,33,65):
@@ -288,7 +288,8 @@ exit 0
         def run(*args,extra=None):
             return subprocess.run([bash,str(helper),*args],env={**env,**(extra or {})},text=True,capture_output=True,timeout=30)
         checked = run('--check-args');self.assertEqual(checked.returncode,0,checked.stderr)
-        self.assertIn('gpus=8',checked.stdout);self.assertFalse(vclog.exists())
+        self.assertIn('gpus=8',checked.stdout);self.assertIn('epochs1',checked.stdout)
+        self.assertIn('bf16_1epoch_gbs32',checked.stdout);self.assertFalse(vclog.exists())
         failed = run(extra={'MOCK_FAIL':'1'});self.assertNotEqual(failed.returncode,0);self.assertFalse(vclog.exists())
         ready = run('--preflight-only');self.assertEqual(ready.returncode,0,ready.stderr);self.assertFalse(vclog.exists())
         formal = run('--output-dir',str(self.folder/'formal with spaces'))
@@ -318,7 +319,7 @@ exit 0
              patch('eureka_audio.audio.load_audio',side_effect=AssertionError('no decode')):
             config = preflight.prepare(args)
         self.assertEqual(config['status'],'READY_FOR_GPU');self.assertTrue(index_call.called)
-        self.assertEqual(config['contract']['geometry']['epochs'],2)
+        self.assertEqual(config['contract']['geometry']['epochs'],1)
         self.assertFalse(config['contract']['recipe']['enable_thinking'])
 
     def test_staging_raw_bytes_and_owner_guard(self):
@@ -369,15 +370,15 @@ exit 0
         launch(config)
         root = Path(config['output_root'])/'formal'
         report = json.loads((root/'training_report.json').read_text())
-        self.assertEqual((report['epochs'],report['total_training_rows']),(2,10))
-        expected = torch.load(root/'checkpoints/model--step-4.ckpt',weights_only=True)
-        for stop in (1,2):
+        self.assertEqual((report['epochs'],report['total_training_rows']),(1,5))
+        expected = torch.load(root/'checkpoints/model--step-2.ckpt',weights_only=True)
+        for stop in (1,):
             other = {**config,'output_root':str(self.folder/f'resume{stop}')}
             launch(other,stop)
             original = Path(other['output_root'])/'formal/checkpoints'/f'model--step-{stop}.ckpt'
             other.update(resume_checkpoint=str(original),resume_step=stop)
             launch(other)
-            actual = torch.load(Path(other['output_root'])/'formal/checkpoints/model--step-4.ckpt',weights_only=True)
+            actual = torch.load(Path(other['output_root'])/'formal/checkpoints/model--step-2.ckpt',weights_only=True)
             for n,v in expected['state_dict'].items():self.assertTrue(torch.equal(v,actual['state_dict'][n]),n)
             for key,state in expected['optimizer']['state'].items():
                 for n,v in state.items():self.assertTrue(torch.equal(v,actual['optimizer']['state'][key][n]),f'{key}:{n}')
@@ -390,5 +391,5 @@ exit 0
                 self.assertTrue(torch.equal(a['numpy'][1],b['numpy'][1]))
                 self.assertEqual(a['numpy'][0],b['numpy'][0])
                 self.assertEqual(a['numpy'][2:],b['numpy'][2:])
-            LAST_RESUME_COMPARISONS.append(dict(resumed_step=stop,final_step=4,model_and_AdamW_equal=True,
+            LAST_RESUME_COMPARISONS.append(dict(resumed_step=stop,final_step=2,model_and_AdamW_equal=True,
                 max_abs_error=0.,scheduler_and_cursor_equal=True,all_rank_RNG_equal=True))

@@ -40,4 +40,4 @@ trap 'exit 143' TERM
 trap 'exit 130' INT
 torchrun --standalone --nnodes=1 --nproc_per_node=8 --max-restarts=0 \
   -m eureka_s2_singlepass_lora_baseline.train "${ARGS[@]}"
-python -B -c 'import json,sys; from pathlib import Path; from eureka_s2_singlepass_lora_baseline.contract import load_sealed; c=load_sealed(sys.argv[1]); r=json.loads((Path(c["output_root"])/"formal/training_report.json").read_text()); assert r["status"]=="PASS" and r["geometry"]==c["contract"]["geometry"] and r["precision"]=="bfloat16_mixed" and r["complete_epoch_coverage"] and r["optimizer_steps"]==r["geometry"]["total_steps"] and r["epochs"]==2; print("TRAINING_PASS",r["checkpoint"])' "$CONFIG"
+python -B -c 'import json,sys; from pathlib import Path; from eureka_s2_singlepass_lora_baseline.contract import load_sealed; c=load_sealed(sys.argv[1]); r=json.loads((Path(c["output_root"])/"formal/training_report.json").read_text()); assert r["status"]=="PASS" and r["geometry"]==c["contract"]["geometry"] and r["precision"]=="bfloat16_mixed" and r["complete_epoch_coverage"] and r["optimizer_steps"]==r["geometry"]["total_steps"] and r["epochs"]==1; print("TRAINING_PASS",r["checkpoint"])' "$CONFIG"

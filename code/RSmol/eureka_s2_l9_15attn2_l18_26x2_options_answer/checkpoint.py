@@ -9,7 +9,7 @@ import random
 import numpy as np
 import torch
 
-from .contract import EPOCHS, ROUTE, cursor, digest, lr_at, lrs_at
+from .contract import EPOCHS, ROUTE, SCHEMA_VERSION, cursor, digest, lr_at, lrs_at
 from .model import frozen_digest, trainable_name
 
 
@@ -38,7 +38,7 @@ def inventory(model, optimizer):
 
 def payload(model, optimizer, contract, step, states, frozen):
     g = contract["geometry"]
-    return {"schema_version": 4, "route": ROUTE, "contract": contract, "contract_sha256": digest(contract),
+    return {"schema_version": SCHEMA_VERSION, "route": ROUTE, "contract": contract, "contract_sha256": digest(contract),
             "adapter_config": model.eureka.backbone.model.adapter_config.to_dict(),
             "state_dict": model.state_dict(), "optimizer": optimizer.state_dict(),
             "optimizer_inventory": inventory(model, optimizer), "total_step": step,
@@ -50,7 +50,7 @@ def payload(model, optimizer, contract, step, states, frozen):
 def validate(saved, model, optimizer, contract, *, allow_complete=False):
     g = contract["geometry"]
     step = saved.get("total_step")
-    if (saved.get("schema_version") != 4 or saved.get("route") != ROUTE or saved.get("contract") != contract
+    if (saved.get("schema_version") != SCHEMA_VERSION or saved.get("route") != ROUTE or saved.get("contract") != contract
             or saved.get("adapter_config") != model.eureka.backbone.model.adapter_config.to_dict()
             or saved.get("contract_sha256") != digest(contract)
             or type(step) is not int or not 1 <= step <= g["total_steps"]

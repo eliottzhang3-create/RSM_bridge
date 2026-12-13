@@ -1,4 +1,4 @@
-"""Exact two-epoch BF16 native Eureka DDP trainer, including full-state resume."""
+"""Exact one-epoch three-exit LogitNorm BF16 Eureka DDP trainer, including full-state resume."""
 from __future__ import annotations
 
 import argparse
@@ -55,18 +55,27 @@ def move(batch, device):
 
 def optimizer_update(ddp, batches, active, optimizer, device, *, detailed=False):
     optimizer.zero_grad(set_to_none=True)
-    total_loss = torch.zeros((), device=device)
-    for micro, (batch, real) in enumerate(zip(batches, active)):
-        count = torch.tensor(int(real), device=device)
-        dist.all_reduce(count)
-        if not count.item():
-            raise ValueError("entirely empty accumulation microbatch")
-        context = ddp.no_sync() if micro + 1 < len(batches) else nullcontext()
+    from .loss import objective
+    from .contract import LETTER_WEIGHTS,TEXT_BETA
+    # Both denominators cover this ENTIRE update, all ranks and all real GA
+    # microbatches. Dummy empty-rank forwards have exactly zero contribution.
+    counts = torch.tensor([sum(int(real) for real in active),
+        sum((int((batch['labels'] != -100).sum())-1)*int(real)
+            for batch,real in zip(batches,active))],device=device,dtype=torch.long)
+    dist.all_reduce(counts)
+    samples,tokens = (int(v) for v in counts)
+    if samples <= 0 or tokens <= 0:raise ValueError('empty global split-loss denominators')
+    sums = torch.zeros(4,device=device,dtype=torch.float32)
+    metrics = torch.zeros((3,5),device=device,dtype=torch.float32)
+    for micro,(batch,real) in enumerate(zip(batches,active)):
+        context = ddp.no_sync() if micro+1 < len(batches) else nullcontext()
         with context:
-            loss = collective("native forward", lambda: ddp(move(batch, device)))
-            factor = dist.get_world_size() / count.item() if real else 0.
-            total_loss += loss.detach() * factor / len(batches)
-            (loss * factor / len(batches)).backward()
+            terms = collective('native three-exit forward',lambda:ddp(move(batch,device)))
+            objective(terms,samples,tokens,world=dist.get_world_size(),real=real).backward()
+        if real:
+            sums[:3] += terms['letter_sums'].detach()
+            sums[3] += terms['text_sum'].detach()
+            metrics += terms['raw_metrics_sums'].detach()
     audit = collective("FP32 new-parameter gradients", lambda: gradient_audit(ddp.module, detailed=detailed))
     def clip():
         norm = torch.nn.utils.clip_grad_norm_([p for p in ddp.module.parameters() if p.requires_grad],
@@ -75,8 +84,17 @@ def optimizer_update(ddp, batches, active, optimizer, device, *, detailed=False)
     audit["pre_clip_l2"] = collective("clip added gradients", clip)
     audit["clip_max_norm"] = RECIPE["gradient_clipping"]
     optimizer.step()
-    dist.all_reduce(total_loss)
-    return float(total_loss / dist.get_world_size()), audit
+    dist.all_reduce(sums);dist.all_reduce(metrics)
+    letter = float((sums[:3]*sums.new_tensor(LETTER_WEIGHTS)).sum()/samples)
+    text = float(sums[3]/tokens)
+    audit['loss_terms'] = dict(letter_loss=letter,text_loss=text,letter_CE_by_exit=(sums[:3]/samples).tolist(),
+        actual_global_samples=samples,actual_remaining_answer_tokens=tokens,
+        raw_option_norm_by_exit=(metrics[:,0]/samples).tolist(),
+        raw_option_mean_by_exit=(metrics[:,1]/samples).tolist(),
+        raw_label_mass_by_exit=(metrics[:,2]/samples).tolist(),
+        raw_option_accuracy_by_exit=(metrics[:,3]/samples).tolist(),
+        low_norm_fraction_by_exit=(metrics[:,4]/samples).tolist())
+    return letter+TEXT_BETA*text,audit
 
 
 def epoch_order(rows, epoch):
@@ -233,12 +251,13 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                           "lr_used_by_group": used_lrs, "lr_next_by_group": lrs_at(step, g),
                           "effective_global_batch": min(g["global_batch_size"], g["rows"]-update*g["global_batch_size"]),
                           "audio_read_mode": "local" if dataset.local else "shared"}
+                record.update(gradients['loss_terms'])
                 record['update_seconds'] = time.perf_counter()-update_start
                 if device.type == 'cuda':
                     record['rank0_peak_allocated_gib'] = torch.cuda.max_memory_allocated(device)/1024**3
                     record['rank0_peak_reserved_gib'] = torch.cuda.max_memory_reserved(device)/1024**3
                 if decoder.collect_diagnostics:
-                    record["hybrid_diagnostics_rank0_last_micro"] = decoder.last_diagnostics
+                    record["recurrence_diagnostics_rank0_last_micro"] = decoder.last_diagnostics
                 def journal():
                     if rank == 0:
                         with (run / "metrics.jsonl").open("a", encoding="utf-8", newline="\n") as handle:
@@ -271,7 +290,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
             write_json(run / f"epoch{current_epoch+1}_rank{rank}_from{start_update}.json",
                        {"status": "PASS", "rows": len(seen), "unique_rows": len(set(seen)), "coverage_sha256": digest(seen)})
         if step != g["total_steps"]:
-            raise ValueError("wrong two-epoch horizon")
+            raise ValueError("wrong one-epoch horizon")
         def wait_copy():
             if rank == 0 and stager is not None:
                 stager.thread.join()
@@ -329,7 +348,7 @@ def main():
     args = p.parse_args()
     config = load_sealed(args.config)
     if config["contract"]["geometry"] != geometry(config["contract"]["geometry"]["rows"]):
-        raise ValueError("production requires fixed 8-GPU/micro1/GA4/GBS32/two-epoch recipe")
+        raise ValueError("production requires fixed 8-GPU/micro1/GA4/GBS32/one-epoch recipe")
     local = int(os.environ["LOCAL_RANK"])
     if int(os.environ["WORLD_SIZE"]) != WORLD_SIZE or not torch.cuda.is_available():
         raise RuntimeError("use the 8-GPU vc wrapper for production training")

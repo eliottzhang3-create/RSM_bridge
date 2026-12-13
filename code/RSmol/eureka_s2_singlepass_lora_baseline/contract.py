@@ -9,11 +9,11 @@ from samsone_s2_data_prepare.schema import FORMAT
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = Path(__file__).resolve().parent
 BASE = '/hpc_stor03/sjtu_home/jinwei.zhang'
-ROUTE = 'eureka_instruct_s2_singlepass_lora_baseline_bf16_2epochs_gbs32_8gpu3090_v1'
+ROUTE = 'eureka_instruct_s2_singlepass_lora_baseline_bf16_1epoch_gbs32_8gpu3090_v1'
 DEFAULT_DATA = BASE + '/data/Mizar/s2_samsone_paths_filtered_v2'
 DEFAULT_MODEL = BASE + '/models/Eureka'
 DEFAULT_OUTPUT = BASE + '/outputs/RSmol/' + ROUTE
-WORLD_SIZE, MICRO_BATCH, ACCUMULATION, EPOCHS, SEED = 8, 1, 4, 2, 1234
+WORLD_SIZE, MICRO_BATCH, ACCUMULATION, EPOCHS, SEED = 8, 1, 4, 1, 1234
 GLOBAL_BATCH = 32
 PASSES, PHYSICAL_LAYERS = 1, 28
 SCHEDULE = tuple(range(28))

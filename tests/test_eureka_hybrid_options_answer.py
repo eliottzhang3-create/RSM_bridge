@@ -23,7 +23,7 @@ LAST_RESUME_COMPARISONS = []
 
 class EurekaHybridOptionsAnswerTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='eureka-hybrid-options-answer-training-')
+        self.temp = tempfile.TemporaryDirectory(prefix='eureka-audio-delta-LN-')
         self.addCleanup(self.temp.cleanup)
         self.folder = Path(self.temp.name)
 
@@ -45,358 +45,324 @@ class EurekaHybridOptionsAnswerTests(unittest.TestCase):
         cfg._attn_implementation = attention
         lm = Qwen3ForCausalLM(cfg).to(torch.bfloat16).eval().requires_grad_(False)
         ac = adapters.AdapterConfig() if production else adapters.AdapterConfig(primary_rank=2,primary_alpha=4.,
-            inner_rank=2,inner_alpha=4.,outer_rank=2,outer_alpha=4.)
+            outer_rank=2,outer_alpha=4.)
         return install(lm,ac)
 
-    def test_production_meta_inventory_and_optimizer_excludes_all_originals(self):
-        from eureka_audio.model import EurekaAudioConfig,EurekaSDPA
+    def test_production_inventory_and_primary_initialization_match_baseline(self):
+        from eureka_audio.model import EurekaSDPA,EurekaAudioConfig
         with torch.device('meta'):
-            wrapped = model.TrainingModel(EurekaSDPA(EurekaAudioConfig.from_pretrained(REFERENCE,local_files_only=True)))
-        counts = wrapped.audit()
-        self.assertEqual(counts['new_total'],28856320)
-        self.assertEqual(adapters.expected_parameters(),dict(primary_lora=17432576,outer_lora=5603328,
-            inner_lora=1605632,reentry_norm_step_beta=4200448,inner_gates=14336))
-        opt = preflight.build_optimizer(wrapped,contract.geometry(272824))
-        params = [p for group in opt.param_groups for p in group['params']]
-        self.assertEqual(len(params),len({id(p) for p in params}))
-        self.assertFalse({id(p) for p in params}&wrapped._original_parameter_ids)
+            full = model.TrainingModel(EurekaSDPA(EurekaAudioConfig.from_pretrained(REFERENCE,local_files_only=True)))
+        counts = full.audit()
+        self.assertEqual(counts['new_total'],39069696)
+        self.assertEqual(adapters.expected_parameters(),dict(primary_lora=17432576,outer_lora=17432576,
+            reentry_norm_step_beta=4204544))
+        opt = preflight.build_optimizer(full,contract.geometry(272824))
+        self.assertFalse({id(p) for g in opt.param_groups for p in g['params']}&full._original_parameter_ids)
         self.assertEqual([g['weight_decay'] for g in opt.param_groups],[.01,0.])
-        self.assertEqual(counts['original_trainable'],0)
-
-    def test_primary_values_original_state_and_CPU_RNG_exactly_match_baseline(self):
         from eureka_singlepass_lora_fixture import tiny_bundle as baseline
-        old = baseline()[0];old_rng = torch.get_rng_state().clone()
-        new = tiny_bundle()[0];new_rng = torch.get_rng_state().clone()
-        state = new.state_dict()
-        for name,value in old.state_dict().items():
-            key = name
-            if name.endswith(('.lora_a','.lora_b')):
-                key = name.rsplit('.',1)[0]+'.banks.primary.'+name.rsplit('.',1)[1]
-            self.assertTrue(torch.equal(value,state[key]),name)
-        self.assertTrue(torch.equal(old_rng,new_rng))
-        from eureka_s2_singlepass_lora_baseline.model import primary_digest as reference
-        self.assertEqual(reference(old),model.primary_digest(new))
+        original = baseline()[0];a_rng=torch.get_rng_state().clone()
+        new=tiny_bundle()[0];b_rng=torch.get_rng_state().clone()
+        self.assertTrue(torch.equal(a_rng,b_rng))
+        self.assertEqual(model.primary_digest(new),__import__('eureka_s2_singlepass_lora_baseline.model',fromlist=['primary_digest']).primary_digest(original))
 
-    def test_options_offsets_readout_included_without_changing_native_tokens(self):
-        bundle,batch,_,index = self.batch()
-        records = data.Records(index);self.addCleanup(records.close)
-        item = records[0]
-        o,p = int(batch['options_start']),int(batch['answer_start'])
-        self.assertEqual(int(torch.where(batch['labels'][0] != -100)[0][0]),p+1)
-        self.assertEqual(int(batch['labels'][0,p]),-100)
-        self.assertIn('a)',bundle[1].processor.tokenizer.decode(batch['input_ids'][0,o:o+2]))
-        self.assertTrue(bundle[1].processor.tokenizer.decode(batch['input_ids'][0,p:p+1]).isspace())
-        from eureka_s2_singlepass_lora_baseline import data as baseline
-        original = baseline.encode_record(next(__import__('mizar_s3_data_prepare.io_utils',fromlist=['iter_rows']).iter_rows(
-            Path(records.seal['binding']['dataset_dir'])/'train.json')),bundle[1].processor)
-        for k in ('before_audio','after_audio','answer_ids','prompt','target'):self.assertEqual(original[k],item[k])
-        self.assertFalse(bool((batch['token_type_ids'][:,o:] == 3).any()))
-        self.assertEqual(model.source_probe(bundle[0],batch)['attention_calls'],44)
-
-    def test_reentry_FP64_literal_formula_and_all_gradients(self):
-        ac = adapters.AdapterConfig()
-        entry = adapters.HybridAdapters(6,ac,torch.device('cpu')).double()
-        u = torch.randn(1,3,6,dtype=torch.float64,requires_grad=True)
-        y = torch.randn_like(u,requires_grad=True)
-        with torch.no_grad():entry.reentry.weight.normal_(std=.1);entry.beta_logits.normal_(std=.2)
-        actual,parts = entry.enter(u,y)
-        z = (y-u)@entry.reentry.weight.T
-        normalized = z*torch.rsqrt(z.square().mean(-1,keepdim=True)+1e-5)*entry.norm.weight
-        expected = u+entry.beta_logits.sigmoid()*normalized+entry.step_embedding
-        torch.testing.assert_close(actual,expected,atol=1e-14,rtol=1e-14)
-        parameters = [u,y]+list(entry.parameters())
-        # Unused per-layer inner gates belong to a separate path.
-        a = torch.autograd.grad(actual.sum(),parameters,allow_unused=True,retain_graph=True)
-        b = torch.autograd.grad(expected.sum(),parameters,allow_unused=True)
-        for left,right in zip(a,b):
-            if left is None:self.assertIsNone(right)
-            else:torch.testing.assert_close(left,right,atol=1e-13,rtol=1e-13)
-
-    def test_independent_effective_QKV_RoPE_FFN_oracle_outputs_and_all_gradients(self):
-        from eureka_hybrid_options_answer_oracle import forward as oracle
-        dec = self.decoder().double().eval();perturb(dec)
-        reference = copy.deepcopy(dec)
-        x = torch.randn(1,8,16,dtype=torch.float64,requires_grad=True)*.1
-        y = x.detach().clone().requires_grad_(True)
-        actual = dec(inputs_embeds=x,attention_mask=torch.ones(1,8,dtype=torch.long),options_start=2,answer_start=5).last_hidden_state
-        expected = oracle(reference,y,2,5)
-        torch.testing.assert_close(actual,expected,atol=3e-6,rtol=3e-5)
-        probe = torch.randn_like(actual)
-        (actual*probe).sum().backward();(expected*probe).sum().backward()
-        for name,p in dec.named_parameters():
-            if p.requires_grad:
-                other = dict(reference.named_parameters())[name]
-                self.assertIsNotNone(p.grad,name);self.assertIsNotNone(other.grad,name)
-                torch.testing.assert_close(p.grad,other.grad,atol=8e-5,rtol=8e-4,msg=name)
-
-    def test_trajectory_banks_Prefix_KV_attachment_and_options_answer_exit(self):
-        dec = self.decoder('sdpa').double().eval();perturb(dec)
-        x = torch.randn(1,9,16,dtype=torch.float64,requires_grad=True)*.1
-        observed = {}
-        def observer(kind,value):
-            observed.setdefault(kind,[]).append(value)
-            if kind == 'reentry':
-                for prefix in value['prefixes'].values():prefix.key.retain_grad();prefix.value.retain_grad()
-            if kind == 'inner':value['prefix'].key.retain_grad();value['prefix'].value.retain_grad()
-        out = dec(inputs_embeds=x,attention_mask=torch.ones(1,9,dtype=torch.long),options_start=3,answer_start=6,observer=observer)
-        self.assertEqual(dec.last_layer_trace,contract.BLOCK_SCHEDULE)
-        self.assertEqual(len(dec.last_attention_trace),44)
-        self.assertEqual(len(observed['block']),37);self.assertEqual(len(observed['inner']),7)
-        for value in observed['inner']:
-            self.assertEqual(value['prefix'].end,3)
-            self.assertTrue(torch.equal(value['before_ffn'][:,:3],value['first'][:,:3]))
-        reentry = observed['reentry'][0]
-        self.assertEqual(len(reentry['prefixes']),9)
-        for i,prefix in reentry['prefixes'].items():
-            self.assertEqual((prefix.layer,prefix.end),(i,3));self.assertEqual(prefix.key.shape[-2],3)
-            self.assertTrue(prefix.key.requires_grad)
-        for value in observed['main']:
-            if value['outer'] == 2:
-                self.assertEqual(value['bank'],'outer_g2');self.assertEqual(value['start'],3)
-                self.assertIs(value['slot'].seed,reentry['prefixes'][value['layer']])
-                self.assertEqual(value['output'].shape[1],6)
-        recombined = observed['recombined'][0]
-        self.assertTrue(torch.equal(recombined['output'][:,:3],reentry['first_prefix']))
-        self.assertEqual(recombined['suffix'].shape[1],6)
-        (out.last_hidden_state[:,6:]*torch.randn_like(out.last_hidden_state[:,6:])).sum().backward()
-        for prefix in reentry['prefixes'].values():
-            self.assertGreater(float(prefix.key.grad.norm()),0)
-            self.assertGreater(float(prefix.value.grad.norm()),0)
-        for value in observed['inner']:self.assertGreater(float(value['prefix'].value.grad.norm()),0)
-        self.assertTrue(all(m.active_bank == 'primary' for m in dec.modules() if isinstance(m,adapters.MultiLoRALinear)))
-
-    def test_causality_and_detached_prefix_counterexample(self):
-        from eureka_hybrid_options_answer_oracle import forward as oracle
-        dec = self.decoder().double().eval();perturb(dec)
-        mask = torch.ones(1,8,dtype=torch.long)
-        x = torch.randn(1,8,16,dtype=torch.float64)*.1
-        a = dec(inputs_embeds=x,attention_mask=mask,options_start=2,answer_start=5).last_hidden_state
-        changed = x.clone();changed[:,6:] += 9
-        b = dec(inputs_embeds=changed,attention_mask=mask,options_start=2,answer_start=5).last_hidden_state
-        torch.testing.assert_close(a[:,:6],b[:,:6],atol=0,rtol=0)
-        # Dropping prefix autograd preserves values but changes learning paths.
-        x = x.requires_grad_()
-        attached = oracle(dec,x,2,5);g1 = torch.autograd.grad(attached[:,5:].sum(),x,retain_graph=True)[0]
-        detached = oracle(dec,x,2,5,detach_prefix=True);g2 = torch.autograd.grad(detached[:,5:].sum(),x)[0]
-        self.assertGreater(float((g1-g2).abs().max()),1e-5)
-
-    def test_cache_rejects_wrong_layer_boundary_append_and_clears_bank_on_failure(self):
-        from eureka_s2_l9_15attn2_l18_26x2_options_answer.decoder import CaptureSlot,PrefixKV
-        key = torch.randn(1,2,8,4,requires_grad=True)
-        value = torch.randn_like(key,requires_grad=True)
-        main = CaptureSlot(17,0,8,capture_end=5)
-        main.update(key,value,17)
-        prefix = main.captured
-        self.assertEqual(prefix.key.shape[-2],5)
-        self.assertNotEqual(prefix.key.data_ptr(),key.data_ptr())
-        with self.assertRaises(ValueError):main.update(key,value,17)
-        with self.assertRaises(ValueError):CaptureSlot(18,5,8,seed=prefix)
-        with self.assertRaises(ValueError):CaptureSlot(17,6,8,seed=prefix)
-        with self.assertRaises(ValueError):CaptureSlot(17,5,8)
-        second = CaptureSlot(17,5,8,seed=prefix)
-        suffix = key[:,:,:3]
-        combined = second.update(suffix,value[:,:,:3],17)
-        self.assertEqual(combined[0].shape[-2],8)
-        self.assertTrue(torch.equal(prefix.key,key[:,:,:5]))
-        with self.assertRaises(ValueError):second.update(suffix,value[:,:,:3],17)
-        dec = self.decoder().eval()
-        def fail(kind,parts):
-            if kind == 'main' and parts['outer'] == 2:raise RuntimeError('injected outer failure')
-        with self.assertRaisesRegex(RuntimeError,'injected'):
-            dec(inputs_embeds=torch.randn(1,8,16,dtype=torch.bfloat16),attention_mask=torch.ones(1,8,dtype=torch.long),
-                options_start=2,answer_start=5,observer=fail)
-        self.assertTrue(all(m.active_bank == 'primary' for m in dec.modules() if isinstance(m,adapters.MultiLoRALinear)))
-        self.assertTrue(all(not isinstance(v,(CaptureSlot,PrefixKV)) for v in dec.__dict__.values()))
-        with self.assertRaises(RuntimeError):
-            with adapters.lora_context(dec.layers[8].self_attn,'inner'):raise RuntimeError('injected inner failure')
-        self.assertTrue(all(m.active_bank == 'primary' for m in dec.modules() if isinstance(m,adapters.MultiLoRALinear)))
-
-    def test_answer_first_readout_changes_with_outer_and_same_forward_is_repeatable(self):
-        from eureka_hybrid_options_answer_oracle import forward as oracle
-        dec = self.decoder().double().eval();perturb(dec)
-        x = torch.randn(1,8,16,dtype=torch.float64)*.1
-        a = oracle(dec,x,2,5)
-        old = oracle(dec,x,2,5,stale_answer=True)
-        self.assertGreater(float((a[:,5]-old[:,5]).detach().abs().max()),1e-5)
-        actual = dec(inputs_embeds=x,attention_mask=torch.ones(1,8,dtype=torch.long),options_start=2,answer_start=5).last_hidden_state
-        again = dec(inputs_embeds=x,attention_mask=torch.ones(1,8,dtype=torch.long),options_start=2,answer_start=5).last_hidden_state
-        self.assertTrue(torch.equal(actual,again))
-
-    def test_outer_scope_expands_to_options_and_is_independent_of_loss_boundary(self):
-        from eureka_hybrid_options_answer_oracle import forward as oracle
-        dec = self.decoder().double().eval();perturb(dec)
-        x = torch.randn(1,9,16,dtype=torch.float64)*.1
-        mask = torch.ones(1,9,dtype=torch.long)
-        seen = []
-        def observer(kind,value):
-            if kind == 'main' and value['outer'] == 2:
-                seen.append((value['layer'],value['start'],value['input'].shape[1],value['slot'].seed.end))
-        actual = dec(inputs_embeds=x,attention_mask=mask,options_start=2,answer_start=6,observer=observer).last_hidden_state
-        expected = oracle(dec,x,2,6)
-        old_scope = oracle(dec,x,2,6,answer_only=True)
-        torch.testing.assert_close(actual,expected,atol=3e-6,rtol=3e-5)
-        self.assertEqual(seen,[(i,2,7,2) for i in range(17,26)])
-        # Positions2..5 represent Options/template before the answer readout;
-        # these positions must now be part of the repeated core computation.
-        self.assertGreater(float((actual[:,2:6]-old_scope[:,2:6]).detach().abs().max()),1e-5)
-        another_loss_boundary = dec(inputs_embeds=x,attention_mask=mask,options_start=2,answer_start=7).last_hidden_state
-        self.assertTrue(torch.equal(actual,another_loss_boundary))
-
-    def test_same_parameter_values_and_recipe_as_old_answer_route(self):
-        from eureka_hybrid_answer_fixture import tiny_bundle as old_bundle
-        from eureka_s2_l9_15attn2_l18_26x2_answer import contract as old_contract
-        old = old_bundle()[0];old_rng = torch.get_rng_state().clone()
-        new = tiny_bundle()[0];new_rng = torch.get_rng_state().clone()
-        a,b = old.state_dict(),new.state_dict()
-        self.assertEqual(set(a),set(b))
-        for name,value in a.items():self.assertTrue(torch.equal(value,b[name]),name)
-        self.assertTrue(torch.equal(old_rng,new_rng))
-        for name in set(contract.RECIPE)-{'route','hybrid'}:
-            self.assertEqual(contract.RECIPE[name],old_contract.RECIPE[name],name)
-        before,after = dict(old_contract.RECIPE['hybrid']),dict(contract.RECIPE['hybrid'])
-        for name in ('outer_scope','prefix_exit','outer_boundary'):
-            before.pop(name,None);after.pop(name,None)
-        self.assertEqual(before,after)
-        self.assertNotEqual(contract.ROUTE,old_contract.ROUTE)
-
-    def test_boundary_metadata_not_label_regex_and_corruption_or_merged_dataset_rejected(self):
-        from test_samsone_s2_data_prepare import s2_row
-        proc = processor()
-        row = s2_row('boundary')
-        row['question'] = 'Does the speaker say a) or b) in the question?'
-        row['input'] = row['question']+'  a) Car b) train c) bird d) rain'
-        before = data.encode_record(row,proc)
-        row['answer'],row['gold_choice'],row['gold_letter'],row['gold_option_index'] = 'b) train','train','b',1
-        after = data.encode_record(row,proc)
-        self.assertEqual(before['options_offset'],after['options_offset'])
-        self.assertEqual(before['answer_readout_offset'],after['answer_readout_offset'])
-        self.assertEqual(before['after_audio'],after['after_audio'])
-        self.assertNotEqual(before['answer_ids'],after['answer_ids'])
-        row['question'] = 'wrong original question'
-        with self.assertRaises(ValueError):data.encode_record(row,proc)
-        row['schema_version'] = 'merged_data'
-        with self.assertRaises(ValueError):data.encode_record(row,proc)
-
-    def test_actual2048_GQA_BF16_inner_outer_reentry_backward(self):
-        from transformers import Qwen3Config,Qwen3ForCausalLM
-        from eureka_s2_l9_15attn2_l18_26x2_options_answer.decoder import CaptureSlot,causal_mask
-        cfg = Qwen3Config(hidden_size=2048,intermediate_size=6144,num_hidden_layers=2,
-            num_attention_heads=16,num_key_value_heads=8,head_dim=128,vocab_size=31,use_cache=False)
-        cfg._attn_implementation = 'sdpa'
-        native = Qwen3ForCausalLM(cfg).to(torch.bfloat16).eval().requires_grad_(False)
-        original = list(native.parameters())
-        ac = adapters.AdapterConfig()
-        for i,layer in enumerate(native.model.layers):
-            for parent,name in adapters.LORA_TARGETS:
-                owner = getattr(layer,parent)
-                wrapper = adapters.MultiLoRALinear(getattr(owner,name),ac)
-                if i == 1:wrapper.add_bank('outer_g2',16,32.,.05)
-                if i == 0 and parent == 'self_attn':wrapper.add_bank('inner',16,32.,.05)
-                setattr(owner,name,wrapper)
-        added = adapters.HybridAdapters(2048,ac,torch.device('cpu'))
-        with torch.no_grad():
-            for n,p in native.named_parameters():
-                if n.endswith('.lora_b'):p.normal_(std=.001)
-        inner,core = native.model.layers
-        x = torch.randn(1,6,2048,dtype=torch.bfloat16)*.1
-        pos = torch.arange(6)
-        with model.autocast('cpu'):
-            rope = native.model.rotary_emb(x,pos[None])
-            def args(start,slot):
-                return dict(attention_mask=causal_mask(6,start,x.device,x.dtype),position_ids=pos[None,start:],
-                    position_embeddings=tuple(v[:,start:] for v in rope),past_key_values=slot,
-                    cache_position=pos[start:],use_cache=slot is not None)
-            first = CaptureSlot(0,0,6,capture_end=2)
-            main,_ = inner.self_attn(inner.input_layernorm(x),**args(0,first))
-            z = x+main
-            second = CaptureSlot(0,2,6,seed=first.captured)
-            with adapters.lora_context(inner.self_attn,'inner'):
-                extra,_ = inner.self_attn(inner.input_layernorm(z[:,2:]),**args(2,second))
-            repeated,_ = adapters.gated_attention(z[:,2:],extra,added.inner_gate_logits['8'])
-            z = torch.cat((z[:,:2],repeated),1)
-            h = z+inner.mlp(inner.post_attention_layernorm(z))
-            u1 = h[:,2:]
-            main = CaptureSlot(1,0,6,capture_end=2)
-            y1 = core(h,**args(0,main))
-            u2,_ = added.enter(u1,y1[:,2:])
-            with adapters.lora_context(core,'outer_g2'):
-                answer = core(u2,**args(2,CaptureSlot(1,2,6,seed=main.captured)))
-            loss = (answer.float()*torch.randn_like(answer).float()).mean()
-        loss.backward()
-        self.assertTrue(all(p.grad is None for p in original))
-        for n,p in native.named_parameters():
-            if p.requires_grad:
-                self.assertEqual(p.grad.dtype,torch.float32)
-                self.assertTrue(bool(torch.isfinite(p.grad).all()),n)
-                self.assertGreater(float(p.grad.norm()),0,n)
-        for p in (added.reentry.weight,added.norm.weight,added.beta_logits,added.step_embedding,added.inner_gate_logits['8']):
-            self.assertIsNotNone(p.grad);self.assertTrue(bool(torch.isfinite(p.grad).all()))
-
-    def test_BF16_complete_training_gradients_and_frozen_original_state(self):
-        bundle,batch,_,_ = self.batch();wrapped = bundle[0]
-        before = model.frozen_digest(wrapped)
-        optimizer = preflight.build_optimizer(wrapped,contract.geometry(2))
-        wrapped(batch).backward()
-        self.assertGreater(model.gradient_audit(wrapped,detailed=True)['l2'],0)
-        for n,p in wrapped.named_parameters():
-            if n.endswith('.lora_a'):self.assertEqual(float(p.grad.norm()),0)
-        optimizer.step()
-        self.assertEqual(model.frozen_digest(wrapped),before)
-        optimizer.zero_grad(set_to_none=True);wrapped(batch).backward()
-        self.assertTrue(any(float(p.grad.norm()) > 0 for n,p in wrapped.named_parameters() if n.endswith('.lora_a')))
-        wrapped.audit()
-
-    def test_checkpoint_roundtrip_rejects_old_bank_gate_LR_or_frozen_corruption(self):
-        bundle,batch,_,_ = self.batch();wrapped = bundle[0]
-        geo = contract.geometry(2,1,1,1);c = dict(geometry=geo,recipe=contract.RECIPE)
-        opt = preflight.build_optimizer(wrapped,geo)
-        wrapped(batch).backward();opt.step()
-        for g in opt.param_groups:g['lr'] = contract.lr_at(1,geo,g['lr_group'])
-        saved = checkpoint.payload(wrapped,opt,c,1,[checkpoint.rng_state(torch.device('cpu'))],model.frozen_digest(wrapped))
-        path = self.folder/'complete.ckpt';checkpoint.save(path,saved)
-        saved = torch.load(path,weights_only=True)
-        self.assertEqual(checkpoint.validate(saved,wrapped,opt,c),1)
-        for kind in ('schema','route','gate','bank','frozen','lr','moment'):
-            bad = copy.deepcopy(saved)
-            if kind == 'schema':bad['schema_version'] = 3
-            elif kind == 'route':bad['route'] = 'singlepass'
-            elif kind == 'gate':bad['state_dict']['eureka.backbone.model.adapters.beta_logits'] = torch.zeros(1)
-            elif kind == 'bank':bad['state_dict'].pop(next(k for k in bad['state_dict'] if '.banks.outer_g2.' in k))
-            elif kind == 'frozen':bad['state_dict']['eureka.audio_moe_adaptor.w_gating.weight'].add_(1)
-            elif kind == 'lr':bad['optimizer']['param_groups'][0]['lr'] = 9.
-            else:bad['optimizer']['state'][0]['exp_avg'].fill_(float('nan'))
-            with self.assertRaises(ValueError,msg=kind):checkpoint.validate(bad,wrapped,opt,c)
-
-    def test_native_data_exact_prefix_complete_answer_and_no_thinking_labels(self):
-        bundle,batch,fixture,index = self.batch()
-        from eureka_audio.inputs import NativeInputs
-        records = data.Records(index);self.addCleanup(records.close)
-        item = records[0]
-        prepared,_ = NativeInputs(bundle[1].processor,REFERENCE).prepare(item['path'],item['prompt'])
-        prefix = prepared['input_ids'].shape[1]
-        self.assertTrue(torch.equal(batch['input_ids'][:,:prefix],prepared['input_ids']))
-        self.assertTrue(torch.equal(batch['mel_batch_list'],prepared['mels']))
-        self.assertTrue(bool((batch['labels'][:,:prefix] == -100).all()))
-        targets = batch['labels'][batch['labels'] != -100].tolist()
-        self.assertEqual(targets,item['answer_ids']);self.assertEqual(targets[-1],151645)
-        self.assertEqual(bundle[1].processor.tokenizer.decode(targets[:-1]),item['target'])
-        self.assertIn('Car',item['target'])
-        self.assertEqual(batch['token_type_ids'].shape,batch['input_ids'].shape)
+    def test_native_tokens_supervision_and_original_labels_unchanged(self):
+        from eureka_s2_l9_15attn2_l18_26x2_answer.data import encode_record as old_encode
+        from mizar_s3_data_prepare.io_utils import iter_rows
+        bundle,batch,fixture,index=self.batch()
+        for row in iter_rows(fixture.output/'train.json'):
+            before=old_encode(row,bundle[1].processor);after=data.encode_record(row,bundle[1].processor)
+            self.assertEqual(before,{k:after[k] for k in before})
+            self.assertEqual(after['answer_ids'][0],after['option_token_ids'][row['gold_option_index']])
+            self.assertTrue(after['gold_option_mask'][row['gold_option_index']])
+        inputs=bundle[0].prepare_inputs(batch)
+        self.assertTrue(torch.equal(inputs['audio_mask'],batch['token_type_ids'].eq(3)))
+        audio=torch.where(inputs['audio_mask'][0])[0]
+        self.assertFalse(bool(inputs['audio_mask'][0,audio[0]-1]))
+        self.assertFalse(bool(inputs['audio_mask'][0,audio[-1]+1]))
+        p=int(batch['answer_start']);self.assertTrue(bool((batch['labels'][:,:p+1]==-100).all()))
+        self.assertEqual(int(batch['labels'][0,-1]),151645)
         with self.assertRaises(ValueError):data.collate([batch,batch])
 
-    def test_geometry_lr_tail_coverage(self):
-        g = contract.geometry(272824)
-        self.assertEqual((g['global_batch_size'],g['steps_per_epoch'],g['total_steps'],g['warmup_steps']),(32,8526,17052,853))
-        self.assertEqual(g['checkpoint_steps'],[4263,8526,12789,17052])
-        self.assertEqual([contract.lr_at(i,g) for i in (0,852,17051)],[1e-6,1e-4,1e-5])
-        from samsone356m_s2_singlepass_lora_baseline import contract as reference
-        for step in range(g['total_steps']):
-            self.assertEqual(contract.lr_at(step,g),reference.lr_at(step,g,'other'))
-        for rows in (1,7,8,24,31,32,33,65):
-            geo = contract.geometry(rows)
-            got = [i for u in range(geo['steps_per_epoch']) for r in range(8)
-                for micro in train.update_indices(list(range(rows)),u,r,geo) for i in micro]
-            self.assertEqual(sorted(got),list(range(rows)))
+    def test_independent_dense_three_exits_outputs_and_all_gradients(self):
+        from eureka_hybrid_options_answer_oracle import forward as oracle
+        for backend in ('eager','sdpa'):
+            dec=self.decoder(backend).double().eval();perturb(dec)
+            x=(torch.randn(1,9,16,dtype=torch.float64)*.1).requires_grad_()
+            audio=torch.tensor([[False,False,True,True,True,False,False,False,False]])
+            actual=dec.three_exits(x,torch.ones(1,9,dtype=torch.long),audio)
+            expected=oracle(dec,x,audio)
+            for a,b in zip(actual,expected):torch.testing.assert_close(a,b,atol=3e-6,rtol=4e-5)
+            params=[x]+[p for p in dec.parameters() if p.requires_grad]
+            weights=[torch.randn_like(v) for v in actual]
+            g1=torch.autograd.grad(sum((a*w).sum() for a,w in zip(actual,weights)),params,retain_graph=True)
+            g2=torch.autograd.grad(sum((a*w).sum() for a,w in zip(expected,weights)),params,retain_graph=True)
+            for a,b in zip(g1,g2):torch.testing.assert_close(a,b,atol=8e-5,rtol=5e-4)
+            detached=oracle(dec,x,audio,detach_audio=True)
+            gd=torch.autograd.grad(sum((a*w).sum() for a,w in zip(detached,weights)),x)[0]
+            self.assertGreater(float((g1[0]-gd).abs().max()),1e-5)
+            wrong=oracle(dec,x,audio,wrong_delta=True)
+            self.assertGreater(float((actual[2]-wrong[2]).detach().abs().max()),1e-4)
+
+    def test_audio_only_readonly_KV_global_positions_and_three_exit_trajectory(self):
+        dec=self.decoder().double().eval();perturb(dec)
+        x=torch.randn(1,10,16,dtype=torch.float64)*.1
+        audio=torch.tensor([[False,False,True,True,True,False,False,False,False,False]])
+        query=torch.tensor([0,1,5,6,7,8,9]);events=[]
+        def observe(kind,value):events.append((kind,value))
+        out=dec.three_exits(x,torch.ones(1,10,dtype=torch.long),audio,observer=observe)
+        self.assertEqual(dec.last_layer_trace,contract.BLOCK_SCHEDULE)
+        self.assertEqual((len(dec.last_layer_trace),dec.last_final_norm_calls),(68,3))
+        core=[v for k,v in events if k=='block' and 8<=v['layer']<22]
+        self.assertEqual(len(core),42)
+        first={v['layer']:v['slot'].captured for v in core if v['pass_index']==1}
+        for v in core:
+            slot=v['slot'];self.assertEqual(slot.calls,1)
+            if v['pass_index']>1:
+                self.assertTrue(torch.equal(v['queries'],query))
+                self.assertIs(slot.seed,first[v['layer']])
+                self.assertEqual(slot.seed.key.shape[-2],3)
+                self.assertIsNotNone(slot.seed.key.grad_fn)
+                self.assertEqual(v['bank'],f"pass{v['pass_index']}")
+        anchor=[v for k,v in events if k=='anchor']
+        for a in anchor:self.assertTrue(torch.equal(a['output'][:,audio[0]],a['audio']))
+        t3=dec(inputs_embeds=x,attention_mask=torch.ones(1,10,dtype=torch.long),audio_mask=audio).last_hidden_state
+        torch.testing.assert_close(out[2],t3,atol=0,rtol=0)
+        self.assertEqual((len(dec.last_layer_trace),dec.last_final_norm_calls),(56,1))
+        self.assertTrue(all(m.active_bank=='primary' for m in dec.modules() if isinstance(m,adapters.MultiLoRALinear)))
+
+    def test_causal_future_and_first_exit_native_primary(self):
+        from transformers.models.qwen3.modeling_qwen3 import Qwen3Model
+        from eureka_s2_l9_15attn2_l18_26x2_options_answer.decoder import causal_mask
+        dec=self.decoder().double().eval();perturb(dec)
+        x=torch.randn(1,9,16,dtype=torch.float64);mask=torch.ones(1,9,dtype=torch.long)
+        audio=torch.tensor([[False,True,True,False,False,False,False,False,False]])
+        out=dec.three_exits(x,mask,audio)
+        native=Qwen3Model.forward(dec,inputs_embeds=x,use_cache=False,
+            attention_mask={'full_attention':causal_mask(9,0,x.device,x.dtype)}).last_hidden_state
+        torch.testing.assert_close(out[0],native,atol=0,rtol=0)
+        future=x.clone();future[:,7:]=torch.randn_like(future[:,7:])*20
+        changed=dec.three_exits(future,mask,audio)
+        for a,b in zip(out,changed):torch.testing.assert_close(a[:,:7],b[:,:7],atol=0,rtol=0)
+
+    def test_AudioSlot_scatter_gradients_rejects_bad_sources_and_bank_cleanup(self):
+        from eureka_s2_l9_15attn2_l18_26x2_options_answer.decoder import AudioSlot,AudioKV
+        a=torch.tensor([2,3]);q=torch.tensor([0,1,4,5]);allp=torch.arange(6)
+        key=torch.randn(1,2,6,4,requires_grad=True);value=torch.randn_like(key,requires_grad=True)
+        first=AudioSlot(8,6,a,allp,capture=True);first.update(key,value,8)
+        seed=first.captured;snapshot=seed.key.clone()
+        fresh=torch.randn(1,2,4,4,requires_grad=True)
+        slot=AudioSlot(8,6,a,q,seed=seed)
+        k,v=slot.update(fresh,fresh,8)
+        self.assertTrue(torch.equal(k[:,:,a],key[:,:,a]));self.assertTrue(torch.equal(k[:,:,q],fresh))
+        (k.sum()+v.sum()).backward()
+        self.assertGreater(float(key.grad[:,:,a].abs().sum()),0)
+        self.assertTrue(torch.equal(key.grad[:,:,q],torch.zeros_like(key.grad[:,:,q])))
+        self.assertTrue(torch.equal(seed.key,snapshot))
+        with self.assertRaises(ValueError):slot.update(fresh,fresh,8)
+        with self.assertRaises(ValueError):AudioSlot(9,6,a,q,seed=seed)
+        with self.assertRaises(ValueError):AudioSlot(8,6,a,torch.tensor([0,1,4,4]),seed=seed)
+        dec=self.decoder()
+        with self.assertRaises(RuntimeError):
+            with adapters.lora_context(dec.layers[8],'pass2'):raise RuntimeError('injected')
+        self.assertTrue(all(m.active_bank=='primary' for m in dec.modules() if isinstance(m,adapters.MultiLoRALinear)))
+
+    def test_LogitNorm_full_vocab_values_gradients_small_norm_and_gold_set(self):
+        from eureka_s2_l9_15attn2_l18_26x2_options_answer.loss import project,full_gold_ce
+        torch.manual_seed(1)
+        z=torch.randn(2,contract.VOCAB,requires_grad=True)
+        ids=torch.tensor([[10,20,30,-1],[11,21,31,41]])
+        gold=torch.tensor([[True,False,True,False],[False,True,False,False]])
+        out,stats=project(z,ids,gold)
+        expected=[]
+        for b in range(2):
+            indexes=ids[b][ids[b]>=0];v=z[b,indexes];mu=v.mean();d=v-mu
+            vals=mu+contract.RADIUS*d/torch.sqrt((d*d).sum())
+            expected.append(z[b].scatter(0,indexes,vals))
+        ref=torch.stack(expected)
+        torch.testing.assert_close(out,ref,atol=2e-6,rtol=2e-6)
+        want=torch.stack([-torch.logsumexp(ref[b,ids[b][gold[b]]],0)+torch.logsumexp(ref[b],0) for b in range(2)])
+        ce=full_gold_ce(out,ids,gold)
+        torch.testing.assert_close(ce,want,atol=2e-6,rtol=2e-6)
+        ga=torch.autograd.grad(ce.sum(),z,retain_graph=True)[0]
+        gb=torch.autograd.grad(want.sum(),z)[0]
+        torch.testing.assert_close(ga,gb,atol=1e-6,rtol=1e-5)
+        low=torch.zeros(1,contract.VOCAB,requires_grad=True)
+        got,info=project(low,ids[:1],gold[:1]);self.assertTrue(bool(info['below'].all()))
+        self.assertTrue(torch.equal(got,low))
+        full_gold_ce(got,ids[:1],gold[:1]).sum().backward()
+        self.assertTrue(bool(torch.isfinite(low.grad).all()))
+
+    def test_split_objective_gradient_global_denominators_and_single_clip(self):
+        # Explicit uneven lengths, inactive rank/micro; compare to a direct
+        # global objective, without relying on production reduction helpers.
+        from eureka_s2_l9_15attn2_l18_26x2_options_answer.loss import objective
+        p=torch.nn.Parameter(torch.tensor(1.3));weights=torch.tensor(contract.LETTER_WEIGHTS)
+        terms=[dict(letter_sums=torch.stack([p*(j+i+1) for j in range(3)]),text_sum=p*p*u)
+               for i,u in enumerate((2,5,3))]
+        summed=sum(objective(t,3,10,world=1) for t in terms)
+        direct=sum((t['letter_sums']*weights).sum() for t in terms)/3+sum(t['text_sum'] for t in terms)/10
+        torch.testing.assert_close(torch.autograd.grad(summed,p,retain_graph=True)[0],torch.autograd.grad(direct,p)[0])
+        dummy=objective(terms[0],3,10,world=2,real=False)
+        self.assertEqual(float(dummy.detach()),0)
+        # Run the actual optimizer_update reduction on a scalar fixture.
+        class FakeDDP:
+            def __init__(self):
+                self.module=torch.nn.Linear(1,1,bias=False);self.module.weight.data.fill_(1.)
+            def no_sync(self):
+                from contextlib import nullcontext
+                return nullcontext()
+            def __call__(self,b):
+                q=self.module.weight.sum()
+                return dict(letter_sums=q*torch.tensor([1.,2.,3.]),text_sum=q.square()*int(b['tokens']),
+                    raw_metrics_sums=torch.zeros(3,5))
+        ddp=FakeDDP();opt=torch.optim.SGD(ddp.module.parameters(),lr=.1)
+        batches=[dict(labels=torch.tensor([[-100,10,11,151645]]),tokens=torch.tensor(2)),
+                 dict(labels=torch.tensor([[-100,10,11,12,13,151645]]),tokens=torch.tensor(4))]
+        from contextlib import nullcontext
+        with patch.object(train.dist,'get_world_size',return_value=1),patch.object(train.dist,'all_reduce'), \
+             patch.object(train,'collective',side_effect=lambda label,fn:fn()), \
+             patch.object(train,'gradient_audit',side_effect=lambda m,**k:dict(l2=float(m.weight.grad.norm()))), \
+             patch('torch.nn.utils.clip_grad_norm_',wraps=torch.nn.utils.clip_grad_norm_) as clip:
+            value,audit=train.optimizer_update(ddp,batches,[True,True],opt,torch.device('cpu'))
+        self.assertEqual(clip.call_count,1)
+        self.assertAlmostEqual(float(ddp.module.weight.detach()),.9,places=6)
+        self.assertAlmostEqual(value,float(torch.tensor([1.,2.,3.])@weights)+1.,places=6)
+        self.assertEqual(audit['loss_terms']['actual_remaining_answer_tokens'],6)
+
+    def test_native_BF16_forward_full_backward_original_frozen_and_probe(self):
+        bundle,batch,fixture,index=self.batch();wrapped=bundle[0]
+        before=model.frozen_digest(wrapped)
+        wrapped.eval();probe=model.source_probe(wrapped,batch)
+        self.assertTrue(probe['T1_native_equal']);wrapped.train()
+        opt=preflight.build_optimizer(wrapped,contract.geometry(33))
+        from eureka_s2_l9_15attn2_l18_26x2_options_answer.loss import objective
+        for step in range(2):
+            opt.zero_grad();terms=wrapped(batch)
+            value=objective(terms,1,int(terms['text_tokens']));self.assertEqual(value.dtype,torch.float32)
+            value.backward();model.gradient_audit(wrapped)
+            for n,p in wrapped.named_parameters():
+                if p.requires_grad:self.assertIsNotNone(p.grad,n)
+                else:self.assertIsNone(p.grad,n)
+            opt.step()
+        self.assertEqual(before,model.frozen_digest(wrapped));wrapped.audit()
+
+    def test_loss_readout_and_text_shift_match_independent_full_answer_CE(self):
+        from torch.nn import functional as F
+        bundle,batch,fixture,index=self.batch();wrapped=bundle[0].eval()
+        head=wrapped.eureka.backbone.lm_head
+        class FloatHead(torch.nn.Module):
+            # Test-only head arithmetic prevents shape-dependent BF16 rounding
+            # from obscuring an off-by-one supervision error.
+            def __init__(self,weight):super().__init__();self.weight=weight
+            def forward(self,x):
+                with torch.autocast(x.device.type,enabled=False):return F.linear(x.float(),self.weight.float())
+        wrapped.eureka.backbone.lm_head=FloatHead(head.weight)
+        with torch.no_grad():
+            # Match the production BF16 decoder/reentry arithmetic; only the
+            # test head is forced to FP32 on both sides of this comparison.
+            with model.autocast(batch['input_ids'].device):
+                h=wrapped.eureka.backbone.model.three_exits(**wrapped.prepare_inputs(batch))
+            got=wrapped(batch)
+            labels=batch['labels'][0];first=int(torch.where(labels!=-100)[0][0])
+            full=[wrapped.eureka.backbone.lm_head(x[:,first-1:-1])[0] for x in h]
+            self.assertEqual(full[2].shape[0],int((labels!=-100).sum()))
+            ids=batch['option_token_ids'][0];valid=ids>=0;gold=batch['gold_option_mask'][0]
+            ces=[]
+            for z in full:
+                v=z[0,ids[valid]];mu=v.mean();d=v-mu;r=d.norm()
+                scaled=mu+contract.RADIUS*d/r if r>1e-4 else v
+                rebuilt=z[0].scatter(0,ids[valid],scaled)
+                ces.append(torch.logsumexp(rebuilt,0)-torch.logsumexp(rebuilt[ids[gold]],0))
+            torch.testing.assert_close(got['letter_sums'],torch.stack(ces),atol=2e-6,rtol=2e-6)
+            text=F.cross_entropy(full[2][1:],labels[first+1:],reduction='sum')
+            torch.testing.assert_close(got['text_sum'],text,atol=2e-5,rtol=2e-6)
+            self.assertEqual(int(got['text_tokens']),len(labels)-first-1)
+
+    def test_early_exit_has_no_direct_later_bank_gradient(self):
+        dec=self.decoder().double().eval();perturb(dec)
+        x=torch.randn(1,8,16,dtype=torch.float64)*.1
+        audio=torch.tensor([[False,True,True,False,False,False,False,False]])
+        states=dec.three_exits(x,torch.ones(1,8,dtype=torch.long),audio)
+        later=[p for n,p in dec.named_parameters() if '.banks.pass3.' in n]
+        grads=torch.autograd.grad(states[1].square().sum(),later,allow_unused=True,retain_graph=True)
+        self.assertTrue(all(g is None for g in grads))
+        extras=[p for n,p in dec.named_parameters() if '.banks.pass' in n or '.adapters.' in n]
+        grads=torch.autograd.grad(states[0].square().sum(),extras,allow_unused=True)
+        self.assertTrue(all(g is None for g in grads))
+
+    def test_geometry_one_epoch_lr_and_exact_tail_coverage(self):
+        g=contract.geometry(272824)
+        self.assertEqual((g['epochs'],g['total_steps'],g['warmup_steps'],g['last_update_rows']),(1,8526,427,24))
+        self.assertEqual(g['checkpoint_steps'],[4263,8526])
+        self.assertEqual([contract.lr_at(i,g) for i in (0,426,8525)],[1e-6,1e-4,1e-5])
+        for n in (1,7,8,24,31,32,33,65):
+            geo=contract.geometry(n)
+            got=[i for u in range(geo['steps_per_epoch']) for r in range(8)
+                for micro in train.update_indices(list(range(n)),u,r,geo) for i in micro]
+            self.assertEqual(sorted(got),list(range(n)))
+
+    def test_actual2048_6144_16to8GQA_Audio_KV_BF16_three_pass_backward(self):
+        from transformers import Qwen3Config
+        from transformers.models.qwen3.modeling_qwen3 import Qwen3DecoderLayer,Qwen3RotaryEmbedding
+        from eureka_s2_l9_15attn2_l18_26x2_options_answer.decoder import AudioSlot,causal_mask
+        cfg=Qwen3Config(hidden_size=2048,intermediate_size=6144,num_hidden_layers=28,
+            num_attention_heads=16,num_key_value_heads=8,head_dim=128)
+        cfg._attn_implementation='sdpa'
+        layer=Qwen3DecoderLayer(cfg,layer_idx=8).to(torch.bfloat16).eval().requires_grad_(False)
+        ac=adapters.AdapterConfig()
+        for parent,name in adapters.LORA_TARGETS:
+            owner=getattr(layer,parent);wrapper=adapters.MultiLoRALinear(getattr(owner,name),ac)
+            for bank in ('pass2','pass3'):wrapper.add_bank(bank,16,32.,.05)
+            setattr(owner,name,wrapper)
+        reentry=adapters.HybridAdapters(2048,ac,torch.device('cpu'))
+        x=torch.randn(1,6,2048,dtype=torch.bfloat16)
+        pos=torch.arange(6);audio=torch.tensor([2,3]);query=torch.tensor([0,1,4,5])
+        rotary=Qwen3RotaryEmbedding(cfg)
+        with torch.autocast('cpu',dtype=torch.bfloat16):
+            rope=rotary(x,pos[None])
+            slot=AudioSlot(8,6,audio,pos,capture=True)
+            with adapters.lora_context(layer,'primary'):
+                y=layer(x,attention_mask=causal_mask(6,0,x.device,x.dtype),position_ids=pos[None],
+                    position_embeddings=rope,cache_position=pos,past_key_values=slot,use_cache=True)
+            previous=x[:,query];current=y[:,query]
+            outputs=[y]
+            for bank in ('pass2','pass3'):
+                u,_=reentry.enter(previous,current,bank);previous=u
+                reuse=AudioSlot(8,6,audio,query,seed=slot.captured)
+                with adapters.lora_context(layer,bank):
+                    current=layer(u,attention_mask=causal_mask(6,query,x.device,x.dtype),
+                        position_ids=query[None],position_embeddings=tuple(v[:,query] for v in rope),
+                        cache_position=query,past_key_values=reuse,use_cache=True)
+                outputs.append(current)
+            value=sum(h.float().square().mean() for h in outputs)
+        value.backward()
+        for n,p in list(layer.named_parameters())+list(reentry.named_parameters()):
+            if p.requires_grad:
+                self.assertIsNotNone(p.grad,n);self.assertTrue(bool(torch.isfinite(p.grad).all()),n)
+                self.assertEqual(p.grad.dtype,torch.float32)
+            else:self.assertIsNone(p.grad,n)
+
+    def test_checkpoint_full_state_rejects_old_schema_and_bank_gate_loss(self):
+        wrapped,instance,_=tiny_bundle();g=contract.geometry(65,2,1,2)
+        opt=preflight.build_optimizer(wrapped,g)
+        for p in wrapped.parameters():
+            if p.requires_grad:p.grad=torch.ones_like(p)*.01
+        opt.step()
+        for group in opt.param_groups:group['lr']=contract.lr_at(1,g,group['lr_group'])
+        c=dict(recipe=contract.RECIPE,geometry=g)
+        saved=checkpoint.payload(wrapped,opt,c,1,[checkpoint.rng_state(torch.device('cpu'))]*2,model.frozen_digest(wrapped))
+        self.assertEqual(checkpoint.validate(saved,wrapped,opt,c),1)
+        path=self.folder/'saved.ckpt';checkpoint.save(path,saved)
+        loaded=torch.load(path,weights_only=True);self.assertEqual(checkpoint.validate(loaded,wrapped,opt,c),1)
+        for kind in ('schema','rank','gate','loss','missing','freeze'):
+            bad=copy.deepcopy(saved)
+            if kind=='schema':bad['schema_version']=4
+            if kind=='rank':bad['adapter_config']['outer_rank']=8
+            if kind=='gate':bad['adapter_config']['gate2_init']=0.
+            if kind=='loss':bad['contract']['recipe']['loss']['radius']=2.
+            if kind=='missing':del bad['state_dict']['eureka.backbone.model.adapters.step_biases.pass3']
+            if kind=='freeze':bad['state_dict']['eureka.backbone.model.norm.weight']+=1
+            with self.assertRaises(ValueError):checkpoint.validate(bad,wrapped,opt,c)
 
     def test_real_bash_submission_preflight_failure_and_eight_rank_compute_chain(self):
         import shlex
@@ -458,7 +424,7 @@ exit 0
              patch('eureka_audio.audio.load_audio',side_effect=AssertionError('no decode')):
             config = preflight.prepare(args)
         self.assertEqual(config['status'],'READY_FOR_GPU');self.assertTrue(index_call.called)
-        self.assertEqual(config['contract']['geometry']['epochs'],2)
+        self.assertEqual(config['contract']['geometry']['epochs'],1)
         self.assertFalse(config['contract']['recipe']['enable_thinking'])
 
     def test_staging_raw_bytes_and_owner_guard(self):
@@ -509,15 +475,15 @@ exit 0
         launch(config)
         root = Path(config['output_root'])/'formal'
         report = json.loads((root/'training_report.json').read_text())
-        self.assertEqual((report['epochs'],report['total_training_rows']),(2,10))
-        expected = torch.load(root/'checkpoints/model--step-4.ckpt',weights_only=True)
-        for stop in (1,2):
+        self.assertEqual((report['epochs'],report['total_training_rows']),(1,5))
+        expected = torch.load(root/'checkpoints/model--step-2.ckpt',weights_only=True)
+        for stop in (1,):
             other = {**config,'output_root':str(self.folder/f'resume{stop}')}
             launch(other,stop)
             original = Path(other['output_root'])/'formal/checkpoints'/f'model--step-{stop}.ckpt'
             other.update(resume_checkpoint=str(original),resume_step=stop)
             launch(other)
-            actual = torch.load(Path(other['output_root'])/'formal/checkpoints/model--step-4.ckpt',weights_only=True)
+            actual = torch.load(Path(other['output_root'])/'formal/checkpoints/model--step-2.ckpt',weights_only=True)
             for n,v in expected['state_dict'].items():self.assertTrue(torch.equal(v,actual['state_dict'][n]),n)
             for key,state in expected['optimizer']['state'].items():
                 for n,v in state.items():self.assertTrue(torch.equal(v,actual['optimizer']['state'][key][n]),f'{key}:{n}')
@@ -530,5 +496,5 @@ exit 0
                 self.assertTrue(torch.equal(a['numpy'][1],b['numpy'][1]))
                 self.assertEqual(a['numpy'][0],b['numpy'][0])
                 self.assertEqual(a['numpy'][2:],b['numpy'][2:])
-            LAST_RESUME_COMPARISONS.append(dict(resumed_step=stop,final_step=4,model_and_AdamW_equal=True,
+            LAST_RESUME_COMPARISONS.append(dict(resumed_step=stop,final_step=2,model_and_AdamW_equal=True,
                 max_abs_error=0.,scheduler_and_cursor_equal=True,all_rank_RNG_equal=True))

@@ -26,6 +26,8 @@ def main():
     setup()
     started = time.monotonic()
     names = sys.argv[1:] or ['test_eureka_singlepass_lora']
+    from eureka_s2_singlepass_lora_baseline.contract import code_identity
+    before_identity=code_identity()
     suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromName(n) for n in names)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     from eureka_s2_singlepass_lora_baseline import contract
@@ -55,13 +57,14 @@ def main():
             raise ValueError(f'non-LF/trailing whitespace: {path}')
     manifest = (contract.PACKAGE/'sync_files.txt').read_text(encoding='utf-8').splitlines()
     missing = [name for name in manifest if not (ROOT/name).is_file()
-        and name != 'audit_reports/eureka_singlepass_lora_validation.json']
+        and name != 'audit_reports/eureka_singlepass_lora_1epoch_validation.json']
     ignored = subprocess.run(['git','check-ignore','--stdin'],input='\n'.join(manifest)+'\n',
         text=True,capture_output=True,cwd=ROOT)
     if missing or ignored.returncode not in (0,1) or ignored.stdout.strip():
         raise ValueError(f'sync files missing/ignored: {missing}; {ignored.stdout}; {ignored.stderr}')
     import torch,transformers
     import test_eureka_singlepass_lora as tests
+    if code_identity()!=before_identity:raise ValueError('source changed during validation')
     report = dict(status='PASS_LOCAL_CPU' if result.wasSuccessful() and not result.skipped else 'FAILED',
         tests=result.testsRun,skipped=len(result.skipped),seconds=time.monotonic()-started,
         errors=[dict(test=str(t),traceback=s) for t,s in result.errors+result.failures],
@@ -74,7 +77,7 @@ def main():
         protected_sources_unchanged=not changed,production_weights='NOT_LOADED',cuda='NOT_RUN',
         vc='FIXTURE_ONLY',fixtures='Full native tokenizer/template and WAV; real small Qwen3-28/Whisper2/MoE. '
         'Gloo resume uses explicit two-rank small geometry. CPU torchaudio ABI adapter is test-only.')
-    out = ROOT/'audit_reports/eureka_singlepass_lora_validation.json'
+    out = ROOT/'audit_reports/eureka_singlepass_lora_1epoch_validation.json'
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps({k:report[k] for k in ('status','tests','skipped','seconds','errors','tested_code_identity')},ensure_ascii=False))

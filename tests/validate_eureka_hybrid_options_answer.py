@@ -26,6 +26,8 @@ def main():
     setup()
     started = time.monotonic()
     names = sys.argv[1:] or ['test_eureka_hybrid_options_answer']
+    from eureka_s2_l9_15attn2_l18_26x2_options_answer.contract import code_identity
+    starting_identity=code_identity()
     suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromName(n) for n in names)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     from eureka_s2_l9_15attn2_l18_26x2_options_answer import contract
@@ -56,13 +58,14 @@ def main():
             raise ValueError(f'non-LF/trailing whitespace: {path}')
     manifest = (contract.PACKAGE/'sync_files.txt').read_text(encoding='utf-8').splitlines()
     missing = [name for name in manifest if not (ROOT/name).is_file()
-        and name != 'audit_reports/eureka_hybrid_options_answer_validation.json']
+        and name != 'audit_reports/eureka_l9_22_audio_delta_logitnorm_validation.json']
     ignored = subprocess.run(['git','check-ignore','--stdin'],input='\n'.join(manifest)+'\n',
         text=True,capture_output=True,cwd=ROOT)
     if missing or ignored.returncode not in (0,1) or ignored.stdout.strip():
         raise ValueError(f'sync files missing/ignored: {missing}; {ignored.stdout}; {ignored.stderr}')
     import torch,transformers
     import test_eureka_hybrid_options_answer as tests
+    if code_identity() != starting_identity:raise ValueError('source changed during validation')
     report = dict(status='PASS_LOCAL_CPU' if result.wasSuccessful() and not result.skipped else 'FAILED',
         tests=result.testsRun,skipped=len(result.skipped),seconds=time.monotonic()-started,
         errors=[dict(test=str(t),traceback=s) for t,s in result.errors+result.failures],
@@ -75,8 +78,13 @@ def main():
         protected_sources_unchanged=not changed,production_weights='NOT_LOADED',cuda='NOT_RUN',
         vc='FIXTURE_ONLY',fixtures='Full native tokenizer/template and WAV; real small Qwen3-28/Whisper2/MoE. '
         'Gloo resume uses explicit two-rank small geometry. CPU torchaudio ABI adapter is test-only.')
-    out = ROOT/'audit_reports/eureka_hybrid_options_answer_validation.json'
+    out = ROOT/'audit_reports/eureka_l9_22_audio_delta_logitnorm_validation.json'
     out.parent.mkdir(exist_ok=True)
+    history=json.loads(out.read_text(encoding='utf-8')).get('runs',[]) if out.exists() else []
+    if out.exists() and not history:
+        old=json.loads(out.read_text(encoding='utf-8'))
+        history=[{k:old[k] for k in ('status','tests','skipped','seconds','errors','tested_code_identity')}]
+    report['runs']=history+[{k:report[k] for k in ('status','tests','skipped','seconds','errors','tested_code_identity')}]
     out.write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps({k:report[k] for k in ('status','tests','skipped','seconds','errors','tested_code_identity')},ensure_ascii=False))
     return int(report['status'] != 'PASS_LOCAL_CPU')

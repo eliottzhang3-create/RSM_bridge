@@ -21,7 +21,7 @@ STAGE_ROOT=""
 TOKEN="${SLURM_JOB_ID:-$$}_$(date +%Y%m%d_%H%M%S%N)"
 ARGS=(--config "$CONFIG")
 if [[ "$MODE" == stage ]]; then
-  STAGE_ROOT="/dev/shm/eureka_s2_l9_15inner_l18_26options_answer_$TOKEN"
+  STAGE_ROOT="/dev/shm/eureka_s2_l9_22_audioKV_logitnorm_$TOKEN"
   ARGS+=(--stage-root "$STAGE_ROOT" --stage-token "$TOKEN")
 fi
 cleanup() {
@@ -40,4 +40,4 @@ trap 'exit 143' TERM
 trap 'exit 130' INT
 torchrun --standalone --nnodes=1 --nproc_per_node=8 --max-restarts=0 \
   -m eureka_s2_l9_15attn2_l18_26x2_options_answer.train "${ARGS[@]}"
-python -B -c 'import json,sys; from pathlib import Path; from eureka_s2_l9_15attn2_l18_26x2_options_answer.contract import load_sealed; c=load_sealed(sys.argv[1]); r=json.loads((Path(c["output_root"])/"formal/training_report.json").read_text()); assert r["status"]=="PASS" and r["geometry"]==c["contract"]["geometry"] and r["precision"]=="bfloat16_mixed" and r["complete_epoch_coverage"] and r["optimizer_steps"]==r["geometry"]["total_steps"] and r["epochs"]==2; print("TRAINING_PASS",r["checkpoint"])' "$CONFIG"
+python -B -c 'import json,sys; from pathlib import Path; from eureka_s2_l9_15attn2_l18_26x2_options_answer.contract import load_sealed; c=load_sealed(sys.argv[1]); r=json.loads((Path(c["output_root"])/"formal/training_report.json").read_text()); assert r["status"]=="PASS" and r["geometry"]==c["contract"]["geometry"] and r["precision"]=="bfloat16_mixed" and r["complete_epoch_coverage"] and r["optimizer_steps"]==r["geometry"]["total_steps"] and r["epochs"]==1; print("TRAINING_PASS",r["checkpoint"])' "$CONFIG"
