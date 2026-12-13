@@ -1,0 +1,32 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "source_sha256": "a1a35c510acf8de1e2edfff09da0246249ed6395daa176ef8acc33b3a6a52edc",
+  "tests": 11,
+  "skipped": 0,
+  "seconds": 117.93556099999114,
+  "protected_files": 116,
+  "protected_changed": [],
+  "root_cause": {
+    "confirmed_local": "resolved physical path was compared as checkpoint content identity",
+    "remote_field_difference": "UNAVAILABLE_IN_OLD_TRACE",
+    "fix": "pinned input path plus exact file bytes and SHA256; resolved node path excluded"
+  },
+  "regressions": [
+    "three strict real-payload restore_source roundtrips across simulated physical paths",
+    "actual equal-length byte changes and size changes rejected at same requested path",
+    "mismatch reports expected and actual, wrong requested path rejected before read",
+    "three trainers1000 steps with real2process Gloo model_bundle=None admission and final verification"
+  ],
+  "rm_previous": {
+    "bytes": 1325878,
+    "sha256": "977bde67ec22ff3caa4b90a15f642fbea128a392dbebf67b9869ca04cf3d2e38",
+    "prefix_bytes": 2808
+  },
+  "rm_history_preserved": true,
+  "production": {
+    "source_checkpoints": "REMOTE_NOT_READ",
+    "cuda": "NOT_RUN",
+    "vc": "NOT_SUBMITTED"
+  },
+  "git_actions": "NOT_STAGED_COMMITTED_OR_PUSHED"
+}

@@ -3,6 +3,7 @@ import importlib
 from pathlib import Path
 import torch
 from .protocol import EXPERIMENTS, RELEASED_SHA256, SOURCE_STEP
+from .source_identity import checkpoint_identity
 
 
 def restore_saved(model, saved, source_contract, source_checkpoint, build_optimizer, released_sha):
@@ -43,17 +44,14 @@ def restore_source(model, args, key, released_audit):
     source_contract = importlib.import_module(package + '.source_contract')
     source_checkpoint = importlib.import_module(package + '.source_checkpoint')
     preflight = importlib.import_module(package + '.preflight')
-    from mizar_s3_data_prepare.io_utils import identity
     before = path.stat()
     saved = torch.load(path, map_location='cpu', weights_only=True, mmap=True)
     result = restore_saved(model, saved, source_contract, source_checkpoint,
                            preflight.build_optimizer, released_audit['checkpoint_sha256'])
-    fingerprint = identity(path)
+    fingerprint = checkpoint_identity(path, key, getattr(args, 'source_identity', None))
     after = path.stat()
     if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
         raise ValueError('source checkpoint changed while restoring')
-    if getattr(args, 'source_identity', fingerprint) != fingerprint:
-        raise ValueError('source checkpoint differs from CPU admission')
     result.update(identity=fingerprint, path=str(path), experiment=key,
                   learned_gate_restored=entry['exits'] == 3)
     return result

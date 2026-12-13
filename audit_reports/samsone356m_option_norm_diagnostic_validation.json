@@ -32,16 +32,27 @@
       "source_sha256": "8fbf24e653017c038b65663e589a6e78f7a9ebf33802d9f31853cd8246d73782",
       "source_unchanged": true,
       "failures": []
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 11,
+      "skipped": 0,
+      "seconds": 117.93556099999114,
+      "protected_files": 116,
+      "protected_changed": [],
+      "source_sha256": "a1a35c510acf8de1e2edfff09da0246249ed6395daa176ef8acc33b3a6a52edc",
+      "source_unchanged": true,
+      "failures": []
     }
   ],
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 1,
+    "tests": 11,
     "skipped": 0,
-    "seconds": 12.880203599997913,
-    "protected_files": 64,
+    "seconds": 117.93556099999114,
+    "protected_files": 116,
     "protected_changed": [],
-    "source_sha256": "8fbf24e653017c038b65663e589a6e78f7a9ebf33802d9f31853cd8246d73782",
+    "source_sha256": "a1a35c510acf8de1e2edfff09da0246249ed6395daa176ef8acc33b3a6a52edc",
     "source_unchanged": true,
     "failures": []
   },

@@ -145,8 +145,8 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                 if model_bundle is None:
                     if environment_identity() != contract["environment"] or identity(config["checkpoint"]) != contract["initialization"]:
                         raise ValueError("environment/initialization changed after admission")
-                    if identity(config['source_checkpoint']) != contract['source']['identity']:
-                        raise ValueError('source checkpoint changed after admission')
+                    from samsone356m_option_norm_diagnostic.source_identity import checkpoint_identity
+                    checkpoint_identity(config['source_checkpoint'], 'full32', contract['source']['identity'])
                     for path, entry in contract["assets"].items():
                         if identity(path) != entry:
                             raise ValueError(f"model configuration asset changed: {path}")

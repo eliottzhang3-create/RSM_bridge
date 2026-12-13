@@ -12,6 +12,8 @@
 
 完整绝对路径固定在 `protocol.py`。三个来源均为用户指定的 `model--step-12789.ckpt`，不搜索 latest。源 schema 分别为 1、2、101。先用原发布 Samsone356M 严格构造对应模型，按原 checkpoint 合同校验完整来源，再恢复全部模型权重，包括 projector、32 层 LM、FinalNorm 和循环组已学得 gate。源文件 SHA 与准入绑定，拒绝错误 route/schema/recipe/完成游标、损坏张量、冻结值或绑定 head 不一致。原 optimizer/RNG 载荷只用于校验来源，不恢复到新训练。
 
+源文件身份使用指定输入路径＋完整文件大小/SHA256，CPU/GPU 节点解析出的挂载路径不参与内容比较。例如同一输入在一个节点 resolve 到 `/mnt/cloudstorfs/...`、另一个节点 resolve 到 `/hpc_stor03/...` 时，内容相同即可通过。输入仍必须是 protocol 中的完整指定路径，文件内容改变仍拒绝并输出 expected/actual 明细。此规则同时用于节点准入和完整模型恢复，避免只修复第一次校验、随后再次失败。
+
 每组独立 **1000 个 optimizer update**，局部 step 从 1 开始，新建 AdamW、随机状态和学习率游标。8×3090、64 CPU、256G、1 node；原镜像、`mellow_c8204d8`、Transformers4.54.1、FP32、micro2×GA4×8=GBS64、seed1234。冻结音频编码器、SEP、绑定 embedding/head，训练 projector、LM32、FinalNorm，循环组另训练原共享 gate。无 AMP/TF32/GradScaler/梯度裁剪/gradient checkpointing/KV cache。
 
 三组保留各自母本的完整 loss 与优化器更新算术：单遍和普通循环为原生完整答案/EOS CE，普通循环只监督最终 T3；LogitNorm 保留 R3.5195、三出口首字母权重 .07/.29/.64、T3 后续文本 CE 及独立全局分母。归一化前的 raw logits 用于三组共同诊断，监测不向 loss 增加任何项。
@@ -68,6 +70,8 @@ bash code/RSmol/run_samsone356m_option_norm_diagnostic_8gpu_3090.sh loop_logitno
 
 `--check-args` 纯预览，无 ML/资产访问、无 GPU 提交；`--preflight-only` 完成 CPU 模型/来源/封存数据准入后退出；正常每项准入成功才提交一次 vc。`all` 中一组失败不会阻止其他组准入提交，整体返回非零，失败组可单独重提。支持原 data/config/worker 覆盖；初始化来源、1000预算、25间隔、8卡配方固定，无 resume/smoke/save 开关。
 
+若旧版本在 `GPU-node admission` 报 `source checkpoint changed after admission`：更新代码后重新运行同一提交入口，让它生成新的 CPU admission 和输出时间戳。不要复用旧 admission JSON，不必删除原 checkpoint 或旧失败输出。旧异常未包含字段差异，因此不能仅据此断言远程文件确实改变。
+
 默认输出：
 
 ```text
@@ -103,3 +107,5 @@ python -B -m samsone356m_option_norm_diagnostic.compare \
 ```
 
 报告在 `audit_reports/samsone356m_option_norm_diagnostic_validation.json`。包含真实小尺寸32层 native LM、完整34111头/BPE、eager/SDPA、监测开关的 loss/全部梯度/RNG 一致、真实尾部和未来答案因果性、完整源 payload 严格恢复，以及两个真实 Gloo 进程运行三个生产训练器各1000步/40条/尾批空微批/零checkpoint/比较器。1000步控制流测试使用明确的小参数训练夹具；不是生产模型1000步训练。音频/features/生产checkpoint和作业接口均有明确夹具，Windows torchaudio ABI 适配只用于测试。未访问服务器生产权重或训练库，未实跑 CUDA/NCCL/3090/vc，不声称实际显存、吞吐或诊断结论已经验证。
+
+跨节点身份回归覆盖：三组真实源 payload 完整恢复在两种模拟 resolved 路径下审计相同；实际文件同路径等长内容变化或大小变化仍失败，报错含 expected/actual；两个 Gloo 进程的1000步控制流使用实际 `model_bundle=None` 准入分支，核验新 admission JSON→节点准入→模型构建审计比较→最终复核。生产权重与挂载路径在这些控制流测试中是明确的接口夹具。

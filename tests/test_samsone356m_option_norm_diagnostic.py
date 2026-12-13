@@ -18,7 +18,7 @@ from unittest.mock import patch
 import torch
 from samsone_stage1 import common
 common.offline(); common.vendor()
-from samsone356m_option_norm_diagnostic import metrics, protocol, restore
+from samsone356m_option_norm_diagnostic import metrics, protocol, restore, source_identity
 from test_samsone356m_s2_l14_25x3_concat_gate import tiny_bundle as native_bundle
 from test_samsone356m_option_logitnorm_calibration import row
 
@@ -85,6 +85,53 @@ class Mathematics(unittest.TestCase):
         self.assertIsNone(t['unchanged_wrong_confidence_delta_mean'])
         self.assertEqual(got['raw_norm_ratio_valid_samples']['T2/T1'],2)
         with self.assertRaises(ValueError):metrics.statistics([a],torch.tensor([[0,0,2],[0,1,-1],[0,1,-1]]),gold)
+
+
+class SourceIdentity(unittest.TestCase):
+    def test_same_real_content_across_mount_paths_and_changed_content_diagnostics(self):
+        from mizar_s3_data_prepare.io_utils import identity as real_identity
+        with tempfile.TemporaryDirectory(dir=TEMP) as temp:
+            path=Path(temp)/'source.ckpt'
+            path.write_bytes(b'original checkpoint bytes fixture')
+            for key,entry in protocol.EXPERIMENTS.items():
+                with self.subTest(key=key):
+                    pinned=entry['source_checkpoint']
+                    actual=real_identity(path)
+                    cpu={**actual,'path':pinned.replace('/hpc_stor03','/mnt/cloudstorfs',1)}
+                    gpu={**actual,'path':pinned}
+                    with patch.object(source_identity,'identity',return_value=cpu):
+                        expected=source_identity.checkpoint_identity(pinned,key)
+                    expected=json.loads(json.dumps(expected))
+                    self.assertEqual(expected['path'],pinned)
+                    with patch.object(source_identity,'identity',return_value=gpu):
+                        self.assertEqual(source_identity.checkpoint_identity(pinned,key,expected),expected)
+                    # Legacy resolved-path metadata must not imply different bytes.
+                    with patch.object(source_identity,'identity',return_value=gpu):
+                        self.assertEqual(source_identity.checkpoint_identity(pinned,key,cpu),expected)
+                    changed={**gpu,'sha256':'0'*64}
+                    with patch.object(source_identity,'identity',return_value=changed):
+                        with self.assertRaises(ValueError) as failure:
+                            source_identity.checkpoint_identity(pinned,key,expected)
+                    self.assertIn('expected',str(failure.exception))
+                    self.assertIn('actual',str(failure.exception))
+                    self.assertIn(actual['sha256'],str(failure.exception))
+                    with patch.object(source_identity,'identity',return_value={**gpu,'bytes':gpu['bytes']+1}):
+                        with self.assertRaises(ValueError):source_identity.checkpoint_identity(pinned,key,expected)
+                    with patch.object(source_identity,'identity') as reader:
+                        with self.assertRaises(ValueError):
+                            source_identity.checkpoint_identity(pinned.replace('model--step-12789','other--step-12789'),key,expected)
+                        reader.assert_not_called()
+
+    def test_actual_bytes_modified_at_the_same_pinned_path_are_rejected(self):
+        with tempfile.TemporaryDirectory(dir=TEMP) as temp:
+            path=Path(temp)/'source.ckpt'
+            path.write_bytes(b'abc')
+            with patch.dict(protocol.EXPERIMENTS['loop_ce'],source_checkpoint=path.as_posix()):
+                expected=source_identity.checkpoint_identity(path,'loop_ce')
+                path.write_bytes(b'abd')
+                with self.assertRaises(ValueError):source_identity.checkpoint_identity(path,'loop_ce',expected)
+                path.write_bytes(b'longer')
+                with self.assertRaises(ValueError):source_identity.checkpoint_identity(path,'loop_ce',expected)
 
 
 class Native(unittest.TestCase):
@@ -165,6 +212,20 @@ class Native(unittest.TestCase):
                     path=Path(temp)/'source.ckpt';torch.save(saved,path)
                     mapped=torch.load(path,map_location='cpu',weights_only=True,mmap=True)
                     result=restore.restore_saved(model,mapped,m.source_contract,m.source_checkpoint,m.preflight.build_optimizer,protocol.RELEASED_SHA256)
+                    # Exercise BOTH full restore_source interfaces, with complete
+                    # serialized tensor validation and different resolved node paths.
+                    from mizar_s3_data_prepare.io_utils import identity as real_identity
+                    actual=real_identity(path)
+                    cpu={**actual,'path':'/mnt/cloudstorfs/sjtu_home/jinwei.zhang/fixture/source.ckpt'}
+                    gpu={**actual,'path':'/hpc_stor03/sjtu_home/jinwei.zhang/fixture/source.ckpt'}
+                    args=SimpleNamespace(source_checkpoint=path.as_posix())
+                    with patch.dict(protocol.EXPERIMENTS[key],source_checkpoint=path.as_posix()):
+                        with patch.object(source_identity,'identity',return_value=cpu):
+                            cpu_audit=restore.restore_source(model,args,key,dict(checkpoint_sha256=protocol.RELEASED_SHA256))
+                        args.source_identity=json.loads(json.dumps(cpu_audit['identity']))
+                        with patch.object(source_identity,'identity',return_value=gpu):
+                            gpu_audit=restore.restore_source(model,args,key,dict(checkpoint_sha256=protocol.RELEASED_SHA256))
+                        self.assertEqual(cpu_audit,gpu_audit)
                 self.assertTrue(result['model_only'])
                 fresh=m.preflight.build_optimizer(model,g)
                 self.assertEqual(len(fresh.state),0)
@@ -305,7 +366,10 @@ def run_ddp_worker(rank,root):
             m=modules(key)
             # Last global update contains5 samples: one rank has an inactive microbatch.
             g=m.contract.geometry(7997,world=2,micro=2,accumulation=2)
-            seal=dict(rows=7997,seal_sha256='fixture_index',probe_rows={})
+            from mizar_s3_data_prepare.io_utils import sha256_file
+            token_dir=Path(m.contract.DEFAULT_TEXT)
+            tokens={p.name:sha256_file(p) for p in sorted(token_dir.glob('*.json'))}
+            seal=dict(rows=7997,seal_sha256='fixture_index',probe_rows={},binding=dict(tokenizer_files=tokens))
             class Records:
                 def __init__(self,*_):self.seal=seal
                 def __len__(self):return g['rows']
@@ -322,11 +386,26 @@ def run_ddp_worker(rank,root):
             torch.manual_seed(1729)
             model=TrainerFixture(key)
             instance=SimpleNamespace(model=SimpleNamespace(text_model=SimpleNamespace(tokenizer=None)))
+            entry=protocol.EXPERIMENTS[key]
+            pinned=entry['source_checkpoint']
+            cpu_identity=dict(path=pinned.replace('/hpc_stor03','/mnt/cloudstorfs',1),bytes=123,sha256='a'*64)
+            gpu_identity=dict(path=pinned,bytes=123,sha256='a'*64)
+            with patch.object(source_identity,'identity',return_value=cpu_identity):
+                bound_identity=source_identity.checkpoint_identity(pinned,key)
+            source=dict(dataset_seal='fixture_dataset',source_step=12789,identity=bound_identity)
+            initialization=dict(path='released_fixture',bytes=1,sha256=protocol.RELEASED_SHA256)
             binding=dict(recipe=m.contract.RECIPE,code=m.contract.code_identity(),geometry=g,
                 execution=protocol.execution(key),dataset_seal='fixture_dataset',index_seal='fixture_index',
-                source=dict(dataset_seal='fixture_dataset',source_step=12789))
+                source=source,initialization=initialization,environment=dict(explicit_fixture=True),assets={})
             config=dict(contract=binding,output_root=str(root/key),data_dir='explicit_fixture',index_dir='explicit_fixture',
-                loader_workers=1,stage_workers=1,resume_checkpoint=None)
+                loader_workers=1,stage_workers=1,resume_checkpoint=None,checkpoint='released_fixture',
+                text_model_dir=str(token_dir),source_checkpoint=pinned,source_identity=bound_identity)
+            # Roundtrip the same launch contract as CPU preflight, then exercise
+            # the actual model_bundle=None GPU-node admission/reload/final paths.
+            config=json.loads(json.dumps(config))
+            def build(args,device):
+                restored_identity=source_identity.checkpoint_identity(args.source_checkpoint,key,args.source_identity)
+                return model,instance,dict(source={**source,'identity':restored_identity},explicit_fixture=True)
             def gradient_audit(model,detailed=False):
                 norms=[p.grad.norm() for p in model.parameters()]
                 return dict(l2=float(torch.stack(norms).norm()),dtype='float32')
@@ -335,7 +414,11 @@ def run_ddp_worker(rank,root):
                     ('verify_index',lambda *_:seal),('gradient_audit',gradient_audit)]:
                     stack.enter_context(patch.object(m.train,name,replacement))
                 stack.enter_context(patch('samsone_s2_data_prepare.prepare.verify_dataset',return_value=dict(seal_sha256='fixture_dataset')))
-                result=m.train.execute(config,torch.device('cpu'),model_bundle=(model,instance,dict(explicit_fixture=True)))
+                stack.enter_context(patch.object(m.train,'build',side_effect=build))
+                stack.enter_context(patch.object(m.train,'identity',return_value=initialization))
+                stack.enter_context(patch.object(m.train,'environment_identity',return_value=dict(explicit_fixture=True)))
+                stack.enter_context(patch.object(source_identity,'identity',return_value=gpu_identity))
+                result=m.train.execute(config,torch.device('cpu'))
             if result!=dict(status='PASS',step=1000):raise AssertionError(result)
             # Compare the final interval's globally reduced stats with an independent
             # reconstruction using the pre-update toy weights and all five rows.
