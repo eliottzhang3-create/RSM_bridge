@@ -1,3 +1,21 @@
+## 2026-12-14：交付Samsone356M L14～25两遍双出口、前向恒等选项正交梯度训练
+
+用户确认计划后授权，从run_samsone356m_multipass_option_logitnorm_8gpu_3090.sh及samsone356m_s2_multipass_option_logitnorm完整复制隔离新增code/RSmol/samsone356m_s2_twopass_option_orthograd/和run_samsone356m_twopass_option_orthograd_8gpu_3090.sh。原三出口、标定、后续LoRA/delta及共享依赖212份原文件按SHA逐字节保持。仍Windows本地代码→用户GitHub同步→远程Linux权重/封存S2/音频/GPU；未自动stage/commit/push、联网安装、读取远程生产权重或实际提交GPU。本RM仅前插，rm_before.json记录写入前最新历史字节/SHA，全部原字节保留。
+
+Front L1～13一次，原共享Core L14～25完整序列总两遍，两遍均使用原共享concat逐通道Gate（W0/b−2）；融合H1/H2各走同一完整Coda L26～32及FinalNorm/head，Coda不回流Core。无第三遍前向/出口，原基线无独立pass3参数。训练13+24+14=51block/2Gate/2Norm/2head；仅最终T2推理44block/2Gate/1Norm。所有Core/Gate/Coda/Norm仍完整反向共享，不除pass数。T1 head仅每题首字母预测a−1行，T2 head合并首字母和后续全部有效答案预测行；完整Coda保持，prompt/pad无训练词表矩阵。
+
+彻底移除本版固定R/tau和标定依赖。每题/每出口仅有效选项logits去均值得x，r=x.norm；r>1e−4时x_tilde=r.detach()*(x/r.clamp(min=1e−6))，否则x原值。只分子detach、分母完整梯度；可微均值加回、可微scatter仅有效真实槽，完整34111词表CE/gold集合logsumexp概率和、非选项及Label Mass监督保留。前向等于原始logits/CE/Label Mass（FP32舍入范围），反向I−xxᵀ/r²，径向0/切向1×，均值和非选项梯度保持；零/阈值分支有限梯度。无固定置信度上限及附加惩罚。K2中心化空间一维会失去区分方向梯度，文档明确，本封存S2严格四有效选项。正文、共享参数及AdamW仍可改变原模长，不保证T2/T1趋近1。
+
+L_letter=Σ样本(.20 CE_T1+.80 CE_T2)/N_global，L_text=Σ最终T2原始logits上首字母之后分隔符/正文/EOS的CE/max(M_global,1)，L=L_letter+1.0L_text。N/M独立覆盖整个update全部rank和GA，world/N及world/max(M,1)抵消DDP平均、不额外除GA；dummy零贡献，M0保护且不放宽原生至少首字母+EOS验证。EOS/PAD同0仍按原response/attention边界保留EOS；首字母不重复进入正文。两个原始出口指标、首字母CE和仅T2/T1比值日志，全部三出口相关源码探针/报表/推理同步移除。
+
+首次仍原发布Samsone356M samsone_356m_model_bf16.ckpt严格全量加载，SHA8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8；训练projector/原完整LM32及Norm/Gate，冻结eval音频encoder、冻结SEP/绑定embedding-head。8×3090/64CPU/256G/1node、原镜像/mellow_c8204d8、FP32/noAMP/noTF32/noScaler/noCache/noActivationCheckpoint/noClip；3epochs/seed1234/micro2×GA4×8=GBS64、完整sealed S2/完整原生答案和EOS/500上限不截断。AdamW(.9,.999)/eps1e−8/WD.01，Gate max4e−5/min2e−6、其他max1e−5/min1e−6、ceil5%warmup+cosine；N272824时仍12789updates/warmup640，远程重核。
+
+新schema104，route=samsone356m_s2_twopass_option_orthograd_fp32_3epochs_gbs64_v1，独立默认output/index/log/tmpfs前缀。严格本recipe/source/data/init/environment/具名optimizer/frozen/tie/游标恢复，拒绝schema101/102/103、三遍/固定R/错误detach和权重等旧合同；初始仍原发布新训练，仅本版同合同最新完整且未完成checkpoint续训。每半轮完整模型/AdamW/moments/两组LR/cursor/各rank RNG原子保存、保留最新4份、日志超恢复点备份回退、原owner tmpfs后台raw复制完成再切换保持。CPU环境/完整数据stat与原生索引/完整初始化准入成功才一次vc，失败零提交。可直接正式提交，独立smoke可选而非前置门槛。
+
+最终完整本地离线CPU12/12通过、0skip，主体84.060秒/总88.868秒；源码全程稳定，212份保护文件未变。真实小native32/eager+SDPA/34111头/BPE/WAV，独立原生Front/Core/Coda分段及显式F.linear门控参考/51和44轨迹/2head位置、完整梯度和共享Coda累加、未来因果/首字母与正文EOS掩码、多gold/无ASCII误并通过；前向原值/全词表CE/Label Mass、解析VJP径向0/切向1/均值及非选项直接梯度、零/小范数/精确阈值/上方与二选一边界通过。两个真实CPU Gloo进程生产optimizer_update在不等token/空micro/实际尾批1样本空rank和全局M0上独立手算梯度通过；实际3轮完整trainer、step1中断到step6恢复，全部模型/AdamW/具名库存/scheduler/cursor/各rank RNG逐值完全一致atol=rtol=0，独立2步smoke保存重载通过。严格schema/旧loss拒绝、CPU准入JSON往返/发布SHA守卫、原始T2/HF greedy与独立逐步44block一致、实际Bash资源/CPU失败零vc/preflight-only零vc/一次vc夹具、20份Python3.10解析/两Bash语法/LF与同步清单通过。小audio/features/生产资产与调度接口为明确夹具，Windows torchaudio ABI适配仅测试；未跑生产checkpoint/CUDA/NCCL/3090，不声明显存吞吐收敛已验证。一次测试仍匹配旧错误文案失败已留历史，修正断言后完整通过，生产数学实现未改变。沙箱拒读既有soundfile依赖后获准沙箱外离线验证，无安装联网。
+
+交付README/parent_sources/rm_before/sync_files及audit_reports/samsone356m_twopass_option_orthograd_{protected,validation,delivery}.json。用户本地按sync_files审阅git add/commit/push，远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_twopass_option_orthograd_8gpu_3090.sh即可正式训练；--check-args/--preflight-only/--smoke-updates 2均可选，首次不传旧checkpoint。正式须training_report.status=PASS/完整3轮覆盖/精确total_steps/最终checkpoint逐值重载；inference.py只恢复本schema、无训练库/损失变换、原始T2无cache，旧评测需新适配。源码SHA256 d735aba292f1a448595fd777658b9cb2a9ab5c1b6fc96994586d9b0da1cd8ad5。
+
 ## 2026-12-14：原地交付Eureka L9～22总两遍、叠加primary＋pass2 LoRA、双出口普通CE
 
 用户确认总共两遍（首次＋一次重复）、第一/第二字母loss权重.2/.8，并明确删去LogitNorm、改回普通CE，保留双出口与字母/文本独立项；按确认计划直接更新原run_eureka_s2_l9_15attn2_l18_26x2_options_answer_8gpu_3090.sh及同名训练包，入口文件名保持。工作区已有两遍/叠加LoRA准备，本次在此基础上完成原始单target CE、合同/测试/文档和交付，未覆盖其他任务。Windows本地核心代码→用户GitHub→远程Linux模型/S2/录音/GPU边界保持，未自动stage/commit/push、安装联网或实际提交远程任务。94份既有源码LF摘要保护；RM仅前插，写入前1337667字节及当前全历史原字节完整保留。
