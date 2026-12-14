@@ -1,4 +1,4 @@
-"""Frozen native Eureka frontend, L9-22 Audio-KV recurrence and split LogitNorm SFT."""
+"""Frozen native Eureka frontend, L9-22 Audio-KV recurrence and split ordinary CE SFT."""
 from __future__ import annotations
 from types import SimpleNamespace
 from pathlib import Path
@@ -59,7 +59,7 @@ class TrainingModel(nn.Module):
             if expected and id(p) in self._original_parameter_ids:
                 raise ValueError(f'original parameter unfrozen: {name}')
             ids.add(id(p))
-            role = ('primary_lora' if '.banks.primary.' in name else 'outer_lora' if any('.banks.'+b+'.' in name for b in ('pass2','pass3'))
+            role = ('primary_lora' if '.banks.primary.' in name else 'outer_lora' if any('.banks.'+b+'.' in name for b in ('pass2',))
                 else 'reentry_norm_step_beta' if name.startswith('eureka.backbone.model.adapters.') else 'frozen')
             counts[role] += p.numel()
         if not self._original_parameter_ids.issubset(ids) or len({id(x) for x in decoder.layers}) != 28:
@@ -74,7 +74,7 @@ class TrainingModel(nn.Module):
             for parent,name in LORA_TARGETS:
                 wrapper = getattr(getattr(block,parent),name)
                 expected_banks = {'primary'}
-                if CORE_START <= i < CORE_END:expected_banks.update(('pass2','pass3'))
+                if CORE_START <= i < CORE_END:expected_banks.update(('pass2',))
                 if not isinstance(wrapper,MultiLoRALinear) or set(wrapper.banks) != expected_banks or wrapper.active_bank != 'primary':
                     raise ValueError('wrong or leaked LoRA bank')
                 for bank in wrapper.banks.values():
@@ -94,7 +94,7 @@ class TrainingModel(nn.Module):
             raise ValueError('hybrid trainable parameter inventory differs')
         ad = decoder.adapters
         width = decoder.config.hidden_size
-        if (set(ad.beta_logits) != {'pass2','pass3'} or set(ad.step_biases) != {'pass2','pass3'}
+        if (set(ad.beta_logits) != {'pass2'} or set(ad.step_biases) != {'pass2'}
                 or any(p.shape != (1,1,width) for p in [*ad.beta_logits.values(),*ad.step_biases.values()])
                 or ad.reentry.weight.shape != (width,width) or ad.reentry.bias is not None
                 or ad.norm.weight.shape != (width,) or ad.norm.eps != 1e-5):
@@ -140,24 +140,24 @@ class TrainingModel(nn.Module):
         from .loss import letter_terms
         with autocast(batch['input_ids'].device):
             inputs = self.prepare_inputs(batch)
-            states = self.eureka.backbone.model.three_exits(**inputs)
+            states = self.eureka.backbone.model.two_exits(**inputs)
             labels = batch['labels'][0]
             first = int(torch.where(labels != -100)[0][0])
             ids,gold = batch['option_token_ids'],batch['gold_option_mask']
             if not bool(((ids == labels[first])&gold).any()):
                 raise ValueError('first supervised token outside native gold option set')
             letter_logits = [self.eureka.backbone.lm_head(h[:,first-1]).float() for h in states]
-            letter,metrics = letter_terms(letter_logits,ids,gold)
-            # T3 remaining answer/EOS only; full vocabulary at every selected
+            letter,metrics = letter_terms(letter_logits,labels[first:first+1],ids,gold)
+            # T2 remaining answer/EOS only; full vocabulary at every selected
             # predecessor, chunked to avoid a sequence x 151936 prompt head.
             total = torch.zeros((),device=labels.device,dtype=torch.float32)
             targets = labels[first+1:]
             for start in range(0,len(targets),64):
-                logits = self.eureka.backbone.lm_head(states[2][:,first+start:first+start+min(64,len(targets)-start)])
+                logits = self.eureka.backbone.lm_head(states[1][:,first+start:first+start+min(64,len(targets)-start)])
                 total = total+F.cross_entropy(logits.reshape(-1,logits.shape[-1]).float(),
                     targets[start:start+64],reduction='sum')
         if not bool(torch.isfinite(letter).all()) or not bool(torch.isfinite(total)):
-            raise ValueError('nonfinite split LogitNorm objective')
+            raise ValueError('nonfinite split ordinary CE objective')
         return dict(letter_sums=letter,text_sum=total,
             samples=torch.ones((),device=labels.device,dtype=torch.long),
             text_tokens=torch.tensor(len(targets),device=labels.device),raw_metrics_sums=metrics)
@@ -188,7 +188,7 @@ def build(args,device):
     # constructing the optimizer; device conversion must not invalidate IDs.
     wrapped = TrainingModel(native.to(device))
     counts = wrapped.audit()
-    if counts['new_total'] != 39069696:
+    if counts['new_total'] != 30349312:
         raise ValueError('production Eureka trainable count differs')
     instance = SimpleNamespace(model=wrapped.eureka,processor=processor,model_dir=Path(args.model_dir))
     return wrapped,instance,{**report,'trainability':counts,'adapter_config':AdapterConfig().to_dict(),'primary_initialization_sha256':primary_digest(wrapped)}
@@ -246,16 +246,16 @@ def source_probe(model,batch):
         plain = decoder(**inputs,extra_paths=False).last_hidden_state
         if not torch.equal(native,plain):
             raise ValueError('disabled repeat differs from native primary Qwen3')
-        states = decoder.three_exits(**inputs)
+        states = decoder.two_exits(**inputs)
         if not torch.equal(native,states[0]):
             raise ValueError('first exit differs from native primary single pass')
         if any(not bool(torch.isfinite(h).all()) for h in states):
-            raise ValueError('nonfinite three-exit states')
+            raise ValueError('nonfinite two-exit states')
         terms = model(batch)
         loss = objective(terms,1,int(terms['text_tokens']))
-    if decoder.last_layer_trace != BLOCK_SCHEDULE or decoder.last_final_norm_calls != 3:
-        raise ValueError('68-block three-exit source probe differs')
+    if decoder.last_layer_trace != BLOCK_SCHEDULE or decoder.last_final_norm_calls != 2:
+        raise ValueError('48-block two-exit source probe differs')
     model.audit()
     return dict(status='PASS',disabled_paths_native_equal=True,T1_native_equal=True,
-        loss=float(loss),block_calls=68,final_norm_calls=3,
+        loss=float(loss),block_calls=48,final_norm_calls=2,
         audio_tokens=int(inputs['audio_mask'].sum()),updated_nonaudio_tokens=int((~inputs['audio_mask']).sum()))

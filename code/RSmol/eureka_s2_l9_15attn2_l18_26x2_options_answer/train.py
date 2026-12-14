@@ -1,4 +1,4 @@
-"""Exact one-epoch three-exit LogitNorm BF16 Eureka DDP trainer, including full-state resume."""
+"""Exact one-epoch two-exit ordinary CE BF16 Eureka DDP trainer, including full-state resume."""
 from __future__ import annotations
 
 import argparse
@@ -65,16 +65,16 @@ def optimizer_update(ddp, batches, active, optimizer, device, *, detailed=False)
     dist.all_reduce(counts)
     samples,tokens = (int(v) for v in counts)
     if samples <= 0 or tokens <= 0:raise ValueError('empty global split-loss denominators')
-    sums = torch.zeros(4,device=device,dtype=torch.float32)
-    metrics = torch.zeros((3,5),device=device,dtype=torch.float32)
+    sums = torch.zeros(3,device=device,dtype=torch.float32)
+    metrics = torch.zeros((2,4),device=device,dtype=torch.float32)
     for micro,(batch,real) in enumerate(zip(batches,active)):
         context = ddp.no_sync() if micro+1 < len(batches) else nullcontext()
         with context:
-            terms = collective('native three-exit forward',lambda:ddp(move(batch,device)))
+            terms = collective('native two-exit forward',lambda:ddp(move(batch,device)))
             objective(terms,samples,tokens,world=dist.get_world_size(),real=real).backward()
         if real:
-            sums[:3] += terms['letter_sums'].detach()
-            sums[3] += terms['text_sum'].detach()
+            sums[:2] += terms['letter_sums'].detach()
+            sums[2] += terms['text_sum'].detach()
             metrics += terms['raw_metrics_sums'].detach()
     audit = collective("FP32 new-parameter gradients", lambda: gradient_audit(ddp.module, detailed=detailed))
     def clip():
@@ -85,15 +85,14 @@ def optimizer_update(ddp, batches, active, optimizer, device, *, detailed=False)
     audit["clip_max_norm"] = RECIPE["gradient_clipping"]
     optimizer.step()
     dist.all_reduce(sums);dist.all_reduce(metrics)
-    letter = float((sums[:3]*sums.new_tensor(LETTER_WEIGHTS)).sum()/samples)
-    text = float(sums[3]/tokens)
-    audit['loss_terms'] = dict(letter_loss=letter,text_loss=text,letter_CE_by_exit=(sums[:3]/samples).tolist(),
+    letter = float((sums[:2]*sums.new_tensor(LETTER_WEIGHTS)).sum()/samples)
+    text = float(sums[2]/tokens)
+    audit['loss_terms'] = dict(letter_loss=letter,text_loss=text,letter_CE_by_exit=(sums[:2]/samples).tolist(),
         actual_global_samples=samples,actual_remaining_answer_tokens=tokens,
         raw_option_norm_by_exit=(metrics[:,0]/samples).tolist(),
         raw_option_mean_by_exit=(metrics[:,1]/samples).tolist(),
         raw_label_mass_by_exit=(metrics[:,2]/samples).tolist(),
-        raw_option_accuracy_by_exit=(metrics[:,3]/samples).tolist(),
-        low_norm_fraction_by_exit=(metrics[:,4]/samples).tolist())
+        raw_option_accuracy_by_exit=(metrics[:,3]/samples).tolist())
     return letter+TEXT_BETA*text,audit
 
 

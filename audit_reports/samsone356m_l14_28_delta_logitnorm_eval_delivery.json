@@ -1,0 +1,60 @@
+{
+  "status": "CODE_READY_CPU_AND_REAL_INPUTS_VALIDATED",
+  "checks": {
+    "status": "PASS",
+    "python310_ast": 14,
+    "bash_scripts": 2,
+    "readme_bash_blocks": 4,
+    "protected_existing_files": 256,
+    "sync_paths": 1017,
+    "previous_rm_bytes_preserved": 1328686,
+    "resources": "each pdgpu-3090/1GPU/8CPU/32G/1node",
+    "three_requested_targets_only": true,
+    "schema103_model_only_restore_nonzero_delta_lora_learned_SEP_and62_slot_cache_validated": true,
+    "original_generation_data_ADQA_v3_and_resume_protocols_preserved": true
+  },
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 30,
+    "skipped": 0,
+    "seconds": 303.8400776000053,
+    "selected_tests": [
+      "test_samsone356m_l14_28_delta_logitnorm_eval"
+    ],
+    "failures": [],
+    "source_unchanged_during_run": true
+  },
+  "inputs": {
+    "status": "PASS_LOCAL_OFFICIAL_INPUTS",
+    "seconds": 44.41517630000453,
+    "source_sha256": "21fcb52fbb7d7841815e15d65c0b35f4a3b312fb76dac08ec6445b096761e9b3"
+  },
+  "files_raw_sha256": {
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/arguments.py": "b52d36fcc8ec73dbb42e1649fce801f0da76f8441b7c49d0699cd06de7a4392a",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/benchmark.py": "e4d53d764d19c0b2f44b968e12177a729a917e245fba1a99d9d4aa01d18707ee",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/recurrent.py": "ecaae2672d82802fb0569497a807e744523b31d6668539a63eb62249400d05e8",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/registry.py": "e2bdcc913c83a0c36d02f98c0e6d955bf2d6ad0c158ac593f1d78f4bf72193d7",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/runtime.py": "07a9b3a5755b24dbcb33facfad428e971c0b1f1c1a7f791c56f5ca903a3ce2e5",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/submit.py": "15a32530db12be4896626bde53ebbd0d215b6a9c710aa53da012bdc7833f6fc2",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/__init__.py": "ec0ce9f88ca5e25ee18c2db8b31a1fcd1988929816f71135da2da3db688169c2",
+    "tests/test_samsone356m_l14_28_delta_logitnorm_eval.py": "e3679cde99ee9ab164765a08906756c5782197c9ce4978e944f4b3aa47c97eec",
+    "tests/validate_samsone356m_l14_28_delta_logitnorm_eval.py": "f90bb0a6855b17e269c945a9c43be4c1fa877e9e4cbee17bc30bd1d536cc073d",
+    "tests/audit_samsone356m_l14_28_delta_logitnorm_eval_inputs.py": "3ea3fb48ebccb4a1176d753624793e1d59376a8629e74e704f9b49b6bc347bbd",
+    "tests/check_samsone356m_l14_28_delta_logitnorm_eval_delivery.py": "4c5224aa1f9378c9cd50918ddc8bbeebb6f5a938475855b1e471cd0c3333ffe0",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/run.sh": "96c96e248d9b9176ed7c53863b316a1647dc7f0ad8c051c0df872b98b3b76c5d",
+    "code/RSmol/run_samsone356m_l14_28_delta_logitnorm_eval_3090.sh": "adf273c646edaa3a449b77ce3d113469d470bbe1ba3a0c18b0ccd06ba207264c",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/parent_sources.json": "fa14856133ae9af41dd2a1d2c310b619fca9436f3e0b932e7b4d8f0a543911d2",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/rm_before.json": "e6f6d41aff23e17e2e25fb3e3626eb4de471187dfbf71bf369f83c7aa8f639fc",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/README.md": "2b1f160a8b7ee20d9a77699d153105f152f8b9ec947396e2f0f0ca0b0613289c",
+    "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/sync_files.txt": "e94c506c4f50858df9565d15928b34bb3a570cd9ab05228b374a2adf760f78cb"
+  },
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "submission": "NOT_RUN"
+  },
+  "constraints": "local Windows code -> user GitHub sync -> remote Linux weights/data/GPU; no automatic stage/commit/push/install/submission"
+}

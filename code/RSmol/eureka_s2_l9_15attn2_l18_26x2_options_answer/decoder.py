@@ -1,4 +1,4 @@
-"""Native Qwen3 L9-22 x3; only first-pass Audio KV is read-only reused."""
+"""Native Qwen3 L9-22 x2; only first-pass Audio KV is read-only reused."""
 from dataclasses import dataclass
 import torch
 from transformers import __version__ as transformers_version
@@ -86,7 +86,7 @@ class HybridDecoder(Qwen3Model):
             for layer in self.layers[CORE_START:CORE_END]:
                 for parent,name in LORA_TARGETS:
                     wrapper = getattr(getattr(layer,parent),name)
-                    for bank in ('pass2','pass3'):
+                    for bank in ('pass2',):
                         wrapper.add_bank(bank,cfg.outer_rank,cfg.outer_alpha,cfg.outer_dropout)
             self.adapters = HybridAdapters(self.config.hidden_size,cfg,self.embed_tokens.weight.device)
         self.collect_diagnostics = False
@@ -119,7 +119,7 @@ class HybridDecoder(Qwen3Model):
         def block(i,x,t=1,coda=False):
             repeated = t > 1 and not coda
             query = text if repeated else positions
-            bank = f'pass{t}' if repeated else 'primary'
+            bank = ('primary','pass2') if repeated else 'primary'
             in_core = CORE_START <= i < CORE_END
             slot = (AudioSlot(i,width,audio,query,seed=seeds.get(i) if repeated else None,capture=not repeated)
                     if in_core and extra_paths else None)
@@ -142,7 +142,7 @@ class HybridDecoder(Qwen3Model):
         first_audio = h.index_select(1,audio)
         anchors = [h]
         if extra_paths:
-            for t in (2,3):
+            for t in (2,):
                 current,parts = self.adapters.enter(previous_input,h.index_select(1,text),f'pass{t}')
                 emit('reentry',dict(pass_index=t,u=previous_input,y=h.index_select(1,text),
                                     output=current,parts=parts,seeds=seeds,queries=text))
@@ -159,17 +159,16 @@ class HybridDecoder(Qwen3Model):
         self.last_layer_trace,self.last_adapter_trace,self.last_cache_audit = tuple(traces),tuple(banks),tuple(audits)
         self.last_final_norm_calls = len(results)
         if all_exits and extra_paths and self.last_layer_trace != BLOCK_SCHEDULE:
-            raise ValueError('three-exit 68-block trajectory differs')
+            raise ValueError('two-exit 48-block trajectory differs')
         if not all_exits and extra_paths and tuple(i for i,t in traces) != INFERENCE_SCHEDULE:
-            raise ValueError('T3 56-block trajectory differs')
+            raise ValueError('T2 42-block trajectory differs')
         if self.collect_diagnostics:
             self.last_diagnostics = dict(block_calls=len(traces),attention_calls=len(traces),ffn_calls=len(traces),
                 final_norm_calls=len(results),audio_tokens=len(audio),updated_nonaudio_tokens=len(text),
-                gate2_mean=float(self.adapters.beta_logits['pass2'].detach().sigmoid().mean()),
-                gate3_mean=float(self.adapters.beta_logits['pass3'].detach().sigmoid().mean()))
+                gate2_mean=float(self.adapters.beta_logits['pass2'].detach().sigmoid().mean()))
         return results
 
-    def three_exits(self,inputs_embeds,attention_mask,audio_mask,observer=None):
+    def two_exits(self,inputs_embeds,attention_mask,audio_mask,observer=None):
         return self._execute(inputs_embeds,attention_mask,audio_mask,all_exits=True,observer=observer)
 
     def forward(self,input_ids=None,inputs_embeds=None,attention_mask=None,audio_mask=None,

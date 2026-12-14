@@ -19,9 +19,9 @@ def local_name(path):
 
 def validate_root(root):
     root = Path(root)
-    if (root.parent != Path("/dev/shm") or not root.name.startswith("eureka_s2_l9_22_audioKV_logitnorm_")
+    if (root.parent != Path("/dev/shm") or not root.name.startswith("eureka_s2_l9_22x2_audioKV_addlora_")
             or root.is_symlink() or root.resolve() != root):
-        raise ValueError("expected owned /dev/shm/eureka_s2_l9_22_audioKV_logitnorm_<id>")
+        raise ValueError("expected owned /dev/shm/eureka_s2_l9_22x2_audioKV_addlora_<id>")
     return root
 
 

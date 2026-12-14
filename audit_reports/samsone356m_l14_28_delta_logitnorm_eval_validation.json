@@ -1,0 +1,116 @@
+{
+  "validation_runs": [
+    {
+      "status": "FAILED",
+      "tests": 18,
+      "skipped": 0,
+      "seconds": 39.7718617999999,
+      "selected_tests": [
+        "test_samsone356m_l14_28_delta_logitnorm_eval.Numerics",
+        "test_samsone356m_l14_28_delta_logitnorm_eval.Restoration"
+      ],
+      "failures": [
+        {
+          "test": "test_complete_official_tokenizer_native_generation_real_head_and_cache_reference (test_samsone356m_l14_28_delta_logitnorm_eval.Numerics.test_complete_official_tokenizer_native_generation_real_head_and_cache_reference)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_l14_28_delta_logitnorm_eval.py\", line 260, in test_complete_official_tokenizer_native_generation_real_head_and_cache_reference\n    got=runtime.generate(obj,[p],'Which sound? a) rain b) wind',verify_cache=True)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_l14_28_delta_logitnorm_eval\\runtime.py\", line 257, in generate\n    with torch.inference_mode(),torch.autocast(device_type=instance.device.type,enabled=False):text=instance(audio=paths,prompt=prompt)\n                                                                                                    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\inference\\models.py\", line 145, in __call__\n    output = self.model.generate(\n        audio_features_batch=self._prepare_audio(paths),\n    ...<9 lines>...\n        max_new_tokens=max_new_tokens or self.max_new_tokens,\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\models\\multimodal\\audio_lm.py\", line 299, in generate\n    generated_text = self.text_model.generate(\n        input_embeddings=combined_embeds,\n    ...<2 lines>...\n        **kwargs,\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\models\\text\\lm.py\", line 161, in generate\n    generated_ids = self.model.generate(\n        inputs_embeds=input_embeddings,\n    ...<3 lines>...\n        **generation_kwargs,\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_l14_28_delta_logitnorm_eval\\runtime.py\", line 245, in capture\n    output=original(**kw);captured['generated_token_ids']=output[0].cpu().tolist()\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\utils\\_contextlib.py\", line 158, in no_grad\n    return func(*args, **kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\generation\\utils.py\", line 2633, in generate\n    result = self._sample(\n        input_ids,\n    ...<5 lines>...\n        **model_kwargs,\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\generation\\utils.py\", line 3614, in _sample\n    outputs = self(**model_inputs, return_dict=True)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1893, in _call_impl\n    return inner()\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1841, in inner\n    result = forward_call(*args, **kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\utils\\generic.py\", line 961, in wrapper\n    output = func(self, *args, **kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\models\\llama\\modeling_llama.py\", line 460, in forward\n    outputs: BaseModelOutputWithPast = self.model(\n                                       ~~~~~~~~~~^\n        input_ids=input_ids,\n        ^^^^^^^^^^^^^^^^^^^^\n    ...<6 lines>...\n        **kwargs,\n        ^^^^^^^^^\n    )\n    ^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1798, in _call_impl\n    return forward_call(*args, **kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_l14_28_delta_logitnorm_eval\\recurrent.py\", line 62, in forward\n    if not isinstance(cache,FullSequenceCache):raise ValueError('dedicated complete62-slot cache required')\n                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: dedicated complete62-slot cache required\n"
+        },
+        {
+          "test": "test_learned_SEP_changes_native_prefix_while_prompt_and_audio_processing_stay_equal (test_samsone356m_l14_28_delta_logitnorm_eval.Numerics.test_learned_SEP_changes_native_prefix_while_prompt_and_audio_processing_stay_equal)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_l14_28_delta_logitnorm_eval.py\", line 155, in test_learned_SEP_changes_native_prefix_while_prompt_and_audio_processing_stay_equal\n    before=runtime.generate(obj,[path],'Which sound? a) rain b) wind')\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_l14_28_delta_logitnorm_eval\\runtime.py\", line 257, in generate\n    with torch.inference_mode(),torch.autocast(device_type=instance.device.type,enabled=False):text=instance(audio=paths,prompt=prompt)\n                                                                                                    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\inference\\models.py\", line 145, in __call__\n    output = self.model.generate(\n        audio_features_batch=self._prepare_audio(paths),\n    ...<9 lines>...\n        max_new_tokens=max_new_tokens or self.max_new_tokens,\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\models\\multimodal\\audio_lm.py\", line 299, in generate\n    generated_text = self.text_model.generate(\n        input_embeddings=combined_embeds,\n    ...<2 lines>...\n        **kwargs,\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\models\\text\\lm.py\", line 161, in generate\n    generated_ids = self.model.generate(\n        inputs_embeds=input_embeddings,\n    ...<3 lines>...\n        **generation_kwargs,\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_l14_28_delta_logitnorm_eval\\runtime.py\", line 245, in capture\n    output=original(**kw);captured['generated_token_ids']=output[0].cpu().tolist()\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\utils\\_contextlib.py\", line 158, in no_grad\n    return func(*args, **kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\generation\\utils.py\", line 2633, in generate\n    result = self._sample(\n        input_ids,\n    ...<5 lines>...\n        **model_kwargs,\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\generation\\utils.py\", line 3614, in _sample\n    outputs = self(**model_inputs, return_dict=True)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1893, in _call_impl\n    return inner()\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1841, in inner\n    result = forward_call(*args, **kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\utils\\generic.py\", line 961, in wrapper\n    output = func(self, *args, **kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\models\\llama\\modeling_llama.py\", line 460, in forward\n    outputs: BaseModelOutputWithPast = self.model(\n                                       ~~~~~~~~~~^\n        input_ids=input_ids,\n        ^^^^^^^^^^^^^^^^^^^^\n    ...<6 lines>...\n        **kwargs,\n        ^^^^^^^^^\n    )\n    ^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1798, in _call_impl\n    return forward_call(*args, **kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_l14_28_delta_logitnorm_eval\\recurrent.py\", line 62, in forward\n    if not isinstance(cache,FullSequenceCache):raise ValueError('dedicated complete62-slot cache required')\n                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: dedicated complete62-slot cache required\n"
+        },
+        {
+          "test": "test_public_api_eos100_and_observation_cleanup_without_parameter_changes (test_samsone356m_l14_28_delta_logitnorm_eval.Numerics.test_public_api_eos100_and_observation_cleanup_without_parameter_changes)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_l14_28_delta_logitnorm_eval.py\", line 242, in test_public_api_eos100_and_observation_cleanup_without_parameter_changes\n    observed=runtime.generate(obj,[p],'WHAT? a) one b) two',verify_cache=True)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_l14_28_delta_logitnorm_eval\\runtime.py\", line 257, in generate\n    with torch.inference_mode(),torch.autocast(device_type=instance.device.type,enabled=False):text=instance(audio=paths,prompt=prompt)\n                                                                                                    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\inference\\models.py\", line 145, in __call__\n    output = self.model.generate(\n        audio_features_batch=self._prepare_audio(paths),\n    ...<9 lines>...\n        max_new_tokens=max_new_tokens or self.max_new_tokens,\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\models\\multimodal\\audio_lm.py\", line 299, in generate\n    generated_text = self.text_model.generate(\n        input_embeddings=combined_embeds,\n    ...<2 lines>...\n        **kwargs,\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone_stage1\\vendor\\samsone\\models\\text\\lm.py\", line 161, in generate\n    generated_ids = self.model.generate(\n        inputs_embeds=input_embeddings,\n    ...<3 lines>...\n        **generation_kwargs,\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_l14_28_delta_logitnorm_eval\\runtime.py\", line 245, in capture\n    output=original(**kw);captured['generated_token_ids']=output[0].cpu().tolist()\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\utils\\_contextlib.py\", line 158, in no_grad\n    return func(*args, **kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\generation\\utils.py\", line 2633, in generate\n    result = self._sample(\n        input_ids,\n    ...<5 lines>...\n        **model_kwargs,\n    )\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\generation\\utils.py\", line 3614, in _sample\n    outputs = self(**model_inputs, return_dict=True)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1893, in _call_impl\n    return inner()\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1841, in inner\n    result = forward_call(*args, **kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\utils\\generic.py\", line 961, in wrapper\n    output = func(self, *args, **kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\transformers\\models\\llama\\modeling_llama.py\", line 460, in forward\n    outputs: BaseModelOutputWithPast = self.model(\n                                       ~~~~~~~~~~^\n        input_ids=input_ids,\n        ^^^^^^^^^^^^^^^^^^^^\n    ...<6 lines>...\n        **kwargs,\n        ^^^^^^^^^\n    )\n    ^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\.hrm_test_runtime\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1798, in _call_impl\n    return forward_call(*args, **kwargs)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_l14_28_delta_logitnorm_eval\\recurrent.py\", line 62, in forward\n    if not isinstance(cache,FullSequenceCache):raise ValueError('dedicated complete62-slot cache required')\n                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: dedicated complete62-slot cache required\n"
+        },
+        {
+          "test": "test_invalid_tensor_frozen_alias_and_inventory_rejected (test_samsone356m_l14_28_delta_logitnorm_eval.Restoration.test_invalid_tensor_frozen_alias_and_inventory_rejected)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_samsone356m_l14_28_delta_logitnorm_eval.py\", line 398, in test_invalid_tensor_frozen_alias_and_inventory_rejected\n    key=next(n for n in bad['state_dict'] if n.startswith('audio_lm.audio_encoder.') and bad['state_dict'][n].is_floating_point())\nStopIteration\n"
+        }
+      ],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/arguments.py": "b52d36fcc8ec73dbb42e1649fce801f0da76f8441b7c49d0699cd06de7a4392a",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/benchmark.py": "e4d53d764d19c0b2f44b968e12177a729a917e245fba1a99d9d4aa01d18707ee",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/recurrent.py": "ac61db797d130d1b9bd464bb8b9f2023024a6a5860befccf33188d2f35f09b43",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/registry.py": "e2bdcc913c83a0c36d02f98c0e6d955bf2d6ad0c158ac593f1d78f4bf72193d7",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/runtime.py": "07a9b3a5755b24dbcb33facfad428e971c0b1f1c1a7f791c56f5ca903a3ce2e5",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/submit.py": "15a32530db12be4896626bde53ebbd0d215b6a9c710aa53da012bdc7833f6fc2",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/__init__.py": "ec0ce9f88ca5e25ee18c2db8b31a1fcd1988929816f71135da2da3db688169c2",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/run.sh": "96c96e248d9b9176ed7c53863b316a1647dc7f0ad8c051c0df872b98b3b76c5d",
+        "code/RSmol/run_samsone356m_l14_28_delta_logitnorm_eval_3090.sh": "adf273c646edaa3a449b77ce3d113469d470bbe1ba3a0c18b0ccd06ba207264c",
+        "tests/test_samsone356m_l14_28_delta_logitnorm_eval.py": "fb3f41733a8734e247a8a557a0170786322a12b4c99e1f4d62d13bc46e8e785a",
+        "tests/validate_samsone356m_l14_28_delta_logitnorm_eval.py": "f90bb0a6855b17e269c945a9c43be4c1fa877e9e4cbee17bc30bd1d536cc073d"
+      },
+      "source_unchanged_during_run": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 30,
+      "skipped": 0,
+      "seconds": 303.8400776000053,
+      "selected_tests": [
+        "test_samsone356m_l14_28_delta_logitnorm_eval"
+      ],
+      "failures": [],
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/arguments.py": "b52d36fcc8ec73dbb42e1649fce801f0da76f8441b7c49d0699cd06de7a4392a",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/benchmark.py": "e4d53d764d19c0b2f44b968e12177a729a917e245fba1a99d9d4aa01d18707ee",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/recurrent.py": "ecaae2672d82802fb0569497a807e744523b31d6668539a63eb62249400d05e8",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/registry.py": "e2bdcc913c83a0c36d02f98c0e6d955bf2d6ad0c158ac593f1d78f4bf72193d7",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/runtime.py": "07a9b3a5755b24dbcb33facfad428e971c0b1f1c1a7f791c56f5ca903a3ce2e5",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/submit.py": "15a32530db12be4896626bde53ebbd0d215b6a9c710aa53da012bdc7833f6fc2",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/__init__.py": "ec0ce9f88ca5e25ee18c2db8b31a1fcd1988929816f71135da2da3db688169c2",
+        "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/run.sh": "96c96e248d9b9176ed7c53863b316a1647dc7f0ad8c051c0df872b98b3b76c5d",
+        "code/RSmol/run_samsone356m_l14_28_delta_logitnorm_eval_3090.sh": "adf273c646edaa3a449b77ce3d113469d470bbe1ba3a0c18b0ccd06ba207264c",
+        "tests/test_samsone356m_l14_28_delta_logitnorm_eval.py": "e3679cde99ee9ab164765a08906756c5782197c9ce4978e944f4b3aa47c97eec",
+        "tests/validate_samsone356m_l14_28_delta_logitnorm_eval.py": "f90bb0a6855b17e269c945a9c43be4c1fa877e9e4cbee17bc30bd1d536cc073d"
+      },
+      "source_unchanged_during_run": true
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 30,
+    "skipped": 0,
+    "seconds": 303.8400776000053,
+    "selected_tests": [
+      "test_samsone356m_l14_28_delta_logitnorm_eval"
+    ],
+    "failures": [],
+    "source_raw_sha256": {
+      "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/arguments.py": "b52d36fcc8ec73dbb42e1649fce801f0da76f8441b7c49d0699cd06de7a4392a",
+      "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/benchmark.py": "e4d53d764d19c0b2f44b968e12177a729a917e245fba1a99d9d4aa01d18707ee",
+      "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+      "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+      "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/recurrent.py": "ecaae2672d82802fb0569497a807e744523b31d6668539a63eb62249400d05e8",
+      "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/registry.py": "e2bdcc913c83a0c36d02f98c0e6d955bf2d6ad0c158ac593f1d78f4bf72193d7",
+      "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/runtime.py": "07a9b3a5755b24dbcb33facfad428e971c0b1f1c1a7f791c56f5ca903a3ce2e5",
+      "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+      "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/submit.py": "15a32530db12be4896626bde53ebbd0d215b6a9c710aa53da012bdc7833f6fc2",
+      "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/__init__.py": "ec0ce9f88ca5e25ee18c2db8b31a1fcd1988929816f71135da2da3db688169c2",
+      "code/RSmol/samsone356m_l14_28_delta_logitnorm_eval/run.sh": "96c96e248d9b9176ed7c53863b316a1647dc7f0ad8c051c0df872b98b3b76c5d",
+      "code/RSmol/run_samsone356m_l14_28_delta_logitnorm_eval_3090.sh": "adf273c646edaa3a449b77ce3d113469d470bbe1ba3a0c18b0ccd06ba207264c",
+      "tests/test_samsone356m_l14_28_delta_logitnorm_eval.py": "e3679cde99ee9ab164765a08906756c5782197c9ce4978e944f4b3aa47c97eec",
+      "tests/validate_samsone356m_l14_28_delta_logitnorm_eval.py": "f90bb0a6855b17e269c945a9c43be4c1fa877e9e4cbee17bc30bd1d536cc073d"
+    },
+    "source_unchanged_during_run": true
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "soundfile": "0.14.0",
+    "torchaudio": "2.9.0+cpu"
+  },
+  "scope": "Schema103 final12789 model-only restoration; nonzero independent pass LoRA/delta P/norm/b/e and learned SEP, small native32/62 logical KV vs actual training and independent dense W+2BA; public greedy EOS100/full BPE34111/WAV, three full5000 MMAU/MMAR/ADQA unchanged scoring and durable resume fixtures; CPU and vc interfaces explicit fixtures.",
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "remote_submission": "NOT_RUN"
+  }
+}

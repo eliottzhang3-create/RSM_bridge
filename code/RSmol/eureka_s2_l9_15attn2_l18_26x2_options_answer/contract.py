@@ -9,23 +9,22 @@ from samsone_s2_data_prepare.schema import FORMAT
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = Path(__file__).resolve().parent
 BASE = '/hpc_stor03/sjtu_home/jinwei.zhang'
-ROUTE = 'eureka_instruct_s2_l9_22x3_audioKV_delta_logitnorm_r16a32_bm1m2_bf16_1epoch_gbs32_8gpu3090_v1'
+ROUTE = 'eureka_instruct_s2_l9_22x2_audioKV_delta_ce_addlora_r16a32_bm1_w02w08_bf16_1epoch_gbs32_8gpu3090_v1'
 DEFAULT_DATA = BASE + '/data/Mizar/s2_samsone_paths_filtered_v2'
 DEFAULT_MODEL = BASE + '/models/Eureka'
 DEFAULT_OUTPUT = BASE + '/outputs/RSmol/' + ROUTE
 WORLD_SIZE, MICRO_BATCH, ACCUMULATION, EPOCHS, SEED = 8, 1, 4, 1, 1234
 GLOBAL_BATCH = 32
-PASSES, PHYSICAL_LAYERS = 3, 28
+PASSES, PHYSICAL_LAYERS = 2, 28
 CORE_START,CORE_END = 8,22
-BLOCK_SCHEDULE = tuple((i,1) for i in range(CORE_START))+tuple((i,t) for t in (1,2,3) for i in range(CORE_START,CORE_END))+tuple((i,t) for t in (1,2,3) for i in range(CORE_END,28))
+BLOCK_SCHEDULE = tuple((i,1) for i in range(CORE_START))+tuple((i,t) for t in (1,2) for i in range(CORE_START,CORE_END))+tuple((i,t) for t in (1,2) for i in range(CORE_END,28))
 SCHEDULE = tuple(i for i,t in BLOCK_SCHEDULE)
-INFERENCE_SCHEDULE = tuple(range(CORE_START))+tuple(range(CORE_START,CORE_END))*3+tuple(range(CORE_END,28))
+INFERENCE_SCHEDULE = tuple(range(CORE_START))+tuple(range(CORE_START,CORE_END))*2+tuple(range(CORE_END,28))
 START_LR, MAX_LR, MIN_LR, WARMUP_RATIO = 1e-6, 1e-4, 1e-5, .05
 LR_GROUPS = {name:dict(start_lr=START_LR,max_lr=MAX_LR,min_lr=MIN_LR,weight_decay=decay)
              for name,decay in (('other',.01),('no_decay',0.))}
-SCHEMA_VERSION = 5
-RADIUS,NORM_THRESHOLD = 3.5195,1e-4
-LETTER_WEIGHTS,TEXT_BETA = (.07,.29,.64),1.
+SCHEMA_VERSION = 7
+LETTER_WEIGHTS,TEXT_BETA = (.2,.8),1.
 VOCAB = 151936
 RECIPE = dict(route=ROUTE,training_data_format=FORMAT,epochs=EPOCHS,seed=SEED,
     world_size=WORLD_SIZE,microbatch=MICRO_BATCH,accumulation=ACCUMULATION,global_batch_size=GLOBAL_BATCH,
@@ -33,13 +32,13 @@ RECIPE = dict(route=ROUTE,training_data_format=FORMAT,epochs=EPOCHS,seed=SEED,
     base_dtype='bfloat16',autocast=True,autocast_dtype='bfloat16',
     new_parameter_gradient_optimizer_dtype='float32',loss_dtype='float32',tf32=False,
     grad_scaler=False,gradient_clipping=1.,use_cache=False,gradient_checkpointing=False,
-    original_trainable_parameters=0,new_trainable_parameters=39069696,
+    original_trainable_parameters=0,new_trainable_parameters=30349312,
     original_modules_eval=True,audio_moe_adaptor_trainable=False,enable_thinking=False,
-    trainable=['all28 primary seven-target LoRA','L9-22 pass2/pass3 independent seven-target LoRA',
-               'shared identity P/RMSNorm; independent b2=-1,b3=-2,e2=e3=0'],
-    recurrence=dict(core_layers_one_based=list(range(9,23)),passes=3,
-        block_schedule=list(BLOCK_SCHEDULE),training_block_calls=68,inference_block_calls=56,
-        training_final_norm_calls=3,primary_rank=16,primary_alpha=32.,primary_dropout=0.,
+    trainable=['all28 primary seven-target LoRA','L9-22 primary plus independent pass2 additive seven-target LoRA',
+               'identity P/RMSNorm; b2=-1,e2=0'],
+    recurrence=dict(core_layers_one_based=list(range(9,23)),passes=2,
+        block_schedule=list(BLOCK_SCHEDULE),training_block_calls=48,inference_block_calls=42,
+        training_final_norm_calls=2,primary_rank=16,primary_alpha=32.,primary_dropout=0.,
         repeat_rank=16,repeat_alpha=32.,repeat_dropout=.05,
         audio='token_type_ids==3 only; start/end and pre-audio template remain nonaudio',
         repeated_scope='all nonaudio positions including Question/Options/template/answer/EOS',
@@ -48,16 +47,15 @@ RECIPE = dict(route=ROUTE,training_data_format=FORMAT,epochs=EPOCHS,seed=SEED,
         positions='original global positions for every query and key; scatter KV in original physical order',
         reentry='U_t=U_previous+sigmoid(b_t)*RMSNorm(P*(Y_previous-U_previous))+e_t; nonaudio only',
         P_shared=True,P_init='identity_no_bias',norm_shared=True,norm_eps=1e-5,
-        gate_logits=[-1.,-2.],step_biases=0.,
-        banks='exclusive Base+current bank, never sum primary and repeat',
+        gate_logits=[-1.],step_biases=0.,
+        banks='pass1/front/coda: Base+primary; pass2 Core: Base+same_trainable_primary+independent_pass2',
         initialization='primary and post-init CPU RNG exactly match baseline; extras fork CPU RNG'),
-    loss=dict(name='three_exit_option_subspace_LogitNorm_full_vocab_gold_CE',radius=RADIUS,tau=1/RADIUS,
-        radius_source='fixed_hyperparameter_transferred_from_Samsone_not_Eureka_calibration',
-        threshold=NORM_THRESHOLD,letter_weights=list(LETTER_WEIGHTS),text_beta=TEXT_BETA,
-        denominator_detached=False,preserve_mean=True,preserve_non_options=True,
-        small_norm='identity_when_norm_le_threshold',vocab=VOCAB,
-        letter_scope='first native answer letter at all three exits',
-        text_scope='T3_raw_logits_remaining_complete_answer_including_EOS',
+    loss=dict(name='two_exit_raw_full_vocab_single_target_CE',
+        letter_weights=list(LETTER_WEIGHTS),text_beta=TEXT_BETA,vocab=VOCAB,
+        letter_scope='first native answer letter at both exits',
+        letter_target='original S2 answer first token; single label even for equivalent option text',
+        text_scope='T2_raw_logits_remaining_complete_answer_including_separator_body_EOS',
+        logits='unmodified original raw logits at both exits; no radius/temperature/subspace projection',
         reduction='independent actual global-update sample and remaining-token denominators across all ranks/GA',
         inference_rescaling=False),
     adamw=dict(betas=[.9,.999],eps=1e-8),lr_groups=LR_GROUPS,warmup_ratio=WARMUP_RATIO,

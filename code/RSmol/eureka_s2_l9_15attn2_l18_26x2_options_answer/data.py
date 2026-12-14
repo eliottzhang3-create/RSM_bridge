@@ -86,7 +86,7 @@ def verify_index(root,binding=None):
     root = Path(root)
     seal = load_sealed(root/'index.json')
     if (seal.get('status') != 'PASS' or seal.get('binding',{}).get('training_data_format') != FORMAT
-            or seal['binding'].get('input_format') != 'eureka_native_audioKV_three_exit_logitnorm_v2'
+            or seal['binding'].get('input_format') != 'eureka_native_audioKV_two_exit_split_CE_v3'
             or (binding is not None and seal['binding'] != binding)):
         raise ValueError('index belongs to different data/tokenizer/code/input format')
     if set(seal['files']) != {'records.jsonl','offsets.u64'}:
@@ -106,7 +106,7 @@ def build_index(data_dir,model_dir,cache_root,*,processor=None):
     data = verify_dataset(data_dir)
     processor = processor if processor is not None else processor_check(model_dir)
     assets = {p.name:sha256_file(p) for p in sorted(model_dir.glob('*.json'))}
-    binding = dict(training_data_format=FORMAT,input_format='eureka_native_audioKV_three_exit_logitnorm_v2',
+    binding = dict(training_data_format=FORMAT,input_format='eureka_native_audioKV_two_exit_split_CE_v3',
         dataset_seal=data['seal_sha256'],dataset_dir=str(data_dir),tokenizer_files=assets,code=code_identity())
     cache = Path(cache_root).resolve()
     cache.mkdir(parents=True,exist_ok=True)

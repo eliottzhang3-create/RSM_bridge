@@ -21,8 +21,8 @@ def reduction_control():
             self.p=torch.nn.Parameter(torch.tensor(.3))
         def forward(self,batch):
             c=batch['coefficient'];u=batch['tokens']
-            return dict(letter_sums=self.p*torch.stack((c,c+1,c+2)),text_sum=self.p.square()*u,
-                        raw_metrics_sums=torch.zeros(3,5))
+            return dict(letter_sums=self.p*torch.stack((c,c+1)),text_sum=self.p.square()*u,
+                        raw_metrics_sums=torch.zeros(2,4))
     rank=dist.get_rank()
     toy=torch.nn.parallel.DistributedDataParallel(Terms())
     optimizer=torch.optim.SGD(toy.module.parameters(),lr=.1)
@@ -31,10 +31,10 @@ def reduction_control():
     batches=[dict(coefficient=torch.tensor(c),tokens=torch.tensor(u),
         labels=torch.tensor([[-100]+[10]*(u+1)])) for c,u in zip(coefficients,counts)]
     value,audit=optimizer_update(toy,batches,[True,rank==0],optimizer,torch.device('cpu'))
-    # N=3, U=9; letter gradient=(1+2+3)/3 + .29 + 2*.64=3.57;
-    # text gradient=2*.3=.6, global preclip gradient=4.17.
-    assert abs(audit['l2']-4.17)<2e-6,audit
-    assert abs(value-(.3*3.57+.09))<2e-6,value
+    # N=3, U=9; letter gradient=(1+2+3)/3 + .8=2.8;
+    # text gradient=2*.3=.6, global preclip gradient=3.4.
+    assert abs(audit['l2']-3.4)<2e-6,audit
+    assert abs(value-(.3*2.8+.09))<2e-6,value
     assert abs(float(toy.module.p.detach())-.2)<2e-6,toy.module.p
     assert audit['loss_terms']['actual_global_samples']==3
     assert audit['loss_terms']['actual_remaining_answer_tokens']==9

@@ -1,5 +1,5 @@
 RM.md
-audit_reports/eureka_l9_22_audio_delta_logitnorm_validation.json
+audit_reports/eureka_l9_22x2_addlora_ce_validation.json
 code/RSmol/eureka_audio/ADAPTATION.md
 code/RSmol/eureka_audio/__init__.py
 code/RSmol/eureka_audio/assets.py

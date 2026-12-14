@@ -58,7 +58,7 @@ def main():
             raise ValueError(f'non-LF/trailing whitespace: {path}')
     manifest = (contract.PACKAGE/'sync_files.txt').read_text(encoding='utf-8').splitlines()
     missing = [name for name in manifest if not (ROOT/name).is_file()
-        and name != 'audit_reports/eureka_l9_22_audio_delta_logitnorm_validation.json']
+        and name != 'audit_reports/eureka_l9_22x2_addlora_ce_validation.json']
     ignored = subprocess.run(['git','check-ignore','--stdin'],input='\n'.join(manifest)+'\n',
         text=True,capture_output=True,cwd=ROOT)
     if missing or ignored.returncode not in (0,1) or ignored.stdout.strip():
@@ -78,7 +78,7 @@ def main():
         protected_sources_unchanged=not changed,production_weights='NOT_LOADED',cuda='NOT_RUN',
         vc='FIXTURE_ONLY',fixtures='Full native tokenizer/template and WAV; real small Qwen3-28/Whisper2/MoE. '
         'Gloo resume uses explicit two-rank small geometry. CPU torchaudio ABI adapter is test-only.')
-    out = ROOT/'audit_reports/eureka_l9_22_audio_delta_logitnorm_validation.json'
+    out = ROOT/'audit_reports/eureka_l9_22x2_addlora_ce_validation.json'
     out.parent.mkdir(exist_ok=True)
     history=json.loads(out.read_text(encoding='utf-8')).get('runs',[]) if out.exists() else []
     if out.exists() and not history:

@@ -1,4 +1,4 @@
-"""Frozen base with exclusive primary/pass2/pass3 LoRA and shared delta reentry."""
+"""Frozen base; primary LoRA is shared, pass2 adds one independent LoRA."""
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 import math
@@ -17,17 +17,16 @@ class AdapterConfig:
     outer_dropout: float = .05
     norm_eps: float = 1e-5
     gate2_init: float = -1.
-    gate3_init: float = -2.
-    outer_passes: int = 3
+    outer_passes: int = 2
     initialization: str = 'primary_matches_Eureka_baseline_extras_fork_cpu_v1'
-    layout: str = 'L9_22_three_pass_audio_only_KV_v1'
+    layout: str = 'L9_22_two_pass_audio_only_KV_primary_plus_pass2_v1'
 
     def __post_init__(self):
         if (any(type(r) is not int or r <= 0 for r in (self.primary_rank,self.outer_rank))
                 or any(not math.isfinite(a) or a <= 0 for a in (self.primary_alpha,self.outer_alpha))
                 or self.primary_dropout != 0. or self.outer_dropout != .05
-                or self.norm_eps != 1e-5 or self.gate2_init != -1. or self.gate3_init != -2.
-                or self.outer_passes != 3 or self.layout != 'L9_22_three_pass_audio_only_KV_v1'
+                or self.norm_eps != 1e-5 or self.gate2_init != -1.
+                or self.outer_passes != 2 or self.layout != 'L9_22_two_pass_audio_only_KV_primary_plus_pass2_v1'
                 or self.initialization != 'primary_matches_Eureka_baseline_extras_fork_cpu_v1'):
             raise ValueError('invalid Eureka L9-22 audio-only KV configuration')
 
@@ -76,7 +75,12 @@ class MultiLoRALinear(nn.Module):
 
     def forward(self,x):
         y = self.base(x)
-        return y if self.active_bank is None else y+self.banks[self.active_bank](x).to(y.dtype)
+        if self.active_bank is None:return y
+        # A tuple is an explicit additive bank set. Evaluate the frozen base
+        # exactly once; shared primary is neither copied, detached nor frozen.
+        names = (self.active_bank,) if isinstance(self.active_bank,str) else self.active_bank
+        for name in names:y = y+self.banks[name](x).to(y.dtype)
+        return y
 
 
 LORA_TARGETS = (('self_attn','q_proj'),('self_attn','k_proj'),('self_attn','v_proj'),('self_attn','o_proj'),
@@ -89,8 +93,10 @@ def lora_context(module,bank):
     previous = [m.active_bank for m in wrappers]
     try:
         for m in wrappers:
-            if bank is not None and bank not in m.banks:
-                raise ValueError(f'missing LoRA bank: {bank}')
+            names = () if bank is None else (bank,) if isinstance(bank,str) else bank
+            if (not isinstance(names,tuple) or len(names) != len(set(names))
+                    or any(n not in m.banks for n in names)):
+                raise ValueError(f'missing or duplicated LoRA banks: {bank}')
             m.active_bank = bank
         yield
     finally:
@@ -109,9 +115,9 @@ class HybridAdapters(nn.Module):
         self.reentry = nn.Linear(width,width,bias=False,device=device,dtype=torch.float32)
         nn.init.eye_(self.reentry.weight)
         self.beta_logits = nn.ParameterDict({name:nn.Parameter(torch.full((1,1,width),value,device=device))
-            for name,value in (('pass2',cfg.gate2_init),('pass3',cfg.gate3_init))})
+            for name,value in (('pass2',cfg.gate2_init),)})
         self.step_biases = nn.ParameterDict({name:nn.Parameter(torch.zeros(1,1,width,device=device))
-            for name in ('pass2','pass3')})
+            for name in ('pass2',)})
 
     def enter(self,u1,y1,bank):
         if bank not in self.beta_logits or u1.shape != y1.shape:
@@ -132,5 +138,5 @@ class HybridAdapters(nn.Module):
 def expected_parameters(hidden=2048,intermediate=6144,kv_width=1024,cfg=AdapterConfig()):
     unit = 9*hidden+2*kv_width+3*intermediate
     return dict(primary_lora=28*cfg.primary_rank*unit,
-        outer_lora=2*14*cfg.outer_rank*unit,
-        reentry_norm_step_beta=hidden*hidden+5*hidden)
+        outer_lora=14*cfg.outer_rank*unit,
+        reentry_norm_step_beta=hidden*hidden+3*hidden)

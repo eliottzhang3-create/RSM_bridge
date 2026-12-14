@@ -1,11 +1,14 @@
-"""Independent dense effective-QKV/RoPE/FFN three-exit oracle, no cache API."""
+"""Independent dense effective-QKV/RoPE/FFN two-exit oracle, no cache API."""
 import torch
 from eureka_s2_l9_15attn2_l18_26x2_options_answer.contract import CORE_START,CORE_END
 
 
 def linear(module,x,bank):
-    b = module.banks[bank]
-    return torch.nn.functional.linear(x,module.base.weight+(b.lora_b@b.lora_a)*b.scale,module.base.bias)
+    weight = module.base.weight
+    for name in (('primary','pass2') if bank == 'pass2' else (bank,)):
+        b = module.banks[name]
+        weight = weight+(b.lora_b@b.lora_a)*b.scale
+    return torch.nn.functional.linear(x,weight,module.base.bias)
 
 
 def norm(module,x):
@@ -58,7 +61,7 @@ def forward(dec,x,audio_mask,*,detach_audio=False,wrong_delta=False):
     u=h[:,tp]
     for i in range(CORE_START,CORE_END):h=block(i,h)
     fixed_audio=h[:,ap];anchors=[h]
-    for t in (2,3):
+    for t in (2,):
         delta=h[:,tp]-u
         a=dec.adapters
         z=delta@a.reentry.weight.T

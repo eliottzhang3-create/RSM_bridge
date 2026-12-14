@@ -21,7 +21,7 @@ STAGE_ROOT=""
 TOKEN="${SLURM_JOB_ID:-$$}_$(date +%Y%m%d_%H%M%S%N)"
 ARGS=(--config "$CONFIG")
 if [[ "$MODE" == stage ]]; then
-  STAGE_ROOT="/dev/shm/eureka_s2_l9_22_audioKV_logitnorm_$TOKEN"
+  STAGE_ROOT="/dev/shm/eureka_s2_l9_22x2_audioKV_addlora_$TOKEN"
   ARGS+=(--stage-root "$STAGE_ROOT" --stage-token "$TOKEN")
 fi
 cleanup() {
