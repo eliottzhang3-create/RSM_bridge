@@ -1,0 +1,134 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 11,
+  "skipped": 0,
+  "seconds": 297.9115413999971,
+  "errors": [],
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6"
+  },
+  "tested_source_identity": "ce2c9541de12e7f9a375030334759dd797e4569ebe05b78ce113c5f7996bc3b5",
+  "protected_sources": 143,
+  "protected_sources_unchanged": true,
+  "python310_sources": 13,
+  "sync_paths": 164,
+  "original_RM_tail_preserved": true,
+  "protocol": {
+    "version": 1,
+    "model": "Eureka-Audio-Instruct_S2_step8526",
+    "dtype": "bfloat16_mixed",
+    "original_parameters": "bfloat16",
+    "added_parameters": "float32",
+    "attention": "sdpa",
+    "seed": 1234,
+    "tf32": false,
+    "batch_size": 1,
+    "enable_thinking": false,
+    "prompt": "original_question_fixed_original_slot_lowercase_labels_no_extra_instruction",
+    "template": "native_audio_first_nonthinking_generation_prefix_same_as_S2",
+    "audio": "SoundFile_float32_native_mono16k_pad1280_numpy_mel128_chunk3000_full_recording",
+    "generation": "full_prefix_recompute_actual_training_decoder_final_exit_only",
+    "audio_encoder_calls_per_question": 1,
+    "use_cache": false,
+    "max_new_tokens": 512,
+    "do_sample": false,
+    "num_beams": 1,
+    "repetition_penalty": 1.05,
+    "eos_token_id": 151645,
+    "pad_token_id": 151643,
+    "decode": "filter_ids_lt_151676_skip_special_tokens_no_strip",
+    "scoring": "leading_first_option_letter_and_unchanged_official_raw_text_or_ADQA_v3",
+    "no_GT_in_generation": true,
+    "truncation": false
+  },
+  "production_checkpoint": "NOT_LOADED",
+  "CUDA_NCCL": "NOT_RUN",
+  "vc": "EXPLICIT_FIXTURE_ONLY",
+  "fixtures": "Real small Qwen3-28/Whisper2/MoE, full native tokenizer/head and WAV; synthetic full1000/full3000 cohorts and declared checkpoint/admission boundaries. No production GPU score.",
+  "runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 4,
+      "skipped": 0,
+      "seconds": 76.66249110000354,
+      "errors": [],
+      "tested_source_identity": "f3bbf07164a1a365a3a0616aefc928cbd727a4824ce8b3274f28d8b37da4b7a0"
+    },
+    {
+      "status": "FAILED",
+      "tests": 9,
+      "skipped": 0,
+      "seconds": 280.5837629999951,
+      "errors": [
+        {
+          "test": "test_six_job_preview_fresh_process_has_no_ML_and_exact_resources_paths (test_eureka_s2_checkpoint_eval.CheckpointEvalTests.test_six_job_preview_fresh_process_has_no_ML_and_exact_resources_paths)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_eureka_s2_checkpoint_eval.py\", line 261, in test_six_job_preview_fresh_process_has_no_ML_and_exact_resources_paths\n    common.write_json(folder/'evaluation_report.json',report)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'C:\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\[188 chars]ckpt' != '\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\ou[186 chars]ckpt'\n- C:\\hpc_stor03\\sjtu_home\\jinwei.zhang\\outputs\\RSmol\\eureka_instruct_s2_l9_22x2_audioKV_delta_ce_addlora_r16a32_bm1_w02w08_bf16_1epoch_gbs32_8gpu3090_v1\\formal_20261214_121110823484145\\formal\\checkpoints\\model--step-8526.ckpt\n? --\n+ \\hpc_stor03\\sjtu_home\\jinwei.zhang\\outputs\\RSmol\\eureka_instruct_s2_l9_22x2_audioKV_delta_ce_addlora_r16a32_bm1_w02w08_bf16_1epoch_gbs32_8gpu3090_v1\\formal_20261214_121110823484145\\formal\\checkpoints\\model--step-8526.ckpt\n\n"
+        }
+      ],
+      "tested_source_identity": "ce2c9541de12e7f9a375030334759dd797e4569ebe05b78ce113c5f7996bc3b5"
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "skipped": 0,
+      "seconds": 12.455589299999701,
+      "errors": [],
+      "tested_source_identity": "ce2c9541de12e7f9a375030334759dd797e4569ebe05b78ce113c5f7996bc3b5"
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 1,
+      "skipped": 0,
+      "seconds": 11.72737269999925,
+      "errors": [],
+      "tested_source_identity": "ce2c9541de12e7f9a375030334759dd797e4569ebe05b78ce113c5f7996bc3b5"
+    },
+    {
+      "status": "BEHAVIOR_PASS_DELIVERY_CHECK_FAILED",
+      "tests": 11,
+      "skipped": 0,
+      "seconds": 284.65,
+      "errors": [
+        {
+          "test": "post-suite git check-ignore",
+          "traceback": "Windows test fixture patch.dict(os.environ) removed empty injected GIT_CONFIG_VALUE_0; Git exited 128. All 11 behavior tests passed. Fixed test isolation by passing environment only to scorer subprocess."
+        }
+      ],
+      "tested_source_identity": "ce2c9541de12e7f9a375030334759dd797e4569ebe05b78ce113c5f7996bc3b5"
+    },
+    {
+      "status": "BEHAVIOR_PASS_DELIVERY_CHECK_FAILED",
+      "tests": 11,
+      "skipped": 0,
+      "seconds": 281.761,
+      "errors": [
+        {
+          "test": "post-suite git check-ignore",
+          "traceback": "Windows test fixture patch.dict(os.environ) removed empty injected GIT_CONFIG_VALUE_0; Git exited 128. All 11 behavior tests passed. Fixed test isolation by passing environment only to scorer subprocess."
+        }
+      ],
+      "tested_source_identity": "ce2c9541de12e7f9a375030334759dd797e4569ebe05b78ce113c5f7996bc3b5"
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 11,
+      "skipped": 0,
+      "seconds": 297.9115413999971,
+      "errors": [],
+      "tested_source_identity": "ce2c9541de12e7f9a375030334759dd797e4569ebe05b78ce113c5f7996bc3b5"
+    }
+  ],
+  "delivery_checks": {
+    "status": "PASS",
+    "production_source_unchanged": true,
+    "protected_existing_sources": 143,
+    "sync_paths": 164,
+    "RM_prepend_preserved_current_bytes": 1359238,
+    "RM_current_before_sha256": "f18d46dc6eb2dbd31672c8819b1bd5148827cdb7ab3532ee363eb06884ac03e1",
+    "RM_original_tail_preserved": true,
+    "GPU": "NOT_RUN",
+    "production_checkpoint": "NOT_LOADED",
+    "git_mutations": "NOT_PERFORMED"
+  }
+}

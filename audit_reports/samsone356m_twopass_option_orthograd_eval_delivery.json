@@ -1,0 +1,60 @@
+{
+  "status": "CODE_READY_CPU_AND_REAL_INPUTS_VALIDATED",
+  "checks": {
+    "status": "PASS",
+    "python310_ast": 14,
+    "bash_scripts": 2,
+    "readme_bash_blocks": 4,
+    "protected_existing_files": 308,
+    "sync_paths": 1069,
+    "previous_rm_bytes_preserved": 1350900,
+    "resources": "each pdgpu-3090/1GPU/8CPU/32G/1node",
+    "three_requested_targets_only": true,
+    "schema104_model_only_restore_two_gates_raw_T2_and44_slot_cache_validated": true,
+    "original_generation_data_ADQA_v3_and_resume_protocols_preserved": true
+  },
+  "validation": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 27,
+    "skipped": 0,
+    "seconds": 342.1882995000051,
+    "selected_tests": [
+      "test_samsone356m_twopass_option_orthograd_eval"
+    ],
+    "failures": [],
+    "source_unchanged_during_run": true
+  },
+  "inputs": {
+    "status": "PASS_LOCAL_OFFICIAL_INPUTS",
+    "seconds": 55.12100429999555,
+    "source_sha256": "890a0d4949306e490c895360e4ea3352367881dc0f7caf678eb10d1adb5d7389"
+  },
+  "files_raw_sha256": {
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/arguments.py": "8413be6325f249e3dc0f07b3e9349d8e432d8d1addfd40a3b7130babaf5e52e1",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/benchmark.py": "e4d53d764d19c0b2f44b968e12177a729a917e245fba1a99d9d4aa01d18707ee",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/data.py": "4824d736b1e26114d3efe358eae18b1ed9ab8075adef7b7d776f55b50a875860",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/preflight.py": "0bf47e8e0d5ed07bf44dcaa9a7b5380c4a002334bb06ef560dec46f227dc9305",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/recurrent.py": "ff32ca096a2651b58af3da020f190a6c22a184f113c23bb7cd10df1f9733fd82",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/registry.py": "216bd19ff9e7a61f0e094339ae588bbcfa4dbade987154057c4955d7de7047b7",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/runtime.py": "9c531edb3cfae1f247d759dc7987c7814b6634f1cfd6637a28068b049c130099",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/submit.py": "7ab0ee240661aebf11900b266baff061269d0a7180819eea57d10d6f83e92631",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/__init__.py": "caba2e8230e2a0d2dcbcc7653deb3818ab3302e47379023f7239ed1d18d18bfb",
+    "tests/test_samsone356m_twopass_option_orthograd_eval.py": "789f9f4fd3b795958bc7c89f86653aa0d51e0069c1a1c955c6fa768c61b23d8a",
+    "tests/validate_samsone356m_twopass_option_orthograd_eval.py": "3edcd37b4e424704e1f4bddc3eed6c92ef4a0e81bef5037a274be655f54e24b4",
+    "tests/audit_samsone356m_twopass_option_orthograd_eval_inputs.py": "af0ceb72b49af991e7d675c73bb3a228ef3953d79b041024a1055bb63fa37f05",
+    "tests/check_samsone356m_twopass_option_orthograd_eval_delivery.py": "4fd4e96ac0683b0a351b8e8ddebd51389d7bc4a168cb163864dec4fd151ad38d",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/run.sh": "0fd5255101862911a783293c8074e81327c79f904012077173ea1475b4c211ea",
+    "code/RSmol/run_samsone356m_twopass_option_orthograd_eval_3090.sh": "231ec8255759fb48c4e0546b85743240352962dc2bfd29d913a1611df38c3136",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/parent_sources.json": "f2dffc36a95c5812aa9eff77f4a0dfa54929e6aff4ec80b6583db57e6b2b16fa",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/rm_before.json": "12f6f1191a291e684abd812dd1c3692782fae6ffde7da848ddf9a44254c72d6e",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/README.md": "3de89b2cb60137e66d43f40e52e916444caa6fdc41caeae419ec68d36034df23",
+    "code/RSmol/samsone356m_twopass_option_orthograd_eval/sync_files.txt": "3f031df0fab4a177ad124cf63f77588e5a3fba786f230a4ecd5d7ed312bd488c"
+  },
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "submission": "NOT_RUN"
+  },
+  "constraints": "local Windows code -> user GitHub sync -> remote Linux weights/data/GPU; no automatic stage/commit/push/install/submission"
+}
