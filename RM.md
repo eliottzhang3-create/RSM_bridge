@@ -1,3 +1,20 @@
+## 2026-12-16：AURAL 三份已审计 Parquet 的 CPU 原样 FLAC 导出工具
+
+用户确认不生成 tar，授权先准备独立音频和完整 metadata，训练实现另议。新增独立 code/RSmol/aural_data_prepare/{prepare.py,__init__.py,__main__.py,README.md,sync_files.txt} 及两份 CPU 验收脚本；不改已有训练/评测/共享 vendor，不自动 stage/commit/push、安装依赖、联网或提交 GPU。仍为本地 Windows 维护核心代码、用户经 GitHub 同步、远程 Linux 持生产数据/权重/输出并执行。
+
+用户已回传远程 AURAL/EmotionCOT（5文件17840行1303346865字节）、HumanSpeech_en（18文件27007行2525459336字节）、LIME/data/LIME_en（49文件120549行9719267649字节）完整 SHA 清单全部 PASS，共72文件165396行13548073850字节。新工具默认锁定这三个完整摘要，递归识别每库唯一 Parquet 层级，严格八字段 schema 和语言字段 en；不套旧配额、不删除 CoT、不加128 token过滤、不补原始其他数据。
+
+CPU 顺序分批读取已有 PyArrow（默认64行），直接将 audio.bytes 原样写为 audio/<SHA前两位>/<SHA>.flac；不解码、重采样或重编码，不导入 Torch/Transformers/SoundFile。FLAC STREAMINFO 仅读头，核16kHz/mono/16bit/非零样本数。相同编码字节只存一份，全部监督行原样保留；按此前全量只读审计预期165277个唯一文件、119条额外音频引用、音频正文约12.6GiB。无 tar 产物。
+
+默认输出 data/AURAL_prepared/v1。metadata.jsonl 保留七个原始文本字段（含大小写/Unicode/空instruction/换行）、dataset/sample_key、相对音频描述、原Parquet相对位置/0基行号/原audio.path与metadata SHA；audio_manifest.jsonl 列唯一FLAC bytes/SHA/头时长/引用次数，供后续staging；source_inventory.json保留输入文件SHA/footer及Arrow schema metadata原字节Base64。日语回复 humanspeech_82824 原样保留并诊断，不静默ASCII清空、翻译或排除。该阶段不做tokenizer/answer cue/CoT模板或任何文本规范化。
+
+先完整哈希输入，逐唯一音频写后回读哈希；结束时再次回读所有输出、校验metadata原序/footer覆盖/来源与音频引用/无缺失额外文件，并完整重算全部原Parquet SHA。audit_report.json明确未解码/未过滤/未归一化/未用GPU、训练文本处理尚未应用；全部通过才最后原子写 manifest.json完成标记。中断原命令可重跑：绑定输入/代码、重建轻量metadata，校验复用已完成FLAC；损坏成品不覆盖。未知目录、输入输出重叠、符号链接、并发写入拒绝。内核锁随退出释放，旁边v1.lock小文件可保留。完整结果重跑只读复核复用；verify-only仅标准库、不依赖原Parquet/PyArrow，所有音频引用相对路径可随目录迁移到节点。
+
+本地Python3.10.20/PyArrow24与Python3.13.5/PyArrow26两环境各14/14 CPU验收通过、0skip（约9.8秒/6.7秒），均另用三库真实下载各3条共9条验证全部原文字段/音频字节逐值一致；72份真实输入footer/schema直接核对通过。覆盖中断/partial重写、损坏拒绝、同音频不同监督、全量coverage、源变化拒绝、锁/未知目录保护、移动副本以及禁止ML/PyArrow导入的实际verify CLI。合成音频仅合法STREAMINFO+不透明载荷，未冒充可解码波形。首次Windows沙箱对新临时目录拒读写，获准在沙箱外离线复验通过；历史失败保留在 audit_reports/aural_data_prepare_validation.json。Python3.10语法和同步清单检查通过，源码身份见报告。
+
+用户按本包sync_files.txt审阅commit/push后，远程RSLAM根 git pull --ff-only，conda activate mellow_c8204d8，python -B code/RSmol/aural_data_prepare/prepare.py 即可CPU准备；可 --check-args 或 --verify-only，另支持 --source-root/--output-dir/--batch-size/--progress-every。成功 AURAL_AUDIO_READY（rows165396及实际unique_audio_files），只读成功 AURAL_AUDIO_VERIFIED；失败返回2，不把本地CPU验收写成远程全量完成。后续Samsone356M训练/staging尚未实现，本轮只交付准备工具。
+
+
 ## 2026-12-15：修复Mizar循环出口分析依赖已删除训练目录，随包交付精确历史源码
 
 用户在远程运行run_mizar_ced_loop_exit_analysis_3090.sh all，提交前缺原mellow_official_training_c8204d8_adamw_cosine下base route的contract.py/models/mellow.py/data/fixed20.py/data/audiotext_dataset.py而失败，尚未调用vc。此前只注明本地目录缺失、要求服务器保留旧源码的交付不完整。本轮查明这些旧route在Git 0fc6456e16c3ba9cebcf079e0e29f18a599217b8（2026-11-30）已删除。
