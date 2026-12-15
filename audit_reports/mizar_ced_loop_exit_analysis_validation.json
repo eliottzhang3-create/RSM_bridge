@@ -1,0 +1,10 @@
+{
+  "status": "PASS_LOCAL",
+  "tests": 22,
+  "failures": [],
+  "errors": [],
+  "skipped": [],
+  "require_tensors": true,
+  "scope": "real_small_CPU_Llama_synthetic_inputs_and_explicit_synthetic2000_export_not_production_GPU",
+  "production_weights_audio_CUDA_vc": "NOT_RUN"
+}

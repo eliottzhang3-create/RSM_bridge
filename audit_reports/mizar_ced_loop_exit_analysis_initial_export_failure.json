@@ -1,0 +1,15 @@
+{
+  "status": "FAILED",
+  "tests": 21,
+  "failures": [],
+  "errors": [
+    {
+      "test": "test_synthetic_2000_questions_six_exits_export_and_archive (test_mizar_ced_loop_exit_analysis.ExportTests.test_synthetic_2000_questions_six_exits_export_and_archive)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_mizar_ced_loop_exit_analysis.py\", line 230, in test_synthetic_2000_questions_six_exits_export_and_archive\n    rows = collect.collect(root, bootstrap=False, archive=True)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\mizar_ced_loop_exit_analysis\\collect.py\", line 87, in collect\n    tar.add(path, arcname=target+'/'+name)\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Program Files\\Python313\\Lib\\tarfile.py\", line 2242, in add\n    tarinfo = self.gettarinfo(name, arcname)\n  File \"C:\\Program Files\\Python313\\Lib\\tarfile.py\", line 2110, in gettarinfo\n    statres = os.lstat(name)\nFileNotFoundError: [WinError 2] 系统找不到指定的文件。: 'C:\\\\Users\\\\69327\\\\AppData\\\\Local\\\\Temp\\\\tmpflepoc8f\\\\base\\\\paired_summary.csv'\n"
+    }
+  ],
+  "skipped": [],
+  "require_tensors": true,
+  "scope": "real_small_CPU_Llama_synthetic_inputs_and_explicit_synthetic2000_export_not_production_GPU",
+  "production_weights_audio_CUDA_vc": "NOT_RUN"
+}
