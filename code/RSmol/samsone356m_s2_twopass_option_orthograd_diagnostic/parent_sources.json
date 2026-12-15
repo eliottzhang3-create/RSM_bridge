@@ -1,0 +1,118 @@
+{
+  "copies": {
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/checkpoint.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/checkpoint.py",
+      "sha256": "d4bb2d5017515e6bfad6c5cd5d56129b29b0bf49e8f99fec5722b0551e0c0a5e"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/contract.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/contract.py",
+      "sha256": "9d1b1062059d0c2013844d8d9f134b33efe123e00073fc3de2f6e5c150bef15a"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/data.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/data.py",
+      "sha256": "6da3d1c86d4609ac1e52cf5fac6b125e5e64d1a307f3a7015fb93d8efdfb7491"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/inference.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/inference.py",
+      "sha256": "76a7423a96d84dda6d0b200367c053be1af6561421c93d28d2efce1a47dfa4a8"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/initialization.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/initialization.py",
+      "sha256": "d6116a7adb9f346f6da6f241defb49cbd94142d2b533d4559bff333b63119c25"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/loss.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/loss.py",
+      "sha256": "8f15ffc53e9c05fbde39a4f0c9456e6f8488c85e12d8fecccfcbf84e151c27ec"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/model.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/model.py",
+      "sha256": "3f80fe84b855ab3d3f9590b7f1107f6f93c9d1aed06718c0d9425fc3496bbab7"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/native_preprocessing.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/native_preprocessing.py",
+      "sha256": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/native_sources.json": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/native_sources.json",
+      "sha256": "c5a0115e01a95f91fd0b9e989dc3b100775cd4c73c05adc13b167c543da51430"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/native_template.json": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/native_template.json",
+      "sha256": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/native_text.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/native_text.py",
+      "sha256": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/options.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/options.py",
+      "sha256": "5490d9d9c6cba6d8e148baff964a24e824128e62f054f5b2981b2a46e82f184e"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/parent_sources.json": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/parent_sources.json",
+      "sha256": "ecd03acbf03eff94084615cb077013e105764e9b72a206a7c6672eb71b2d3f88"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/preflight.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/preflight.py",
+      "sha256": "cb1afc36a27a0df6849afe752639de4a71fe0d9731a86b87908d1f063e70554a"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/raw_generation.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/raw_generation.py",
+      "sha256": "3915d6c2b0e77066aded4697eede2ed0388e5e434f7b518709663e14304dcd43"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/recurrent.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/recurrent.py",
+      "sha256": "e1ba4c1e5dbb52471eecc3b05f5cf11e3607b01caf39995825e405812aa7f9c5"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/released_state.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/released_state.py",
+      "sha256": "9e1eeb0ef3a8410ba4764780fe0539ba1473f78328f038c88a870e1a9bbf15e2"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/rm_before.json": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/rm_before.json",
+      "sha256": "5073ef709752c2c182fb83992cd9638ca2c7a931be080c675faf88235891ad73"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/run.sh": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/run.sh",
+      "sha256": "b6c874b782999b70289c3756bbbc153344b23413977fcb2812aab785adc66648"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/staging.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/staging.py",
+      "sha256": "c0e01fb552b54b35c90e3b95ece6c4abdb133c237b1b5dd83ad6f0d307ce7974"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/train.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/train.py",
+      "sha256": "a0baf38895d4e55ff5f0751759d157b57f3246b914a29a66671d6d47b2a31e60"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/upstream_assets.json": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/upstream_assets.json",
+      "sha256": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/__init__.py": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/__init__.py",
+      "sha256": "eae59cec12acbd01a0ac1a9e7937272ea767b62b351e61b3db9558621015fce5"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/assets/smollm2-360m/config.json": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/assets/smollm2-360m/config.json",
+      "sha256": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/assets/smollm2-360m/tokenizer.json": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/assets/smollm2-360m/tokenizer.json",
+      "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+    },
+    "code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic/assets/smollm2-360m/tokenizer_config.json": {
+      "parent": "code/RSmol/samsone356m_s2_twopass_option_orthograd/assets/smollm2-360m/tokenizer_config.json",
+      "sha256": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424"
+    }
+  },
+  "scaffold": {
+    "package": "samsone356m_s2_loop_logitnorm_option_norm_diagnostic",
+    "train_sha256": "9124b036e2d184118cc295ad1812858dbd3f5bcb69825b39b5b967b0fb33a362",
+    "preflight_sha256": "a6224a575eb2723e323a5878c66d31a2eb27f42fd636ca85740648e3b3121972"
+  },
+  "metrics": {
+    "parent": "code\\RSmol\\samsone356m_option_norm_diagnostic\\metrics.py",
+    "sha256": "dcecc35c27b89243d319cba6d689f5d5081f6caed6fa836ba0cd3eecbd87cbc4",
+    "change": "support2exits; outputs for1/3 unchanged"
+  }
+}

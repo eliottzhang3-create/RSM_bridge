@@ -1,0 +1,42 @@
+{
+  "runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 9,
+      "skipped": 0,
+      "seconds": 50.54538599999796,
+      "selected_tests": [
+        "test_samsone356m_twopass_orthograd_diagnostic"
+      ],
+      "source_sha256": "faac674b088920a482cc665311a5feda0f35a893e4cc5b82336d21b07c917acc",
+      "source_unchanged": true,
+      "old_diagnostic_identity": "a1a35c510acf8de1e2edfff09da0246249ed6395daa176ef8acc33b3a6a52edc",
+      "old_diagnostic_identity_unchanged": true,
+      "protected_files": 214,
+      "protected_changed": [],
+      "failures": []
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 9,
+    "skipped": 0,
+    "seconds": 50.54538599999796,
+    "selected_tests": [
+      "test_samsone356m_twopass_orthograd_diagnostic"
+    ],
+    "source_sha256": "faac674b088920a482cc665311a5feda0f35a893e4cc5b82336d21b07c917acc",
+    "source_unchanged": true,
+    "old_diagnostic_identity": "a1a35c510acf8de1e2edfff09da0246249ed6395daa176ef8acc33b3a6a52edc",
+    "old_diagnostic_identity_unchanged": true,
+    "protected_files": 214,
+    "protected_changed": [],
+    "failures": []
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1"
+  },
+  "limitations": "Real tiny native32/34111head/BPE/Orthograd/autograd/AdamW and2OSprocess Gloo.1000step trainer uses explicit tiny parameter fixture.Production weights/data/CUDA/NCCL/3090/vc not run.Test-only torchaudio ABI adapter."
+}

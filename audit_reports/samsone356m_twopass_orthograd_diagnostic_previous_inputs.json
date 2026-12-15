@@ -1,0 +1,28 @@
+{
+  "status": "PASS_EXISTING_THREE_RUN_INPUTS",
+  "previous_root": "C:\\Xlance\\assets\\InnerAnalysis\\samsone356m_option_norm_diagnostic_from12789_1000updates_fp32_v1\\20261213_211741626042360",
+  "records": {
+    "full32": 40,
+    "loop_ce": 40,
+    "loop_logitnorm": 40
+  },
+  "sampled_examples": {
+    "full32": 2560,
+    "loop_ce": 2560,
+    "loop_logitnorm": 2560
+  },
+  "final_exits": {
+    "full32": "T1",
+    "loop_ce": "T3",
+    "loop_logitnorm": "T3"
+  },
+  "files_sha256": {
+    "full32/metrics.jsonl": "adbb5b4c0b177a0b16ca6a694c0d052fc059e66bae0c6ed90c360401489daf54",
+    "full32/training_report.json": "f8fc7822145b6ee03b1ce4a56b0f230f07312390fa4dd2821e8560bf1d6d7126",
+    "loop_ce/metrics.jsonl": "8cfd7b24f791fcda58dfba57bc8630bce1b909938303dd25561c5059535e9425",
+    "loop_ce/training_report.json": "e2aebe40e20564de10b278e2fa1474b9fcf7de211cf0efa7db6240ef7b6798d9",
+    "loop_logitnorm/metrics.jsonl": "49708fc0a360151d5eee3ae5cf3419756810f667def89c5e034dcf4e15865118",
+    "loop_logitnorm/training_report.json": "1b2dcab6d0da22a304460e51e3a6739ce4e15b3c20f48ac05b388ce645c0aff7"
+  },
+  "note": "Only existing three real runs read and cross-checked. New Orthograd diagnostic has not run; no new score generated."
+}

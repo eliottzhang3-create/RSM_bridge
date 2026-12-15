@@ -1,3 +1,21 @@
+## 2026-12-15：交付schema104两遍Orthograd checkpoint的1000步选项范数诊断
+
+用户确认计划授权落代码。隔离复制samsone356m_s2_twopass_option_orthograd到code/RSmol/samsone356m_s2_twopass_option_orthograd_diagnostic，新增run_samsone356m_twopass_option_orthograd_diagnostic_8gpu_3090.sh。原两遍训练/eval、三组旧范数诊断/旧源码身份及共享依赖214份保护文件原字节保持；新实现不导入旧公共诊断、不扩展旧all，不要求重跑原三组。Windows本地代码→用户GitHub同步→远程Linux生产权重/封存S2/音频/GPU，未自动stage/commit/push、安装联网、读取远程权重/库或实际提交GPU。RM仅前插保留写入前最新全部原字节。
+
+精确固定/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_s2_twopass_option_orthograd_fp32_3epochs_gbs64_v1/formal_20261214_132552594086383/formal/checkpoints/model--step-12789.ckpt。原发布SHA8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8完整strict构造后恢复schema104/原route/完整recipe-loss/三epochstep12789游标[3,0]/geometry/冻结值/head绑定/完整model和原optimizer-RNG载荷，不接受同形状其他路线，仅加载模型含学得projector/LM32/FinalNorm/gate，不重置gate。新建AdamW/局部LR和seed随机状态，不恢复原optimizer/scheduler/RNG。指定输入完整路径固定，内容比较完整bytes/SHA，resolve挂载路径不参与跨节点内容身份；CPU/GPU初始化、准入、模型source审计和最终复核复用已修复规则，真实内容变化仍拒绝并列expected/actual。
+
+母本loss.py/recurrent/data/options/initialization/released_state/native文本/清洗/staging九文件原字节复制，optimizer_update保留母本AST算术。L1～13→共享L14～25两遍且两遍concat gate→各自完整共享L26～32/FinalNorm/head，51训练block，最终T2单出口44block，无T3。首字母有效选项去均值x/r，r>1e-4用r.detach()*(x/r.clamp_min1e-6)，只detach分子，前向原logits（FP32舍入范围）、反向径向零/切向1，均值/非选项直接梯度保持，小模长恒等。全34111 gold集合CE出口权重.20/.80，T2首字母后正文/分隔符/EOS原始CE beta1，两独立全rank/GA样本-token分母/world抵消DDP，不除GA，无R/tau/附加惩罚；原生因果/answer cue/EOS掩码/500上限不截断保持。
+
+8×3090/64CPU/256G/1node、原镜像/mellow_c8204d8/Transformers4.54.1、FP32/noAMP/noTF32/noScaler/noClip/noCheckpointing/noCache、micro2/GA4/GBS64、seed1234、封存S2。冻结audio/SEP/绑定embedding-head，projector/LM32/FinalNorm/gate训练，dropout.5和原两组AdamW/LR。原3epoch日程从局部0重新运行1000更新，N272824时仍12789日程/warmup640；同前三组epoch0数据顺序，不压缩日程。完全不保存checkpoint；1000步/40条统计和覆盖/冻结值通过后report PASS/optimizer_steps1000/diagnostic_records40/checkpoint_saved=false，不宣称新三epoch完成。后台raw复制可在预算结束停止并核错误，按owner清理，不等待全库完成。
+
+仅step25、50……1000统计当前更新全部rank/GA真实样本（通常64），训练前向/本次optimizer更新前口径，40条打印并写formal/metrics.jsonl。option_diagnostic取原生answer cue末尾首答案字母预测位的有效候选token原始logits：T1/T2原始及去均值L2/准确率/最大选项条件概率/低范数比例、逐样本T2/T1平均及有效分母数、T1→T2错对转换/净纠错/预测不变、两端均错且同选项子集增信及数量，空组null，无T3。直接复用原双出口，不增加额外forward/监督，监测无梯度。保留母本loss分项/N-U/LR/梯度性能，记录有序current_batch_sha256。
+
+本包独立compare支持旧三个目录及本新目录，原结果不重算，核精确来源/完成/40间隔/指标出口、同数据几何/全rank覆盖/每步batch和主LR（仅容差浮点约1e-21舍入）。最终出口Full32 T1、普通CE和LN T3、Orthograd T2，循环共同看T1→T2。stdout给全40点/前后10点/四阶段样本加权汇总，--csv160条；错误不变子集按自身数量加权。四组循环次数/深监督权重/原checkpoint不同，不作单因素因果断言。已只读核验用户同步前三组20261213_211741626042360真实各40点/2560观测和来源/匹配，文件SHA与此前一致，无Orthograd新训练分数冒充。
+
+最终完整离线CPU9/9通过0skip，50.545秒，源码稳定；真实小native32/34111头/完整BPE/eager及SDPA，独立完整尾部/51block/两gate两head、未来答案因果、母本与监测开关loss/全部梯度/RNG逐值一致、正交CE解析VJP/低模长/multigold；schema104完整mmap恢复学得gate、错schema101/route/step/监督权重拒绝、新AdamW空状态与原LR逐步一致、跨挂载JSONsource审计一致和真实内容修改拒绝通过。两个真实Gloo OS进程运行生产trainer1000步/40记录/尾5样本空微批/零checkpoint、model_bundle=None实际节点准入→构建source审计→最终复核通过；1000步用明确小参数夹具，不声称生产模型1000步实跑。CPU准入配置JSON、实际Bash语法/预览/失败零vc/仅CPU零vc/成功一次8卡提交和空格路径、四组完整合成日志CLI/160CSV/错批次拒绝通过。Windows既有torchaudio ABI适配只测试，沙箱拒读依赖后经授权离线验收，无安装联网；未读取远程生产权重/全S2或实跑CUDA/NCCL/3090，显存吞吐和实验结论待远程。
+
+交付本包README/parent_sources/sync_files及audit_reports/samsone356m_twopass_orthograd_diagnostic_{protected,validation,previous_inputs,delivery}.json。当前新源码SHA faac674b088920a482cc665311a5feda0f35a893e4cc5b82336d21b07c917acc；旧三组诊断源码SHA a1a35c510acf8de1e2edfff09da0246249ed6395daa176ef8acc33b3a6a52edc保持。本地按新包sync清单审阅git add/commit/push，远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_twopass_option_orthograd_diagnostic_8gpu_3090.sh，无target参数，提交一个8卡作业。--check-args纯预览、--preflight-only仅CPU，无resume/smoke/save开关。独立outputs/RSmol/samsone356m_twopass_option_orthograd_diagnostic_from12789_1000updates_fp32_v1/<tag>/formal，log在code/RSmol/log/samsone356m_s2_twopass_option_orthograd_diagnostic；勿复用旧admission。README有四组比较命令，前三组不用重跑。
+
 ## 2026-12-15：修复Eureka两组MMAR已生成1000题后GT映射中断评分，支持原raw直接CPU恢复
 
 用户回传两个MMAR都在scoring阶段失败、rows_completed=1000，原ID BV1NtQuYTELJ_00-00-00_00-00-26的GT为American换行Colombian，原选项分别American/Colombian。上一版first_letters将无法映射单一槽的GT直接raise，阻止后续官方scorer；属于本地评分逻辑缺陷，不是生产推理失败。现仅修改eureka_s2_checkpoint_eval/scoring.py、benchmark.py、summary.py及本包说明/测试；原训练、输入、生成runtime、权重、原metadata、共享官方scorer保持。

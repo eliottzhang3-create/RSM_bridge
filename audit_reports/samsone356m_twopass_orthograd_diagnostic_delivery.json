@@ -1,0 +1,28 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "source_sha256": "faac674b088920a482cc665311a5feda0f35a893e4cc5b82336d21b07c917acc",
+  "old_diagnostic_source_sha256": "a1a35c510acf8de1e2edfff09da0246249ed6395daa176ef8acc33b3a6a52edc",
+  "old_diagnostic_identity_unchanged": true,
+  "tests": 9,
+  "skipped": 0,
+  "seconds": 50.54538599999796,
+  "protected_files": 214,
+  "protected_changed": [],
+  "sync_paths": 263,
+  "missing_paths": [],
+  "python310_files": 25,
+  "readme_bash_blocks": 2,
+  "rm_history_preserved": true,
+  "rm_previous": {
+    "bytes": 1368524,
+    "sha256": "b2c8750fe5dd31d9b31225c8373637a6d60e47c583acde054f37e8179ed36253",
+    "prefix_bytes": 6408
+  },
+  "production": {
+    "checkpoint": "REMOTE_NOT_READ",
+    "dataset": "REMOTE_NOT_READ",
+    "cuda": "NOT_RUN",
+    "vc": "NOT_SUBMITTED"
+  },
+  "git_actions": "NOT_STAGED_COMMITTED_OR_PUSHED"
+}
