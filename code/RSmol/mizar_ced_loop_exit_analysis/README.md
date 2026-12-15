@@ -85,8 +85,8 @@ bash code/RSmol/run_mizar_ced_loop_exit_analysis_3090.sh all --check-args
 bash code/RSmol/run_mizar_ced_loop_exit_analysis_3090.sh all
 ```
 
-`--check-args`不读权重／数据、不写输出、不调用vc。正式入口先检查三套checkpoint/runtime、
-原训练源码入口和数据文件存在，再提交三个独立作业；每项`pdgpu-3090 / 1GPU / 8CPU / 32G / 1node`。
+`--check-args`不读权重／数据、不写输出、不调用vc。正式入口先检查三套checkpoint/runtime及数据文件，
+验证包内历史源码摘要与各runtime的训练合同一致，再提交三个独立作业；每项`pdgpu-3090 / 1GPU / 8CPU / 32G / 1node`。
 三个作业若同时调度共占三张卡，每项单进程、batch1，顺序处理两个benchmark。
 使用原镜像与`mellow_c8204d8`，不安装升级依赖，无单独smoke前置作业。
 
@@ -104,11 +104,23 @@ bash code/RSmol/run_mizar_ced_loop_exit_analysis_3090.sh mesh
 不恢复optimizer/scheduler/RNG。基线复用原validator、asset audit和构造方式，并在strict load前先建FP32目的张量，
 防止初始化资产dtype造成提前舍入；两个循环模型直接复用各自现有严格loader。
 
-**本地这份检出缺少`mellow_official_training_c8204d8_adamw_cosine`训练目录。**
-远程必须保留训练时匹配的三个route以及原外部资产；入口会列出缺失文件，源码SHA不符也会拒绝。
-不根据state_dict形状猜架构，也不放宽已有身份校验。
-如果匹配训练源码位于另一个目录，可以传`--route-base /absolute/path/to/mellow_official_training_c8204d8_adamw_cosine`。
-路径覆盖不豁免原训练源码SHA和import来源核验。
+**已修复旧训练目录被删除导致的提交失败。** 那些目录在Git提交`0fc6456`中删除，
+当前默认从分析包内`training_snapshot/code/RSmol/`读取精确历史源码，不再依赖仓库原训练目录。
+快照含94份源文件／许可等文本，约0.88MB，不含权重／数据；`source_manifest.json`逐文件锁定LF归一化SHA：
+
+| 模型 | checkpoint启动前的源码Git版本 |
+|---|---|
+| base | cf4ba26f60ae88002b50c489fc72a6da112ebe6e |
+| recursive | 232fa624edc126d3f88a911ca13ccb7c71ebaeb6 |
+| mesh | b97cacfd81c12832aff4a56971b9fd9e6359e440 |
+
+保留完整原route目录层级及全部参与`code_digest()`的py/sh，不改写历史模型或contract。
+提交前在CPU核对runtime合同摘要、route、训练code_sha与快照；GPU仍执行原checkpoint/资产/strict loading审计。
+两个共享循环实现与这三版历史源码逐字一致，先从当前已验证文件导入，原adapter的模块来源检查保持。
+缺文件、额外源码、改动、错误runtime SHA均拒绝。服务器无需Git历史、联网或手动恢复目录，
+只需同步完整新包；原远程checkpoint、runtime和外部组件资产仍须存在。
+可用`--route-base /absolute/path/to/mellow_official_training_c8204d8_adamw_cosine`显式指定同一源码的其他位置，
+但仍必须与包内锁定版本和runtime匹配，不豁免来源校验。
 
 可选数据位置覆盖：`--mmau-dir`、`--mmar-dir`，以及`--mmau-metadata/--mmau-parquet/--mmau-audio-root/--mmau-scorer`、
 `--mmar-metadata/--mmar-audio-root/--mmar-scorer`。`--output-root`为共同实验根，自动追加各target子目录。
@@ -181,7 +193,9 @@ eager/SDPA、原生logits等价、两种MeSH query独立复算、第二遍干预
 383位置完整coda和参数不变；另有明确合成2000题／12000决策导出打包、坏行／续跑和模拟vc测试。
 本地CPU成功不表示生产checkpoint、音频、CUDA或3090运行成功。
 报告位于`audit_reports/mizar_ced_loop_exit_analysis_validation.json`。
-本轮本地22项检查全部通过、零跳过；真实CPU使用Torch2.9.0+cpu／Transformers4.54.1。
+初版22项检查通过；缺源码修复另增加包内94文件／原contract摘要、无旧目录无Git的CPU提交预检、
+错误SHA/改动/额外文件拒绝、三模型统一来源及真实历史route导入回归。
+修复后28项全部通过、零跳过；真实CPU使用Torch2.9.0+cpu／Transformers4.54.1。
 Python3.10语法、两份Bash语法和差异空白检查通过。
 首次沙箱访问失败及首次空CSV导出失败分别保留在同名前缀的initial报告，最终报告为PASS_LOCAL。
 本次没有自动stage/commit/push，也没有提交真实GPU作业。

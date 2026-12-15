@@ -9,7 +9,7 @@ import traceback
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import config, dataset, engine, reports, scoring, storage
+from . import config, dataset, engine, reports, scoring, storage, training_sources
 
 
 def parser():
@@ -38,8 +38,9 @@ def preflight(args):
             required.append(a.parquet)
     missing = [str(p) for p in required if not p.is_file()]
     if missing:
-        raise FileNotFoundError('Missing required checkpoint/runtime/matching training source or dataset. '
-            'Restore the original training source; checks are not bypassed:\n'+'\n'.join(missing))
+        raise FileNotFoundError('Missing required checkpoint/runtime/bundled source or dataset. '
+            'Sync the complete analysis package listed in sync_files.txt:\n'+'\n'.join(missing))
+    spec['training_sources_audit'] = training_sources.validate_runtime(spec)
     return spec
 
 
@@ -52,6 +53,9 @@ def sources(spec):
     paths.extend((config.ROOT/'recursive_model_5_10_5.py', config.ROOT/'recursive_model_5_10x2_5_mesh.py',
                   config.ROOT/'run_mizar_ced_loop_exit_analysis_3090.sh'))
     paths.extend(p for p in config.PACKAGE.iterdir() if p.suffix in ('.py', '.sh', '.json'))
+    # All three exact routes belong to the shared analysis delivery. Include the
+    # complete snapshot for every target so cross-model source identity agrees.
+    paths.extend(training_sources.source_paths())
     paths.extend(spec['route_root'].rglob('*.py'))
     result = {}
     import hashlib
@@ -63,6 +67,7 @@ def sources(spec):
 
 def load_runtime(spec):
     dataset.reference()  # Add the established scripts import root, without patching it.
+    training_sources.activate()
     adapter = importlib.import_module(spec['adapter'])
     args = SimpleNamespace(checkpoint=spec['checkpoint'], runtime_config=spec['runtime_config'],
         route_root=spec['route_root'], expected_step=17313, expected_geometry=(8, 8, 4),
@@ -155,6 +160,7 @@ def run(args):
             runtime_identity = storage.file_identity(spec['runtime_config'])
             data = dataset.prepare(args)
             runtime = load_runtime(spec)
+            runtime[5]['training_sources'] = spec['training_sources_audit']
             import torch
             model, lm = runtime[0], runtime[0].caption_decoder.lm
             if (any(m.training for m in model.modules()) or any(p.dtype != torch.float32 for p in model.parameters())

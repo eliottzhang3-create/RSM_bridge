@@ -74,6 +74,6 @@ def binding(name, route_base=None):
     run = REMOTE / 'outputs/RSmol' / spec['run']
     spec.update(target=name, checkpoint=run / 'formal/checkpoints/model--step-17313.ckpt',
                 runtime_config=run / 'formal/runtime.json',
-                route_root=(Path(route_base) if route_base else ROOT /
-                            'mellow_official_training_c8204d8_adamw_cosine') / spec['route'])
+                route_root=(Path(route_base) if route_base else PACKAGE /
+                            'training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine') / spec['route'])
     return spec

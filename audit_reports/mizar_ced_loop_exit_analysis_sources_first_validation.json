@@ -1,0 +1,15 @@
+{
+  "status": "FAILED",
+  "tests": 28,
+  "failures": [],
+  "errors": [
+    {
+      "test": "test_baseline_loader_fp32_destinations_strict_and_ddp_prefix (test_mizar_ced_loop_exit_analysis_tensor.TensorTests.test_baseline_loader_fp32_destinations_strict_and_ddp_prefix)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\tests\\test_mizar_ced_loop_exit_analysis_tensor.py\", line 190, in test_baseline_loader_fp32_destinations_strict_and_ddp_prefix\n    runtime = worker.load_runtime(config.binding('base'))\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\mizar_ced_loop_exit_analysis\\worker.py\", line 70, in load_runtime\n    training_sources.activate()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\mizar_ced_loop_exit_analysis\\training_sources.py\", line 96, in activate\n    verify()\n    ~~~~~~^^\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\mizar_ced_loop_exit_analysis\\training_sources.py\", line 41, in verify\n    value = manifest()\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\mizar_ced_loop_exit_analysis\\training_sources.py\", line 23, in manifest\n    raise ValueError('unsupported bundled training source manifest')\nValueError: unsupported bundled training source manifest\n"
+    }
+  ],
+  "skipped": [],
+  "require_tensors": true,
+  "scope": "real_small_CPU_Llama_synthetic_inputs_and_explicit_synthetic2000_export_not_production_GPU",
+  "production_weights_audio_CUDA_vc": "NOT_RUN"
+}

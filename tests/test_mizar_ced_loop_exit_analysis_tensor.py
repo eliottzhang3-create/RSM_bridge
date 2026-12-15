@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'code/RSmol'))
-from mizar_ced_loop_exit_analysis import config, dataset, engine, scoring, worker
+from mizar_ced_loop_exit_analysis import config, dataset, engine, scoring, worker, training_sources
 
 HAS_TENSORS = all(importlib.util.find_spec(name) is not None for name in ('torch', 'transformers'))
 
@@ -175,6 +175,7 @@ class TensorTests(unittest.TestCase):
                    'data.fixed20': SimpleNamespace()}
         saved_value = torch.tensor([1.1234567, -.8765432], dtype=torch.float32)
         contract = {'text_model_dir': 'mock-text', 'ced_model_dir': 'mock-ced', 'geometry': {}}
+        original_read_json = worker.storage.read_json
         for ddp in (False, True):
             calls.clear()
             state = {('module.' if ddp else '')+'weight': saved_value}
@@ -182,7 +183,8 @@ class TensorTests(unittest.TestCase):
             with patch.object(adapter, 'import_training_route', return_value=modules), \
                     patch.object(adapter, 'validate_checkpoint', return_value=contract) as validate, \
                     patch.object(adapter, 'audit_assets', return_value={}), \
-                    patch.object(worker.storage, 'read_json', return_value={}), \
+                    patch.object(worker.storage, 'read_json', side_effect=lambda path:
+                        {} if Path(path).name == 'runtime.json' else original_read_json(path)), \
                     patch.object(torch, 'load', return_value=saved), \
                     patch.object(torch.cuda, 'is_available', return_value=True), \
                     patch.object(torch.cuda, 'set_device'), patch.object(torch.cuda, 'manual_seed_all'), \
@@ -193,6 +195,28 @@ class TensorTests(unittest.TestCase):
             self.assertTrue(runtime[5]['strict_state_dict'])
             self.assertEqual(runtime[5]['ddp_prefix_normalized'], ddp)
             self.assertEqual(validate.call_args.args[-2:], (17313, (8, 8, 4)))
+
+    def test_historical_routes_import_with_verified_live_shared_decoders(self):
+        """Import real route code; optional audio I/O modules are placeholders only."""
+        import types
+        modules = {name: types.ModuleType(name) for name in ('torchaudio', 'soundfile')}
+        dataset.reference()
+        training_sources.activate()
+        with patch.dict(sys.modules, modules):
+            for target in config.TARGETS:
+                spec = config.binding(target)
+                adapter = importlib.import_module(spec['adapter'])
+                loaded = adapter.import_training_route(spec['route_root'])
+                for name, module in loaded.items():
+                    self.assertTrue(Path(module.__file__).resolve().is_relative_to(spec['route_root'].resolve()), name)
+                self.assertEqual(loaded['contract'].code_digest(),
+                                 training_sources.manifest()['targets'][target]['training_code_sha256'])
+                self.assertTrue(hasattr(loaded['models.mellow'].Mellow, 'generate_prefix_inference'))
+                if target != 'base':
+                    text = importlib.import_module('models.recursive_text')
+                    cls = text._import_recursive_model()[0]
+                    name = 'recursive_model_5_10x2_5_mesh' if target == 'mesh' else 'recursive_model_5_10_5'
+                    self.assertIs(cls, importlib.import_module(name).RecursiveLlamaForCausalLM)
 
 
 if __name__ == '__main__':

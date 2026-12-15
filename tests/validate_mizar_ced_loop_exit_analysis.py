@@ -16,7 +16,8 @@ def main():
     if args.dependency_dir:
         sys.path.insert(0, str(args.dependency_dir.resolve()))
     suite = unittest.TestSuite()
-    for pattern in ('test_mizar_ced_loop_exit_analysis.py', 'test_mizar_ced_loop_exit_analysis_tensor.py'):
+    for pattern in ('test_mizar_ced_loop_exit_analysis.py', 'test_mizar_ced_loop_exit_sources.py',
+                    'test_mizar_ced_loop_exit_analysis_tensor.py'):
         suite.addTests(unittest.defaultTestLoader.discover(str(ROOT/'tests'), pattern=pattern))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     passed = result.wasSuccessful() and not (args.require_tensors and result.skipped)
@@ -30,7 +31,7 @@ def main():
     directory = ROOT/'audit_reports'
     directory.mkdir(exist_ok=True)
     (directory/'mizar_ced_loop_exit_analysis_validation.json').write_text(
-        json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+        json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8', newline='\n')
     return 0 if passed else 1
 
 
