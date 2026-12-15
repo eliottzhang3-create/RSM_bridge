@@ -6,6 +6,11 @@ import traceback
 from eureka_audio import common
 from . import arguments,data,loading,registry,runtime,scoring,storage
 
+# Exact original producer release, accepted only for explicit complete CPU
+# rescoring after the unmapped-GT scoring fix. Never admit legacy generation
+# or relax checkpoint, cohort, protocol, raw checksums or first-question proof.
+SCORE_ONLY_PRODUCER_SOURCES=frozenset({'ce2c9541de12e7f9a375030334759dd797e4569ebe05b78ce113c5f7996bc3b5'})
+
 
 def check_bindings(a,actual):
     for key in arguments.BINDINGS:
@@ -27,9 +32,11 @@ def saved(a):
     bound=json.loads((a.output_dir/'run_config.json').read_text(encoding='utf-8'))
     catalog=json.loads((a.output_dir/'input_catalog.json').read_text(encoding='utf-8'))
     records=json.loads((a.output_dir/'official_records.json').read_text(encoding='utf-8'))
+    source=bound.get('bindings',{}).get('source')
+    source_ok=(source==arguments.source_identity() or (a.score_only and source in SCORE_ONLY_PRODUCER_SOURCES))
     if (bound.get('model')!=a.model or bound.get('benchmark')!=a.benchmark or bound.get('step')!=registry.STEP
             or bound.get('run')!=registry.MODELS[a.model]['run'] or bound.get('protocol')!=arguments.protocol()
-            or bound['bindings']['source']!=arguments.source_identity()
+            or not source_ok
             or bound['bindings']['catalog']!=common.sha(catalog)
             or bound.get('records_sha256')!=common.sha(records)
             or len(catalog)!=registry.ROWS[a.benchmark] or len(records)!=len(catalog)):
@@ -61,6 +68,7 @@ def score_saved(a):
     score=scoring.run(a,records,catalog,journal.rows)
     report=dict(status=score['status'],model=a.model,benchmark=a.benchmark,step=registry.STEP,
         rows_completed=len(journal.rows),scoring=score,cpu_rescore=True,run_identity=bound,
+        generation_source_sha256=bound['bindings']['source'],scoring_source_sha256=arguments.source_identity(),
         empty_answers=sum(not r['generation']['generated_text'] for r in journal.rows),
         length_stops=sum(r['generation']['stop_reason']=='max_new_tokens' for r in journal.rows))
     common.write_json(a.output_dir/'evaluation_report.json',report)

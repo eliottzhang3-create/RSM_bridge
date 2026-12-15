@@ -1,14 +1,14 @@
 {
   "status": "PASS_LOCAL_CPU",
-  "tests": 11,
+  "tests": 4,
   "skipped": 0,
-  "seconds": 297.9115413999971,
+  "seconds": 43.7259322999962,
   "errors": [],
   "versions": {
     "torch": "2.15.0+cpu",
     "transformers": "4.57.6"
   },
-  "tested_source_identity": "ce2c9541de12e7f9a375030334759dd797e4569ebe05b78ce113c5f7996bc3b5",
+  "tested_source_identity": "4d2dd4155e9a95965d2701ca93a2b8f2994fad64bdc3624933d4c17b7e8891a2",
   "protected_sources": 143,
   "protected_sources_unchanged": true,
   "python310_sources": 13,
@@ -117,18 +117,25 @@
       "seconds": 297.9115413999971,
       "errors": [],
       "tested_source_identity": "ce2c9541de12e7f9a375030334759dd797e4569ebe05b78ce113c5f7996bc3b5"
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 4,
+      "skipped": 0,
+      "seconds": 43.7259322999962,
+      "errors": [],
+      "tested_source_identity": "4d2dd4155e9a95965d2701ca93a2b8f2994fad64bdc3624933d4c17b7e8891a2"
     }
   ],
   "delivery_checks": {
     "status": "PASS",
-    "production_source_unchanged": true,
+    "fix": "unmapped_gold_wrong_full_denominator_and_complete_v1_CPU_rescore",
     "protected_existing_sources": 143,
     "sync_paths": 164,
-    "RM_prepend_preserved_current_bytes": 1359238,
-    "RM_current_before_sha256": "f18d46dc6eb2dbd31672c8819b1bd5148827cdb7ab3532ee363eb06884ac03e1",
-    "RM_original_tail_preserved": true,
+    "RM_prepend_preserved_current_bytes": 1365318,
+    "RM_current_before_sha256": "a900e91dfd153066b285a895374443487096da8da21fc42ea00b5a11cf230303",
     "GPU": "NOT_RUN",
-    "production_checkpoint": "NOT_LOADED",
+    "production_results": "NOT_ACCESSED",
     "git_mutations": "NOT_PERFORMED"
   }
 }

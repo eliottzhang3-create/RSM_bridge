@@ -1,3 +1,15 @@
+## 2026-12-15：修复Eureka两组MMAR已生成1000题后GT映射中断评分，支持原raw直接CPU恢复
+
+用户回传两个MMAR都在scoring阶段失败、rows_completed=1000，原ID BV1NtQuYTELJ_00-00-00_00-00-26的GT为American换行Colombian，原选项分别American/Colombian。上一版first_letters将无法映射单一槽的GT直接raise，阻止后续官方scorer；属于本地评分逻辑缺陷，不是生产推理失败。现仅修改eureka_s2_checkpoint_eval/scoring.py、benchmark.py、summary.py及本包说明/测试；原训练、输入、生成runtime、权重、原metadata、共享官方scorer保持。
+
+首字母策略v3：无法映射的GT记录unmapped_gold、gold_letters=[]、计错并保留完整1000/1000/3000分母；报告原ID/行号/GT/原槽，不猜语义标签、不把多答案强制拆成可接受任一字母、不排除行。同正文重复槽仍等价接受。MMAU/MMAR官方scorer继续读取原完整raw文本，两个指标独立语义。summary新增同benchmark两模型first_option策略一致检查。
+
+仅显式--score-only接受初版已知生成源码SHA ce2c9541de12e7f9a375030334759dd797e4569ebe05b78ce113c5f7996bc3b5；普通生成/续推理不允许旧源码，未知producer仍拒绝。旧输出必须完整1000/3000，checkpoint/run/protocol/catalog/records/元数据与scorer/逐行checksum/首题证据等原检查保留。原run_config及生成证据不改，evaluation_report另记generation_source_sha256和scoring_source_sha256；不要求改写source或删除旧raw。当前新源码4d2dd4155e9a95965d2701ca93a2b8f2994fad64bdc3624933d4c17b7e8891a2。
+
+CPU定向回归4/4、0skip通过，行为10.643秒/含交付检查43.726秒。五类不可映射GT保留完整分母、等价重复槽/Unicode/音名及ADQA原v3规则通过；两个模型各1000条初版保存结果夹具在独立无Torch/Transformers进程中、源音频已删除且无权重条件下，经实际CLI CPU重评分并调用原官方scorer，补齐official_evaluation.txt/predictions_official.json/first_option_report/scoring_report/evaluation_report，官方完整1000分母、原始预测文本逐值相同，全部原run_config/catalog/records/raw/progress/首logits原字节保持。未知源码、错catalog/protocol、损坏raw/首题artifact、999条不完整、普通旧源码续推理均拒绝，当前源码接受；汇总拒绝不同评分策略。143份原依赖保护、164同步路径、Bash和Python3.10及原RM历史保持。流程保存结果为显式夹具，未读取用户远程raw或提交GPU，不冒充实际准确率。
+
+本地依原sync_files审阅git add/commit/push；远程RSLAM根git pull --ff-only后执行bash code/RSmol/run_eureka_s2_checkpoint_eval_3090.sh all mmar --score-only，一次CPU恢复loop和baseline两个原目录，不重新推理/不提交GPU。也可分别loop mmar --score-only和baseline mmar --score-only。如其他旧版生成作业仍运行，待完成后再同步共享源码，避免收尾源码变化检查失败。结果仍在原两个mmar目录，查official_evaluation.txt/first_option_report.json/scoring_report.json/evaluation_report.json。RM本条仅前插，保留写入前最新全部历史原字节。
+
 ## 2026-12-15：交付Eureka两个step8526 checkpoint的MMAU/MMAR/ADQA六项原生评测
 
 用户确认计划后授权实现。隔离新增code/RSmol/eureka_s2_checkpoint_eval/及run_eureka_s2_checkpoint_eval_3090.sh，不修改现有训练/旧eval/共享reader和scorer。仍Windows本地代码→用户GitHub同步→远程Linux持有生产checkpoint、原发布模型、数据/音频及GPU；未自动stage/commit/push、安装联网、读取远程权重或提交真实GPU。RM仅前插并保留写入前最新全部历史字节。

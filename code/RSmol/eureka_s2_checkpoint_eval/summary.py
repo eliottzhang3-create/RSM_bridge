@@ -19,6 +19,7 @@ def collect(root=None):
                     or config.get('protocol')!=arguments.protocol()):
                 raise ValueError('six complete, matching evaluation protocols are required')
             compare={k:config['bindings'][k] for k in ('catalog','prompt','assets')}
+            compare['first_option_policy']=report['scoring']['first_option'].get('policy')
             if task in bindings and bindings[task]!=compare:raise ValueError('two-model cohort/prompt/scorer differs: '+task)
             bindings[task]=compare
             score=report['scoring'];text=score['text_score']

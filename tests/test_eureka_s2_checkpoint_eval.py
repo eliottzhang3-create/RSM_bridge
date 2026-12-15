@@ -264,6 +264,111 @@ class CheckpointEvalTests(unittest.TestCase):
         self.assertEqual(parse('C',['C','D'])['method'],'exact_text')
         self.assertEqual(parse('a) Café',['Café','Dog'])['status'],'RESOLVED')
 
+    def test_unmapped_GT_is_wrong_in_full_denominator_without_guessing_or_filtering(self):
+        cases=[('American\nColombian',['American','Colombian']),
+            ("Verbal slip, 'terrierst' and 'terrorist' sound similar",
+             ["Because verbal slip, 'terrierst' and 'terrorist' sound similar",'Other']),
+            ('Octave interval leap',['Octave interval leap simulates bell','Other']),
+            ('Culture explanation\nPolitics explanation',['Culture explanation','Politics explanation']),
+            ('Clarinet player is at professional performance level',
+             ['Clarinet player may be at ARSM diploma or professional level','Other'])]
+        catalog=[dict(id=f'bad-{i}',row_index=i,answer=answer,choices=choices)
+                 for i,(answer,choices) in enumerate(cases)]
+        catalog[0]['id']='BV1NtQuYTELJ_00-00-00_00-00-26'
+        catalog += [dict(id='valid-'+str(i),row_index=5+i,answer='red',choices=['red','','red']) for i in range(2)]
+        rows=[dict(generation=dict(generated_text=t)) for t in ('a','b','','a','a','a','c')]
+        report,details=scoring.first_letters(catalog,rows)
+        self.assertEqual((report['total'],report['correct'],report['unmapped_gold']),(7,2,5))
+        self.assertAlmostEqual(report['accuracy_percent'],200/7)
+        self.assertEqual(report['reason_counts']['unmapped_gold'],5)
+        self.assertEqual(report['unmapped_gold_records'][0]['answer'],'American\nColombian')
+        self.assertTrue(all(d['gold_letters']==[] and not d['correct'] and d['reason']=='unmapped_gold' for d in details[:5]))
+        self.assertEqual(details[5]['gold_letters'],['a','c'])
+
+    def test_both_complete_v1_MMAR_outputs_CPU_rescore_with_unmapped_GT_and_strict_guards(self):
+        producer='ce2c9541de12e7f9a375030334759dd797e4569ebe05b78ce113c5f7996bc3b5'
+        for key in registry.MODELS:
+            with self.subTest(model=key):
+                a,original=self.fixture(key,'mmar')
+                original[43].update(id='BV1NtQuYTELJ_00-00-00_00-00-26',
+                    answer='American\nColombian',choices=['American','Colombian'])
+                common.write_json(a.metadata_json,original)
+                with self.admission(a):records,audit,catalog=data.prepare(a)
+                bound=benchmark.identity(a,dict(checkpoint_sha256='explicit_fixture_checkpoint',environment={'fixture':'CPU'}),
+                    audit,dict(sha256='explicit_fixture_native_prompt'))
+                bound['bindings']['source']=producer;bound['records_sha256']=common.sha(records)
+                a.output_dir.mkdir(parents=True)
+                for name,value in (('run_config.json',bound),('input_catalog.json',catalog),('official_records.json',records)):
+                    common.write_json(a.output_dir/name,value)
+                artifact=a.output_dir/'first_step_logits.pt';torch.save(torch.zeros(1,common.VOCAB),artifact)
+                rows=[]
+                for sample in catalog:
+                    generation=self.fake(key)(None,None,sample['prompt'],verify=not rows)
+                    if not rows:
+                        generation.pop('_first_logits');generation.update(repeat_parity=True,
+                            first_logits=dict(file=artifact.name,sha256=common.file_sha(artifact)))
+                    row=dict(row_index=sample['row_index'],sample=sample,generation=generation)
+                    row['record_sha256']=common.sha(row);rows.append(row)
+                # Bulk fixture publication; the unchanged production journal's
+                # per-row fsync/recovery is covered by the existing six runs.
+                for name,values in (('raw_generations.jsonl',rows),('progress.jsonl',[storage.Journal.event(r) for r in rows])):
+                    (a.output_dir/name).write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in values),encoding='utf-8',newline='\n')
+                sources={p.name:p.read_bytes() for p in a.output_dir.iterdir()}
+                # A known old source cannot resume generation, even when full.
+                with self.assertRaises(ValueError):benchmark.saved(a)
+                current=copy.deepcopy(bound);current['bindings']['source']=arguments.source_identity()
+                common.write_json(a.output_dir/'run_config.json',current)
+                self.assertEqual(benchmark.saved(a)[0],current)
+                common.write_json(a.output_dir/'run_config.json',bound)
+                (a.audio_root/'shared.wav').unlink()
+                code="import sys;sys.path.insert(0,'code/RSmol');from eureka_s2_checkpoint_eval.submit import main;r=main(sys.argv[1:]);assert r==0;assert 'torch' not in sys.modules;assert 'transformers' not in sys.modules"
+                fresh=subprocess.run([sys.executable,'-B','-c',code,key,'mmar','--score-only',
+                    '--output-dir',str(a.output_dir),'--metadata-json',str(a.metadata_json),
+                    '--evaluation-script',str(a.evaluation_script)],cwd=ROOT,capture_output=True,text=True,timeout=60,
+                    env=dict(os.environ,PYTHONPATH=os.pathsep.join(sys.path)))
+                self.assertEqual(fresh.returncode,0,fresh.stdout+'\n'+fresh.stderr)
+                report=json.loads((a.output_dir/'evaluation_report.json').read_text())
+                self.assertEqual((report['status'],report['rows_completed']),('PASS',1000))
+                self.assertEqual(report['generation_source_sha256'],producer)
+                self.assertEqual(report['scoring_source_sha256'],arguments.source_identity())
+                self.assertEqual(report['scoring']['first_option']['unmapped_gold'],1)
+                self.assertEqual(report['scoring']['first_option']['total'],1000)
+                self.assertEqual(report['scoring']['text_score']['reported_rows'],1000)
+                self.assertTrue((a.output_dir/'official_evaluation.txt').is_file())
+                exported=json.loads((a.output_dir/'predictions_official.json').read_text())
+                self.assertEqual(len(exported),1000)
+                output_key=report['scoring']['text_score']['prediction_key']
+                self.assertEqual(exported[43][output_key],rows[43]['generation']['generated_text'])
+                for name,value in sources.items():self.assertEqual((a.output_dir/name).read_bytes(),value,name)
+                a.score_only=True
+                def rejected(change,expected):
+                    invalid=copy.deepcopy(bound);change(invalid)
+                    common.write_json(a.output_dir/'run_config.json',invalid)
+                    with patch.object(loading,'load',side_effect=AssertionError('CPU rescore cannot load model')), \
+                         patch.object(runtime,'generate',side_effect=AssertionError('CPU rescore cannot regenerate')):
+                        failed=benchmark.execute(a,'cpu')
+                    self.assertEqual(failed['status'],'FAILED',failed);self.assertIn(expected,failed['error'])
+                rejected(lambda b:b['bindings'].update(source='0'*64),'identity differs')
+                rejected(lambda b:b['bindings'].update(catalog='0'*64),'identity differs')
+                rejected(lambda b:b['protocol'].update(max_new_tokens=100),'identity differs')
+                common.write_json(a.output_dir/'run_config.json',bound)
+                raw=a.output_dir/'raw_generations.jsonl';progress=a.output_dir/'progress.jsonl'
+                artifact.write_bytes(sources[artifact.name]+b'changed')
+                failed=benchmark.execute(a,'cpu')
+                self.assertEqual(failed['status'],'FAILED',failed);self.assertIn('first-question',failed['error'])
+                artifact.write_bytes(sources[artifact.name])
+                invalid=copy.deepcopy(rows[-1]);invalid['generation']['generated_text']='changed'
+                raw.write_bytes(b''.join(sources[raw.name].splitlines(keepends=True)[:-1])+
+                    (json.dumps(invalid,ensure_ascii=False)+'\n').encode('utf-8'))
+                failed=benchmark.execute(a,'cpu')
+                self.assertEqual(failed['status'],'FAILED',failed);self.assertIn('identity/hash mismatch',failed['error'])
+                raw.write_bytes(b''.join(sources[raw.name].splitlines(keepends=True)[:-1]))
+                progress.write_bytes(b''.join(sources[progress.name].splitlines(keepends=True)[:-1]))
+                with patch.object(loading,'load',side_effect=AssertionError('incomplete score-only cannot load model')), \
+                     patch.object(runtime,'generate',side_effect=AssertionError('incomplete score-only cannot generate')):
+                    failed=benchmark.execute(a,'cpu')
+                self.assertEqual(failed['status'],'FAILED',failed);self.assertIn('incomplete',failed['error'])
+
     def test_summary_six_result_comparison_and_mismatched_prompt_refusal(self):
         from eureka_s2_checkpoint_eval import summary
         root=self.folder/'summary'
@@ -273,7 +378,7 @@ class CheckpointEvalTests(unittest.TestCase):
                 config=dict(protocol=arguments.protocol(),bindings=dict(catalog=task,prompt=task+'native',assets=task+'scorer'))
                 text=dict(accuracy_percent=50.) if task=='adqa' else dict(total_accuracy_percent=50.)
                 report=dict(status='PASS',rows_completed=count,model=key,benchmark=task,empty_answers=0,length_stops=1,
-                    scoring=dict(first_option=dict(accuracy_percent=55.),text_score=text))
+                    scoring=dict(first_option=dict(accuracy_percent=55.,policy=scoring.LETTER_POLICY),text_score=text))
                 common.write_json(folder/'run_config.json',config)
                 common.write_json(folder/'evaluation_report.json',report)
         with contextlib.redirect_stdout(io.StringIO()):self.assertEqual(summary.main(['--output-root',str(root)]),0)
@@ -281,6 +386,11 @@ class CheckpointEvalTests(unittest.TestCase):
         self.assertEqual(len((root/'comparison_summary.csv').read_text().splitlines()),7)
         path=registry.output('baseline','mmau',root)/'run_config.json'
         changed=json.loads(path.read_text());changed['bindings']['prompt']='different'
+        common.write_json(path,changed)
+        with self.assertRaises(ValueError):summary.collect(root)
+        changed['bindings']['prompt']='mmaunative';common.write_json(path,changed)
+        path=registry.output('baseline','mmau',root)/'evaluation_report.json'
+        changed=json.loads(path.read_text());changed['scoring']['first_option']['policy']='older_policy'
         common.write_json(path,changed)
         with self.assertRaises(ValueError):summary.collect(root)
 

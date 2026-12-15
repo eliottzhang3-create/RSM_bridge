@@ -7,11 +7,11 @@ from . import registry
 
 _SPEC=importlib.util.spec_from_file_location('_eureka_leading_option',common.ROOT/'scripts/rescore_eureka_first_option.py')
 _LETTER=importlib.util.module_from_spec(_SPEC);_SPEC.loader.exec_module(_LETTER)
-LETTER_POLICY='normalized_leading_first_option_letter_equivalent_gold_slots_v2'
+LETTER_POLICY='normalized_leading_first_option_letter_equivalent_gold_slots_unmapped_wrong_v3'
 
 
 def first_letters(catalog,rows):
-    details=[];reasons=Counter()
+    details=[];reasons=Counter();unmapped=[]
     for sample,row in zip(catalog,rows):
         choices=sample['choices'];answer=sample['answer']
         variants=[_LETTER.choice_variants(c,i) for i,c in enumerate(choices)]
@@ -20,10 +20,12 @@ def first_letters(catalog,rows):
         if not gold:
             index,_=_LETTER.gold_option(answer,choices)
             gold=[] if index is None else [index]
-        if not gold:raise ValueError('GT does not map to valid original option slots: '+sample['id'])
         label,_=_LETTER.first_option(row['generation']['generated_text'])
         pred=None if label is None else ord(label)-97
-        if pred is None:reason='unparseable_prediction'
+        if not gold:
+            reason='unmapped_gold'
+            unmapped.append(dict(id=sample['id'],row_index=sample['row_index'],answer=answer,choices=choices))
+        elif pred is None:reason='unparseable_prediction'
         elif not 0<=pred<len(choices):reason='out_of_range_prediction'
         elif not variants[pred]:reason='empty_slot_prediction'
         else:reason='correct' if pred in gold else 'incorrect_option'
@@ -33,7 +35,8 @@ def first_letters(catalog,rows):
     correct=reasons['correct'];total=len(catalog)
     return dict(status='PASS',metric='first_option_letter_accuracy',policy=LETTER_POLICY,total=total,
         correct=correct,accuracy_percent=100*correct/total,predicted_text_comparison=False,
-        denominator='all_original_rows_including_empty_and_invalid_replies',reason_counts=dict(reasons)),details
+        denominator='all_original_rows_including_empty_invalid_replies_and_unmapped_gold',
+        unmapped_gold=len(unmapped),unmapped_gold_records=unmapped,reason_counts=dict(reasons)),details
 
 
 def adqa_text(directory,catalog,rows):
