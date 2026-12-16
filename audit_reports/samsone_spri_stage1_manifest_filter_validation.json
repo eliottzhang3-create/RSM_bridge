@@ -1,0 +1,43 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 10,
+  "skipped": 0,
+  "seconds": 13.53,
+  "failures": [],
+  "scope": "real sealed v2 fixture from unchanged original producer; exact retained bytes/order/offsets/maps; complete removal provenance; source-count guard; corrupt and resealed artifact rejection; original-audio open/stat forbidden; missing original inputs allowed; real CLI forbids tokenizer/ML imports",
+  "parent_producer_unchanged": true,
+  "parent_source_identity": {
+    "prepare_samsone_spri_stage1_data.sh": "06c5cd65b691db6ad88905fa89ceb7a13e5478bb9070a458319107d07ce63fd3",
+    "samsone_spri_stage1_data_prepare/__init__.py": "c93aecfaa61f7411bfff8bc675b8367f02eec46904bb30e3ea9a0befc6dce9c9",
+    "samsone_spri_stage1_data_prepare/__main__.py": "7491f206b86d68ec205df1ae1e66018875ceaf9a44999ebff32549daac4f6c15",
+    "samsone_spri_stage1_data_prepare/audio.py": "6fd2ef6fc487e6d24c2f6e7ec011cd82d121a75c7d4ea0feed87a9a62974ba8e",
+    "samsone_spri_stage1_data_prepare/audit.py": "ecbadcdb85703c08e828a07bee07c6b1d8f6fe8d768164e90f55cb50cf9c8b31",
+    "samsone_spri_stage1_data_prepare/copied_sources.json": "437dd7fbb6c7e7de67108f9eac9950e5c92bc95c8ee60737b6c7e5eb03774496",
+    "samsone_spri_stage1_data_prepare/io_utils.py": "b0a66f1036dafc56013466744b346cf47cecea2d1d153c51418c522a1058e4f6",
+    "samsone_spri_stage1_data_prepare/prepare.py": "a61085ebb848c3fa7c4cce21d3da1fc717ab681762d4cb43e76b94ef2d2f2a80",
+    "samsone_spri_stage1_data_prepare/schema.py": "d3f35d9846531759ac7c33544a24fc1546c037ac39f3b1b8c9ac57cb724870ce",
+    "samsone_spri_stage1_data_prepare/text.py": "2968d8248c2bf98d94b5257e9a884ca6c0eb32551784b27a4f083320b54483db",
+    "samsone_spri_stage1_data_prepare/verify.py": "c3eee6c107c1d5a22e77cc6a639a821be418ef9bd7c1cb0cee74d4f6e2db4bf3"
+  },
+  "filter_source_identity": {
+    "filter_samsone_spri_stage1_manifest.sh": "f43c818303beb2de6af416f0f4368bdc56ef9815fbe3ae4cca386af89f4e51f9",
+    "samsone_spri_stage1_data_prepare/__init__.py": "c93aecfaa61f7411bfff8bc675b8367f02eec46904bb30e3ea9a0befc6dce9c9",
+    "samsone_spri_stage1_data_prepare/audit.py": "ecbadcdb85703c08e828a07bee07c6b1d8f6fe8d768164e90f55cb50cf9c8b31",
+    "samsone_spri_stage1_data_prepare/io_utils.py": "b0a66f1036dafc56013466744b346cf47cecea2d1d153c51418c522a1058e4f6",
+    "samsone_spri_stage1_data_prepare/schema.py": "d3f35d9846531759ac7c33544a24fc1546c037ac39f3b1b8c9ac57cb724870ce",
+    "samsone_spri_stage1_manifest_filter/__init__.py": "702399a45eac0d7ba6b9c817ee9a8cee80c8462f76fa66dc6842dbe347ff42b1",
+    "samsone_spri_stage1_manifest_filter/__main__.py": "d0f952e05dc045a335acad9efc899d2c15d1f7e61fb4ec342f6cdeaa19667abb",
+    "samsone_spri_stage1_manifest_filter/filter.py": "72f25e664930afbf532a092e929225f2f0baea930225dbbb70d5c5e30e022e52"
+  },
+  "delivery_checks": {
+    "sync_files": 12,
+    "readme_bash_blocks": 5,
+    "python310_syntax": "PASS",
+    "bash_syntax": "PASS"
+  },
+  "production_remote_filter": "NOT_RUN",
+  "audio_content_read_by_filter": false,
+  "audio_stat_by_filter": "NOT_RUN",
+  "audio_decode": "NOT_RUN",
+  "gpu": "NOT_RUN"
+}
