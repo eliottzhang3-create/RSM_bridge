@@ -1,3 +1,31 @@
+## 2026-12-16：交付隔离Samsone356M Speech Stage1训练，节点全量staging＋FP32八卡GBS128一轮
+
+用户授权按上一轮计划复制隔离已有训练器并交付实现/提交命令；最新文字“345M”按此前持续明确且已核模型配置的356M处理，开工已说明。新增code/RSmol/samsone356m_speech_stage1与run_samsone356m_speech_stage1_3090.sh，从原samsone356m_s2_full_finetune复制初始化/32层wrapper/DDP/完整恢复/提交设施后独立修改，旧训练、Stage1准入/repair/audio物化和AURAL工具82份文件原字节保持，保护摘要本包parent_sources.json。没有子agent/安装联网/自动Git暂存commitpush/实际生产GPU提交；本地Windows→用户GitHub→远程Linux生产权重数据流程保持。
+
+固定发布Samsone356M完整strict继承，原32×960/MLP2560/15:5GQA/34111pruned vocab；initialization.py与母本逐字节相同，CPU准入额外锁发布SHA8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8。全FP32/noAMP/noTF32/noScaler继承母本，8×micro2×GA8=GBS128，单epoch400000/3125更新/157warmup；实际首更新1e-6→warmup末6e-5→cosine末更新6e-6，AdamW(.9,.95)/eps1e-8/WD.01单组含normbias，dropout全部0。冻结Whisper/pooler并eval、SEP/绑定embedding-head，训练projector/全部32层/final norm，所有GA+DDP结束有限梯度检查后统一全局clip1再step，记录前后norm。原生HF答案+EOS shifted CE不改变，microbatch有效目标token均值→实际microbatch均值→活跃rank均值；分任务监控另按有效目标token汇总。
+
+CPU源校验只读stage1_400k_v3与stage1_audio_v1双manifest/所有metadataSHA/根绑定，流式逐行关联train与train_audio的row/draw/candidate/audio，SQLite核完整原audio描述、唯一file/staging路径和引用计数，直接复用已有lowercase prompt/target tokenIDs/mask，不在线清洗/重分词/抽样。生产preflight要求SWBD240000+Para120000+Daily40000且总400000；检查完整EOS0/连续答案mask/总长1024，不截断，不把original监督。固定已混排顺序完整一遍，不再randperm；mmap+u64索引独立缓存，原数据封存产物不改。CPU准入验证音频stat，不再次解码/物化全库；源内容身份跨/hpc_stor03与/mnt/cloudstorfs别名按bytes/SHA，stat不锁device/inode。
+
+同一8GPU作业内rank0先按唯一staging文件有界4I/O线程完整复制381227文件31660770980字节到/dev/shm/samsone_speech356m_<job-token>，源流SHA＋目标回读SHA/源前后stat全核，通过后所有rank读取local才探针/更新。预算含按文件分配块上界、目录metadata余量、inode及cgroup内存并保留32GiB训练空间，申请64CPU/256G/8GPU/1node/pdgpu-3090，沿用原镜像/mellow_c8204d8；NCCL组timeout6h容纳共享存储慢复制，复制不生成tar。生产按需SoundFileFP32→每声道16k→mono/右补30秒→Whisper；实际解码>30秒/损坏带draw/task/row/path全rank失败，不静默裁掉或跳样本。每rank4CPU线程、最多预取下一更新窗口，与GPU重叠；异常主线程collective汇报，退出先收线程再按精确root/token清理，仅私有节点副本。三任务首样本及各自最长序列做真实原生labels/SEP/EOS/因果/32层探针，首真实更新全角色梯度核验，不另提GPU smoke。
+
+完整schema201 checkpoint保存发布继承模型/具名AdamW moments/scheduler/游标/各rank Python-NumPy-CPU-CUDA RNG/完整recipe-data-audio-index-code-assets-env身份，500/1000/1500/2000/2500/3000/3125保存，保留最新4份。仅同原outer root最新完整未完成快照可恢复，CPU还锁resume文件SHA，GPU加载前后核；metrics超checkpoint前缀先备份回退，不重置优化器/LR/顺序/RNG。每步metrics含主loss、分任务loss/token/行数、LR/裁剪前后norm/是否clip/数据等待/计算/吞吐/local模式，每25步打印；最终精确覆盖、冻结不变与完整末checkpoint逐值重读一致才写training_report PASS/输出TRAINING_PASS。Stage2仍再议。
+
+最终15/15离线CPU、0skip、92.12秒通过。真实合成audit/build/materialize封存输入和实际MP3/WAV/SoundFile重采样/Whisper前端，native宽16但真实32层/projector FP32反向/所有角色梯度/因果，1024边界与坏mask/大小写/EOS拒绝、token逐值顺序保持、独立音频SHA/staging所有权/缺空间和同stat改内容检出、错误配额在权重前阻断、checkpoint schema/路线/cursor/LR/frozen篡改拒绝；两个真实Gloo CPUrank执行生产GA8/预取/staging/clip/完整loop，33样本=32+单行空rank尾批，连续与中断1步恢复对照；DDP前模型/AdamW和RNG逐值恢复，续训模型/moments在FP32 rtol1e-5/atol1e-8一致。真实Bash预览/8GPU单次vc/CPU失败零提交/失败cleanup通过，conda-vc-CUDA接口为明确夹具。首轮10项已过，最终扩至15，无伪装生产checkpoint/8GPU显存/收敛已测。测试仅适配本地既有torchaudioCPU ABI，生产无适配。验收和交付报告保存audit_reports/samsone356m_speech_stage1_{validation,delivery}.json。
+
+本地用户按本包sync_files.txt审阅git add/commit/push；远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_speech_stage1_3090.sh，CPU预检成功只提交1作业；--check-args纯预览、--preflight-only CPU无GPU，--resume-checkpoint原outer/formal/checkpoints/model--step-STEP.ckpt恢复。默认outputs/RSmol/samsone356m_speech_stage1_fp32_epoch1_gbs128_v1/formal_<timestamp>/formal，日志code/RSmol/log/samsone356m_speech_stage1。原生产数据已READY不必重跑旧audit/materialize。RM本次只前插且保留写入前全部历史原字节。
+
+
+## Stage1远程短音频物化READY：381227唯一文件，31660770980字节，下一步训练入口与节点staging
+
+用户真实远程回传STAGE1_AUDIO_READY（reused=false），输出/mnt/cloudstorfs/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_audio_v1。400000训练曝光，381227唯一输入/最终staging文件，总31660770980字节=31.660771GB=29.486391GiB。SWBD240000文件/240000训练行/17271577340字节=16.085410GiB；Para120000/120000/8164029372字节=7.603345GiB；Daily21227/40000/6225164268字节=5.797636GiB。切片前源总44204727780字节；本次reused_pcm_clips=0，耗时6276.21秒，未解码/重采样/生成归档。此为用户实际完成结果，更新此前“远程NOT_RUN/大小待定”状态，但不改写历史本地验收报告冒充当时已运行远程。
+
+Stage1数据准入、固定400K清单、SWBD物化和最终音频映射均已完成，不需要再反复重跑全库审计/物化。下一步实施独立Samsone356M speech Stage1数据加载、节点staging、训练合同和提交入口：直接关联stage1_400k_v3/train.jsonl与stage1_audio_v1/train_audio.jsonl，复用已封存小写token/mask和抽样顺序，按staging_files唯一文件复制与SHA核验，SWBD读短WAV而非整通原录音。节点大小预算需另计文件分配块/inode/metadata、模型和DataLoader/临时开销；tmpfs另受cgroup内存限制，不能仅按29.486GiB申请同等内存。无tar，原生产资产保留。
+
+现有samsone356m_s2_full_finetune可复用严格初始化/32层原生模型、音频前端、断点恢复和提交设施，但旧合同为其它S2数据/500长度/3epochs/GBS64/maxLR1e-5/beta2=.999/projector dropout.5且无clip，不能直接运行旧脚本或改写旧路线。新Stage1按用户已定1epoch/GBS128/3125updates/157warmup1e-6→6e-5/cosine末6e-6/AdamW(.9,.95),eps1e-8,WD.01/dropout0/全局clip1/总长1024；冻结音频encoder/pooler且eval、SEP和绑定embed-head，训练projector+LM32含norm。初始化沿用发布/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt严格加载，精度/GPU卡数micro-GA待实施合同落实，不能把checkpoint文件名bf16当训练精度决定。
+
+后续CPU预检核双manifest/映射覆盖与代码合同；真实解码、16k前端和短训练验证在远程计算节点同一次作业内进行，不把此前无解码资产核验说成GPU可训练PASS。检查三任务样本/音频、loss mask、冻结与梯度、LR/GBS/恢复，再进行正式1epoch；保存完整optimizer/scheduler/RNG和游标、分任务loss/数据等待/吞吐/裁剪前norm。Stage2超参数继续再议。本轮仅核对现有实现与记录远程成功、提出推进方案，不修改训练/staging代码、不提交Git/GPU、不要求再跑此前耗时全量检查。本地Windows→用户GitHub→远程Linux流程保持，RM前插保留全部旧原字节。
+
+
 ## Stage1 SWBD短音频物化与最终staging映射：实现和本地CPU验收完成
 
 用户授权交付独立CPU脚本与执行命令，并统计所有最终staging独立音频文件的总大小。新增code/RSmol/samsone_speech_stage1_audio包、README/sync_files及tests/test_samsone_speech_stage1_audio.py、validate脚本和audit_reports/samsone_speech_stage1_audio_validation.json。输入用户真实远程已VERIFIED的stage1_400k_v3，新输出stage1_audio_v1；本地Windows开发→用户GitHub→远程Linux执行，未自动提交/push、连接远程或提交GPU。旧prepare.py/repair.py/audio_info.py、AURAL文本/导出及训练器保持原字节，避免破坏v3 producer绑定。

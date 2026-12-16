@@ -1,0 +1,171 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 15,
+  "skipped": 0,
+  "elapsed_seconds": 92.12,
+  "failures": [],
+  "selection": [
+    "test_samsone356m_speech_stage1"
+  ],
+  "protected_existing_files": 82,
+  "protected_existing_files_unchanged": true,
+  "tested_code_identity": "43ee22a579027fbb10576e3097b379fa2f4dfc00523800934b1c8d3c85c2b7e0",
+  "recipe": {
+    "route": "samsone356m_speech_stage1_fp32_epoch1_gbs128_v1",
+    "epochs": 1,
+    "seed": 1234,
+    "world_size": 8,
+    "microbatch": 2,
+    "accumulation": 8,
+    "dtype": "float32",
+    "autocast": false,
+    "tf32": false,
+    "grad_scaler": false,
+    "gradient_clipping": 1.0,
+    "use_cache": false,
+    "gradient_checkpointing": false,
+    "trainable": [
+      "projector",
+      "all native 32 decoder layers",
+      "final norm"
+    ],
+    "frozen_eval": [
+      "audio_encoder_and_pooler"
+    ],
+    "sep_trainable": false,
+    "embedding_trainable": false,
+    "tied_output_head_trainable": false,
+    "physical_layers": 32,
+    "dropout": 0.0,
+    "expected_task_rows": {
+      "swbd": 240000,
+      "paraspeechcaps": 120000,
+      "dailytalk": 40000
+    },
+    "adamw": {
+      "initial_lr": 1e-06,
+      "max_lr": 6e-05,
+      "min_lr": 6e-06,
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01,
+      "amsgrad": false,
+      "maximize": false,
+      "foreach": null,
+      "capturable": false,
+      "differentiable": false,
+      "fused": null
+    },
+    "warmup_ratio": 0.05,
+    "warmup_rounding": "ceil",
+    "lr": "first actual update=1e-6; warmup last=6e-5; final actual update=6e-6",
+    "max_sequence_tokens": 1024,
+    "truncation": "forbidden",
+    "sequence": "native [SEP][audio50][SEP][saved lowercase prompt incl answer cue][saved complete target][EOS0]",
+    "loss": "native HF answer+EOS shifted CE; microbatch token mean, actual microbatch mean, active-rank mean",
+    "sampling": "consume sealed fixed global-mixed train order once; no resampling, shuffle, padding or dropped tail",
+    "audio": "SoundFile FP32 -> per-channel16k -> native mono/pad480000 -> Whisper; over30 fails, no target truncation",
+    "staging": "all unique individual encoded files copied+SHA-verified once per job before probes/updates; no tar",
+    "prefetch": "bounded one optimizer window CPU thread prefetch; rank-local decode failure is collective"
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "python310_syntax_files": 12,
+  "bash_scripts": 2,
+  "scope": "Real sealed synthetic audit/build/materialize/index joins; actual WAV/MP3 SoundFile/resampling/Whisper frontend; native width16 physical32 decoder/projector FP32 forward/backward and all-role gradients, masks/causality/dropout; exact shard/LR/one-epoch math; unique full-SHA staging and cleanup; two real Gloo CPU ranks execute production GA8, clipped DDP, prefetch and within-epoch complete model/AdamW/RNG restore with a one-real-row/empty-rank tail. Tiny encoder/features and launch interfaces explicitly fixtures.",
+  "production_checkpoint": "REMOTE_ONLY_NOT_LOADED",
+  "cuda_nccl_8gpu": "NOT_RUN",
+  "remote_submission": "NOT_RUN",
+  "previous_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 10,
+      "skipped": 0,
+      "elapsed_seconds": 140.116,
+      "failures": [],
+      "selection": [
+        "test_samsone356m_speech_stage1"
+      ],
+      "protected_existing_files": 82,
+      "protected_existing_files_unchanged": true,
+      "tested_code_identity": "76bf62fcb9cae73075c60d13879881e6913f5c1ec47e538c55c786ae546a90bd",
+      "recipe": {
+        "route": "samsone356m_speech_stage1_fp32_epoch1_gbs128_v1",
+        "epochs": 1,
+        "seed": 1234,
+        "world_size": 8,
+        "microbatch": 2,
+        "accumulation": 8,
+        "dtype": "float32",
+        "autocast": false,
+        "tf32": false,
+        "grad_scaler": false,
+        "gradient_clipping": 1.0,
+        "use_cache": false,
+        "gradient_checkpointing": false,
+        "trainable": [
+          "projector",
+          "all native 32 decoder layers",
+          "final norm"
+        ],
+        "frozen_eval": [
+          "audio_encoder_and_pooler"
+        ],
+        "sep_trainable": false,
+        "embedding_trainable": false,
+        "tied_output_head_trainable": false,
+        "physical_layers": 32,
+        "dropout": 0.0,
+        "adamw": {
+          "initial_lr": 1e-06,
+          "max_lr": 6e-05,
+          "min_lr": 6e-06,
+          "betas": [
+            0.9,
+            0.95
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.01,
+          "amsgrad": false,
+          "maximize": false,
+          "foreach": null,
+          "capturable": false,
+          "differentiable": false,
+          "fused": null
+        },
+        "warmup_ratio": 0.05,
+        "warmup_rounding": "ceil",
+        "lr": "first actual update=1e-6; warmup last=6e-5; final actual update=6e-6",
+        "max_sequence_tokens": 1024,
+        "truncation": "forbidden",
+        "sequence": "native [SEP][audio50][SEP][saved lowercase prompt incl answer cue][saved complete target][EOS0]",
+        "loss": "native HF answer+EOS shifted CE; microbatch token mean, actual microbatch mean, active-rank mean",
+        "sampling": "consume sealed fixed global-mixed train order once; no resampling, shuffle, padding or dropped tail",
+        "audio": "SoundFile FP32 -> per-channel16k -> native mono/pad480000 -> Whisper; over30 fails, no target truncation",
+        "staging": "all unique individual encoded files copied+SHA-verified once per job before probes/updates; no tar",
+        "prefetch": "bounded one optimizer window CPU thread prefetch; rank-local decode failure is collective"
+      },
+      "versions": {
+        "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu",
+        "soundfile": "0.14.0"
+      },
+      "python310_syntax_files": 12,
+      "bash_scripts": 2,
+      "scope": "Real sealed synthetic audit/build/materialize/index joins; actual WAV/MP3 SoundFile/resampling/Whisper frontend; native width16 physical32 decoder/projector FP32 forward/backward and all-role gradients, masks/causality/dropout; exact shard/LR/one-epoch math; unique full-SHA staging and cleanup; two real Gloo CPU ranks execute production GA8, clipped DDP, prefetch and within-epoch complete model/AdamW/RNG restore with a one-real-row/empty-rank tail. Tiny encoder/features and launch interfaces explicitly fixtures.",
+      "production_checkpoint": "REMOTE_ONLY_NOT_LOADED",
+      "cuda_nccl_8gpu": "NOT_RUN",
+      "remote_submission": "NOT_RUN"
+    }
+  ]
+}

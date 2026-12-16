@@ -1,0 +1,211 @@
+{
+  "scope": "LOCAL_UNFILTERED_REFERENCE_ONLY_NOT_REMOTE_V2",
+  "stats": {
+    "audiomcq_mcq": 571008,
+    "audiomcq_cot": 150000,
+    "cot_with_direct_identity_match": 149998,
+    "cot_exact_training_duplicate": 149998,
+    "cot_native_normalized_training_duplicate": 149998,
+    "cot_without_direct_identity_match": 2
+  },
+  "prompt_pattern_counts": {
+    "('audiomcq_cot', 'reasoning_or_explanation_request')": 1237,
+    "('audiomcq_mcq', 'reasoning_or_explanation_request')": 4777,
+    "('audiomcq_mcq', 'step_by_step')": 75,
+    "('audiomcq_cot', 'step_by_step')": 24,
+    "('audiomcq_mcq', 'show_work')": 9,
+    "('audiomcq_cot', 'show_work')": 1
+  },
+  "examples": {
+    "('audiomcq_cot', 'reasoning_or_explanation_request')": [
+      {
+        "row": 148,
+        "source_dataset": "SpeechCraft",
+        "id": "librittsr_1107_133727_000063_000010",
+        "input": "What is the main message of the speech? a) He asks to be treated kindly for a friend's sake b) He asks to be treated nicely for a child's reason c) He requests to be helped for the speaker's reason d) He wants to be left alone for a child's sake",
+        "answer_prefix": "b) He asks to be treated nicely for a child's reason, because This is a speech question asking for the main message. The audio features a young person speaking normally and clearly"
+      },
+      {
+        "row": 1711,
+        "source_dataset": "SpeechCraft",
+        "id": "librittsr_4443_3992_000025_000003",
+        "input": "What main point does the speaker make about the purpose of teaching the law? a) He avoided teaching the law completely b) Teaching the law was his main goal c) He came only to teach the law d) It was not his reason for coming",
+        "answer_prefix": "d) It was not his reason for coming, because This is a speech-based question asking about the speaker’s main point regarding the purpose of teaching the law. In a relaxed conversat"
+      },
+      {
+        "row": 3312,
+        "source_dataset": "CompA-R",
+        "id": "NGLTevMKHqI",
+        "input": "What initial action might directly explain the subsequent breaking noises heard in the audio? a) A firearm being discharged b) An appliance turning on c) A door being slammed shut d) A window being opened",
+        "answer_prefix": "a) A firearm being discharged, because This is a sound-based question asking which initial action could directly explain the breaking noises heard. The audio likely captures a sequ"
+      },
+      {
+        "row": 3718,
+        "source_dataset": "CompA-R",
+        "id": "XjzeWI8ZEzA",
+        "input": "What is the most likely reason for the sustained tone heard in the audio? a) The mechanical vibration b) The background interference c) The rhythmic tapping d) The tuning demonstration",
+        "answer_prefix": "d) The tuning demonstration, because This is a sound-type question asking for the most likely reason for the sustained tone heard in the audio. The sound is a clear, steady tone, w"
+      }
+    ],
+    "('audiomcq_mcq', 'reasoning_or_explanation_request')": [
+      {
+        "row": 1004,
+        "source_dataset": "CompA-R",
+        "id": "YQHZWvTsQcTM",
+        "input": "What is the most likely reason the man begins speaking when he does? a) He is practicing a public speech b) He wants to start a conversation c) He notices a fast vehicle passing by d) He hears a loud crash nearby",
+        "answer_prefix": "c) He notices a fast vehicle passing by"
+      },
+      {
+        "row": 1236,
+        "source_dataset": "SpeechCraft",
+        "id": "librittsr_4969_58757_000010_000000",
+        "input": "What does the speaker mainly explain? a) A place rarely sees clouds or rain b) A place experiences frequent snowfall c) A place has constant high winds d) A place often sees heavy rain",
+        "answer_prefix": "a) A place rarely sees clouds or rain"
+      },
+      {
+        "row": 1349,
+        "source_dataset": "CompA-R",
+        "id": "YKkDE2h0srw4",
+        "input": "What is the most likely reason for the recurring wind sounds heard during the audio? a) A fan turning on and off b) Movement near an open window or balcony c) Wind from a passing vehicle d) Interference in the microphone",
+        "answer_prefix": "b) Movement near an open window or balcony"
+      },
+      {
+        "row": 1436,
+        "source_dataset": "SpeechCraft",
+        "id": "librittsr_2574_128282_000031_000002",
+        "input": "What does the speaker say affects thought? a) Music improves concentration b) Light disturbs reflection c) Silence causes distraction d) Noise interrupts thinking",
+        "answer_prefix": "d) Noise interrupts thinking"
+      }
+    ],
+    "('audiomcq_mcq', 'step_by_step')": [
+      {
+        "row": 2212,
+        "source_dataset": "CompA-R",
+        "id": "YE7OXJuP1QE0",
+        "input": "What is the primary intent of the speaker based on the vocal delivery and context? a) To introduce a musical piece b) To advertise a new product c) To explain a step by step process d) To share a personal story",
+        "answer_prefix": "c) To explain a step by step process"
+      },
+      {
+        "row": 9298,
+        "source_dataset": "CompA-R",
+        "id": "Y1c2RlXO9Bnw",
+        "input": "What is the likely context of the male speaker's voice? a) Someone is reading a bedtime story b) Someone is arguing about kitchen tools c) Someone is advertising a new kitchen gadget d) Someone is explaining a recipe step by step",
+        "answer_prefix": "d) Someone is explaining a recipe step by step"
+      },
+      {
+        "row": 10568,
+        "source_dataset": "CompA-R",
+        "id": "YalaqeXTGpIA",
+        "input": "What is the most likely activity being performed based on the sequence of tool sounds heard? a) The step by step preparation of materials b) The random testing of power tools c) The urgent repair of broken equipment d) The maintenance of outdoor machinery",
+        "answer_prefix": "a) The step by step preparation of materials"
+      },
+      {
+        "row": 19379,
+        "source_dataset": "SpeechCraft",
+        "id": "librittsr_8262_279161_000018_000001",
+        "input": "What does the speaker emphasize through stress in the speech? a) Arguing against a common misunderstanding b) Explaining a technical procedure step by step c) Describing a personal experience briefly d) Examining the meaning of a key term",
+        "answer_prefix": "d) Examining the meaning of a key term"
+      }
+    ],
+    "('audiomcq_cot', 'step_by_step')": [
+      {
+        "row": 85365,
+        "source_dataset": "CompA-R",
+        "id": "YtZFGgZBTkwM",
+        "input": "Based on the speaker's pacing and pauses, what is the likely function of his speech? a) A friend sharing a personal story b) A performer delivering a monologue c) A guide providing step by step instructions d) A teacher giving a history lecture",
+        "answer_prefix": "a) A friend sharing a personal story, because This is a speech question that asks about the function of the speaker's delivery. The audio features a speaker with intermittent pacin"
+      },
+      {
+        "row": 116255,
+        "source_dataset": "CompA-R",
+        "id": "YphNEGBVP-dI",
+        "input": "What does the pattern of the man's speech most likely indicate about his activity? a) Reacting to surprising news b) Giving directions step by step c) Reading a bedtime story d) Arguing with someone nearby",
+        "answer_prefix": "b) Giving directions step by step, because This is a speech-type question that asks what the man's speech pattern indicates about his activity. The audio features a man speaking in"
+      },
+      {
+        "row": 177224,
+        "source_dataset": "SpeechCraft",
+        "id": "librittsr_3118_5912_000008_000001",
+        "input": "What is the speaker doing while speaking? a) Thinking slowly about a deep topic b) Arguing about a personal issue c) Reacting quickly to unexpected news d) Giving clear step by step instructions",
+        "answer_prefix": "a) Thinking slowly about a deep topic, because This is a speech-type question asking what the speaker is doing while speaking. The audio features a natural adult male with normal p"
+      },
+      {
+        "row": 178441,
+        "source_dataset": "CompA-R",
+        "id": "YoRZF1kFBFCs",
+        "input": "What activity is most likely being performed due to the rhythmic pauses and background noise in the speech audio? a) Someone is delivering an impromptu speech b) Someone is reading from a prepared script c) Someone is explaining a process step by step d) Someone is having a casual conversation",
+        "answer_prefix": "c) Someone is explaining a process step by step, because This is a speech-type question that asks which activity is most likely happening based on the sounds in the audio. The audi"
+      }
+    ],
+    "('audiomcq_mcq', 'show_work')": [
+      {
+        "row": 87082,
+        "source_dataset": "CompA-R",
+        "id": "NHveapk2rZ4",
+        "input": "What type of environment is suggested by the combination of background music, male speech, and animal sounds? a) Outdoor nature recording site b) Live audience entertainment venue c) Children's animated television show d) Creative work setting with effects",
+        "answer_prefix": "d) Creative work setting with effects"
+      },
+      {
+        "row": 340992,
+        "source_dataset": "SpeechCraft",
+        "id": "librittsr_205_159056_000012_000001",
+        "input": "What main idea does the speaker emphasize in her statement? a) The sketch aims to show the true nature of his work b) The sketch simplifies international trade policies c) The sketch highlights his solo naval achievements d) The sketch criticizes the British fleet's strategy",
+        "answer_prefix": "a) The sketch aims to show the true nature of his work"
+      },
+      {
+        "row": 846206,
+        "source_dataset": "SpeechCraft",
+        "id": "librittsr_3083_7944_000051_000000",
+        "input": "What emotion does the speaker show when asking about the work? a) Bored indifference b) Natural and honest concern c) Angry frustration d) Excited curiosity",
+        "answer_prefix": "b) Natural and honest concern"
+      },
+      {
+        "row": 1086793,
+        "source_dataset": "CompA-R",
+        "id": "YY8gO6E0t5io",
+        "input": "What does the combination of impact sounds and periodic buzzers most likely indicate about the audio content? a) A video game with level changes b) A cooking show with timed steps c) A movie with action scenes d) A sports match with timed intervals",
+        "answer_prefix": "a) A video game with level changes"
+      }
+    ],
+    "('audiomcq_cot', 'show_work')": [
+      {
+        "row": 115577,
+        "source_dataset": "SpeechCraft",
+        "id": "librittsr_3083_7944_000051_000000",
+        "input": "What emotion does the speaker show when asking about the work? a) Bored indifference b) Natural and honest concern c) Angry frustration d) Excited curiosity",
+        "answer_prefix": "b) Natural and honest concern, because This is a speech-based question asking about the emotion shown by the speaker when asking about the work. In the audio, a teenager speaks slo"
+      }
+    ],
+    "cot_without_direct_identity_match": [
+      {
+        "row": 471510,
+        "input": "What does the style of music suggest about the salon's target customers? a) Musicians preparing for performances b) Athletes needing sports therapy c) Older and traditional clients d) Young and fashion conscious individuals",
+        "answer": "d) Young and fashion conscious individuals, because This is a music question that asks what the style of music suggests about the salon's target customers. The audio describes energetic music that matches a modern, trend-driven atmosphere. This kind of music suggests the salon offers bold and fashionable styles, which would appeal most to a young and fashion-conscious audience. The correct answer is \"Young and fashion conscious individuals.\"",
+        "gold_letter": "d",
+        "choices": [
+          "Musicians preparing for performances",
+          "Athletes needing sports therapy",
+          "Older and traditional clients",
+          "Young and fashion conscious individuals"
+        ],
+        "dataset": "CompA-R",
+        "id": "nSLxQLYYoNE"
+      },
+      {
+        "row": 1294070,
+        "input": "What is the most likely purpose of the singing bowl sound in the ice cream parlor? a) To announce daily specials b) To entertain young children c) To create a calm and soothing environment d) To attract attention from outside",
+        "answer": "c) To create a calm and soothing environment, because This is a sound-based question asking about the purpose of a singing bowl in an ice cream parlor. The audio features the gentle, resonant sound of a singing bowl, which creates a peaceful and calming atmosphere. The tone is soft and meditative, suggesting it is used to promote relaxation and comfort for customers. This kind of environment is often appealing to adults or individuals looking for a quiet, stress-free space. Based on the mood and tone of the sound, the most likely purpose is \"To create a calm and soothing environment.\"",
+        "gold_letter": "c",
+        "choices": [
+          "To announce daily specials",
+          "To entertain young children",
+          "To create a calm and soothing environment",
+          "To attract attention from outside"
+        ],
+        "dataset": "CompA-R",
+        "id": "dbftWJH0OvA"
+      }
+    ]
+  },
+  "seconds": 60.94966769999883
+}

@@ -1,0 +1,110 @@
+"""Isolated native speech Stage-1 recipe; stdlib-only admission identities."""
+from __future__ import annotations
+
+import hashlib
+import math
+from pathlib import Path
+from aural_data_prepare.prepare import atomic_json, canonical, digest, file_sha256, load_json, regular
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = Path(__file__).resolve().parent
+BASE = "/hpc_stor03/sjtu_home/jinwei.zhang"
+ROUTE = "samsone356m_speech_stage1_fp32_epoch1_gbs128_v1"
+DEFAULT_DATA = BASE + "/data/SamsoneSpeech/stage1_400k_v3"
+DEFAULT_AUDIO = BASE + "/data/SamsoneSpeech/stage1_audio_v1"
+DEFAULT_CHECKPOINT = BASE + "/models/Samsone/samsone_356m_model_bf16.ckpt"
+DEFAULT_TEXT = str(PACKAGE / "assets/smollm2-360m")
+DEFAULT_OUTPUT = BASE + "/outputs/RSmol/" + ROUTE
+WORLD_SIZE, MICRO_BATCH, ACCUMULATION, EPOCHS, SEED = 8, 2, 8, 1, 1234
+GLOBAL_BATCH = WORLD_SIZE * MICRO_BATCH * ACCUMULATION
+MAX_LR, MIN_LR, INITIAL_LR, WARMUP_RATIO = 6e-5, 6e-6, 1e-6, .05
+MAX_TOKENS, MAX_GRAD_NORM = 1024, 1.
+TASKS = ("swbd", "paraspeechcaps", "dailytalk")
+EXPECTED_TASK_ROWS = {"swbd": 240000, "paraspeechcaps": 120000, "dailytalk": 40000}
+PUBLISHED_CHECKPOINT_SHA256 = "8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8"
+RECIPE = {
+    "route": ROUTE, "epochs": EPOCHS, "seed": SEED,
+    "world_size": WORLD_SIZE, "microbatch": MICRO_BATCH, "accumulation": ACCUMULATION,
+    "dtype": "float32", "autocast": False, "tf32": False, "grad_scaler": False,
+    "gradient_clipping": MAX_GRAD_NORM, "use_cache": False, "gradient_checkpointing": False,
+    "trainable": ["projector", "all native 32 decoder layers", "final norm"],
+    "frozen_eval": ["audio_encoder_and_pooler"], "sep_trainable": False,
+    "embedding_trainable": False, "tied_output_head_trainable": False,
+    "physical_layers": 32, "dropout": 0.,
+    "expected_task_rows": EXPECTED_TASK_ROWS,
+    "adamw": {"initial_lr": INITIAL_LR, "max_lr": MAX_LR, "min_lr": MIN_LR,
+              "betas": [.9, .95], "eps": 1e-8, "weight_decay": .01,
+              "amsgrad": False, "maximize": False, "foreach": None,
+              "capturable": False, "differentiable": False, "fused": None},
+    "warmup_ratio": WARMUP_RATIO, "warmup_rounding": "ceil",
+    "lr": "first actual update=1e-6; warmup last=6e-5; final actual update=6e-6",
+    "max_sequence_tokens": MAX_TOKENS, "truncation": "forbidden",
+    "sequence": "native [SEP][audio50][SEP][saved lowercase prompt incl answer cue][saved complete target][EOS0]",
+    "loss": "native HF answer+EOS shifted CE; microbatch token mean, actual microbatch mean, active-rank mean",
+    "sampling": "consume sealed fixed global-mixed train order once; no resampling, shuffle, padding or dropped tail",
+    "audio": "SoundFile FP32 -> per-channel16k -> native mono/pad480000 -> Whisper; over30 fails, no target truncation",
+    "staging": "all unique individual encoded files copied+SHA-verified once per job before probes/updates; no tar",
+    "prefetch": "bounded one optimizer window CPU thread prefetch; rank-local decode failure is collective",
+}
+
+
+def identity(path):
+    return {"bytes": regular(Path(path)).st_size, "sha256": file_sha256(Path(path))}
+
+
+def write_json(path, value):
+    atomic_json(Path(path), value)
+
+
+def seal_json(path, value):
+    value = dict(value)
+    value["seal_sha256"] = digest(value)
+    write_json(path, value)
+    return value
+
+
+def load_sealed(path):
+    value = load_json(Path(path))
+    if value.get("seal_sha256") != digest({k: v for k, v in value.items() if k != "seal_sha256"}):
+        raise ValueError(f"invalid speech Stage-1 seal: {path}")
+    return value
+
+
+def geometry(rows, world=WORLD_SIZE, micro=MICRO_BATCH, accumulation=ACCUMULATION):
+    if any(type(v) is not int or v <= 0 for v in (rows, world, micro, accumulation)):
+        raise ValueError("positive integer training geometry required")
+    batch = world * micro * accumulation
+    steps = math.ceil(rows / batch)
+    return {"rows": rows, "world_size": world, "microbatch": micro, "accumulation": accumulation,
+            "global_batch_size": batch, "epochs": EPOCHS, "steps_per_epoch": steps,
+            "total_steps": steps, "warmup_steps": min(math.ceil(steps * WARMUP_RATIO), max(0, steps - 1)),
+            "last_update_rows": rows % batch or batch,
+            "checkpoint_steps": sorted(set(range(500, steps + 1, 500)) | {steps})}
+
+
+def lr_at(completed, g):
+    index = min(completed, g["total_steps"] - 1)
+    warm = g["warmup_steps"]
+    if index < warm:
+        return INITIAL_LR + (MAX_LR - INITIAL_LR) * (index / (warm - 1) if warm > 1 else 1.)
+    progress = (index - warm + 1) / (g["total_steps"] - warm)
+    return MIN_LR + (MAX_LR - MIN_LR) * .5 * (1 + math.cos(math.pi * progress))
+
+
+def cursor(step, g):
+    if type(step) is not int or not 0 <= step <= g["total_steps"]:
+        raise ValueError("invalid optimizer cursor")
+    return divmod(step, g["steps_per_epoch"])
+
+
+def code_identity():
+    paths = [*PACKAGE.glob("*.py"), PACKAGE / "run.sh", ROOT / "run_samsone356m_speech_stage1_3090.sh"]
+    paths += list((PACKAGE / "assets").rglob("*.json"))
+    paths += [ROOT / "samsone_stage1" / n for n in ("runtime.py", "common.py", "audio.py", "__init__.py", "prune_map.json", "upstream_manifest.json")]
+    paths += list((ROOT / "samsone_stage1/vendor").rglob("*.py"))
+    paths += list((ROOT / "samsone_stage1/assets/whisper-tiny").glob("*.json"))
+    paths += list((ROOT / "samsone_speech_stage1_audio").glob("*.py"))
+    paths += [ROOT / "samsone_speech_stage1_prepare/__init__.py", ROOT / "samsone_speech_stage1_prepare/audio_info.py",
+              ROOT / "aural_data_prepare/__init__.py", ROOT / "aural_data_prepare/prepare.py"]
+    return digest({p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+                   for p in sorted(set(paths))})
