@@ -45,23 +45,30 @@ def prepare(args):
     from .model import build
     import torch
     offline()
-    if args.stage_workers <= 0 or args.loader_workers <= 0:
-        raise ValueError("worker counts must be positive")
-    print("[samsone-spri] verifying sealed v3 metadata and indexing native text; no audio stat/decode", flush=True)
+    if args.stage_workers <= 0 or args.loader_workers <= 0 or args.job_memory_gib <= 0:
+        raise ValueError("worker counts and job memory must be positive")
+    print("[samsone-spri] reading sealed full-answer v4 and indexing native text; no audio stat/decode", flush=True)
     index_dir = build_index(args.data_dir, args.text_model_dir, args.index_cache_root)
     index = verify_index(index_dir)
     report = json.loads((Path(args.data_dir)/"dataset_report.json").read_text(encoding="utf-8"))
-    if index["rows"] != EXPECTED_ROWS or report["retained_view_counts"] != EXPECTED_VIEWS:
-        raise ValueError("production Stage1 requires925596 rows and exact confirmed v3 view counts")
-    required_gib = (report["unique_audio_bytes"]+32*1024**3+1024**3-1)//1024**3
+    if (index["rows"] != EXPECTED_ROWS or report["retained_view_counts"] != EXPECTED_VIEWS
+            or index["view_counts"] != EXPECTED_VIEWS):
+        raise ValueError("production Stage1 requires1477384 rows and exact confirmed six v4 view counts")
+    budget = index["staging"]
+    required_gib = (budget["known_audio_bytes"]+32*1024**3+1024**3-1)//1024**3
     if args.job_memory_gib < required_gib:
-        raise ValueError(f"raw staging+32GiB reserve needs at least{required_gib}GiB; increase --memory-gib (current{args.job_memory_gib})")
+        raise ValueError(f"known raw staging+32GiB reserve needs at least{required_gib}GiB; increase --memory-gib (current{args.job_memory_gib})")
+    if budget["unknown_size_files"]:
+        print(json.dumps({"event": "STAGING_SIZE_METADATA_PENDING", **budget,
+                          "resolve_during": "node staging file stat, no audio duration/decode audit"}), flush=True)
     print("[samsone-spri] building/reusing one sealed SVD initialization on CPU", flush=True)
     from .initialization import ensure_artifact
     initialized, artifact_dir = ensure_artifact(args, args.initialization_cache_root)
     args.moe_initialization = str(artifact_dir)
     print("[samsone-spri] strict complete FP32 MoE artifact load", flush=True)
     model, instance, audit = build(args, torch.device("cpu"))
+    if model.context_limit != index["binding"]["context_limit"]:
+        raise ValueError("token index and native LM context differ")
     init = identity(args.checkpoint)
     if init["sha256"] != audit["checkpoint_sha256"]:
         raise ValueError("initialization checkpoint changed while loading")
@@ -73,7 +80,7 @@ def prepare(args):
     contract = {"recipe": RECIPE, "code": code_identity(), "geometry": geometry(index["rows"]),
                 "index_seal": index["seal_sha256"], "dataset_seal": index["binding"]["dataset_seal"],
                 "initialization": init, "moe_initialization_seal": initialized["seal_sha256"],
-                "assets": assets, "environment": environment_identity()}
+                "assets": assets, "context_limit": model.context_limit, "environment": environment_identity()}
     output = args.output_root.resolve()
     step = 0
     if args.resume_checkpoint:
@@ -92,7 +99,8 @@ def prepare(args):
               "whisper_dir": str(Path(args.whisper_dir).resolve()),
               "resume_checkpoint": str(args.resume_checkpoint.resolve()) if args.resume_checkpoint else None,
               "resume_step": step, "stage_workers": args.stage_workers, "loader_workers": args.loader_workers,
-              "job_memory_gib": args.job_memory_gib, "staging_audio_bytes": report["unique_audio_bytes"],
+              "job_memory_gib": args.job_memory_gib, "staging_audio_bytes": budget["total_audio_bytes"],
+              "staging_known_audio_bytes": budget["known_audio_bytes"], "staging_unknown_size_files": budget["unknown_size_files"],
               "model_audit": audit, "trainability": model.audit()}
     seal_json(args.config_output, config)
     print(json.dumps({"status": "READY_FOR_GPU", "geometry": contract["geometry"], "config": str(args.config_output),

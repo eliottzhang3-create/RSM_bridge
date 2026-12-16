@@ -2,18 +2,18 @@
 set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 BASE=/hpc_stor03/sjtu_home/jinwei.zhang
-DATA_DIR="$BASE/data/Mizar/samsone134m_spri_stage1_mcq_single_no_cot_v3"
+DATA_DIR="$BASE/data/Mizar/samsone134m_spri_stage1_full_single_reasonaqa_v4"
 CHECKPOINT="$BASE/models/Samsone/samsone_134m_model_bf16.ckpt"
 TEXT_DIR="$BASE/models/SmolLM2"
 WHISPER_DIR="$SCRIPT_DIR/samsone_stage1/assets/whisper-tiny"
 OUTPUT_ROOT=""
 RESUME=""
-CACHE_ROOT="$BASE/outputs/RSmol/samsone134m_spri4_l6_25_fp32_1epoch_gbs128_v1/index_cache"
+CACHE_ROOT="$BASE/outputs/RSmol/samsone134m_spri4_l6_25_full_cot_fp32_1epoch_gbs128_lb0p01_v2/index_cache"
 STAGE_WORKERS=4
 LOADER_WORKERS=4
 QUEUE=pdgpu-3090
 MEMORY_GIB=256
-INIT_CACHE="$BASE/outputs/RSmol/samsone134m_spri4_l6_25_fp32_1epoch_gbs128_v1/initialization_cache"
+INIT_CACHE="$BASE/outputs/RSmol/samsone134m_spri4_l6_25_full_cot_fp32_1epoch_gbs128_lb0p01_v2/initialization_cache"
 CHECK=0
 PREFLIGHT=0
 usage() { echo "usage: $0 [--data-dir DIR] [--checkpoint FILE] [--text-model-dir DIR] [--whisper-dir DIR] [--output-dir OUTER_ROOT] [--resume-checkpoint FILE] [--index-cache-root DIR] [--stage-workers N] [--loader-workers N] [--initialization-cache-root DIR] [--queue pdgpu-3090|pdgpu-5090] [--memory-gib N] [--check-args] [--preflight-only]" >&2; exit 2; }
@@ -47,10 +47,10 @@ RUN_TAG=$(date +%Y%m%d_%H%M%S%N)
 if [[ -n "$RESUME" && -z "$OUTPUT_ROOT" ]]; then
   OUTPUT_ROOT=$(dirname "$(dirname "$(dirname "$RESUME")")")
 fi
-OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone134m_spri4_l6_25_fp32_1epoch_gbs128_v1/formal_$RUN_TAG}
+OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone134m_spri4_l6_25_full_cot_fp32_1epoch_gbs128_lb0p01_v2/formal_$RUN_TAG}
 if [[ $CHECK == 1 ]]; then
-  printf 'queue=%s cpus=64 memory=%sG gpus=8 nodes=1\nrecipe=Samsone134M SPRI4 L6-25 shared1 routed4 top2 FP32 dropout0 epochs1 GBS128 micro4 GA4 updates7232 warmup362 phaseA723 GateUp724-923 clip1\n' "$QUEUE" "$MEMORY_GIB"
-  printf 'data_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nsteps=ceil(925596/128)=7232; tail28; LR peaks backbone1e-5 expert4e-5 router8e-5\n' "$DATA_DIR" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
+  printf 'queue=%s cpus=64 memory=%sG gpus=8 nodes=1\nrecipe=Samsone134M SPRI4 L6-25 shared1 routed4 top2 FP32 dropout0 epochs1 GBS128 micro4 GA4 full_v4 updates11543 warmup578 phaseA1154 GateUp1155-1354 lb1e-2 z1e-4 native_context_no_truncation clip1\n' "$QUEUE" "$MEMORY_GIB"
+  printf 'data_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nsteps=ceil(1477384/128)=11543; tail8; LR peaks backbone1e-5 expert4e-5 router8e-5\n' "$DATA_DIR" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
   exit 0
 fi
 CONDA_BASE=${RSMOL_CONDA_BASE:-${MELLOW_CONDA_BASE:-$BASE/env/miniconda3}}
@@ -74,6 +74,6 @@ fi
 printf -v CONFIG_ARG '%q' "$CONFIG"
 LOG="$SCRIPT_DIR/log/samsone_spri_stage1/$RUN_TAG.JOB.log"
 vc submit -p "$QUEUE" -i docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1 \
-  -c 64 -m "${MEMORY_GIB}G" -g 8 -n 1 -j "samsone-spri4-stage1-$RUN_TAG" -d "$SCRIPT_DIR" \
+  -c 64 -m "${MEMORY_GIB}G" -g 8 -n 1 -j "samsone-spri4-full-cot-$RUN_TAG" -d "$SCRIPT_DIR" \
   JOB=1:1 "$LOG" --cmd "bash samsone_spri_stage1/run.sh $CONFIG_ARG"
 printf 'Submitted once.\noutput=%s/formal\nconfig=%s\nlog=%s\n' "$OUTPUT_ROOT" "$CONFIG" "$LOG"

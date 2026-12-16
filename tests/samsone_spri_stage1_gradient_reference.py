@@ -57,7 +57,7 @@ def run(text_dir,output):
                     if real:outputs.append(reference(item))
             total=sum(int(v["answer_tokens"]) for v in outputs)
             ce=sum(v["ce_sum"] for v in outputs)/total
-            aux=sum(.002*v["lb"]+.0001*v["z"] for v in outputs)/len(outputs)
+            aux=sum(.01*v["lb"]+.0001*v["z"] for v in outputs)/len(outputs)
             params=[(n,p) for n,p in reference.named_parameters() if p.requires_grad]
             cg=torch.autograd.grad(ce,[p for n,p in params],retain_graph=True,allow_unused=True)
             ag=torch.autograd.grad(aux,[p for n,p in params],retain_graph=True,allow_unused=True)

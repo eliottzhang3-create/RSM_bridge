@@ -1,0 +1,27 @@
+{
+  "status": "PASS_REMOTE_USER_REPORTED",
+  "event": "SPRI_S1_MERGE_PASS",
+  "output": "/mnt/cloudstorfs/sjtu_home/jinwei.zhang/data/Mizar/samsone134m_spri_stage1_full_single_reasonaqa_v4",
+  "rows": 1477384,
+  "excluded": 108,
+  "duplicate_merge_rows": 0,
+  "retained_view_counts": {
+    "audiomcq_cot": 149899,
+    "audiomcq_mcq": 570625,
+    "reasonaqa_caption": 67855,
+    "reasonaqa_mcq": 348411,
+    "reasonaqa_open_qa": 333969,
+    "reasonaqa_yes_no": 6625
+  },
+  "audio_content_read": false,
+  "audio_stat_run": false,
+  "audio_length_audit": "NOT_RUN_BY_REQUEST",
+  "tokenization": "NOT_RUN_BY_REQUEST",
+  "length_filter_applied": false,
+  "truncated_rows": 0,
+  "decode_status": "NOT_CHECKED",
+  "waveform_processing": "NOT_RUN",
+  "training_implementation_modified": false,
+  "rm_history_preserved": true,
+  "rm_previous_sha256": "626c08ed0a50ec7e3e4a1e03a6da1cbdcb7d95d501667875675f199c0f8d841a"
+}

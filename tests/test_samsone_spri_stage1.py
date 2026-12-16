@@ -1,7 +1,8 @@
-"""Native30 SPRI forward/gradients, sealed v3 tokens, optimizer phases and real DDP."""
+"""Native30 SPRI, full-v4 supervision, context, staging and real DDP resume."""
 from __future__ import annotations
 
 from contextlib import nullcontext, redirect_stdout, ExitStack
+import builtins
 import copy
 import io
 import json
@@ -27,6 +28,7 @@ from samsone_spri_stage1 import contract, data, model, optimization, checkpoint,
 from test_samsone_s2_full_finetune import tiny_bundle as dense_bundle, tokenizer_files
 from test_samsone_spri_stage1_data_prepare import Fixture, audiomcq
 from samsone_spri_stage1_manifest_filter.filter import build as filter_manifest
+from samsone_spri_stage1_manifest_merge.merge import build as merge_manifest
 
 
 def tiny_bundle(text_dir):
@@ -36,13 +38,20 @@ def tiny_bundle(text_dir):
     return wrapped, instance, dict(audit, conversion=conversion)
 
 
-def fixture(folder, rows=7):
+def fixture(folder, rows=7, full_answer=None, missing_stat=False):
     f = Fixture(folder)
     import numpy as np
     import soundfile as sf
     sf.write(f.audio, np.linspace(-.2, .2, 800, dtype="float32"), 8000, subtype="PCM_16")
-    f.rows = [f.rows[i] for i in (0, 1, 2, 6, 7, 8)]
-    for i in range(rows-5):
+    f.rows = [f.rows[i] for i in (0, 1, 3, 4, 6, 8, 5)]
+    if full_answer is not None:
+        f.rows[5]["answer"] = full_answer
+    if missing_stat:
+        f.rows[2]["filepath1_original"] = "AudioCapsLarger/train/new-open.wav"
+        f.new_audio = f.folder/"new-open.wav"
+        with f.audit.open("a", encoding="utf-8") as handle:
+            handle.write("filepath1_original\tAudioCapsLarger/train/new-open.wav\texists\t"+str(f.new_audio.resolve())+"\n")
+    for i in range(rows-6):
         r = audiomcq(weak=bool(i % 2))
         choice = "a quiet train moving along the railway" if i % 2 else "train"
         r.update(id=f"extra-{i}", input=f"What is heard in recording {i}? a) Car b) {choice} c) bird d) rain",
@@ -50,9 +59,12 @@ def fixture(folder, rows=7):
         f.rows.append(r)
     f.save()
     f.run()
-    f.filtered = f.folder/"v3"
+    f.v3 = f.folder/"v3"
+    f.filtered = f.folder/"v4"
     with redirect_stdout(io.StringIO()):
-        filter_manifest(f.output, f.filtered, expected_input_rows=rows+1, expected_removed_rows=1)
+        filter_manifest(f.output, f.v3, expected_input_rows=rows-2, expected_removed_rows=1)
+        merge_manifest(f.output, f.v3, f.filtered, expected_input_rows=rows+1,
+                       expected_base_rows=rows-3, expected_excluded_reasonaqa=1)
     return f
 
 
@@ -76,6 +88,8 @@ class Tests(unittest.TestCase):
         self.folder = Path(self.temp.name)
         self.text = self.folder/"tokenizer"
         self.tokenizer = tokenizer_files(self.text)
+        from transformers import LlamaConfig
+        LlamaConfig(max_position_embeddings=2048).save_pretrained(self.text)
 
     def batch_fixture(self, rows=7):
         f = fixture(self.folder, rows)
@@ -87,19 +101,19 @@ class Tests(unittest.TestCase):
         return f, index, bundle, dataset
 
     def test_production_schedule_all_endpoints_and_tail(self):
-        g = contract.geometry(925596)
-        self.assertEqual((g["total_steps"], g["warmup_steps"], g["phase_a_updates"], g["last_update_rows"]), (7232, 362, 723, 28))
+        g = contract.geometry(1477384)
+        self.assertEqual((g["total_steps"], g["warmup_steps"], g["phase_a_updates"], g["last_update_rows"]), (11543, 578, 1154, 8))
         for role, peak in contract.PEAKS.items():
             self.assertEqual(contract.lr_at(0, g, role), 1e-6)
-            self.assertAlmostEqual(contract.lr_at(7231, g, role), peak*.1)
-            if role != "routed_gate_up": self.assertEqual(contract.lr_at(361, g, role), peak)
-        self.assertEqual(contract.lr_at(723, g, "routed_gate_up"), 1e-6)
-        end = contract.global_lr(923, g, 4e-5)
-        self.assertEqual(contract.lr_at(922, g, "routed_gate_up"), end)
-        values = [contract.lr_at(i, g, "routed_gate_up") for i in range(723, 923)]
+            self.assertAlmostEqual(contract.lr_at(11542, g, role), peak*.1)
+            if role != "routed_gate_up": self.assertEqual(contract.lr_at(577, g, role), peak)
+        self.assertEqual(contract.lr_at(1154, g, "routed_gate_up"), 1e-6)
+        end = contract.global_lr(1354, g, 4e-5)
+        self.assertEqual(contract.lr_at(1353, g, "routed_gate_up"), end)
+        values = [contract.lr_at(i, g, "routed_gate_up") for i in range(1154, 1354)]
         self.assertTrue(all(abs((b-a)-(values[1]-values[0])) < 1e-16 for a, b in zip(values, values[1:])))
-        order = train.epoch_order(925596, 0)
-        self.assertEqual([sum(map(len, train.update_indices(order, 7231, r, g))) for r in range(8)], [4,4,4,4,3,3,3,3])
+        order = train.epoch_order(1477384, 0)
+        self.assertEqual([sum(map(len, train.update_indices(order, 11542, r, g))) for r in range(8)], [1]*8)
         for n in (1,7,8,31,32,33,127,128,129):
             gg = contract.geometry(n)
             plan = [x for u in range(gg["total_steps"]) for r in range(8) for ids in train.update_indices(list(range(n)), u, r, gg) for x in ids]
@@ -140,7 +154,7 @@ class Tests(unittest.TestCase):
         for i, pos in enumerate(mask.nonzero()):
             for slot in range(2): expected[pos[0],pos[1]] += m.experts[top[i,slot]](x[pos[0],pos[1]])*w[i,slot]
         torch.testing.assert_close(out, expected)
-        (out.sum()+.002*m.last["lb"]+.0001*m.last["z"]).backward()
+        (out.sum()+.01*m.last["lb"]+.0001*m.last["z"]).backward()
         self.assertTrue(all(p.grad is not None for p in m.parameters()))
         self.assertTrue(all(p.grad.count_nonzero() == 0 for expert in m.experts[2:] for p in expert.parameters()))
         m.zero_grad(set_to_none=True); m.valid_mask = torch.zeros_like(mask)
@@ -159,8 +173,8 @@ class Tests(unittest.TestCase):
                 for expert in m.experts: expert.down_proj.weight.zero_()
         baseline.eval(); wrapped.eval()
         with torch.no_grad():
-            a, _ = baseline.audio_lm(**batch, max_tokens=500)
-            b, _ = wrapped.audio_lm(**batch, max_tokens=500)
+            a, _ = baseline.audio_lm(**batch, max_tokens=None)
+            b, _ = wrapped.audio_lm(**batch, max_tokens=None)
         torch.testing.assert_close(a.logits,b.logits,rtol=0,atol=0)
         self.assertEqual([i for i,l in enumerate(wrapped.audio_lm.text_model.model.model.layers) if isinstance(l.mlp,moe.SPRIMoE)],list(range(5,25)))
         probe = model.source_probe(wrapped,batch)
@@ -168,7 +182,7 @@ class Tests(unittest.TestCase):
         self.assertTrue(all(m.p == 0 for m in wrapped.modules() if isinstance(m,nn.Dropout)))
         wrapped.train(); self.assertFalse(any(m.training for m in wrapped.audio_lm.audio_encoder.modules()))
 
-    def test_v3_token_index_matches_audit_no_audio_decode_and_tamper(self):
+    def test_v4_token_index_matches_audit_no_audio_decode_and_tamper(self):
         f = fixture(self.folder)
         with patch("samsone_stage1.audio.load_audio", side_effect=AssertionError("index cannot decode")):
             index = data.build_index(f.filtered,self.text,self.folder/"cache")
@@ -179,6 +193,85 @@ class Tests(unittest.TestCase):
         with (index/"records.jsonl").open("ab") as h: h.write(b"damage")
         with self.assertRaisesRegex(ValueError,"artifact changed"): data.verify_index(index)
 
+    def test_full_cot_open_caption_and_long_native_forward_without_500_cap(self):
+        answer = "b) train, because " + "The TRAIN moves across the track with a rhythmic sound. "*65
+        f = fixture(self.folder, full_answer=answer)
+        index = data.build_index(f.filtered, self.text, self.folder/"cache")
+        records = data.Records(index); self.addCleanup(records.close)
+        rows = [json.loads(line) for line in (f.filtered/"train.jsonl").read_text().splitlines()]
+        self.assertEqual(set(data.verify_index(index)["view_counts"]),set(contract.EXPECTED_VIEWS))
+        native_text = data.text_dataset(self.tokenizer)
+        for row, item in zip(rows, (records[i] for i in range(len(records)))):
+            data.verify_text_audit(row, item)
+            expected = data.encode_record(row, native_text)
+            self.assertEqual(item["post"], expected["post"])
+            self.assertEqual(item["response"], expected["response"])
+            self.assertEqual(item["post"][-1],0)
+        self.assertEqual(rows[5]["answer"],answer)
+        self.assertNotIn("text_audit", rows[5])
+        self.assertEqual([row["view"] for row in rows[2:4]],["reasonaqa_open_qa","reasonaqa_caption"])
+        self.assertGreater(52+len(records[5]["post"]),500)
+        wrapped, instance, _ = tiny_bundle(self.text)
+        dataset = data.AudioDataset(records, instance)
+        batch = data.collate([dataset[5],dataset[4]], self.tokenizer)
+        captured = {}
+        def hook(_m, _a, kwargs):
+            captured["labels"] = kwargs["labels"].detach().clone()
+            captured["mask"] = kwargs["attention_mask"].detach().clone()
+        handle = wrapped.audio_lm.text_model.model.register_forward_pre_hook(hook, with_kwargs=True)
+        try:
+            with torch.no_grad(): parts = wrapped(batch)
+        finally: handle.remove()
+        self.assertEqual(captured["labels"].shape[1],52+len(records[5]["post"]))
+        self.assertEqual(int(parts["answer_tokens"]),sum(records[i]["response"].count(1) for i in (5,4)))
+        self.assertTrue(captured["labels"][~captured["mask"].bool()].eq(-100).all())
+        self.assertEqual(int(parts["tokens"][0]),sum(52+len(records[i]["post"]) for i in (5,4)))
+        train._verify_context(wrapped,{"context_limit":2048},records)
+        with self.assertRaisesRegex(ValueError,"context mismatch"):
+            train._verify_context(wrapped,{"context_limit":500},records)
+        wrapped.context_limit=500
+        with self.assertRaisesRegex(ValueError,"truncation forbidden"):wrapped(batch)
+
+    def test_native_context_overflow_fails_with_sample_and_preserves_manifest(self):
+        f=fixture(self.folder,full_answer="b) train, because "+"train "*2100)
+        before=(f.filtered/"train.jsonl").read_bytes()
+        with self.assertRaisesRegex(ValueError,"no truncation permitted: s1:audiomcq:5"):
+            data.build_index(f.filtered,self.text,self.folder/"cache")
+        self.assertEqual(before,(f.filtered/"train.jsonl").read_bytes())
+        self.assertFalse(list((self.folder/"cache").glob("*/index.json")))
+
+    def test_v4_standalone_index_no_audio_open_stat_or_parent_dependency(self):
+        f=fixture(self.folder,missing_stat=True)
+        for p in (f.source,f.audit,f.audio):p.unlink()
+        f.output.rename(self.folder/"v2-moved")
+        f.v3.rename(self.folder/"v3-moved")
+        targets={os.path.normcase(os.path.abspath(p)) for p in (f.audio,f.new_audio)}
+        def guard(fn):
+            def call(path,*args,**kwargs):
+                if not isinstance(path,int) and os.path.normcase(os.path.abspath(path)) in targets:
+                    raise AssertionError("CPU index accessed original audio: "+str(path))
+                return fn(path,*args,**kwargs)
+            return call
+        with patch("builtins.open",guard(builtins.open)),patch("io.open",guard(io.open)),patch("os.open",guard(os.open)),patch.object(Path,"stat",guard(Path.stat)):
+            index=data.build_index(f.filtered,self.text,self.folder/"cache")
+            self.assertEqual(data.build_index(f.filtered,self.text,self.folder/"cache"),index)
+        seal=data.verify_index(index)
+        self.assertEqual(seal["staging"]["unknown_size_files"],1)
+        self.assertIsNone(seal["staging"]["total_audio_bytes"])
+        records=data.Records(index);self.addCleanup(records.close)
+        self.assertIsNone(records[2]["stat"])
+
+    def test_v4_rejects_resealed_cot_replaced_with_direct_target(self):
+        from test_samsone_spri_stage1_manifest_filter import reseal
+        f=fixture(self.folder)
+        path=f.filtered/"train.jsonl"
+        rows=[json.loads(line) for line in path.read_text().splitlines()]
+        rows[5]["answer"]="b) train"
+        path.write_text("".join(json.dumps(row)+"\n" for row in rows))
+        reseal(f.filtered)
+        with self.assertRaisesRegex(ValueError,"full original answer"):
+            data.build_index(f.filtered,self.text,self.folder/"cache")
+
     def test_global_token_ce_micro_aux_gradient_ratio_freeze_and_clip(self):
         _, _, bundle, dataset = self.batch_fixture()
         wrapped = bundle[0]
@@ -186,7 +279,7 @@ class Tests(unittest.TestCase):
         reference = tiny_bundle(self.text)[0]
         a,b = [reference(x) for x in batches]
         ce = (a["ce_sum"]+b["ce_sum"])/(a["answer_tokens"]+b["answer_tokens"])
-        aux = .002*(a["lb"]+b["lb"])/2+.0001*(a["z"]+b["z"])/2
+        aux = .01*(a["lb"]+b["lb"])/2+.0001*(a["z"]+b["z"])/2
         params = [(n,p) for n,p in reference.named_parameters() if model.active_parameter(n,p,False)]
         cg = torch.autograd.grad(ce,[p for n,p in params],retain_graph=True,allow_unused=True)
         ag = torch.autograd.grad(aux,[p for n,p in params],retain_graph=True,allow_unused=True)
@@ -208,6 +301,9 @@ class Tests(unittest.TestCase):
         with patch.object(optimization.dist,"get_world_size",return_value=1),patch.object(optimization.dist,"get_rank",return_value=0),patch.object(optimization.dist,"all_reduce"):
             metrics,audit=optimization.optimizer_update(LocalDDP(wrapped),batches,[True,True],opt,torch.device("cpu"),g,0,collective,diagnose=True)
             self.assertAlmostEqual(metrics["ce"],float(ce),places=5)
+            self.assertEqual(metrics["lb_coefficient"],.01)
+            self.assertEqual(metrics["z_coefficient"],.0001)
+            self.assertAlmostEqual(metrics["loss"],metrics["ce"]+.01*metrics["lb_mean20"]+.0001*metrics["z_mean20"],places=10)
             self.assertAlmostEqual(audit["l2"],norm,places=4)
             self.assertLessEqual(audit["after_clip_l2"],1.000001)
             for key,value in expected_ratios.items(): self.assertAlmostEqual(audit["gradient_ratio"][key]["aux_over_ce"],value,delta=2e-5)
@@ -279,7 +375,7 @@ class Tests(unittest.TestCase):
         def mutate_early_weight(x):
             name=next(n for n,p in wrapped.named_parameters() if p.requires_grad and model.parameter_role(n,p)=="routed_gate_up")
             x["state_dict"][name]=x["state_dict"][name].clone()+.01
-        for change in (mutate_lr,mutate_early_moment,mutate_early_weight,lambda x:x.update(schema_version=1),lambda x:x.update(stage="A")):
+        for change in (mutate_lr,mutate_early_moment,mutate_early_weight,lambda x:x.update(schema_version=1),lambda x:x.update(schema_version=41),lambda x:x.update(stage="A")):
             broken=copy.deepcopy(value);change(broken)
             with self.assertRaises(ValueError):checkpoint.validate(broken,wrapped,opt,c)
 
@@ -312,11 +408,40 @@ class Tests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError,"capacity"):staging.Stager(records,root,"small",2)
                 staging.cleanup(root,"small")
 
-    def test_cpu_preflight_with_real_v3_index_artifact_and_count_guard(self):
+    def test_missing_v4_stats_resolved_during_staging_only_and_capacity_guard(self):
+        f=fixture(self.folder,missing_stat=True)
+        index=data.build_index(f.filtered,self.text,self.folder/"cache")
+        self.assertFalse(f.new_audio.exists())
+        f.new_audio.write_bytes(f.audio.read_bytes())
+        records=data.Records(index);self.addCleanup(records.close)
+        root=self.folder/"stage"
+        original=staging.AudioAuditor.stat
+        calls=[]
+        def measure(path):
+            calls.append(str(path));return original(path)
+        with patch.object(staging,"validate_root",side_effect=lambda p:Path(p)),patch.object(staging,"remaining_memory",return_value=None),patch.object(staging.shutil,"disk_usage",return_value=SimpleNamespace(free=2**50)),patch.object(staging.AudioAuditor,"stat",side_effect=measure):
+            stager=staging.Stager(records,root,"owner",2)
+            try:
+                stager.thread.join();self.assertIsNone(stager.error)
+                plan=json.loads((root/"staging_plan.json").read_text())
+                self.assertEqual(plan["measured_missing_stats"],1)
+                self.assertEqual(plan["unique_audio_files"],2)
+                self.assertEqual(plan["audio_bytes"],f.audio.stat().st_size+f.new_audio.stat().st_size)
+                self.assertEqual(calls.count(str(f.new_audio.resolve())),3)
+                self.assertEqual(f.new_audio.read_bytes(),(root/staging.local_name(str(f.new_audio.resolve()))).read_bytes())
+            finally:stager.close()
+            staging.cleanup(root,"owner")
+            with patch.object(staging,"remaining_memory",return_value=0):
+                with self.assertRaisesRegex(RuntimeError,"capacity"):
+                    staging.Stager(records,root,"small",2)
+                self.assertFalse((root/staging.local_name(str(f.new_audio.resolve()))).exists())
+                staging.cleanup(root,"small")
+
+    def test_cpu_preflight_with_real_v4_index_artifact_and_count_guard(self):
         from samsone_spri_stage1 import preflight
         from transformers import LlamaConfig
         f=fixture(self.folder)
-        LlamaConfig().save_pretrained(self.text)
+        LlamaConfig(max_position_embeddings=2048).save_pretrained(self.text)
         source=self.folder/"released.ckpt";torch.save({"state_dict":dense_bundle(self.text)[0].state_dict()},source)
         args=SimpleNamespace(data_dir=f.filtered,text_model_dir=str(self.text),checkpoint=source,whisper_dir=str(common.WHISPER_CONFIG_DIR),
             output_root=self.folder/"out",index_cache_root=self.folder/"cache",initialization_cache_root=self.folder/"init",
@@ -330,7 +455,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(value["status"],"READY_FOR_GPU")
         self.assertIn("moe_initialization_seal",value["contract"])
         with patch.object(initialization,"ensure_artifact",side_effect=AssertionError("count guard must precede weights")):
-            with self.assertRaisesRegex(ValueError,"925596"):preflight.prepare(args)
+            with self.assertRaisesRegex(ValueError,"1477384"):preflight.prepare(args)
 
     def test_bash_preview_single_submission_and_failed_cpu_zero_submission(self):
         bash="C:/Program Files/Git/bin/bash.exe" if os.name=="nt" else "bash"
@@ -359,7 +484,8 @@ class Tests(unittest.TestCase):
         index=data.build_index(f.filtered,self.text,self.folder/"cache")
         seal=data.verify_index(index); g=contract.geometry(45,2,1,2)
         c={"recipe":contract.RECIPE,"code":contract.code_identity(),"geometry":g,
-           "index_seal":seal["seal_sha256"],"dataset_seal":seal["binding"]["dataset_seal"]}
+           "index_seal":seal["seal_sha256"],"dataset_seal":seal["binding"]["dataset_seal"],
+           "context_limit":seal["binding"]["context_limit"]}
         config={"contract":c,"index_dir":str(index),"data_dir":str(f.filtered),"text_model_dir":str(self.text),
                 "output_root":str(self.folder/"full"),"resume_checkpoint":None,"resume_step":0,"loader_workers":2,"stage_workers":2}
         def launch(value,stop=None):

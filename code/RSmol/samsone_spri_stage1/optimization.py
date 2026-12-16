@@ -129,6 +129,7 @@ def optimizer_update(ddp, batches, active, optimizer, device, g, completed, coll
     lb, z = float(losses[1]/micros), float(losses[2]/micros)
     audit.update(after_clip_l2=after, phase="B" if phase_b else "A", gradient_ratio=ratio)
     metrics = {"loss": ce+LB_COEFFICIENT*lb+Z_COEFFICIENT*z, "ce": ce, "lb_mean20": lb,
+               "lb_coefficient": LB_COEFFICIENT, "z_coefficient": Z_COEFFICIENT,
                "z_mean20": z, "weighted_lb": LB_COEFFICIENT*lb, "weighted_z": Z_COEFFICIENT*z,
                "global_answer_tokens": total_tokens, "nonempty_rank_microbatches": micros,
                "routing_counts": counts.cpu().tolist(), "routing_valid_tokens": tokens.cpu().tolist(),

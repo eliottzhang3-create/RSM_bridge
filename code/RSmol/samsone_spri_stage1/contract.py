@@ -5,19 +5,20 @@ import math
 from pathlib import Path
 
 from samsone_spri_stage1_data_prepare.io_utils import digest, identity, sha256_file, write_json
-from samsone_spri_stage1_manifest_filter.filter import FORMAT
+from samsone_spri_stage1_manifest_merge.merge import FORMAT
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = Path(__file__).resolve().parent
 BASE = "/hpc_stor03/sjtu_home/jinwei.zhang"
-ROUTE = "samsone134m_spri4_l6_25_fp32_1epoch_gbs128_v1"
-DEFAULT_DATA = BASE + "/data/Mizar/samsone134m_spri_stage1_mcq_single_no_cot_v3"
+ROUTE = "samsone134m_spri4_l6_25_full_cot_fp32_1epoch_gbs128_lb0p01_v2"
+DEFAULT_DATA = BASE + "/data/Mizar/samsone134m_spri_stage1_full_single_reasonaqa_v4"
 DEFAULT_CHECKPOINT = BASE + "/models/Samsone/samsone_134m_model_bf16.ckpt"
 DEFAULT_TEXT = BASE + "/models/SmolLM2"
 WORLD_SIZE, MICRO_BATCH, ACCUMULATION, EPOCHS, SEED = 8, 4, 4, 1, 1234
-MAX_TOKENS, EXPECTED_ROWS = 500, 925596
-EXPECTED_VIEWS = {"audiomcq_mcq": 570560, "reasonaqa_mcq": 348411, "reasonaqa_yes_no": 6625}
-LB_COEFFICIENT, Z_COEFFICIENT = .002, .0001
+EXPECTED_ROWS = 1477384
+EXPECTED_VIEWS = {"audiomcq_cot": 149899, "audiomcq_mcq": 570625, "reasonaqa_caption": 67855,
+                  "reasonaqa_mcq": 348411, "reasonaqa_open_qa": 333969, "reasonaqa_yes_no": 6625}
+LB_COEFFICIENT, Z_COEFFICIENT = .01, .0001
 PEAKS = {"backbone_decay": 1e-5, "backbone_no_decay": 1e-5,
          "routed_down": 4e-5, "routed_gate_up": 4e-5, "router": 8e-5}
 DECAYS = {"backbone_decay": .01, "backbone_no_decay": 0., "routed_down": .01,
@@ -40,8 +41,8 @@ RECIPE = {
               "amsgrad": False, "foreach": False, "fused": False},
     "peak_lr_by_role": PEAKS, "initial_lr": 1e-6, "final_lr_fraction": .1,
     "warmup_ratio": .05, "warmup_rounding": "ceil", "phase_a_rounding": "floor",
-    "sequence": "native empty pretext/SEP/audio50/SEP/normalized question choices+' answer: '/separately encoded complete answer+EOS0",
-    "max_sequence_tokens": MAX_TOKENS, "truncation": "forbidden",
+    "sequence": "native empty pretext/SEP/audio50/SEP/normalized input+' answer: '/separately encoded full answer or CoT+EOS0",
+    "max_sequence_tokens": "native LM config.max_position_embeddings", "truncation": "forbidden",
     "ce": "global effective answer+EOS token mean across ranks and entire optimizer update",
     "aux": "independent rank-local microbatch, valid attention-mask positions, mean20 layers, then mean actual nonempty rank-microbatches",
     "lb": "4*sum_e(count_top2_e/(2*N))*mean_valid_softmax_e", "lb_coefficient": LB_COEFFICIENT,
@@ -114,7 +115,7 @@ def code_identity():
     paths += [ROOT/"samsone_stage1"/n for n in ("runtime.py", "common.py", "audio.py", "__init__.py", "prune_map.json", "upstream_manifest.json")]
     paths += list((ROOT/"samsone_stage1/vendor").rglob("*.py"))
     paths += list((ROOT/"samsone_stage1/assets/whisper-tiny").glob("*.json"))
-    for package in ("samsone_spri_stage1_manifest_filter", "samsone_spri_stage1_data_prepare", "samsone_s2_data_prepare"):
+    for package in ("samsone_spri_stage1_manifest_merge", "samsone_spri_stage1_manifest_filter", "samsone_spri_stage1_data_prepare", "samsone_s2_data_prepare"):
         paths += list((ROOT/package).glob("*.py"))
     return digest({p.relative_to(ROOT).as_posix(): digest(p.read_bytes().replace(b"\r\n", b"\n").hex()) for p in sorted(set(paths))})
 

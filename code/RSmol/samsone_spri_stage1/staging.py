@@ -57,11 +57,22 @@ class Stager:
             old = self.entries.setdefault(item["path"], item["stat"])
             if old != item["stat"]:
                 raise ValueError("conflicting source file stat")
+        self.measured_missing_stats = 0
+        for path, stamp in self.entries.items():
+            if stamp is None:
+                # v4 is intentionally metadata-only. Obtain file size/mtime
+                # here as part of staging, never decode or measure duration.
+                _, stamp = AudioAuditor.stat(path)
+                self.entries[path] = stamp
+                self.measured_missing_stats += 1
         required = sum(x["bytes"] for x in self.entries.values())
         memory = remaining_memory()
         available = min(shutil.disk_usage(self.root).free, memory if memory is not None else 2**63)
         if required + 32 * 1024**3 > available:
             raise RuntimeError(f"insufficient tmpfs/cgroup capacity: raw={required}, reserve=32GiB, available={available}")
+        write_json(self.root / "staging_plan.json", {"unique_audio_files": len(self.entries),
+                   "audio_bytes": required, "measured_missing_stats": self.measured_missing_stats,
+                   "audio_decode": "NOT_RUN", "audio_duration_audit": "NOT_RUN"})
         self.stop = threading.Event()
         self.complete, self.error, self.copied, self.workers = False, None, 0, workers
         self.thread = threading.Thread(target=self.run, name="samsone-raw-copy")

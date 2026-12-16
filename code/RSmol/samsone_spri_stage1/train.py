@@ -22,7 +22,7 @@ from torch.nn.parallel import DistributedDataParallel
 from . import checkpoint
 from .contract import (RECIPE, WORLD_SIZE, SEED, code_identity, cursor, digest, geometry,
                        identity, load_sealed, lr_at, write_json, diagnostic_update, lrs_at)
-from .data import AudioDataset, Records, collate, verify_index
+from .data import AudioDataset, Records, collate, verify_index, verify_dataset
 from .model import build, frozen_digest, gradient_audit, source_probe
 from .preflight import environment_identity
 from .optimization import build_optimizer, optimizer_update, set_lrs
@@ -58,6 +58,11 @@ def epoch_order(rows, epoch):
     return torch.randperm(rows, generator=torch.Generator().manual_seed(SEED + epoch)).tolist()
 
 
+def _verify_context(model, contract, records):
+    if not model.context_limit == contract["context_limit"] == records.seal["binding"]["context_limit"]:
+        raise ValueError("model/admission/index native context mismatch")
+
+
 def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=None, stop_after=None):
     """model_bundle/stop_after are explicit CPU test injection points, never CLI options."""
     rank, world = dist.get_rank(), dist.get_world_size()
@@ -79,7 +84,6 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
             if rank == 0:
                 if code_identity() != contract["code"]:
                     raise ValueError("training code changed after admission")
-                from samsone_spri_stage1_manifest_filter.filter import verify_dataset
                 data = verify_dataset(config["data_dir"])
                 index = verify_index(config["index_dir"])
                 if data["seal_sha256"] != contract["dataset_seal"] or index["seal_sha256"] != contract["index_seal"]:
@@ -106,6 +110,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                                 config["stage_workers"]) if rank == 0 else None)
         model, instance, model_audit = collective("complete FP32 initialization", lambda:
             build(SimpleNamespace(**config), device) if model_bundle is None else model_bundle)
+        collective("native LM context", lambda: _verify_context(model, contract, records))
         # The shared offline constructor deliberately seeds all models alike.
         # Start rank-specific training/dropout RNG after that construction.
         random.seed(SEED + rank)

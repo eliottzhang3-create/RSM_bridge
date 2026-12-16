@@ -4,7 +4,6 @@ from __future__ import annotations
 import torch
 from torch import nn
 
-from .contract import MAX_TOKENS
 from .moe import SPRIMoE
 
 EMBEDDING_ALIASES = {"audio_lm.text_model." + name for name in
@@ -19,6 +18,9 @@ class TrainingModel(nn.Module):
     def __init__(self, audio_lm):
         super().__init__()
         self.audio_lm = audio_lm.float()
+        self.context_limit = audio_lm.text_model.model.config.max_position_embeddings
+        if type(self.context_limit) is not int or self.context_limit <= 52:
+            raise ValueError("native LM context limit is invalid")
         audio_lm.requires_grad_(False)
         audio_lm.projector.requires_grad_(True)
         audio_lm.text_model.requires_grad_(True)
@@ -75,13 +77,15 @@ class TrainingModel(nn.Module):
 
     def forward(self, batch, is_real=True):
         lengths = batch["post_audio_tokens_batch"]["attention_mask"].sum(-1) + 52
-        if bool((lengths > MAX_TOKENS).any()):
-            raise ValueError("native500-token bound exceeded; truncation forbidden")
+        if bool((lengths > self.context_limit).any()):
+            raise ValueError(f"native LM context {self.context_limit} exceeded; truncation forbidden")
         if torch.is_autocast_enabled() or torch.is_autocast_enabled("cpu"):
             raise ValueError("this route requires FP32 with autocast disabled")
         self._real = is_real
         try:
-            output, mask = self.audio_lm(**batch, max_tokens=MAX_TOKENS)
+            # Native AudioLM slices if max_tokens is set. All records have
+            # already been admitted against the real LM context; preserve them.
+            output, mask = self.audio_lm(**batch, max_tokens=None)
             if output.logits.dtype != torch.float32 or output.loss.dtype != torch.float32:
                 raise ValueError("native forward/loss must remain FP32")
             if not bool(torch.isfinite(output.loss)):

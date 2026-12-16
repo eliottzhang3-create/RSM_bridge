@@ -1,3 +1,25 @@
+## 2026-12-17：原入口适配SPRI Stage1完整v4监督及LB 1e-2，本地20项CPU/DDP通过
+
+用户授权直接修改code/RSmol/run_samsone_spri_stage1_3090.sh及现有samsone_spri_stage1实现，不另建训练目录。默认读取已远程PASS的data/Mizar/samsone134m_spri_stage1_full_single_reasonaqa_v4，1477384条：AudioMCQ直接答案570625、完整原CoT149899；ReasonAQA MCQ348411、yes/no6625、开放问答333969、caption67855。普通ReasonAQA沿用已重排的题面/gold，直接答案与CoT各保留，不重合并、不按正文去重、不改现成manifest或producer。LB系数改.01，z仍.0001，均先mean20再乘一次。CE保持整个update全部rank/GA有效答案加EOS token全局均值；aux仍rank-local micro独立排padding/dummy后mean20，再平均实际非空rank-micro。
+
+v4直接封存metadata准入，不回放v2/v3或历史源JSON/TSV；训练必需的token索引对全部视图正常原生分词，有旧text audit的逐值核验，新恢复完整CoT/open/caption允许无旧audit。使用原生小写规范化、精确 answer: 前缀、完整目标及EOS0。移除旧500总长限制，按实际LM config.max_position_embeddings准入；超过上下文携sample_key显式失败，无截断/跳行/长度过滤，无另行音频或时长审计。索引包含实际context并与CPU和节点模型检查相同；最长样本仍用于同一节点的A/B显存梯度探针，完整恢复状态不消费正式更新。
+
+CPU准入不stat/open/decode音频，audio_inventory.saved_stat允许null，不伪造完整staging预算。仅用已知大小计算预算下界并明确打印pending；节点staging时对缺失的唯一路径取文件size/mtime，补齐后检查实际tmpfs/cgroup容量和32GiB余量，再原字节复制。保持shared-first后台复制、全复制完optimizer边界全卡切tmpfs、源前后stat/目标大小/owner清理，无音频时长检查或音频再物化。节点私有staging_plan.json记录完整大小和补size文件数。
+
+其余架构、初始化、FP32、冻结、AdamW和分组LR、梯度裁剪、DDP固定参数集及GateUp阶段A grad=None策略保持。1epoch/8xmicro4xGA4=GBS128，重算11543更新、尾8每rank1条、578全局warmup、前1154更新GateUp不更新；第1155-1354次200点局部预热，1355起跟全局expert曲线。主干/专家/Router峰值1e-5/4e-5/8e-5，首1e-6，末.1peak。梯度比值每100及1/2/1154/1155/1354/1355/11543，完整20x4路由份额保持，日志显式记录LB/z系数。新route samsone134m_spri4_l6_25_full_cot_fp32_1epoch_gbs128_lb0p01_v2和schema42隔离旧索引/优化器/输出；v3/schema41拒绝恢复，新作业从原发布134M初始化。
+
+最终本地20/20离线CPU、0skip、102.26秒，测试期间源码身份稳定，母本16及原训练/producer/filter/merge共41份受保护文件原字节保持。真实v2-v3-v4六视图封存、官方tokenizer及合成WAV/16k预处理；大于500 token完整CoT原生30层前向/padding/EOS、超上下文失败不改manifest；无父清单/无音频open-stat索引；缺size staging/容量/owner；.01 LB全局CE及独立梯度比值；两个真实Gloo进程强制稀疏路由、GA及空rank尾批；12更新连续对比step1跨解冻恢复，模型和AdamW逐值一致；schema41拒绝、A/B探针精确恢复；实际Bash预览/只CPU零提交/单次八卡资源/CPU失败零提交通过。音频encoder/features和conda-vc为明确夹具，Windows音频ABI适配仅测试。未运行生产权重/音频全库/CUDA-NCCL/八卡显存吞吐或收敛，未自动git暂存commit/push、安装依赖或真实提交GPU。验收及交付在audit_reports/samsone_spri_stage1_v4_{validation,delivery}.json，旧v3报告保留。
+
+用户本地依本包sync_files审阅commit/push；远程RSLAM根git pull --ff-only，然后bash code/RSmol/run_samsone_spri_stage1_3090.sh --check-args及正式同命令去掉--check-args。可选--preflight-only（不提交）、--queue pdgpu-5090、--memory-gib；不需再运行manifest合并或音频审计。默认新route outputs下formal_RUN/formal，恢复只用同一新合同最新未完成schema42。最终需training_report PASS、11543步/1477384完整单轮覆盖及model--step-11543.ckpt重读一致。README已更新。本条前插保留写入前全部历史原字节。
+
+## 2026-12-17：用户回传完整SPRI Stage1 v4远程合并PASS，1477384行
+
+用户实际回传SPRI_S1_MERGE_PASS，输出/mnt/cloudstorfs/sjtu_home/jinwei.zhang/data/Mizar/samsone134m_spri_stage1_full_single_reasonaqa_v4：rows1477384、excluded108、duplicate_merge_rows0。实际视图为AudioMCQ CoT149899、直接答案570625（合720524）；ReasonAQA caption67855、开放问答333969、MCQ348411、yes/no6625（合756860）。新增回来的87条AudioMCQ实际为直接答案65＋CoT22；开放问答/caption合401824，现成选择题重排与答案对应保持，CoT使用完整原始监督。
+
+此次PASS是完整原始行覆盖、metadata映射与合并封存成功，明确audio_content_read=false/audio_stat_run=false/audio_length_audit=NOT_RUN_BY_REQUEST/tokenization=NOT_RUN_BY_REQUEST/decode_status=NOT_CHECKED/length_filter_applied=false/truncated_rows0/waveform_processing=NOT_RUN。用户明确不需要重新音频或长度审计，不能要求重跑或将本次metadata通过说成音频可解码、八卡显存或训练已通过。
+
+当前已有MoE训练实现仍锁旧v3/925596/MCQ-only/500上限与7232更新，尚未适配v4完整开放回答/CoT。本轮仅登记远程成功，不修改训练器/loss，不自行提交GPU。若保持1epoch/GBS128，新数据11543更新/尾8，ceil5%warmup578、floor10%前段1154，GateUp第1155–1354次200步预热；这只是按原几何计算，后续实际训练合同和辅助系数仍待用户明确。v4数据生成完成，无需重复合并。
+
 ## 2026-12-17：SPRI Stage1恢复完整ReasonAQA/AudioMCQ监督，交付仅metadata合并v4工具
 
 用户最新明确：回到历史完整ReasonAQA＋AudioMCQ，只去掉双音频ReasonAQA，其余全部保留；AudioMCQ恢复原始完整CoT监督，直接答案/CoT同题不算需要去重；普通ReasonAQA选择题继续复用已完成的重排。用户本轮授权仅落新manifest合并实现及执行命令，明确不需要音频长度或其它长度审计、直接合并，覆盖此前提议的token长度审计。尚未授权本轮修改训练器/辅助loss配方，旧v3/925596训练路线保持。
