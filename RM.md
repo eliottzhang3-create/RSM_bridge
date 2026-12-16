@@ -1,3 +1,29 @@
+## Stage1 SWBD短音频物化与最终staging映射：实现和本地CPU验收完成
+
+用户授权交付独立CPU脚本与执行命令，并统计所有最终staging独立音频文件的总大小。新增code/RSmol/samsone_speech_stage1_audio包、README/sync_files及tests/test_samsone_speech_stage1_audio.py、validate脚本和audit_reports/samsone_speech_stage1_audio_validation.json。输入用户真实远程已VERIFIED的stage1_400k_v3，新输出stage1_audio_v1；本地Windows开发→用户GitHub→远程Linux执行，未自动提交/push、连接远程或提交GPU。旧prepare.py/repair.py/audio_info.py、AURAL文本/导出及训练器保持原字节，避免破坏v3 producer绑定。
+
+新入口materialize.py仅Python3.10+标准库，核训练manifest五产物SHA和通过audit绑定/roots SHA，按原通话WAV分组读取[start_frame,end_frame)的整数PCM字节，写标准44字节WAV头及必要奇数padding，保留原采样率/位深/声道，不浮点解码、不重采样/编码。每段与原精确范围生成完整文件/载荷SHA，写后回读完整hash及头/帧数；范围合法且≤30秒。Para120000 MP3与Daily原WAV完整hash后原位复用，不复制、不tar。源stat大小/mtime与准入快照一致，SWBD头信息保持；原审计没有音频全SHA，此处建立最终音频SHA。
+
+输出swbd分片目录、roots.json、audio_map.jsonl、staging_files.jsonl、与原train逐行对齐的train_audio.jsonl及u64索引、summary和最后写manifest；原400K样本/token/小写/prompt/mask/顺序完全不改。映射支持未来节点统一staging相对路径，短WAV源相对于本输出、Para/Daily源相对于公共roots；训练器及节点复制仍后续实施。总大小按唯一物理文件实际st_size含WAV头计数，重复Daily曝光只计一次，分任务bytes/GB/GiB与总计，不含文件系统块/inode和metadata开销。预期文件SWBD240000+Para120000+Daily21227=381227；切片前44204727780字节不能当切后总量，真实切后字节数待远程回传，未编造。
+
+4个有界I/O线程，默认每50000条精简JSON；输出锁/state绑定原manifest/trainSHA/本包实现策略，未知输出/合同拒绝。中断可原命令续跑，对已完成WAV与原PCM重核并保留，不静默覆盖坏片；未完成partial可重写，精确命名临时SQLite及journal/WAL/shm在已认领目录内重建。预先估WAV+metadata/DB预算和可用inode；没有递归删除。完成同合同重跑转完整只读SHA核验，--verify-only同锁核所有音频/映射/offset/引用计数/分任务大小和无额外SWBD。
+
+最终本地离线CPU11/11、0skip、15.08秒，非零PCM切片证明字节/帧边界和native8k16bit保持，额外8/24bit奇数padding；真实旧audit/build合成封存清单9独立音频/18训练曝光，对齐/offset/大小去重、原所有文件字节mtime保持、只读复用、异常续跑/残留SQLite sidecar、坏片不覆盖、同大小clip/Para/Daily损坏、输入/绑定/产物篡改、路径/范围/输出所有权/锁/额外文件均检出。生产CLI子进程禁PyArrow/tokenizers/NumPy及ML/波形解码包仍materialize/verify成功；测试夹具使用现有PyArrow/tokenizers。Python3.10语法、31项同步路径存在且未ignored通过。Windows临时目录权限限制下获准沙箱外离线验收；不安装联网/GPU、不读取生产音频。本地报告明确远程物化NOT_RUN。
+
+用户远程仓库根git pull --ff-only后python -B code/RSmol/samsone_speech_stage1_audio/materialize.py --input-dir /hpc_stor03/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_400k_v3 --output-dir /hpc_stor03/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_audio_v1 --workers 4。原命令续跑；最终回传STAGE1_AUDIO_READY（按类文件/字节与合计GB/GiB）。独立--verify-only可选且会重读全部音频；仅查看已保存summary可低I/O打印。未要求重跑89分钟audit，未开始训练。
+
+
+## 2026-12-16：用户回传Stage1 v3审计READY和40万训练清单VERIFIED，下一步SWBD片段物化
+
+用户真实远程结果：v2→v3只重放12条SWBD部分词，全部恢复12，blocking空，ready_for_manifest=true，耗时195.38秒、MP3重开0/复用音频审计。最终合格池SWBD249369、Daily neutral16733/emotional4494、Para metadata924651/音频120000；Daily目标情绪happiness3605/surprise380/sadness287/disgust59/anger145/fear18/neutral16733；情绪4次17976，neutral补22024。排除仅SWBD纯非词汇140567/超过30秒1265/缺失通话392，以及Daily同speaker5。音频最长SWBD27.976125/Daily17.836689342403627/Para30秒，token最大154/113/307，未解码。
+
+用户同时回传STAGE1_MANIFEST_VERIFIED，说明已实际build并verify，正式固定训练清单400000行=SWBD240000+Para120000+Daily40000，位于 /mnt/cloudstorfs/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_400k_v3（原/hpc_stor03路径挂载别名）。Daily实际抽样情绪anger580/disgust236/fear72/happiness14420/neutral22024/sadness1148/surprise1520，合计40000；独立候选和音频输入均381227（SWBD240000、Para120000、Daily独立回复对21227），唯一原始源文件146097。按切SWBD前原文件staging字节44204727780（41.169GiB），不能将它当切片后大小。GBS128时3125 optimizer更新、5%warmup157；最长序列合同1024、音频30秒。
+
+音频状态仍PLANNED_ONLY：audit/build/verify没有解码/复制/切片，SWBD音频仍为整通单声道PCM WAV＋精确[start_frame,end_frame)，不能拿整通电话直接监督一句转写。用户询问下一步，本轮只记录完成事实和提出后续方案，不开始训练或改训练器：先独立CPU按audio_plan逐源分组物化24万SWBD短WAV，利用已验证PCM帧字节范围原样复制，不做浮点波形解码/重编码/重采样，保持原采样率/声道/位深并写新WAV头；逐文件帧数/载荷字节hash核验，生成独立音频映射/完成manifest，保留原v3 token/sample清单不改。Para12万MP3和Daily原WAV继续复用，无tar。实际切片后字节/inode预算以物化报告为准，再供计算节点统一staging与CPU预取。
+
+音频准备后才实施独立Samsone356M Stage1原生32层训练：已给GBS128/1epoch/157warmup1e-6→6e-5/cosine末6e-6/AdamW(.9,.95)/eps1e-8/WD.01/dropout0/clip1、冻结audio/SEP/绑定embed-head、训练projector+LM32含norm，小写tokens直接消费。后续单次作业内实际长序列/来源/梯度/恢复与数据等待诊断通过后正式更新，训练日志记录分任务loss、吞吐、裁剪前梯度norm和数据等待。Stage2仍仅资产/text准备完成，训练epochs/LR继续再议。无本地生产权重或远程连接，不将用户回传数据PASS说成GPU训练PASS。本次只前插RM并保留历史全部原字节，未修改代码/数据、未Git提交或GPU提交。
+
+
 ## 2026-12-16：Stage1 v2剩余12个合法部分词边界修复，增量从v2继续到v3
 
 用户回传真实v2增量结果：790原blocking重处理中恢复773（SWBD766+DailyTalk7），同speaker明确排除5，仍SWBD未知标记12、REVIEW；耗时171.62秒、MP3重开0。SWBD合格249357，Daily neutral16733/emotional4494（happiness3605、surprise380、sadness287、disgust59、anger145、fear18），情绪4次为17976、neutral需22024，Para metadata924651/音频120000。此为已完成v2审计，不是READY或训练清单成功。

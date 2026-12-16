@@ -1,0 +1,136 @@
+{
+  "scope": "LOCAL_UNFILTERED_REFERENCE_METADATA_ONLY_NOT_REMOTE",
+  "rows": 1477976,
+  "seconds": 37.612077499994484,
+  "counts": {
+    "('reasonaqa_oneaudio', 'reasonaqa_oneaudio')": 756968,
+    "('audiomcq', 'audiomcq_mcq')": 571008,
+    "('audiomcq', 'audiomcq_cot')": 150000
+  },
+  "reason_subtypes": {
+    "AudioCaps-Detail.json": 239131,
+    "AudioCaps-MCQ.json": 241531,
+    "AudioCaps.json": 48660,
+    "Clotho-Detail.json": 94838,
+    "ClothoAQA.json": 6625,
+    "Clotho-MCQ.json": 95477,
+    "Clotho.json": 19195,
+    "CLE.json": 11511
+  },
+  "reason_forms": {
+    "('AudioCaps-Detail.json', 'no_explicit_choices')": 239131,
+    "('AudioCaps-MCQ.json', 'explicit_choices')": 241531,
+    "('AudioCaps.json', 'no_explicit_choices')": 48660,
+    "('Clotho-Detail.json', 'no_explicit_choices')": 94838,
+    "('ClothoAQA.json', 'no_explicit_choices')": 6625,
+    "('Clotho-MCQ.json', 'explicit_choices')": 95477,
+    "('Clotho.json', 'no_explicit_choices')": 19195,
+    "('CLE.json', 'explicit_choices')": 11511
+  },
+  "reason_fields": {
+    "taskname": 756968,
+    "subtype": 756968,
+    "filepath1_original": 756968,
+    "source": 756968,
+    "stageE_variant": 756968
+  },
+  "examples": {
+    "AudioCaps-Detail.json|no_explicit_choices": [
+      {
+        "input": "What is the nature of the engine sound?",
+        "answer": "The engine sound is a low-frequency rumble, likely from a large vehicle such as a truck or bus, with a constant and steady pitch, indicating that the vehicle is moving at a steady speed.",
+        "filepath1_original": "AudioCapsLarger/train/Y-a9vgD4hCUk.wav"
+      },
+      {
+        "input": "What is the sound most similar to?",
+        "answer": "The sound is most similar to a loud public address or a motivational speech. The characteristics of the speech, such as its loudness and energy, are reminiscent of a speaker trying to rally a crowd or convey a sense of urgency.",
+        "filepath1_original": "AudioCapsLarger/train/Y9kTvoVBLK6o.wav"
+      }
+    ],
+    "AudioCaps-MCQ.json|explicit_choices": [
+      {
+        "input": "What is the man's laughter indicating in the clip? A) He is tired of the noise B) He is amused by the tool's functionality C) He is frustrated with the tool's performance D) He is bored with the task",
+        "answer": "B) He is amused by the tool's functionality",
+        "filepath1_original": "AudioCapsLarger/train/Y3b_gaQQMt88.wav"
+      },
+      {
+        "input": "What is the emotional response that the sounds in the clip are likely to elicit? A) Fear or anxiety B) Joy or amusement C) Confusion or surprise D) Disinterest or boredom",
+        "answer": "B) Joy or amusement",
+        "filepath1_original": "AudioCapsLarger/train/Y84fNAAAvHIY.wav"
+      }
+    ],
+    "AudioCaps.json|no_explicit_choices": [
+      {
+        "input": "caption first audio",
+        "answer": "The audio 1 is Emergency sirens passing by and an engine revving",
+        "filepath1_original": "AudioCapsLarger/train/YIMqQ86BpOkE.wav"
+      },
+      {
+        "input": "caption first audio",
+        "answer": "The audio 1 is Video does not play",
+        "filepath1_original": "AudioCapsLarger/train/YbLxQS2TAuN4.wav"
+      }
+    ],
+    "Clotho-Detail.json|no_explicit_choices": [
+      {
+        "input": "What is the intended purpose of the sound in the clip?",
+        "answer": "The sound of the church bells is likely intended to mark the top of the hour, serving as a time-keeping device and a way to signal the passage of time. This is a common practice in many cultures, particularly in churches and other religious institutions.",
+        "filepath1_original": "ClothoV21/development/Bell_Chime_9.wav"
+      },
+      {
+        "input": "What is this sound most similar to?",
+        "answer": "This sound is most similar to the sound of someone rummaging through a locker room or a storage room, where multiple lockers are being opened and closed in quick succession. It could also be similar to the sound of a janitor or maintenance worker opening and closing lockers in a school or office building.",
+        "filepath1_original": "ClothoV21/development/wooden barndoor.wav"
+      }
+    ],
+    "ClothoAQA.json|no_explicit_choices": [
+      {
+        "input": "Is someone taking a shower? Answer only using yes or no.",
+        "answer": "no",
+        "filepath1_original": "ClothoAQA/audio_files/Mechanical camera sound.wav"
+      },
+      {
+        "input": "Is this an office ? Answer only using yes or no.",
+        "answer": "yes",
+        "filepath1_original": "ClothoAQA/audio_files/Spring Rain 1.wav"
+      }
+    ],
+    "Clotho-MCQ.json|explicit_choices": [
+      {
+        "input": "What is the dominant characteristic of the sound in the clip? A) High-pitched and shrill B) Low-pitched and rumbling C) Scratching and scraping D) Soft and muffled",
+        "answer": "C) Scratching and scraping",
+        "filepath1_original": "ClothoV21/development/writing in pencil.wav"
+      },
+      {
+        "input": "What is the primary sound event present in the clip? a) A gentle breeze b) A mechanical whirring c) A loud explosion d) A gentle stream",
+        "answer": "b) A mechanical whirring",
+        "filepath1_original": "ClothoV21/development/Toy Car.wav"
+      }
+    ],
+    "Clotho.json|no_explicit_choices": [
+      {
+        "input": "caption first audio",
+        "answer": "The audio 1 is Air movement and vehicle noise is in the distance.",
+        "filepath1_original": "ClothoV21/development/huge rain.wav"
+      },
+      {
+        "input": "caption first audio",
+        "answer": "The audio 1 is Brakes squeak, and a quiet engine idles nicely.",
+        "filepath1_original": "ClothoV21/development/00523 trolley bus and city bus 1.wav"
+      }
+    ],
+    "CLE.json|explicit_choices": [
+      {
+        "input": "Based on the audio, what can be said about the hypothesis - \"Continuous movement of vehicles on a busy road.\"? a) It is definitely true b) It is definitely false c) It is plausible d) I cannot determine",
+        "answer": "c) It is plausible",
+        "filepath1_original": "ClothoV21/development/Steps Indoor medium soft Shoe Sole accompanying wooden Floor hollow Big Room 5mx10mx6m.wav"
+      },
+      {
+        "input": "Based on the audio, what can be said about the hypothesis - \"Water is being emitted from a faucet into a sink.\"? a) It is definitely true b) It is definitely false c) It is plausible d) I cannot determine",
+        "answer": "a) It is definitely true",
+        "filepath1_original": "ClothoV21/development/water fountian-hollow sm med pitch.wav"
+      }
+    ]
+  },
+  "issues": {}
+}

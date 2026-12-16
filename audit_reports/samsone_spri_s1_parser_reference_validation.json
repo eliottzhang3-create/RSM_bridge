@@ -1,0 +1,212 @@
+{
+  "scope": "LOCAL_UNFILTERED_REFERENCE_SELECTION_ONLY_NOT_REMOTE_NO_AUDIO",
+  "rows": 1477976,
+  "seconds": 127.64398749999964,
+  "counts": {
+    "excluded": 551997,
+    "retained": 924261,
+    "blocked": 1718
+  },
+  "reasons": {
+    "reasonaqa_open_qa_or_caption": 401824,
+    "audiomcq_cot_view": 150000,
+    "positional/letter-dependent choice or question requires explicit rewrite": 1650,
+    "question_requires_two_audio_recordings": 173,
+    "empty question/choice or choices collide after native normalization": 65,
+    "AudioMCQ structured choices differ from original input choice suffix": 3
+  },
+  "retained_views": {
+    "audiomcq_mcq": 570914,
+    "reasonaqa_mcq": 346722,
+    "reasonaqa_yes_no": 6625
+  },
+  "reasonaqa_labels_before": {
+    "b": 192917,
+    "a": 41681,
+    "c": 89820,
+    "d": 22304
+  },
+  "reasonaqa_labels_after": {
+    "b": 86893,
+    "a": 86145,
+    "c": 86953,
+    "d": 86731
+  },
+  "yes_no_answers": {
+    "no": 2979,
+    "yes": 3646
+  },
+  "blocking_examples": {
+    "positional/letter-dependent choice or question requires explicit rewrite": [
+      {
+        "row_index": 31,
+        "metadata": {
+          "taskname": "clothov21",
+          "filepath1": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/f8808bf7c29459ea__Train_Mill_Hill_v3__chunk1.wav",
+          "filepath2": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/f8808bf7c29459ea__Train_Mill_Hill_v3__chunk2.wav",
+          "caption1": "On a fast moving road a large truck is driving.",
+          "caption2": "",
+          "input": "What is the dominant frequency range of the sound in the clip? A) Low frequencies (20-50 Hz) B) Mid frequencies (50-2000 Hz) C) High frequencies (2000-20000 Hz) D) All of the above",
+          "answer": "B) Mid frequencies (50-2000 Hz)",
+          "subtype": "Clotho-MCQ.json",
+          "filepath1_original": "ClothoV21/development/Train Mill Hill v3.wav",
+          "source": "reasonaqa_oneaudio",
+          "stageE_variant": "reasonaqa_oneaudio"
+        }
+      },
+      {
+        "row_index": 176,
+        "metadata": {
+          "taskname": "audiocaps",
+          "filepath1": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/18e507711a751c88__Y9y9Pdg3kxkA__chunk1.wav",
+          "filepath2": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/18e507711a751c88__Y9y9Pdg3kxkA__chunk2.wav",
+          "caption1": "Vibrations with people cheering and horns honking",
+          "caption2": "",
+          "input": "What is the dominant frequency range of the sound? a) Low frequencies (20-200 Hz) b) Mid frequencies (200-2000 Hz) c) High frequencies (2000-20000 Hz) d) A mix of all the above",
+          "answer": "d) A mix of all the above",
+          "subtype": "AudioCaps-MCQ.json",
+          "filepath1_original": "AudioCapsLarger/train/Y9y9Pdg3kxkA.wav",
+          "source": "reasonaqa_oneaudio",
+          "stageE_variant": "reasonaqa_oneaudio"
+        }
+      },
+      {
+        "row_index": 1540,
+        "metadata": {
+          "taskname": "audiocaps",
+          "filepath1": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/e2c78ddcb26e7a5a__YChLa7oXKZDQ__chunk1.wav",
+          "filepath2": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/e2c78ddcb26e7a5a__YChLa7oXKZDQ__chunk2.wav",
+          "caption1": "Dogs barking loudly",
+          "caption2": "",
+          "input": "What is the frequency range of the dogs' barking? a) Low frequencies (20-200 Hz) b) Mid frequencies (200-2000 Hz) c) High frequencies (2000-20000 Hz) d) All of the above",
+          "answer": "d) All of the above",
+          "subtype": "AudioCaps-MCQ.json",
+          "filepath1_original": "AudioCapsLarger/train/YChLa7oXKZDQ.wav",
+          "source": "reasonaqa_oneaudio",
+          "stageE_variant": "reasonaqa_oneaudio"
+        }
+      }
+    ],
+    "empty question/choice or choices collide after native normalization": [
+      {
+        "row_index": 27739,
+        "metadata": {
+          "taskname": "audiocaps",
+          "filepath1": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/141e5c88bb43bda9__YS2GDFzaT5ho__chunk1.wav",
+          "filepath2": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/141e5c88bb43bda9__YS2GDFzaT5ho__chunk2.wav",
+          "caption1": "A large volume of liquid flows",
+          "caption2": "",
+          "input": "What is the sound most similar to? A) A waterfall B) A river flowing C) A waterfall D) A stream flowing",
+          "answer": "B) A river flowing",
+          "subtype": "AudioCaps-MCQ.json",
+          "filepath1_original": "AudioCapsLarger/train/YS2GDFzaT5ho.wav",
+          "source": "reasonaqa_oneaudio",
+          "stageE_variant": "reasonaqa_oneaudio"
+        }
+      },
+      {
+        "row_index": 33746,
+        "metadata": {
+          "taskname": "audiocaps",
+          "filepath1": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/0926da5d5180d102__Y6VNooQZCwXk__chunk1.wav",
+          "filepath2": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/0926da5d5180d102__Y6VNooQZCwXk__chunk2.wav",
+          "caption1": "A dog whimpering and then barking",
+          "caption2": "",
+          "input": "What is the primary acoustic characteristic of the barking sound? A) High frequency and high amplitude B) Low frequency and low amplitude C) High frequency and high amplitude D) Low frequency and high amplitude",
+          "answer": "C) High frequency and high amplitude",
+          "subtype": "AudioCaps-MCQ.json",
+          "filepath1_original": "AudioCapsLarger/train/Y6VNooQZCwXk.wav",
+          "source": "reasonaqa_oneaudio",
+          "stageE_variant": "reasonaqa_oneaudio"
+        }
+      },
+      {
+        "row_index": 36766,
+        "metadata": {
+          "taskname": "audiocaps",
+          "filepath1": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/20871c87e4cccc6a__Y0EY5LaLqzTA__chunk1.wav",
+          "filepath2": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/20871c87e4cccc6a__Y0EY5LaLqzTA__chunk2.wav",
+          "caption1": "A large engine is roving up. it starts up and gets louder as something is giving it more gas",
+          "caption2": "",
+          "input": "What is likely causing the engine to get louder? A) The engine is being turned off B) The engine is being turned off C) The engine is being given more gas D) The engine is being taken apart",
+          "answer": "C) The engine is being given more gas",
+          "subtype": "AudioCaps-MCQ.json",
+          "filepath1_original": "AudioCapsLarger/train/Y0EY5LaLqzTA.wav",
+          "source": "reasonaqa_oneaudio",
+          "stageE_variant": "reasonaqa_oneaudio"
+        }
+      }
+    ],
+    "AudioMCQ structured choices differ from original input choice suffix": [
+      {
+        "row_index": 318953,
+        "metadata": {
+          "filepath1": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageA/processed_clips/first20_split/9688d874850dfb10__Y8k3OvPmlcTU__chunk1.wav",
+          "filepath2": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageA/processed_clips/first20_split/9688d874850dfb10__Y8k3OvPmlcTU__chunk2.wav",
+          "input": "Based on the audio, what might the vehicle be doing when the short sharp noises occur near the end? a)  Turning into a garage b)  Accelerating on a highway c) Stopping at a traffic light d) Going over uneven road surface",
+          "answer": "d) Going over uneven road surface",
+          "source": "audiomcq",
+          "stageE_variant": "audiomcq_mcq",
+          "source_dataset": "CompA-R",
+          "question_type": "sound",
+          "audio_contribution": "weak",
+          "id": "Y8k3OvPmlcTU",
+          "audio_path": "compa_r_audios/Y8k3OvPmlcTU.wav",
+          "gold_letter": "d",
+          "choices": [
+            " Turning into a garage",
+            " Accelerating on a highway",
+            "Stopping at a traffic light",
+            "Going over uneven road surface"
+          ]
+        }
+      },
+      {
+        "row_index": 985872,
+        "metadata": {
+          "filepath1": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageA/processed_clips/first20_split/bf963d4d89c3852a__9022_282357_000027_000002__chunk1.wav",
+          "filepath2": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageA/processed_clips/first20_split/bf963d4d89c3852a__9022_282357_000027_000002__chunk2.wav",
+          "input": "What is the speaker's voice quality like? a)  raspy and barely audible b) Energetic with high pitch c) Natural with normal volume d) Monotone and very soft",
+          "answer": "c) Natural with normal volume",
+          "source": "audiomcq",
+          "stageE_variant": "audiomcq_mcq",
+          "source_dataset": "SpeechCraft",
+          "question_type": "speech",
+          "audio_contribution": "strong",
+          "id": "librittsr_9022_282357_000027_000002",
+          "audio_path": "libritts_r_audios/train-clean-360/9022/282357/9022_282357_000027_000002.wav",
+          "gold_letter": "c",
+          "choices": [
+            " raspy and barely audible",
+            "Energetic with high pitch",
+            "Natural with normal volume",
+            "Monotone and very soft"
+          ]
+        }
+      },
+      {
+        "row_index": 1254650,
+        "metadata": {
+          "filepath1": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageA/processed_clips/first20_split/36d0ad6b0094d9a3__AkfcsAlzzR4_30__chunk1.wav",
+          "filepath2": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageA/processed_clips/first20_split/36d0ad6b0094d9a3__AkfcsAlzzR4_30__chunk2.wav",
+          "input": "What best describes the main elements heard in the audio? a) High pitched screeching with voices b) Soft rustling with faint laughter c) Low humming and quiet whispers d)  Loud banging and footsteps",
+          "answer": "a) High pitched screeching with voices",
+          "source": "audiomcq",
+          "stageE_variant": "audiomcq_mcq",
+          "source_dataset": "AudioCaps",
+          "question_type": "sound",
+          "audio_contribution": "weak",
+          "id": "26835",
+          "audio_path": "audiocaps_audios/AkfcsAlzzR4_30.wav",
+          "gold_letter": "a",
+          "choices": [
+            "High pitched screeching with voices",
+            "Soft rustling with faint laughter",
+            "Low humming and quiet whispers",
+            " Loud banging and footsteps"
+          ]
+        }
+      }
+    ]
+  }
+}

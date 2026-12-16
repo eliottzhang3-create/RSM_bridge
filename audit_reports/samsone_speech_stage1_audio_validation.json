@@ -1,0 +1,88 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 11,
+  "skipped": 0,
+  "elapsed_seconds": 15.08,
+  "failures": [],
+  "protected_existing_files_unchanged": true,
+  "protected_sha256": {
+    "code/RSmol/aural_data_prepare/__init__.py": "101b7082d17c2f3df9ab2c9241dfff76f4d6ff357fecc80760b32bfb03df32b5",
+    "code/RSmol/aural_data_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+    "code/RSmol/aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+    "code/RSmol/aural_data_prepare/text_view.py": "f6c21b7f13a3cb6b5b970c3fcb12b0a652277839098606d3de31c5334b694816",
+    "code/RSmol/samsone_speech_stage1_prepare/__init__.py": "4572f712e4ac4c770a8addae63243ce2daa29744d695e877fe5da6cca0029ec1",
+    "code/RSmol/samsone_speech_stage1_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+    "code/RSmol/samsone_speech_stage1_prepare/audio_info.py": "ddaaf8efce96048987dc6e9793182460e4e024234b9811a149cf41e1e11d1336",
+    "code/RSmol/samsone_speech_stage1_prepare/prepare.py": "3bab21e17e875b74ff5fc5f730349aaccf52b81d4e01f7905a8fe8ade0d1294b",
+    "code/RSmol/samsone_speech_stage1_prepare/prompts.py": "1da74a8d9b6573fccfe387bb284e7252f8f362ddb221fe53c2a41c2781cd1718",
+    "code/RSmol/samsone_speech_stage1_prepare/repair.py": "2cb32e33cd027c502dd5f5765f92c243a8216db45b52ff22678572ab86fa61ef",
+    "code/RSmol/samsone356m_s2_full_finetune/contract.py": "c776bed2f94cf3701532c94b5aa74f96493fd5083e344cd4344c43ab574ce7b2",
+    "code/RSmol/samsone356m_s2_full_finetune/model.py": "68fcadbd2daa909853b3c1b14adf49663302e71eb07ba68055b0e540626a7a3a",
+    "code/RSmol/samsone356m_s2_full_finetune/train.py": "c79311a0096afe75b52b4ce7386d7403f6d3d6890c80d6e1cc4b3e007a5e3f3d"
+  },
+  "code_identity": {
+    "aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+    "samsone_speech_stage1_audio/__init__.py": "5711f57cdece1431c36985e61b0e7dc43a2ed8877e0d3da3cccda538573babf9",
+    "samsone_speech_stage1_audio/__main__.py": "a7b5f8cc923e5238c6f4081b2aac778970110c282f29ca32bcbe44c9cb44d977",
+    "samsone_speech_stage1_audio/materialize.py": "8ef2a6f62722902f68e9cca2c264bd484716bc6e299afbe0dc4a984c0cab3fb0",
+    "samsone_speech_stage1_prepare/audio_info.py": "ddaaf8efce96048987dc6e9793182460e4e024234b9811a149cf41e1e11d1336"
+  },
+  "python310_syntax_files": 5,
+  "forbidden_imports": [],
+  "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+  "audio_decoding_performed": false,
+  "scope": "Real sealed synthetic Stage-1 audit/build fixture, nonzero PCM byte ranges and native frame formats, odd RIFF padding, mapping/offset/reference coverage, unique actual staging bytes, interruption/resume/read-only reuse, corruption/source mutation/path/lock rejection. Production CLI guarded against PyArrow/tokenizers/NumPy/ML/decoder imports.",
+  "remote_audio_materialization": "NOT_RUN_LOCALLY; production data live on remote Linux; user executes delivered CLI",
+  "expected_remote_unique_files": {
+    "swbd": 240000,
+    "paraspeechcaps": 120000,
+    "dailytalk": 21227,
+    "total": 381227
+  },
+  "actual_remote_staging_total_bytes": null,
+  "previous_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 11,
+      "skipped": 0,
+      "elapsed_seconds": 16.506,
+      "failures": [],
+      "protected_existing_files_unchanged": true,
+      "protected_sha256": {
+        "code/RSmol/aural_data_prepare/__init__.py": "101b7082d17c2f3df9ab2c9241dfff76f4d6ff357fecc80760b32bfb03df32b5",
+        "code/RSmol/aural_data_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+        "code/RSmol/aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+        "code/RSmol/aural_data_prepare/text_view.py": "f6c21b7f13a3cb6b5b970c3fcb12b0a652277839098606d3de31c5334b694816",
+        "code/RSmol/samsone_speech_stage1_prepare/__init__.py": "4572f712e4ac4c770a8addae63243ce2daa29744d695e877fe5da6cca0029ec1",
+        "code/RSmol/samsone_speech_stage1_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+        "code/RSmol/samsone_speech_stage1_prepare/audio_info.py": "ddaaf8efce96048987dc6e9793182460e4e024234b9811a149cf41e1e11d1336",
+        "code/RSmol/samsone_speech_stage1_prepare/prepare.py": "3bab21e17e875b74ff5fc5f730349aaccf52b81d4e01f7905a8fe8ade0d1294b",
+        "code/RSmol/samsone_speech_stage1_prepare/prompts.py": "1da74a8d9b6573fccfe387bb284e7252f8f362ddb221fe53c2a41c2781cd1718",
+        "code/RSmol/samsone_speech_stage1_prepare/repair.py": "2cb32e33cd027c502dd5f5765f92c243a8216db45b52ff22678572ab86fa61ef",
+        "code/RSmol/samsone356m_s2_full_finetune/contract.py": "c776bed2f94cf3701532c94b5aa74f96493fd5083e344cd4344c43ab574ce7b2",
+        "code/RSmol/samsone356m_s2_full_finetune/model.py": "68fcadbd2daa909853b3c1b14adf49663302e71eb07ba68055b0e540626a7a3a",
+        "code/RSmol/samsone356m_s2_full_finetune/train.py": "c79311a0096afe75b52b4ce7386d7403f6d3d6890c80d6e1cc4b3e007a5e3f3d"
+      },
+      "code_identity": {
+        "aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+        "samsone_speech_stage1_audio/__init__.py": "5711f57cdece1431c36985e61b0e7dc43a2ed8877e0d3da3cccda538573babf9",
+        "samsone_speech_stage1_audio/__main__.py": "a7b5f8cc923e5238c6f4081b2aac778970110c282f29ca32bcbe44c9cb44d977",
+        "samsone_speech_stage1_audio/materialize.py": "5a6bf7c6989488e5d40b08c5ef8307a6a101ef7493e9d0eae96511b615b2bdf3",
+        "samsone_speech_stage1_prepare/audio_info.py": "ddaaf8efce96048987dc6e9793182460e4e024234b9811a149cf41e1e11d1336"
+      },
+      "python310_syntax_files": 5,
+      "forbidden_imports": [],
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "audio_decoding_performed": false,
+      "scope": "Real sealed synthetic Stage-1 audit/build fixture, nonzero PCM byte ranges and native frame formats, odd RIFF padding, mapping/offset/reference coverage, unique actual staging bytes, interruption/resume/read-only reuse, corruption/source mutation/path/lock rejection. Production CLI guarded against PyArrow/tokenizers/NumPy/ML/decoder imports.",
+      "remote_audio_materialization": "NOT_RUN_LOCALLY; production data live on remote Linux; user executes delivered CLI",
+      "expected_remote_unique_files": {
+        "swbd": 240000,
+        "paraspeechcaps": 120000,
+        "dailytalk": 21227,
+        "total": 381227
+      },
+      "actual_remote_staging_total_bytes": null
+    }
+  ]
+}

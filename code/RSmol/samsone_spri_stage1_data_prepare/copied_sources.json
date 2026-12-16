@@ -1,0 +1,23 @@
+{
+  "sources": [
+    {
+      "source": "mizar_s3_data_prepare/io_utils.py",
+      "source_sha256": "36a8409aebe0ba3f3b5c97f4da89d45293b3a8ebba2550bf1ab05b38772b11bf",
+      "destination": "io_utils.py",
+      "adaptation": "unmodified"
+    },
+    {
+      "source": "samsone_s2_data_prepare/audio.py",
+      "source_sha256": "1c93e5a05938626ce8ddca634c567894298f2888014052670243990578ee93c0",
+      "destination": "audio.py",
+      "adaptation": "unmodified"
+    },
+    {
+      "source": "samsone_ac_avqa_data_prepare/text.py",
+      "source_sha256": "b24ed84c76eea8b6d1dd326ddbebab8759e18b30831d2d02c27628603bedb5b5",
+      "destination": "text.py",
+      "adaptation": "I/O helper namespace isolated; metadata recheck compares bytes/SHA across mount aliases"
+    }
+  ],
+  "no_audio_content_reads": true
+}
