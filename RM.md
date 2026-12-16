@@ -1,3 +1,17 @@
+## 2026-12-17：SPRI Stage1恢复完整ReasonAQA/AudioMCQ监督，交付仅metadata合并v4工具
+
+用户最新明确：回到历史完整ReasonAQA＋AudioMCQ，只去掉双音频ReasonAQA，其余全部保留；AudioMCQ恢复原始完整CoT监督，直接答案/CoT同题不算需要去重；普通ReasonAQA选择题继续复用已完成的重排。用户本轮授权仅落新manifest合并实现及执行命令，明确不需要音频长度或其它长度审计、直接合并，覆盖此前提议的token长度审计。尚未授权本轮修改训练器/辅助loss配方，旧v3/925596训练路线保持。
+
+新增独立code/RSmol/samsone_spri_stage1_manifest_merge与merge_samsone_spri_stage1_manifest.sh。以v2 provenance完整1477492原始行覆盖作唯一驱动，逐条核原始行号/原文SHA、train/excluded覆盖；非CoT既有记录精确关联v3，保留925596行input/answer/choices/gold/shuffle/text_audit；v2已保留的149877 CoT从original_metadata.answer恢复完整原文，清掉不匹配的直接答案token审计；补回401824 ReasonAQA开放问答/caption、87先前通用双音频规则排除的AudioMCQ，只排108双音频ReasonAQA，预期1477384。原始同内容不同历史行仍保留，不按音频ID/正文去重；每条原始行只写一次，避免拼接多个重叠全集引入重复。AudioMCQ原结构化choices/gold保留。
+
+默认输入已PASS的samsone134m_spri_stage1_mcq_single_v2和samsone134m_spri_stage1_mcq_single_no_cot_v3；只读取两者封存metadata及v2绑定的原成功resolved_paths.tsv，不重读历史原JSON，不访问/stat/hash/解码/复制音频，不导入ML/tokenizer或做音频/文本token长度检查，不套500限制、不截CoT或开放答案、不重新shuffle。新增原录音引用从成功TSV精确取path，缺失/冲突指出source_row_index并阻断发布，不跳行。已有音频stat只继承；无旧stat的新增路径metadata-only保留，audio_inventory.saved_stat=null，总音频bytes不完整时report.unique_audio_bytes=null，不编造完整staging预算。已知hpc/cloudstorfs双挂载仅字符串归一，不为比较路径访问音频。
+
+输出独立data/Mizar/samsone134m_spri_stage1_full_single_reasonaqa_v4，格式samsone134m_spri_stage1_full_single_reasonaqa_original_cot_v4；train/uint64(N+1)offsets、逐行音频map/TSV、完整原行provenance、仅Reason双音频excluded、空issues、唯一路径audio_inventory、分来源/视图/合并操作dataset_report和最后SHA seal。预期row1477384/excluded108/duplicate_merge_rows0，计数不符不发布。原v2/v3及训练代码不修改；新格式尚不能给旧锁MCQ-only/925596/500的训练器直接换路径用。新训练数量、长目标适配和lambda校准后续再定。
+
+最终10/10本地离线CPU、0skip、14.99秒；受保护旧训练/producer/filter文件原字节保持，源码测试期间稳定。真实原producer生成合成v2/v3，长达数万字符原open/CoT恢复且不截断；重排/gold/token摘要保持，原始行全覆盖与direct/CoT各保留，metadata映射缺失阻断，原历史JSON/原音频不存在仍可合并，不访问原音频open/stat；重复输入/重封重复输出及伪造报告检出，锁/未知输出/只读复用和真实CLI禁ML/tokenizer通过。未运行远程生产合并、未安装升级/联网、未git暂存commit/push/提交GPU；仅使用既有tokenizers构造测试父夹具，合并分支不调用分词。验收报告audit_reports/samsone_spri_stage1_manifest_merge_validation.json。
+
+用户本地按新包sync_files审阅提交push，远程RSLAM根git pull --ff-only后bash code/RSmol/merge_samsone_spri_stage1_manifest.sh即可。--check-args纯预览；--verify-only可选完整metadata重放，不要求成功后再跑；同命令重跑只读复用不追加。可显式--v2-dir/--v3-dir/--output-dir使用mnt别名，原TSV若移动用--historical-audit且内容SHA须同v2绑定。成功事件SPRI_S1_MERGE_PASS，需回传实际生产报告后才记远程完成。此次RM前插保留写入前最新全部历史原字节。
+
 ## 2026-12-16：Samsone134M SPRI-4 Stage1 独立训练实现与CPU/DDP验收完成
 
 用户回传正式v3过滤SPRI_S1_FILTER_PASS：data/Mizar/samsone134m_spri_stage1_mcq_single_no_cot_v3共925596，AudioMCQ原直接答案570560、ReasonAQA MCQ348411、yes/no6625，全部149877 CoT来源行已剔除；仅metadata，未重新stat/读取/解码音频。其余题面、选项、gold与旧token审计保持。用户已确认最终计划并授权复制隔离实施、交付正式提交命令。

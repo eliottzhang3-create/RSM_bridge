@@ -1,0 +1,37 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 10,
+  "skipped": 0,
+  "seconds": 14.99,
+  "failures": [],
+  "protected_existing_files": 40,
+  "protected_existing_files_unchanged": true,
+  "source_stable": true,
+  "tested_source_identity": {
+    "filter_samsone_spri_stage1_manifest.sh": "f43c818303beb2de6af416f0f4368bdc56ef9815fbe3ae4cca386af89f4e51f9",
+    "merge_samsone_spri_stage1_manifest.sh": "e4d2b8dd43f49d86b3883784c9aa60547e62b3665ae14726e3deba44c700105d",
+    "samsone_spri_stage1_data_prepare/__init__.py": "c93aecfaa61f7411bfff8bc675b8367f02eec46904bb30e3ea9a0befc6dce9c9",
+    "samsone_spri_stage1_data_prepare/audit.py": "ecbadcdb85703c08e828a07bee07c6b1d8f6fe8d768164e90f55cb50cf9c8b31",
+    "samsone_spri_stage1_data_prepare/io_utils.py": "b0a66f1036dafc56013466744b346cf47cecea2d1d153c51418c522a1058e4f6",
+    "samsone_spri_stage1_data_prepare/schema.py": "d3f35d9846531759ac7c33544a24fc1546c037ac39f3b1b8c9ac57cb724870ce",
+    "samsone_spri_stage1_manifest_filter/__init__.py": "702399a45eac0d7ba6b9c817ee9a8cee80c8462f76fa66dc6842dbe347ff42b1",
+    "samsone_spri_stage1_manifest_filter/__main__.py": "d0f952e05dc045a335acad9efc899d2c15d1f7e61fb4ec342f6cdeaa19667abb",
+    "samsone_spri_stage1_manifest_filter/filter.py": "72f25e664930afbf532a092e929225f2f0baea930225dbbb70d5c5e30e022e52",
+    "samsone_spri_stage1_manifest_merge/__init__.py": "d0e7931a6b32dca8c70ddd0fbecd6469675251954ff012de0c9ee0c768e67821",
+    "samsone_spri_stage1_manifest_merge/__main__.py": "c2fde055ef0e7a3823978e8e3fd37727f0f342b3e39c37eb2a1fa2679285f70c",
+    "samsone_spri_stage1_manifest_merge/merge.py": "eaaacb240062edd95ffd5c5125cc19c42660b118c198f8c1226e76e7aec83daf"
+  },
+  "scope": "sealed synthetic v2/v3 with actual original producer; exact original-row coverage, unchanged choice permutations/gold, full original CoT/open/caption and very long text retained; no audio open/stat or tokenizer/ML imports in merge; missing-size metadata allowed; corrupt/resealed duplicates and reports rejected; real CLI",
+  "delivery_checks": {
+    "sync_paths": 21,
+    "readme_bash_blocks": 4,
+    "python310_syntax": "PASS",
+    "bash_syntax": "PASS"
+  },
+  "production_remote_merge": "NOT_RUN",
+  "audio_content_read_by_merge": false,
+  "audio_stat_by_merge": false,
+  "audio_length_audit": "NOT_RUN_BY_REQUEST",
+  "tokenization_by_merge": "NOT_RUN_BY_REQUEST",
+  "gpu": "NOT_RUN"
+}
