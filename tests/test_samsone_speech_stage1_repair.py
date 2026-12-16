@@ -136,7 +136,7 @@ class RepairTests(unittest.TestCase):
         self.assertFalse((self.output / "audit_manifest.json").exists())
         self.assertTrue(self.repair()["summary"]["ready_for_manifest"])
         with patch.object(fix, "LEGACY_CODE", {"unknown": "producer"}):
-            with self.assertRaisesRegex(ValueError, "known v1 audit producer"):
+            with self.assertRaisesRegex(ValueError, "known v1/v2 audit producer"):
                 self.repair()
 
     def test_metadata_and_cached_wav_change_are_not_ignored(self):
@@ -168,6 +168,70 @@ runpy.run_path(script,run_name='__main__')
                                     capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn("STAGE1_", result.stdout)
+
+    def test_all_twelve_returned_rows_preserve_partial_words_and_encode_lowercase(self):
+        path = ROOT / "tests/fixtures/speech_stage1_swbd_remaining12.json"
+        records = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(len(records), 12)
+        encoder = fix.RepairTextEncoder()
+        targets = {}
+        for record in records:
+            parts = record["raw"].split(maxsplit=3)
+            self.assertEqual(record["id"], "swbd:" + parts[0])
+            target = fix.clean_swbd_v2(parts[3])
+            self.assertNotRegex(target, r"[\[\]{}<>]")
+            encoded = tool.within_length(encoder.encode("swbd", record["id"], target, 1234))
+            self.assertEqual(encoded["target"], encoded["target"].lower())
+            self.assertEqual(encoded["post_audio_tokens"][-1], 0)
+            self.assertEqual(encoded["total_tokens"], 52 + len(encoded["post_audio_tokens"]))
+            targets[record["id"]] = encoded["target"]
+        self.assertIn("i -'s been", targets["swbd:sw2324B-ms98-a-0061"])
+        self.assertIn("don'-", targets["swbd:sw3382A-ms98-a-0025"])
+        self.assertIn("pro- uh -choice", targets["swbd:sw3429A-ms98-a-0019"])
+        self.assertIn("didn'- i didn't", targets["swbd:sw4031A-ms98-a-0025"])
+        self.assertIn("they'- they're", targets["swbd:sw4323A-ms98-a-0096"])
+        self.assertIn("tieish", targets["swbd:sw4256A-ms98-a-0013"])
+        with self.assertRaises(tool.Rejected):
+            fix.clean_swbd_v2("-[unknown]-")
+
+    def test_known_v2_to_v3_replays_only_remainder_and_preserves_prior_rows(self):
+        # Real SQLite/production functions; the synthetic parent is sealed with
+        # the exact historical v2 identity/policy and one deliberately withheld
+        # apostrophe-bound partial, reproducing the user's v2 REVIEW boundary.
+        transcript = next(self.args.swbd_root.rglob("*-trans.text"))
+        with transcript.open("a", encoding="utf-8") as stream:
+            stream.write("sw2001A-ms98-a-0200 1.0 2.0 -[it]'s nice\n")
+        self.legacy_audit()
+        clean = fix.clean_swbd_v2
+        def v2_partial(text):
+            if "-[it]'s nice" in text:
+                raise tool.Rejected("swbd_annotation_unknown", text, blocking=True)
+            return clean(text)
+        with patch.object(fix, "POLICY", {**fix.POLICY, "version": "stage1_known_annotation_repair_v2"}), \
+                patch.object(fix, "clean_swbd_v2", side_effect=v2_partial), \
+                patch.object(tool, "code_identity", return_value=fix.V2_CODE):
+            v2 = self.repair()
+        self.assertEqual(v2["summary"]["blocking_exclusions"], {"swbd:swbd_annotation_unknown": 1})
+        self.assertEqual(v2["binding"]["code"], fix.V2_CODE)
+        v2_root = self.output
+        before = {p.name: (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest()) for p in v2_root.iterdir() if p.is_file()}
+        self.output = self.base / "v3"
+        with redirect_stdout(io.StringIO()), patch.object(tool, "mp3_info", side_effect=AssertionError("MP3 reopened")):
+            v3 = fix.repair(v2_root, self.output)
+        self.assertTrue(v3["summary"]["ready_for_manifest"])
+        self.assertEqual(v3["summary"]["incremental_repair"], {"reprocessed_blocking_rows": 1, "recovered_rows": 1})
+        self.assertEqual(v3["summary"]["eligible_counts"]["swbd"], v2["summary"]["eligible_counts"]["swbd"] + 1)
+        self.assertEqual(v3["summary"]["eligible_counts"]["daily_neutral"], v2["summary"]["eligible_counts"]["daily_neutral"])
+        self.assertEqual(v3["summary"]["eligible_counts"]["daily_emotional"], v2["summary"]["eligible_counts"]["daily_emotional"])
+        self.assertEqual(before, {p.name: (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest()) for p in v2_root.iterdir() if p.is_file()})
+        old = sqlite3.connect(str(v2_root / "candidates.sqlite"))
+        new = sqlite3.connect(str(self.output / "candidates.sqlite"))
+        old_rows = dict(old.execute("SELECT key,record FROM candidates"))
+        new_rows = dict(new.execute("SELECT key,record FROM candidates"))
+        old.close(); new.close()
+        self.assertEqual({k: new_rows[k] for k in old_rows}, old_rows)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(tool.build(self.output)["summary"]["rows"], 18)
 
 
 if __name__ == "__main__":

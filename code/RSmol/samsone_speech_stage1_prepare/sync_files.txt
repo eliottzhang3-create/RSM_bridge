@@ -18,5 +18,6 @@ code/RSmol/samsone356m_s2_full_finetune/assets/smollm2-360m/tokenizer_config.jso
 code/RSmol/samsone_stage1/prune_map.json
 tests/test_samsone_speech_stage1_prepare.py
 tests/test_samsone_speech_stage1_repair.py
+tests/fixtures/speech_stage1_swbd_remaining12.json
 tests/validate_samsone_speech_stage1_prepare.py
 tests/validate_samsone_speech_stage1_repair.py

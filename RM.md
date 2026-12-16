@@ -1,3 +1,16 @@
+## 2026-12-16：Stage1 v2剩余12个合法部分词边界修复，增量从v2继续到v3
+
+用户回传真实v2增量结果：790原blocking重处理中恢复773（SWBD766+DailyTalk7），同speaker明确排除5，仍SWBD未知标记12、REVIEW；耗时171.62秒、MP3重开0。SWBD合格249357，Daily neutral16733/emotional4494（happiness3605、surprise380、sadness287、disgust59、anger145、fear18），情绪4次为17976、neutral需22024，Para metadata924651/音频120000。此为已完成v2审计，不是READY或训练清单成功。
+
+用户随后提供全部12条原始segment转写（sw2324B-0061、sw2724A-0080/0082、sw3016A-0051、sw3338A-0051、sw3382A-0025、sw3429A-0019、sw3477A-0063、sw3947B-0029、sw4031A-0025、sw4256A-0013、sw4323A-0096）。全部为括号未发音部分紧邻撇号或短横线，旧规则只认字母数字边界而漏检。现保留实际发音：don'[t]-→don'-，-[it]'s→-'s，didn'[t]-→didn'-，they'[re]-→they'-，pro-[choice]-→pro-，-[pro-]choice→-choice；前缀/后缀restart短横线保留，由移除未说出片段产生的重复边界短横线合一。不补完整词、不擅自改withlike/theymade/them_1等其它既有词形；未知独立[unknown]或-[unknown]-仍阻断。全部prompt/target继续CPU小写后分词，无目标截断。
+
+本次只修改repair.py和本包README/sync、修复测试/验证及报告，新增tests/fixtures/speech_stage1_swbd_remaining12.json原文回归夹具。旧prepare.py/prompts.py/audio_info.py及AURAL/训练代码保持。repair默认改为source stage1_400k_v2、output stage1_400k_v3；额外白名单接受已交付v2 repair源码d9311674c94cf31e05f9e04d69c0a5c947df317caf8c09e10316344f56bc8419和完整原producer七份SHA，核v2嵌入的v1祖先manifest与父seal绑定，未知producer或错祖先仍拒绝。新v3规则与当前来源写新binding，不覆盖v1/v2审计；SQLite复制保留全部旧候选/tokens/选择，只重放v2余下12条，不重复前773条或Para12万MP3检查。回读旧数据库/复制/metadata SHA仍有I/O，未声称零等待。
+
+最终离线CPU23/23、0skip，30.756秒：原14流程回归+9修复，包括用户12条真实原文实际原tokenizer映射、小写/完整EOS/mask/长度通过（最大含音频总长117），合法部分词精确输出与未知标记拒绝；另真实SQLite/生产repair/build测试以明确合成历史身份夹具验证v2→v3只恢复剩余1条、原候选record字节/mtime/计数保持、DailyTalk及Para不变、祖先链/未知producer检查，原生产repair→build→verify无PyArrow/解码器CLI回归保持。测试未读取远程WAV或跑真实v3，验收报告区分本地文本/夹具与远程状态。Python3.10语法/23项同步清单均通过。Windows沙箱临时目录限制下获准沙箱外离线验收，无安装联网/GPU；既有tracked测试临时资产删除/权限状态保持，不纳入本包同步或擅自恢复。
+
+用户按本包sync审阅commit/push，远程RSLAM根git pull --ff-only、conda activate mellow_c8204d8后python -B code/RSmol/samsone_speech_stage1_prepare/repair.py（亦可显式--source-dir完整v2 --output-dir完整v3）；不要重新audit，不在v1/v2输出覆盖。若STAGE1_AUDIT_READY，再prepare.py build --output-dir /hpc_stor03/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_400k_v3及verify同目录。预测可恢复12至SWBD249369且blocking清零，但生产成功必须待用户实际回传，不能用本地文字测试替代。正式40万清单/音频切片/staging/训练本轮均未运行。本地Windows代码→用户GitHub→远程Linux权重/数据/执行流程保持，未自动commit/push或提交GPU。
+
+
 ## 2026-12-16：Stage1远程REVIEW后增量修复合法SWBD词标记，复用12万MP3审计与旧候选库
 
 用户真实远程Stage1 audit已完成5334.05秒，状态REVIEW而非READY：SWBD391593输入/248591合格，DailyTalk21232相邻pair/neutral16728+emotional4492合格，Para metadata924651且检查120000音频全部合格；配额足额但blocking790=SWBD未知标记778、DailyTalk词表6/未处理字符1/同speaker5。三任务最大总长154/113/307，音频SWBD最长27.976125/Daily17.836689/Para30秒，未解码。保留此原始失败审计，不强行build或要求再次89分钟audit。

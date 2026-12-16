@@ -1,4 +1,4 @@
-"""Incrementally repair a known completed v1 audit; do not rescan MP3 audio.
+"""Incrementally repair a known completed v1/v2 audit; do not rescan MP3 audio.
 
 The old audit is immutable. Copy its disk candidate database to a new directory,
 replay only blocking exclusions, and publish a new fully accounted audit seal.
@@ -33,12 +33,14 @@ LEGACY_CODE = {
     "samsone_speech_stage1_prepare/prepare.py": "3bab21e17e875b74ff5fc5f730349aaccf52b81d4e01f7905a8fe8ade0d1294b",
     "samsone_speech_stage1_prepare/prompts.py": "1da74a8d9b6573fccfe387bb284e7252f8f362ddb221fe53c2a41c2781cd1718",
 }
+V2_REPAIR_SHA256 = "d9311674c94cf31e05f9e04d69c0a5c947df317caf8c09e10316344f56bc8419"
+V2_CODE = {**LEGACY_CODE, "samsone_speech_stage1_prepare/repair.py": V2_REPAIR_SHA256}
 POLICY = {
-    "version": "stage1_known_annotation_repair_v2",
+    "version": "stage1_known_annotation_repair_v3",
     "swbd_coinage": "unwrap lexical curly braces; preserve the spoken word",
     "swbd_mispronunciation": "[spoken/intended] -> spoken; keep false-start hyphens",
     "swbd_laughter": "unwrap balanced laughter wrapper including nested partial-word brackets",
-    "swbd_partial": "drop unspoken bracket fragments next to alphanumeric; accept dictionary suffix _digits inside fragment",
+    "swbd_partial": "drop unspoken bracket fragments beside actual lexical characters including apostrophe/restart-hyphen boundaries; merge duplicate restart dashes created by fragment removal; accept _digits inside fragment",
     "stage1_punctuation": "blocked targets only: U+3002 -> period; ASCII hyphen runs of 3+ -> spaced single hyphen; previously admitted tokens unchanged",
     "same_speaker_reply": "exclude from next-other-speaker reply task; do not alter speaker IDs",
     "unknown_annotations": "remain blocking, never disable all checks",
@@ -78,11 +80,22 @@ def clean_swbd_v2(text):
         previous = result
         # The slash encodes actual speech first and intended orthography second.
         result = re.sub(r"\[([A-Za-z0-9'_-]+)/[A-Za-z0-9'_-]+\]", r"\1", result)
-        # Require letters/numbers in the surrounding word; preserve the audible
-        # part and its restart dash, not the context-only bracketed completion.
+        # pro-[choice]- contains an audible prefix and two boundary dashes:
+        # keep a single restart marker after removing the unspoken completion.
         fragment = r"\[[A-Za-z0-9'_-]+\]"
-        result = re.sub(r"(?<=[A-Za-z0-9])" + fragment, "", result)
-        result = re.sub(fragment + r"(?=[A-Za-z0-9])", "", result)
+        result = re.sub(r"(?<=[A-Za-z0-9'])-" + fragment + "-", "-", result)
+        # A partial can be adjacent to the apostrophe of a contraction or the
+        # hyphen before a missing prefix: don'[t]-, -[it]'s, -[pro-]choice.
+        # Still require an actual letter/number outside the brackets: arbitrary
+        # standalone [word] or -[word]- cannot silently become empty speech.
+        surrounding = result
+        def drop_unspoken(match):
+            left = surrounding[:match.start()]
+            right = surrounding[match.end():]
+            if re.search(r"[A-Za-z0-9]['-]?$", left) or re.match(r"['-]?[A-Za-z0-9]", right):
+                return ""
+            return match.group(0)
+        result = re.sub(fragment, drop_unspoken, surrounding)
         if result == previous:
             break
     return tool.clean_swbd(result)
@@ -135,8 +148,18 @@ def repair(source_dir, output_dir):
     parent = tool.verified_manifest(source_dir, "audit_manifest.json")
     parent_stamps = {name: (regular(source_dir / name).st_size, regular(source_dir / name).st_mtime_ns)
                      for name in parent["artifacts"]}
-    if parent["format"] != tool.FORMAT or parent["binding"]["code"] != LEGACY_CODE:
-        raise ValueError("only the exact known v1 audit producer is accepted for incremental reuse")
+    if parent["format"] != tool.FORMAT or parent["binding"]["code"] not in (LEGACY_CODE, V2_CODE):
+        raise ValueError("only the exact known v1/v2 audit producer is accepted for incremental reuse")
+    if parent["binding"]["code"] == V2_CODE:
+        if parent["binding"]["recipe"].get("incremental_repairs", {}).get("version") != "stage1_known_annotation_repair_v2":
+            raise ValueError("v2 parent recipe does not match the known repair producer")
+        parent_link = load_json(source_dir / "repair_parent.json")
+        ancestor = parent_link["manifest"]
+        ancestor_payload = {k: v for k, v in ancestor.items() if k != "manifest_sha256"}
+        if (tool.digest(ancestor_payload) != ancestor.get("manifest_sha256")
+                or ancestor["binding"]["code"] != LEGACY_CODE
+                or parent["binding"].get("repair_parent_manifest_sha256") != ancestor["manifest_sha256"]):
+            raise ValueError("v2-to-original audit provenance chain differs")
     if (source_dir / "manifest.json").exists():
         raise ValueError("parent has a training manifest; repair only the unfinished REVIEW audit")
     parent_binding = parent["binding"]
@@ -297,7 +320,7 @@ def repair(source_dir, output_dir):
         atomic_json(output_dir / "audit_report.json", {"format": tool.FORMAT,
                     "status": "PASS" if summary["ready_for_manifest"] else "REVIEW_REQUIRED", "binding": binding,
                     "summary": summary, "recovered_by_task": dict(repaired),
-                    "scope": "Copied sealed v1 candidate rows; replayed only blocking exclusions; reused MP3 header audits; WAV stat checked for recovered rows"})
+                    "scope": "Copied sealed known v1/v2 candidate rows; replayed only remaining blocking exclusions; reused MP3 header audits; WAV stat checked for recovered rows"})
         result = tool.seal(output_dir, "audit_manifest.json", {"format": tool.FORMAT,
                            "status": "PASS" if summary["ready_for_manifest"] else "REVIEW_REQUIRED", "binding": binding, "summary": summary},
                            (".state.json", "roots.json", "candidates.sqlite", "excluded.jsonl", "audio_headers.jsonl",
@@ -310,8 +333,8 @@ def repair(source_dir, output_dir):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     base = tool.HOME / "data/SamsoneSpeech"
-    p.add_argument("--source-dir", type=Path, default=base / "stage1_400k_v1")
-    p.add_argument("--output-dir", type=Path, default=base / "stage1_400k_v2")
+    p.add_argument("--source-dir", type=Path, default=base / "stage1_400k_v2")
+    p.add_argument("--output-dir", type=Path, default=base / "stage1_400k_v3")
     args = p.parse_args(argv)
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
     os.environ["TOKENIZERS_PARALLELISM"] = "false"

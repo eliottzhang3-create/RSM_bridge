@@ -31,9 +31,12 @@ def main():
               "failures": [{"test": str(t), "traceback": msg} for t, msg in result.failures + result.errors],
               "historical_producer_files_unchanged": tool.code_identity() == current,
               "code_identity": current, "accepted_legacy_code_identity": fix.LEGACY_CODE,
-              "scope": "14 original pipeline regressions plus 7 repair tests; SQLite backup/exact old tokens retained; only blockers replayed; no MP3 reopens; production repair/build/verify CLI without PyArrow or decoders",
+              "scope": "14 original pipeline regressions plus 9 repair tests, including all 12 user-returned raw transcripts and known v2-to-v3 provenance; SQLite backup/exact old tokens retained; only remaining blockers replayed; no MP3 reopens; production repair/build/verify CLI without PyArrow or decoders",
               "python": sys.version, "forbidden_imports": forbidden, "audio_decoding_performed": False,
-              "remote_incremental_repair": "NOT_RUN; user executes remote CPU command",
+              "accepted_v2_repair_sha256": fix.V2_REPAIR_SHA256,
+              "actual_returned_swbd12_fixture_sha256": hashlib.sha256((ROOT / "tests/fixtures/speech_stage1_swbd_remaining12.json").read_bytes()).hexdigest(),
+              "actual_returned_swbd12_text_checks": "12/12 included in test suite; actual tokenizer, lowercase, no target truncation; no production WAV read",
+              "remote_incremental_repair": "v2 user-returned REVIEW with 12 remaining; new v3 NOT_RUN; user executes remote CPU command",
               "known_initial_integration_issue": "First 6-test repair run completed assertions but 4 Windows temp cleanups failed: sqlite connection context manager did not close parent handle; explicit closing() fixed and subsequent 6-test suite passed. Final suite expanded to 7 repair tests."}
     path = ROOT / "audit_reports/samsone_speech_stage1_repair_validation.json"
     if path.exists():

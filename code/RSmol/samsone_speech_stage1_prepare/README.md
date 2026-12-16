@@ -134,3 +134,33 @@ python -B code/RSmol/samsone_speech_stage1_prepare/prepare.py report \
 修复输出不覆盖旧v1；未知producer、原metadata变化、旧审计产物篡改、恢复记录涉及的WAV stat改变均拒绝。重复同修复命令只读验证复用，半成品可重跑。build仍会核对最终选中源文件stat，继承MP3头检查不意味着跳过训练前源身份验证。新manifest与旧不兼容，不能在v1目录直接build或重新audit，也不能跳过修复的来源绑定。
 
 本地最终21/21 CPU测试通过、零skip（31.603秒）：原14项回归＋7项增量修复，含原token逐值保持、MP3读取禁止、原审计字节/mtime保持、SQLite拷贝/中断恢复、未知producer/剩余未知标记拒绝、真实repair→build→verify CLI（禁止PyArrow和解码器导入）。另将用户回传的6条SWBD剩余样例与7条DailyTalk文字原文实际执行修复/分词全部通过，并确认5条同speaker。报告 `audit_reports/samsone_speech_stage1_repair_validation.json` 明确生产全量修复未运行；首次集成测试发现SQLite连接context未关闭导致Windows夹具清理失败，现已显式关闭并通过复验，历史说明保留。
+
+## v2剩余12条：撇号/短横线边界补充，继续增量到v3（当前命令）
+
+用户回传v2修复790条中恢复773（SWBD766、DailyTalk7）、明确排除5、剩余SWBD blocking12，MP3重新打开0，耗时171.62秒。此时仍REVIEW，不能build。12条实际均为合法部分词，其未发音括号紧邻撇号或restart短横线：`don'[t]-`、`-[it]'s`、`pro-[choice]-` 等。现在只移除未发音括号片段，保留已说出的内容和restart标记：`don'[t]-→don'-`、`-[it]'s→-'s`、`pro-[choice]-→pro-`、`-[pro-]choice→-choice`。不按意图补全成完整单词，不任意纠正原文中粘连词或词典索引；其它未知独立标记仍阻断。
+
+当前repair.py额外接受已知v2 producer的精确SHA `d9311674c94cf31e05f9e04d69c0a5c947df317caf8c09e10316344f56bc8419`，同时校验其嵌入的v1祖先manifest，拒绝未知同形版本。v2候选库原样复制，**只重放剩余12条**；不重跑初次audit、不重放此前已恢复773条、不重扫MP3。旧v1/v2审计不写入。新的默认source/output已改为v2→v3，以上历史章节v1→v2仅说明前次流程。
+
+同步后当前执行命令：
+
+```bash
+cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
+git pull --ff-only
+conda activate mellow_c8204d8
+python -B code/RSmol/samsone_speech_stage1_prepare/repair.py \
+  --source-dir /hpc_stor03/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_400k_v2 \
+  --output-dir /hpc_stor03/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_400k_v3
+```
+
+若最终STAGE1_AUDIT_READY，清单生成和核验均指向新v3目录：
+
+```bash
+python -B code/RSmol/samsone_speech_stage1_prepare/prepare.py build \
+  --output-dir /hpc_stor03/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_400k_v3
+python -B code/RSmol/samsone_speech_stage1_prepare/prepare.py verify \
+  --output-dir /hpc_stor03/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_400k_v3
+```
+
+12条用户原始转写保存为明确回归夹具 `tests/fixtures/speech_stage1_swbd_remaining12.json`，全部使用实际原tokenizer验证小写、精确未说出片段去除、完整目标/EOS和1024边界。额外v2→v3链测试验证只补剩余行、旧候选record字节保持、DailyTalk计数保持和后续生产build成功。远程全量v3结果仍待用户运行，不将本地文本测试写成生产审计完成。
+
+当前最终23/23离线CPU测试通过、零skip（30.756秒），包含原14项及9项修复回归；用户12条实际文本全部映射通过，最大总长度117。原prepare/prompts/audio_info/AURAL等历史producer源码保持。v2→v3来源链测试的旧manifest为明确合成身份夹具，使用真实SQLite/生产函数；不冒充已经在服务器跑完v3。

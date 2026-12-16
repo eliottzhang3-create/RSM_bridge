@@ -1,8 +1,8 @@
 {
   "status": "PASS_LOCAL_CPU",
-  "tests": 21,
+  "tests": 23,
   "skipped": 0,
-  "elapsed_seconds": 31.603,
+  "elapsed_seconds": 30.756,
   "failures": [],
   "historical_producer_files_unchanged": true,
   "code_identity": {
@@ -13,7 +13,7 @@
     "samsone_speech_stage1_prepare/audio_info.py": "ddaaf8efce96048987dc6e9793182460e4e024234b9811a149cf41e1e11d1336",
     "samsone_speech_stage1_prepare/prepare.py": "3bab21e17e875b74ff5fc5f730349aaccf52b81d4e01f7905a8fe8ade0d1294b",
     "samsone_speech_stage1_prepare/prompts.py": "1da74a8d9b6573fccfe387bb284e7252f8f362ddb221fe53c2a41c2781cd1718",
-    "samsone_speech_stage1_prepare/repair.py": "d9311674c94cf31e05f9e04d69c0a5c947df317caf8c09e10316344f56bc8419"
+    "samsone_speech_stage1_prepare/repair.py": "2cb32e33cd027c502dd5f5765f92c243a8216db45b52ff22678572ab86fa61ef"
   },
   "accepted_legacy_code_identity": {
     "aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
@@ -24,34 +24,82 @@
     "samsone_speech_stage1_prepare/prepare.py": "3bab21e17e875b74ff5fc5f730349aaccf52b81d4e01f7905a8fe8ade0d1294b",
     "samsone_speech_stage1_prepare/prompts.py": "1da74a8d9b6573fccfe387bb284e7252f8f362ddb221fe53c2a41c2781cd1718"
   },
-  "scope": "14 original pipeline regressions plus 7 repair tests; SQLite backup/exact old tokens retained; only blockers replayed; no MP3 reopens; production repair/build/verify CLI without PyArrow or decoders",
+  "scope": "14 original pipeline regressions plus 9 repair tests, including all 12 user-returned raw transcripts and known v2-to-v3 provenance; SQLite backup/exact old tokens retained; only remaining blockers replayed; no MP3 reopens; production repair/build/verify CLI without PyArrow or decoders",
   "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
   "forbidden_imports": [],
   "audio_decoding_performed": false,
-  "remote_incremental_repair": "NOT_RUN; user executes remote CPU command",
+  "accepted_v2_repair_sha256": "d9311674c94cf31e05f9e04d69c0a5c947df317caf8c09e10316344f56bc8419",
+  "actual_returned_swbd12_fixture_sha256": "08e661c7c0a09cc4eb796b1729e156422d71fac2bd6042c02f55b13ec6a50d44",
+  "actual_returned_swbd12_text_checks": "12/12 included in test suite; actual tokenizer, lowercase, no target truncation; no production WAV read",
+  "remote_incremental_repair": "v2 user-returned REVIEW with 12 remaining; new v3 NOT_RUN; user executes remote CPU command",
   "known_initial_integration_issue": "First 6-test repair run completed assertions but 4 Windows temp cleanups failed: sqlite connection context manager did not close parent handle; explicit closing() fixed and subsequent 6-test suite passed. Final suite expanded to 7 repair tests.",
-  "actual_user_returned_text_checks": {
-    "remote_swbd_examples_checked": 6,
-    "remote_daily_text_recovered": 7,
-    "remote_same_speaker_confirmed": 5,
-    "recovered_daily_ids": [
-      "dailytalk:219:13->14",
-      "dailytalk:328:10->11",
-      "dailytalk:1603:6->7",
-      "dailytalk:1825:10->11",
-      "dailytalk:2235:6->7",
-      "dailytalk:2235:8->9",
-      "dailytalk:2469:7->8"
-    ],
-    "scope": "user returned diagnostic text only; no remote audio or full repaired candidate audit executed"
-  },
+  "previous_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 21,
+      "skipped": 0,
+      "elapsed_seconds": 31.603,
+      "failures": [],
+      "historical_producer_files_unchanged": true,
+      "code_identity": {
+        "aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+        "aural_data_prepare/text_view.py": "f6c21b7f13a3cb6b5b970c3fcb12b0a652277839098606d3de31c5334b694816",
+        "samsone_speech_stage1_prepare/__init__.py": "4572f712e4ac4c770a8addae63243ce2daa29744d695e877fe5da6cca0029ec1",
+        "samsone_speech_stage1_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+        "samsone_speech_stage1_prepare/audio_info.py": "ddaaf8efce96048987dc6e9793182460e4e024234b9811a149cf41e1e11d1336",
+        "samsone_speech_stage1_prepare/prepare.py": "3bab21e17e875b74ff5fc5f730349aaccf52b81d4e01f7905a8fe8ade0d1294b",
+        "samsone_speech_stage1_prepare/prompts.py": "1da74a8d9b6573fccfe387bb284e7252f8f362ddb221fe53c2a41c2781cd1718",
+        "samsone_speech_stage1_prepare/repair.py": "d9311674c94cf31e05f9e04d69c0a5c947df317caf8c09e10316344f56bc8419"
+      },
+      "accepted_legacy_code_identity": {
+        "aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+        "aural_data_prepare/text_view.py": "f6c21b7f13a3cb6b5b970c3fcb12b0a652277839098606d3de31c5334b694816",
+        "samsone_speech_stage1_prepare/__init__.py": "4572f712e4ac4c770a8addae63243ce2daa29744d695e877fe5da6cca0029ec1",
+        "samsone_speech_stage1_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+        "samsone_speech_stage1_prepare/audio_info.py": "ddaaf8efce96048987dc6e9793182460e4e024234b9811a149cf41e1e11d1336",
+        "samsone_speech_stage1_prepare/prepare.py": "3bab21e17e875b74ff5fc5f730349aaccf52b81d4e01f7905a8fe8ade0d1294b",
+        "samsone_speech_stage1_prepare/prompts.py": "1da74a8d9b6573fccfe387bb284e7252f8f362ddb221fe53c2a41c2781cd1718"
+      },
+      "scope": "14 original pipeline regressions plus 7 repair tests; SQLite backup/exact old tokens retained; only blockers replayed; no MP3 reopens; production repair/build/verify CLI without PyArrow or decoders",
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "forbidden_imports": [],
+      "audio_decoding_performed": false,
+      "remote_incremental_repair": "NOT_RUN; user executes remote CPU command",
+      "known_initial_integration_issue": "First 6-test repair run completed assertions but 4 Windows temp cleanups failed: sqlite connection context manager did not close parent handle; explicit closing() fixed and subsequent 6-test suite passed. Final suite expanded to 7 repair tests.",
+      "actual_user_returned_text_checks": {
+        "remote_swbd_examples_checked": 6,
+        "remote_daily_text_recovered": 7,
+        "remote_same_speaker_confirmed": 5,
+        "recovered_daily_ids": [
+          "dailytalk:219:13->14",
+          "dailytalk:328:10->11",
+          "dailytalk:1603:6->7",
+          "dailytalk:1825:10->11",
+          "dailytalk:2235:6->7",
+          "dailytalk:2235:8->9",
+          "dailytalk:2469:7->8"
+        ],
+        "scope": "user returned diagnostic text only; no remote audio or full repaired candidate audit executed"
+      },
+      "delivery": {
+        "sync_paths": 22,
+        "python310_syntax": "PASS",
+        "sync_existing_and_not_ignored": true,
+        "rm_original_suffix_preserved": true,
+        "rm_previous_bytes": 1403903,
+        "rm_previous_sha256": "0b2ee4b68bc786b8610125201a595e93514d1502a6feee3d6721097aea6f5d16",
+        "rm_prepended_bytes": 4640
+      }
+    }
+  ],
   "delivery": {
-    "sync_paths": 22,
-    "python310_syntax": "PASS",
+    "sync_paths": 23,
     "sync_existing_and_not_ignored": true,
+    "python310_syntax": "PASS",
+    "actual_swbd12_max_total_tokens": 117,
     "rm_original_suffix_preserved": true,
-    "rm_previous_bytes": 1403903,
-    "rm_previous_sha256": "0b2ee4b68bc786b8610125201a595e93514d1502a6feee3d6721097aea6f5d16",
-    "rm_prepended_bytes": 4640
+    "rm_previous_sha256": "1b1be766602c260ad2360a83fb6869da0f5f79de45eaa3cd662a0f9e0a080443",
+    "rm_previous_bytes": 1408543,
+    "rm_prepended_bytes": 3677
   }
 }
