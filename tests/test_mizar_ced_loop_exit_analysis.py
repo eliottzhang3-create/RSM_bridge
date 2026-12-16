@@ -120,6 +120,41 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(dataset.normalize('mmau', raw, 0, 0)['gold_index'], 1)
         self.assertEqual(dataset.normalize('mmau', {**raw, 'answer': 'Same'}, 0, 0)['gold_index'], 0)
 
+    def test_official_mmau_row731_preserves_all_eight_original_slots(self):
+        fixture = storage.read_json(ROOT/'tests/fixtures/mizar_ced_loop_exit_mmau_eight_options.json')
+        raw = fixture['record']
+        value = dataset.normalize('mmau', raw, 731, fixture['official_row_index'])
+        self.assertEqual(value['choices'], raw['choices'])
+        self.assertEqual(value['gold_index'], 3)
+        self.assertEqual(value['choice_valid_mask'], [True]*8)
+        self.assertEqual(value['group'], 'reasoning')
+        self.assertEqual(value['original_record'], raw)
+        self.assertIn('f) a political rallyport g) forest h) desert', value['prompt'])
+        self.assertEqual(dataset.option_layout([value])['original_option_counts'], {'8': 1})
+        item = scoring.selected(value, [0.]*8, 10., 3.)
+        self.assertAlmostEqual(item['nll_choice'], math.log(8))
+        self.assertAlmostEqual(item['normalized_choice_entropy'], 1.)
+        self.assertEqual(item['prediction_index'], 0)
+        self.assertEqual(len(item['option_probabilities_choice']), 8)
+
+    def test_candidate_letters_follow_actual_slots_and_reject_invalid_tokens(self):
+        tokenizer = SimpleNamespace(all_special_ids=[0], encode=lambda letter, **kw: [ord(letter)])
+        labels, ids = dataset.candidate_tokens(tokenizer, 8)
+        self.assertEqual(labels, list('abcdefgh'))
+        self.assertEqual(ids, list(range(ord('a'), ord('h')+1)))
+        self.assertEqual(len(dataset.candidate_tokens(tokenizer, 26)[0]), 26)
+        for count in (0, 1, 27):
+            with self.assertRaises(ValueError):
+                dataset.candidate_tokens(tokenizer, count)
+        for encoder in (lambda letter, **kw: [0], lambda letter, **kw: [1, 2], lambda letter, **kw: [1]):
+            with self.assertRaises(ValueError):
+                dataset.candidate_tokens(SimpleNamespace(all_special_ids=[0], encode=encoder), 8)
+
+    def test_diagnostic_names_invalid_field_and_option_count(self):
+        raw = {**self.raw(), 'choices': ['x']*27}
+        with self.assertRaisesRegex(ValueError, "choice_count.*27"):
+            dataset.normalize('mmau', raw, 731, 731)
+
 
 class StorageTests(unittest.TestCase):
     def test_tail_backup_and_only_missing_question_resume(self):

@@ -1,0 +1,99 @@
+# Samsone356M Speech Stage 1：CPU 准入统计与固定训练清单
+
+本地 Windows 维护代码，经用户 GitHub 同步，远程 Linux 持有生产数据并运行。本工具只审计和生成数据清单：不安装依赖、不联网、不解码波形、不复制/切音频、不生成 tar、不加载模型、不提交 GPU，不修改原数据或旧训练代码。使用已有 PyArrow 和 tokenizers。
+
+## 同步和执行
+
+本地用户审阅提交：
+
+```powershell
+git add --pathspec-from-file=code/RSmol/samsone_speech_stage1_prepare/sync_files.txt
+git diff --cached --stat
+git commit -m "Add CPU speech Stage 1 admission and fixed training manifests"
+git push
+```
+
+服务器仓库根先执行审计：
+
+```bash
+cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
+git pull --ff-only
+conda activate mellow_c8204d8
+python -B code/RSmol/samsone_speech_stage1_prepare/prepare.py audit
+```
+
+默认输入均来自前次已盘点资产：
+
+| 参数 | 默认路径 |
+|---|---|
+| `--swbd-root` | `/hpc_stor03/public/shared/data/asr/rawdata/SWBD1` |
+| `--para-metadata` | `/hpc_stor03/sjtu_home/jinwei.zhang/data/Para/data` |
+| `--emilia-root` | `/hpc_stor03/public/shared/data/tts/Emilia_Dataset/raw` |
+| `--daily-root` | `/hpc_stor03/public/shared/data/tts/dailytalk` |
+| `--output-dir` | `/hpc_stor03/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_400k_v1` |
+
+若各库合格池足额且没有未处理标记/字符，结束打印 `STAGE1_AUDIT_READY`，退出0。随后生成固定训练清单：
+
+```bash
+python -B code/RSmol/samsone_speech_stage1_prepare/prepare.py build
+```
+
+成功打印 `STAGE1_MANIFEST_READY`。完整检查产物摘要：
+
+```bash
+python -B code/RSmol/samsone_speech_stage1_prepare/prepare.py verify
+```
+
+已有审计遇到样本不足/未知转写标记时打印 `STAGE1_AUDIT_REVIEW`，退出3，报告仍完整保留，build会拒绝。其它异常打印FAILED，退出2。此时先回传最终事件及report诊断，不默认放宽规则、重复补SWBD或降低配额。不同输入/规则/源码需新输出目录。中断可原命令重跑，重新构建本目录候选SQLite/partial文件，不修改任何输入；完成后重复同命令只读校验复用。内核锁随退出释放，不需手动删锁。
+
+需要精简诊断时运行以下命令，只输出汇总和最多6条blocking样例，不打印全量排除记录：
+
+```bash
+python -B code/RSmol/samsone_speech_stage1_prepare/prepare.py report
+```
+
+输出简洁：每任务汇总、每10万条metadata进度、每1万份被检查的Para音频进度及最终事件，不逐文件打印。磁盘需为SQLite候选库、原文/token清单和临时文件预留空间，建议至少20GiB；本阶段没有独立音频副本。
+
+## 固定样本语义
+
+SWBD：音频片段→25个用户ASR_PROMPTS随机固定一个→完整转写＋EOS。ParaSpeechCaps：音频→25个用户PARALINGUISTIC_PROMPTS随机固定一个→第一条有效text_description＋EOS。DailyTalk：**audio_t＋`respond. answer: `→同对话text_t+1＋EOS**，不加入任何历史、当前轮转写、目标音频或情绪标签。
+
+模板在prompts.py逐字保存，已含` answer: `，不重复追加，不加入CoT/answer标签。prompt_id由SHA256(seed,task,candidate_key)%25固定；默认seed1234，不依赖Python哈希或运行时随机选择，build/resume不改变。文本采用既有english_ascii_surface_v1，原文和规范化文本同时保存；原49152 tokenizer/config与34111 prune map LF SHA严格核对，不扩词表、不截文本。输入与目标分别分词，target＋一次EOS0 mask1，输入/音频/padding不监督。
+
+所有模型输入prompt和监督target都在本CPU准备阶段强制小写，再做分词、prune映射和长度检查，并显式断言小写。保留的`original`/`original_target`可以含大写，仅用于溯源，禁止作为训练标签重新读取；训练直接用已保存token IDs，不再在线清洗或分词。
+
+长度=**52（两SEP＋audio50）＋prompt tokens＋完整答案tokens含EOS**；恰好1024保留，超过排除。字符/特殊分隔符/裁剪词表异常作为blocking排除写诊断，不靠删掉异常后悄悄填配额。
+
+## 各来源准入与采样
+
+**SWBD**：读取`transcriptions/swb_ms98_transcriptions/**/*-trans.text`，不把word级文件当segment。ID精确映射`audio/swb1/swNNNN_a/b.wav`分声道WAV，核mono、PCM头、数据字节范围、合法起止区间。秒数按Decimal×原采样率ROUND_HALF_UP转帧，末帧不包含。超过30秒排除，不裁前30秒保留整句；已知sw2289/4361/4379排除，其它缺失同样报告。保留uh-huh、um等正常词汇；删除独立silence/noise/vocalized-noise/laughter及aside标记，`[laughter-word]→word`，嵌在词里的未说出片段括注删除，原转写完整保留。无法解释的独立方括号/替代词标记不猜测，写blocking排除等待复核。纯非词汇片段排除。最终合格池固定SHA随机顺序无放回取240000。
+
+**ParaSpeechCaps**：全量扫描train_scaled两份Parquet的metadata与文本，不读取dev/holdout/test/train_base。只接受Emilia英文路径和0<duration≤30，原list描述保留、第一条非空描述作target。全量候选文本检查后，按固定SHA随机顺序访问音频，直到120000条通过音频准入；音频缺失/超长/头异常等明确排除并取下一候选，原quota不足则停止build。报告区分metadata合格数、实际音频检查数和音频合格数，不冒充全部92万音频已检查。MP3只解析ID3/MPEG/Xing帧信息及可用编码delay/padding，不能确定时长则排除，不用文件大小/估计码率代替真实时长；无delay信息时采用包含编码padding的保守时长。与metadata时长差>0.25秒也单列排除，不默认为正确。支持普通MPEG Layer III；未知容器/编码不强行通过。
+
+**DailyTalk**：读公共库metadata.json，按对话键和实际轮次数字排序，忽略声明turn；每段最后一轮不能作输入，第一轮不能作target。不跨对话、不接受轮次缺口/同一说话人直接相接或非法speaker/dialog_idx。输入WAV头≤30秒，使用**目标回复**的情绪分组；no emotion/noemotion统一neutral。所有happiness及其它明确情绪合法pair各4次，neutral补齐40000。neutral按固定随机完整轮遍历再补余数，无限循环只发生在预算明确需要重复的neutral，不重复补SWBD/Para。回复pair变少后情绪数量重算，不能继续硬编码3856/951或neutral20772。
+
+最终为240000+120000+40000=400000次训练抽样。每个重复有唯一draw_id与occurrence，保留candidate_key和原始对齐；全局固定SHA打乱三任务后编号。数据集只生成一次固定抽样清单，训练1epoch遍历清单一次；GBS128时3125更新，ceil5%warmup157更新。
+
+## 输出和后续接口
+
+- `audit_manifest.json`、`audit_report.json`：审计绑定/是否可build/合格池/原因/时长/长度/情绪分布。
+- `candidates.sqlite`：磁盘候选库，避免将92万条完整对象驻留内存。每行保存固定prompt、真实tokens/mask、original、音频或待查元数据。
+- `excluded.jsonl`：所有明确排除及blocking状态，原文/文件/行/原因保留。
+- `audio_headers.jsonl`：实际访问过的音频源stat及头信息。未计算音频正文全文件SHA，不声称已验证解码可用性。
+- `roots.json`：源根路径提示；训练数据中使用root标签＋relative_path，避免挂载别名造成身份误判。
+- `train.jsonl`、`offsets.u64`：400000次固定抽样、随机行索引、原文/规范化target/prompt_id/tokens/mask、音频对应。
+- `audio_plan.jsonl`：逐唯一音频输入；SWBD为原录音＋精确start_frame/end_frame，不是整通电话。
+- `staging_sources.jsonl`：逐唯一源文件及stat和引用数。当前byte预算为切SWBD前源录音，不应冒充切片后缓存大小。
+- `sampling_report.json`、`manifest.json`：最终计数、模板和回复情绪分布、源唯一数；完成manifest最后写入。
+
+本轮不切SWBD、不复制音频、不训练。下步才依据audio_plan物化SWBD短音频/准备节点staging，训练器必须处理segment边界或使用物化后的短音频，禁止整通录音配一句转写。新的Stage1训练器还需接1024上限/GBS128/新LR日程/AdamW betas/dropout0/梯度clip1，旧S2-only训练入口不能仅换data-dir。
+
+## 本地验证
+
+```powershell
+.\.hrm_test_runtime\Scripts\python.exe -B tests/validate_samsone_speech_stage1_prepare.py
+```
+
+用真实PCM WAV、MPEG头及不透明合成payload、真实Parquet/SQLite/完整tokenizer跑生产audit/build/verify；合成MPEG不冒充真实可解码音频。测试覆盖固定配额/重复身份/无历史相邻轮/1024和30秒边界/缺失损坏/恢复锁/原数据保持，另读本地真实Para metadata样例。不访问远程资产，生产合格池和400000清单以用户回传为准。
+
+本次最终14/14 CPU测试通过、0skip，约12.3秒；另有50条本地真实Para metadata及完整tokenizer检查通过。Windows沙箱对测试临时目录的已知访问限制下，经授权沙箱外离线验收；未安装依赖、未解码或使用GPU。报告为 `audit_reports/samsone_speech_stage1_prepare_validation.json`，含源码身份、既有AURAL/训练代码保持检查及历史结果。

@@ -131,12 +131,14 @@ class TensorTests(unittest.TestCase):
             with self.subTest(family=family), torch.inference_mode():
                 model = self.model(family, 'sdpa')
                 outputs, evidence = engine.readouts(model, torch.randn(1, 383, 16), family)
-                row = {'choices': ['a', '', 'c', 'd'], 'choice_valid_mask': [True, False, True, True],
-                       'gold_index': 2, 'candidate_token_ids': [2, 3, 4, 5]}
+                row = {'choices': ['a', '', 'c', 'd', 'e', 'f', 'g', 'h'],
+                       'choice_valid_mask': [True, False, True, True, True, True, True, True],
+                       'gold_index': 3, 'candidate_token_ids': list(range(2, 10))}
                 for name, logits in outputs.items():
                     result = scoring.from_logits(row, logits)
                     self.assertAlmostEqual(result['nll_vocab']-result['nll_choice'], -result['log_letter_mass'])
                     self.assertIsNone(result['option_logits'][1])
+                    self.assertEqual(len(result['option_logits']), 8)
                     self.assertEqual(evidence[name]['coda_positions'], 383)
 
     def test_baseline_loader_fp32_destinations_strict_and_ddp_prefix(self):

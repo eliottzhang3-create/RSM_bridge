@@ -1,0 +1,188 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 14,
+  "skipped": 0,
+  "elapsed_seconds": 12.298,
+  "failures": [],
+  "local_actual_metadata": {
+    "status": "PASS_LOCAL_METADATA",
+    "real_para_rows_checked": 50,
+    "maximum_tokens": {
+      "total_tokens": 115
+    },
+    "scope": "first 25 actual local metadata rows from each train_scaled shard, no audio reads"
+  },
+  "code_identity": {
+    "aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+    "aural_data_prepare/text_view.py": "f6c21b7f13a3cb6b5b970c3fcb12b0a652277839098606d3de31c5334b694816",
+    "samsone_speech_stage1_prepare/__init__.py": "4572f712e4ac4c770a8addae63243ce2daa29744d695e877fe5da6cca0029ec1",
+    "samsone_speech_stage1_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+    "samsone_speech_stage1_prepare/audio_info.py": "ddaaf8efce96048987dc6e9793182460e4e024234b9811a149cf41e1e11d1336",
+    "samsone_speech_stage1_prepare/prepare.py": "3bab21e17e875b74ff5fc5f730349aaccf52b81d4e01f7905a8fe8ade0d1294b",
+    "samsone_speech_stage1_prepare/prompts.py": "1da74a8d9b6573fccfe387bb284e7252f8f362ddb221fe53c2a41c2781cd1718"
+  },
+  "protected_existing_files_unchanged": true,
+  "protected_sha256": {
+    "code/RSmol/aural_data_prepare/__init__.py": "101b7082d17c2f3df9ab2c9241dfff76f4d6ff357fecc80760b32bfb03df32b5",
+    "code/RSmol/aural_data_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+    "code/RSmol/aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+    "code/RSmol/aural_data_prepare/text_view.py": "f6c21b7f13a3cb6b5b970c3fcb12b0a652277839098606d3de31c5334b694816",
+    "code/RSmol/samsone356m_s2_full_finetune/contract.py": "c776bed2f94cf3701532c94b5aa74f96493fd5083e344cd4344c43ab574ce7b2",
+    "code/RSmol/samsone356m_s2_full_finetune/model.py": "68fcadbd2daa909853b3c1b14adf49663302e71eb07ba68055b0e540626a7a3a",
+    "code/RSmol/samsone356m_s2_full_finetune/train.py": "c79311a0096afe75b52b4ce7386d7403f6d3d6890c80d6e1cc4b3e007a5e3f3d"
+  },
+  "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+  "pyarrow": "26.0.1",
+  "tokenizers": "0.21.4",
+  "forbidden_imports": [],
+  "python310_syntax_files": 7,
+  "asr_prompts": 25,
+  "paralinguistic_prompts": 25,
+  "audio_decode": "NOT_RUN_BY_DESIGN",
+  "synthetic_mpeg": "headers plus opaque payload, not claimed decodable",
+  "remote_admission_and_400k_manifest": "NOT_RUN; user runs audit then build on remote Linux",
+  "previous_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 14,
+      "skipped": 0,
+      "elapsed_seconds": 10.583,
+      "failures": [],
+      "local_actual_metadata": {
+        "status": "PASS_LOCAL_METADATA",
+        "real_para_rows_checked": 50,
+        "maximum_tokens": {
+          "total_tokens": 115
+        },
+        "scope": "first 25 actual local metadata rows from each train_scaled shard, no audio reads"
+      },
+      "code_identity": {
+        "aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+        "aural_data_prepare/text_view.py": "f6c21b7f13a3cb6b5b970c3fcb12b0a652277839098606d3de31c5334b694816",
+        "samsone_speech_stage1_prepare/__init__.py": "4572f712e4ac4c770a8addae63243ce2daa29744d695e877fe5da6cca0029ec1",
+        "samsone_speech_stage1_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+        "samsone_speech_stage1_prepare/audio_info.py": "ddaaf8efce96048987dc6e9793182460e4e024234b9811a149cf41e1e11d1336",
+        "samsone_speech_stage1_prepare/prepare.py": "c983ba8de50cdcde25c804d8c3b18b449a008562e7a5078d08cd96316b4b9c90",
+        "samsone_speech_stage1_prepare/prompts.py": "1da74a8d9b6573fccfe387bb284e7252f8f362ddb221fe53c2a41c2781cd1718"
+      },
+      "protected_existing_files_unchanged": true,
+      "protected_sha256": {
+        "code/RSmol/aural_data_prepare/__init__.py": "101b7082d17c2f3df9ab2c9241dfff76f4d6ff357fecc80760b32bfb03df32b5",
+        "code/RSmol/aural_data_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+        "code/RSmol/aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+        "code/RSmol/aural_data_prepare/text_view.py": "f6c21b7f13a3cb6b5b970c3fcb12b0a652277839098606d3de31c5334b694816",
+        "code/RSmol/samsone356m_s2_full_finetune/contract.py": "c776bed2f94cf3701532c94b5aa74f96493fd5083e344cd4344c43ab574ce7b2",
+        "code/RSmol/samsone356m_s2_full_finetune/model.py": "68fcadbd2daa909853b3c1b14adf49663302e71eb07ba68055b0e540626a7a3a",
+        "code/RSmol/samsone356m_s2_full_finetune/train.py": "c79311a0096afe75b52b4ce7386d7403f6d3d6890c80d6e1cc4b3e007a5e3f3d"
+      },
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "pyarrow": "26.0.1",
+      "tokenizers": "0.21.4",
+      "forbidden_imports": [],
+      "python310_syntax_files": 7,
+      "asr_prompts": 25,
+      "paralinguistic_prompts": 25,
+      "audio_decode": "NOT_RUN_BY_DESIGN",
+      "synthetic_mpeg": "headers plus opaque payload, not claimed decodable",
+      "remote_admission_and_400k_manifest": "NOT_RUN; user runs audit then build on remote Linux"
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 14,
+      "skipped": 0,
+      "elapsed_seconds": 9.514,
+      "failures": [],
+      "local_actual_metadata": {
+        "status": "PASS_LOCAL_METADATA",
+        "real_para_rows_checked": 50,
+        "maximum_tokens": {
+          "total_tokens": 115
+        },
+        "scope": "first 25 actual local metadata rows from each train_scaled shard, no audio reads"
+      },
+      "code_identity": {
+        "aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+        "aural_data_prepare/text_view.py": "f6c21b7f13a3cb6b5b970c3fcb12b0a652277839098606d3de31c5334b694816",
+        "samsone_speech_stage1_prepare/__init__.py": "4572f712e4ac4c770a8addae63243ce2daa29744d695e877fe5da6cca0029ec1",
+        "samsone_speech_stage1_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+        "samsone_speech_stage1_prepare/audio_info.py": "ddaaf8efce96048987dc6e9793182460e4e024234b9811a149cf41e1e11d1336",
+        "samsone_speech_stage1_prepare/prepare.py": "f1ec2e4fdcb7c24f3d3597b3440fbedf07951717911dd13272624d06af1e524b",
+        "samsone_speech_stage1_prepare/prompts.py": "1da74a8d9b6573fccfe387bb284e7252f8f362ddb221fe53c2a41c2781cd1718"
+      },
+      "protected_existing_files_unchanged": true,
+      "protected_sha256": {
+        "code/RSmol/aural_data_prepare/__init__.py": "101b7082d17c2f3df9ab2c9241dfff76f4d6ff357fecc80760b32bfb03df32b5",
+        "code/RSmol/aural_data_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+        "code/RSmol/aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+        "code/RSmol/aural_data_prepare/text_view.py": "f6c21b7f13a3cb6b5b970c3fcb12b0a652277839098606d3de31c5334b694816",
+        "code/RSmol/samsone356m_s2_full_finetune/contract.py": "c776bed2f94cf3701532c94b5aa74f96493fd5083e344cd4344c43ab574ce7b2",
+        "code/RSmol/samsone356m_s2_full_finetune/model.py": "68fcadbd2daa909853b3c1b14adf49663302e71eb07ba68055b0e540626a7a3a",
+        "code/RSmol/samsone356m_s2_full_finetune/train.py": "c79311a0096afe75b52b4ce7386d7403f6d3d6890c80d6e1cc4b3e007a5e3f3d"
+      },
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "pyarrow": "26.0.1",
+      "tokenizers": "0.21.4",
+      "forbidden_imports": [],
+      "python310_syntax_files": 7,
+      "asr_prompts": 25,
+      "paralinguistic_prompts": 25,
+      "audio_decode": "NOT_RUN_BY_DESIGN",
+      "synthetic_mpeg": "headers plus opaque payload, not claimed decodable",
+      "remote_admission_and_400k_manifest": "NOT_RUN; user runs audit then build on remote Linux"
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 14,
+      "skipped": 0,
+      "elapsed_seconds": 9.743,
+      "failures": [],
+      "local_actual_metadata": {
+        "status": "PASS_LOCAL_METADATA",
+        "real_para_rows_checked": 50,
+        "maximum_tokens": {
+          "total_tokens": 115
+        },
+        "scope": "first 25 actual local metadata rows from each train_scaled shard, no audio reads"
+      },
+      "code_identity": {
+        "aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+        "aural_data_prepare/text_view.py": "f6c21b7f13a3cb6b5b970c3fcb12b0a652277839098606d3de31c5334b694816",
+        "samsone_speech_stage1_prepare/__init__.py": "4572f712e4ac4c770a8addae63243ce2daa29744d695e877fe5da6cca0029ec1",
+        "samsone_speech_stage1_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+        "samsone_speech_stage1_prepare/audio_info.py": "ddaaf8efce96048987dc6e9793182460e4e024234b9811a149cf41e1e11d1336",
+        "samsone_speech_stage1_prepare/prepare.py": "cb1c494faaf40eee50eb6e5c85b46fd17120193ace65f3875dfdd09f114cd4a8",
+        "samsone_speech_stage1_prepare/prompts.py": "1da74a8d9b6573fccfe387bb284e7252f8f362ddb221fe53c2a41c2781cd1718"
+      },
+      "protected_existing_files_unchanged": true,
+      "protected_sha256": {
+        "code/RSmol/aural_data_prepare/__init__.py": "101b7082d17c2f3df9ab2c9241dfff76f4d6ff357fecc80760b32bfb03df32b5",
+        "code/RSmol/aural_data_prepare/__main__.py": "a2f41f216136f065ed829e5d2eea5311acb7d735721ec46169d6442a02523d5d",
+        "code/RSmol/aural_data_prepare/prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+        "code/RSmol/aural_data_prepare/text_view.py": "f6c21b7f13a3cb6b5b970c3fcb12b0a652277839098606d3de31c5334b694816",
+        "code/RSmol/samsone356m_s2_full_finetune/contract.py": "c776bed2f94cf3701532c94b5aa74f96493fd5083e344cd4344c43ab574ce7b2",
+        "code/RSmol/samsone356m_s2_full_finetune/model.py": "68fcadbd2daa909853b3c1b14adf49663302e71eb07ba68055b0e540626a7a3a",
+        "code/RSmol/samsone356m_s2_full_finetune/train.py": "c79311a0096afe75b52b4ce7386d7403f6d3d6890c80d6e1cc4b3e007a5e3f3d"
+      },
+      "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+      "pyarrow": "26.0.1",
+      "tokenizers": "0.21.4",
+      "forbidden_imports": [],
+      "python310_syntax_files": 7,
+      "asr_prompts": 25,
+      "paralinguistic_prompts": 25,
+      "audio_decode": "NOT_RUN_BY_DESIGN",
+      "synthetic_mpeg": "headers plus opaque payload, not claimed decodable",
+      "remote_admission_and_400k_manifest": "NOT_RUN; user runs audit then build on remote Linux"
+    }
+  ],
+  "delivery": {
+    "sync_files": 18,
+    "sync_paths_exist_and_not_ignored": true,
+    "python310_syntax": "PASS",
+    "rm_original_suffix_preserved": true,
+    "rm_previous_bytes": 1397983,
+    "rm_previous_sha256": "df53faa352583df247971ec22e55f54281a6b3aab8471b8bb6d246372627b019",
+    "rm_prepended_bytes": 5920,
+    "lowercase_prompt_and_supervision_before_tokenization": true
+  }
+}

@@ -1,3 +1,39 @@
+## 2026-12-16：交付Speech Stage1 CPU准入和40万固定清单，全部prompt/target预先小写
+
+用户批准Stage1准备方案并授权实现，随后再次明确所有prompt和监督答案必须小写。新增独立code/RSmol/samsone_speech_stage1_prepare/{prepare.py,prompts.py,audio_info.py,__init__.py,__main__.py,README.md,sync_files.txt}，测试/验收脚本及audit_reports/samsone_speech_stage1_prepare_validation.json。原AURAL导出/文本视图及现有Samsone训练实现保持，不修改其他会话并发工作；本地Windows代码经用户GitHub同步到远程Linux，不自动Git提交/安装/生产GPU提交。
+
+前序用户已回传Stage2真实AURAL_TEXT_READY：165396输入，165395保留，唯一日语回复排除1，EmotionCOT17840/HumanSpeech_en27006/LIME120549，含音频总长各最长181/222/226且上限1024；unique_staging_audio165276，staging_audio_bytes13505246495。此为远程文本视图完成，不等于训练完成。Stage2 epochs/LR等按用户要求再议。
+
+Stage1固定预算SWBD240000（60%）、ParaSpeechCaps Emilia120000（30%）、DailyTalk40000次（10%），训练1epoch。用户Stage1训练配方为GBS128、5%warmup起1e-6/max6e-5/cosine末6e-6、AdamW(.9,.95)/eps1e-8/WD.01/dropout0/clip1，冻结encoder/pooler/SEP/绑定embed-head，仅projector+LM32含norm训练，后续独立训练器落实，本轮不改训练器。40万清单足额时3125更新、ceil5%warmup157。
+
+prompts.py精确保存用户25个ASR及25个副语言完整模板，末尾都已含 answer: ，不再追加。DailyTalk彻底无历史：仅audio_t+respond. answer: ，目标同对话text_t+1。全部模型prompt硬断言小写；所有目标在CPU准入阶段english_ascii_surface_v1转小写后分词/prune映射/长度检查，显式再断言，original/original_target保留原大小写仅溯源。训练应直接使用保存的tokens/mask，不能在线重新清洗或把original当监督标签。Stage1目标纯完整文本+一次EOS0，不加CoT标签；总长度52+完整prompt+target含EOS，恰好1024保留，大于排除，无截断。
+
+工具三主入口audit/build/verify和精简report。默认输出data/SamsoneSpeech/stage1_400k_v1。audit全量核SWBD segment-trans、DailyTalk合法相邻pair以及Para train_scaled metadata/text；后者按固定SHA随机顺序检查MP3至120000合格，报告metadata池/实际音频检查数，不宣称全92万音频已查。仅用标准库读取PCM WAV RIFF头与MPEG/Xing/LAME帧/延迟padding时长，不解码，不用估计码率时长，不依赖新解码库。无trim信息用含padding保守时长，MP3实际头时长>30或metadata差>.25秒排除，缺失/损坏/无法确定单列。
+
+SWBD精确ID映射分声道mono PCM WAV，排除缺失sw2289/4361/4379、纯事件标记、非法/越录音边界和>30秒区间，正常uh-huh/um不删。独立noise/silence/laughter/aside显式去标记，[laughter-word]保留word，词内未说出部分括注去除；歧义孤立括号/未知符号blocking诊断，不猜。秒数Decimal×源采样率ROUND_HALF_UP转精确[start_frame,end_frame)；不在本轮切片。Para用第一条非空描述、一音频一候选；SWBD/Para无放回固定SHA次序采样，不足不得重复补。
+
+DailyTalk按真实对话/轮次数字排序，忽略1451错误turn，禁止跨对话/缺轮/同speaker相接，不输入当前转写或目标音频。按目标回复情绪重新统计，所有合格happiness与其它明确情绪各4次，neutral补齐40000，不能硬编码旧3856/951/20772。neutral固定随机完整遍历再补余数；每次出现独立draw_id/occurrence，candidate_key与原对齐保留。三任务最后固定SHA全局混排。
+
+磁盘SQLite保存候选，audit_report/excluded/audio_headers/roots及审计manifest完整保留metadata SHA与code/tokenizer/Unicode版本/配额合同，音频正文不做全SHA只检查stat/header且报告未解码。text词表/未知标记blocking或配额不足时STAGE1_AUDIT_REVIEW退出3，完整诊断保留，build拒绝；正常STAGE1_AUDIT_READY。未知输出/输入重叠/锁冲突拒绝，中断可原命令重跑，完成同合同只读复核。report只打印汇总和最多6条blocking例子。
+
+build从已通过候选库生成train.jsonl/offsets.u64/audio_plan.jsonl/staging_sources.jsonl/sampling_report及最后manifest，成功STAGE1_MANIFEST_READY；verify核源审计绑定与所有产物SHA。SWBD音频计划只含原录音与精确帧，独立短音频物化与节点staging后续执行，不能将整通电话直接送入一句转写监督。阶段不生成tar、不复制/切音频、不启动训练；staging源字节预算明确为切SWBD前源录音大小。
+
+最终离线CPU14/14通过0skip，约12.3秒，含真实PCM/MPEG头+不透明payload、真实Parquet/SQLite/完整tokenizer、实际audit/build/verify CLI、禁Torch/Transformers/SoundFile/torchaudio/datasets导入；覆盖精确配额、两情绪各4次/neutral循环补足、相邻轮无历史、1024/1025与30秒边界、短应答、原文件SHA保持、缺失损坏/短缺或未知字符阻断、输入变更/产物篡改/中断重跑/锁与只读复用、小写断言。合成MPEG不冒充可解码音频。另50条真实本地Para metadata文字/分词通过。已有AURAL/训练源码摘要保持，Python3.10语法与18项sync路径未忽略检查通过；Windows临时目录沙箱限制下获准沙箱外离线验收。远程SWBD/DailyTalk原库未访问，生产合格池/40万清单尚待用户执行回传。
+
+用户按本包sync_files审阅commit/push；远程RSLAM根git pull --ff-only、conda activate mellow_c8204d8后python -B code/RSmol/samsone_speech_stage1_prepare/prepare.py audit，READY后同入口build，再verify。REVIEW则运行report回传精简原因，不放宽或掩盖。默认原始公共库和data/Para/data路径见README，可用swbd-root/para-metadata/emilia-root/daily-root/output-dir覆盖。
+
+
+## 2026-12-16：修复Mizar循环出口分析MMAU第731题八选项被六选项上限误拒绝
+
+用户回传mesh作业LOOP_EXIT_FAILURE，dataset.prepare→normalize报invalid mmau record at 731，发生在模型载入和run_config认领前，未生成推理题。本轮在本地C:/Xlance/assets/MMAU-main/MMAU-main/mmau-test-mini.json完整复现，文件SHA9f18fda99f8dbc2bc5ecd6323fb5063309f54969810b5c6f1caeb3b8d904cf1c与原官方审计一致：唯一失败原行731、ID7a1dcecc-d303-4759-940b-5d02d2a8c77e，实际有8个choices。原代码误套MMAR最多6项上限；真实GT为原slot index3/A motorsport racing event，候选字母d。
+
+修复仅本分析包dataset.py和相应测试/文档：原槽数支持2～26、按实际数量产生a…z单token候选，抽出candidate_tokens并保持不同普通单token校验；不改原题/原八段choices、不修看似拼接字符串、不删题裁槽或重编号，不触碰训练/共享decoder/旧benchmark代码。非法行错误改报ID、official index、choice count/类型及空字段，input_manifest新增option_layout_audit记录原槽/有效槽数量分布、>6项题、空槽和GT未映射数。新增原官方行731夹具回归、八槽H/NLL/argmax、候选数边界和非法token拒绝；原真实383位置CPU小模型测试扩大为八槽并保留空槽。
+
+完整本地实际2000题只读metadata/原生tokenizer审计通过：MMAU1000原槽数2:27、4:948、5:24、8:1，所有GT可映射；MMAR1000为2:171、3:10、4:815、5:3、6:1，原5个GT无唯一映射保留计错/GT NLL null政策保持。MMAU三组331/230/439、MMAR四组43/404/412/141保持。使用本地Mizar159M/assets/smollm2-135m真实49152 tokenizer，PAD17/EOS0，隔离执行包内原AudioTextDataset.tokenize方法，完整2000题含EOS/256可见padding和实际选项数分词通过；八选题a…h均为不同普通单token。未读波形/权重或运行CUDA；metadata顺序检查不冒充远程parquet物理顺序验证。audit_reports/mizar_ced_loop_exit_analysis_official_inputs.json保存完整SHA/数量/分组/分词指纹和行731证据，复现脚本tests/audit_mizar_ced_loop_exit_official_inputs.py。
+
+本地完整31项回归全部通过零跳过，含真实小型eager/SDPA T2/native等价、MeSH query/提前出口隔离、历史源码94文件校验、基线FP32严格加载、合成2000题/12000决策导出和续跑；验证报告mizar_ced_loop_exit_analysis_validation.json为PASS_LOCAL。Python3.10语法和diff检查通过。继续本地代码→用户GitHub同步→远程执行，未自动commit/push或提交生产GPU。三个target共用同一预处理，修复完整同步后原bash code/RSmol/run_mizar_ced_loop_exit_analysis_3090.sh all可重提，仍pdgpu-3090三项单卡/每项2000题/六出口12000决策，原默认输出根可用于本次模型前失败；真实生产GPU结果待回传。
+
+
 ## 2026-12-16：AURAL 完整CoT训练文本视图，显式字符规范化与含音频总长1024过滤
 
 用户询问文本规范化/日语异常处理，并明确要求排除含音频tokens总长度大于1024的记录。新增独立 code/RSmol/aural_data_prepare/text_view.py、tests/test_aural_text_view.py 和 audit_reports/aural_text_view_validation.json；更新本包README与sync_files。原FLAC导出prepare.py SHA35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963保持，原训练/评测/vendor和已有资产不改。仍本地代码→用户GitHub同步→远程Linux，未自动Git提交、安装或生产GPU提交。

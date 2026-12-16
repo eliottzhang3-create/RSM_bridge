@@ -39,10 +39,20 @@ def group_mapping():
 def normalize(benchmark, row, row_index, official_index):
     choices = row.get('choices')
     identifier, question, answer = (row.get(key) for key in ('id', 'question', 'answer'))
-    if (not isinstance(choices, list) or not 2 <= len(choices) <= 6
+    # The pinned MMAU release has one eight-option question (official row731).
+    # Labels are positional a..z; never infer the count from MMAR's maximum6.
+    if (not isinstance(choices, list) or not 2 <= len(choices) <= 26
             or any(not isinstance(c, str) for c in choices)
             or any(not isinstance(x, str) or not x.strip() for x in (identifier, question, answer))):
-        raise ValueError(f'invalid {benchmark} record at {row_index}')
+        details = {'id': identifier, 'official_row_index': official_index,
+            'choices_type': type(choices).__name__,
+            'choice_count': len(choices) if isinstance(choices, list) else None,
+            'choice_types': [type(c).__name__ for c in choices] if isinstance(choices, list) else None,
+            'question_type': type(question).__name__, 'answer_type': type(answer).__name__,
+            'empty_text_fields': [name for name, value in
+                (('id', identifier), ('question', question), ('answer', answer))
+                if isinstance(value, str) and not value.strip()]}
+        raise ValueError(f'invalid {benchmark} record at {row_index}: {details}')
     valid = [bool(c.strip()) for c in choices]
     if sum(valid) < 2:
         raise ValueError('fewer than two valid original slots')
@@ -121,7 +131,30 @@ def prepare(args):
                 print(f'INPUT_AUDIT benchmark={benchmark} rows={i}/1000', flush=True)
         records[benchmark], audits[benchmark] = normalized, audit
     return {'records': records, 'audits': audits, 'files': list(files.values()),
-            'dataset_sha256': storage.digest(records), 'group_counts': config.GROUPS}
+            'dataset_sha256': storage.digest(records), 'group_counts': config.GROUPS,
+            'option_layout_audit': {benchmark: option_layout(rows) for benchmark, rows in records.items()}}
+
+
+def option_layout(records):
+    return {'rows': len(records),
+        'original_option_counts': dict(sorted(Counter(str(len(r['choices'])) for r in records).items())),
+        'valid_option_counts': dict(sorted(Counter(str(sum(r['choice_valid_mask'])) for r in records).items())),
+        'more_than_six_options': [{'id': r['id'], 'row_index': r['row_index'],
+            'official_row_index': r['official_row_index'], 'option_count': len(r['choices'])}
+            for r in records if len(r['choices']) > 6],
+        'empty_slot_rows': sum(not all(r['choice_valid_mask']) for r in records),
+        'unmapped_gold_rows': sum(r['gold_index'] is None for r in records)}
+
+
+def candidate_tokens(tokenizer, count):
+    if type(count) is not int or not 2 <= count <= 26:
+        raise ValueError('expected 2..26 original option slots')
+    letters = [chr(97+i) for i in range(count)]
+    tokens = [tokenizer.encode(c, add_special_tokens=False) for c in letters]
+    if (any(len(x) != 1 or x[0] in set(tokenizer.all_special_ids) for x in tokens)
+            or len({x[0] for x in tokens}) != len(tokens)):
+        raise ValueError('bare letters must be distinct ordinary single tokens')
+    return letters, [x[0] for x in tokens]
 
 
 def samples(args, benchmark, runtime, records, completed):
@@ -159,11 +192,7 @@ def prefix(runtime, record, sample):
     mask = text_input['attention_mask'].reshape(-1).tolist()
     if len(ids) != 256 or len(mask) != 256:
         raise ValueError('native CED tokenizer must return 256 tokens')
-    letters = [chr(97+i) for i in range(len(record['choices']))]
-    tokens = [tokenizer.encode(c, add_special_tokens=False) for c in letters]
-    if (any(len(x) != 1 or x[0] in set(tokenizer.all_special_ids) for x in tokens)
-            or len({x[0] for x in tokens}) != len(tokens)):
-        raise ValueError('bare letters must be distinct ordinary single tokens')
+    letters, token_ids = candidate_tokens(tokenizer, len(record['choices']))
     first, second = reference()._fixed20_pair(runtime, sample)
     if first.shape != (320000,) or second.shape != (320000,):
         raise ValueError('native fixed20 halves must each have 320000 samples')
@@ -178,7 +207,7 @@ def prefix(runtime, record, sample):
         raise ValueError('expected finite FP32 CED prefix [1,383,576]')
     full_ids = tokenizer.encode(record['prompt']+' <|endoftext|>', add_special_tokens=True)
     input_audit = {'prompt_token_ids': ids, 'prompt_attention_mask_audit_only': mask,
-        'candidate_labels': letters, 'candidate_token_ids': [x[0] for x in tokens],
+        'candidate_labels': letters, 'candidate_token_ids': token_ids,
         'waveform_sha256': hashlib.sha256(wave.cpu().numpy().tobytes()).hexdigest(),
         'prompt_original_token_count': len(full_ids), 'prompt_truncated': len(full_ids) > 256,
         'prompt_eot_retained': int(tokenizer.eos_token_id) in ids,

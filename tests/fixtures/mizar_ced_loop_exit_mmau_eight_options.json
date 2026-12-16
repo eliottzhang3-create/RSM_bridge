@@ -1,0 +1,26 @@
+{
+  "source_metadata_sha256": "9f18fda99f8dbc2bc5ecd6323fb5063309f54969810b5c6f1caeb3b8d904cf1c",
+  "official_row_index": 731,
+  "record": {
+    "id": "7a1dcecc-d303-4759-940b-5d02d2a8c77e",
+    "audio_id": "./test-mini-audios/7a1dcecc-d303-4759-940b-5d02d2a8c77e.wav",
+    "question": "According to the audio, what type of location can be inferred?",
+    "choices": [
+      "Lake",
+      "AirBased on the given audio, what is the most likely setting?",
+      "A cooking competition",
+      "A motorsport racing event",
+      "A live concert",
+      "A political rallyport",
+      "Forest",
+      "Desert"
+    ],
+    "answer": "A motorsport racing event",
+    "dataset": "AudioSet",
+    "task": "sound",
+    "split": "test-mini",
+    "category": "Information Extraction",
+    "sub-category": "Eco-Acoustic Knowledge",
+    "difficulty": "medium"
+  }
+}

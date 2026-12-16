@@ -46,7 +46,7 @@ direct→bridge隔离query改变；bridge→T2固定最终query/router，观察�
 - 原题面及原选项顺序、小写、原训练tokenize的` <|endoftext|>`后缀、右截断／可见`!`补齐256。
   `126 audio + SEP0 + prompt256 = 383`，读出位置382。padding不改成不可见。
 - FP32/eval/inference mode，no autocast、TF32 off、seed1234，`attention_mask=None`，无KV cache。
-- 裸小写单token字母a…f，不含括号／前导空格／答案EOS，不拼入候选正文、不加only-letter指令。
+- 裸小写单token字母按实际原始槽位a…z，不含括号／前导空格／答案EOS，不拼入候选正文、不加only-letter指令。
   每个token必须是不同的普通词表token；完整49152词表参与归一化。
 - 空槽保留原编号，logits/概率为null且不参加argmax；同分取原序首个有效槽。
   重复正文不删除。MMAU按唯一原文精确匹配优先，否则第一个大小写无关strip匹配。
@@ -58,6 +58,15 @@ MMAU沿原CED evaluator的parquet物理行序遍历，metadata提供原题面／
 两者均核对既有官方metadata/scorer审计，但不调用官方生成评分器。
 完整1000题分母不因GT无法映射而缩小，也不按模型答对或音频依赖筛题。
 MMAU三组331/230/439，MMAR四组43/404/412/141。
+
+2026-12-16修复：官方MMAU第731行（ID `7a1dcecc-d303-4759-940b-5d02d2a8c77e`）有八个选项，
+旧版误限最多六项，在模型加载前报`invalid mmau record at 731`。
+现在按原槽位支持2～26项，八选题保留原八段正文（包括原数据中看似拼接的内容），不修题、不裁到四／六项、
+不删除或重新编号；候选a…h，正确原槽index3／字母d。`input_manifest.json`新增`option_layout_audit`记录数量分布。
+本地同SHA官方元数据全量核验：MMAU为2项27题／4项948题／5项24题／8项1题；
+MMAR为2项171题／3项10题／4项815题／5项3题／6项1题，原5题GT未映射政策保持。
+两库2000题真实本地tokenizer／原训练tokenize方法检查已通过，含八个不同普通单token候选。
+此前失败发生在`dataset.prepare`，未加载生产模型或落推理题；完整同步修复后可沿用默认输出根重提all。
 
 保存选项原始logits、完整词表logsumexp/熵、词表argmax、词表概率p、候选内归一化q：
 
@@ -195,7 +204,16 @@ eager/SDPA、原生logits等价、两种MeSH query独立复算、第二遍干预
 报告位于`audit_reports/mizar_ced_loop_exit_analysis_validation.json`。
 初版22项检查通过；缺源码修复另增加包内94文件／原contract摘要、无旧目录无Git的CPU提交预检、
 错误SHA/改动/额外文件拒绝、三模型统一来源及真实历史route导入回归。
-修复后28项全部通过、零跳过；真实CPU使用Torch2.9.0+cpu／Transformers4.54.1。
+八选项修复后31项全部通过、零跳过；真实CPU使用Torch2.9.0+cpu／Transformers4.54.1。
+完整本地2000题metadata／tokenizer审计另见`audit_reports/mizar_ced_loop_exit_analysis_official_inputs.json`。
+复现（只读本地元数据和tokenizer，无音频／模型）：
+
+```powershell
+cd C:\Xlance\GZ_bridge\Recursive_SALM\RSM_bridge\tests
+python -B audit_mizar_ced_loop_exit_official_inputs.py --dependency-dir ..\.codex_audio_cutoff_deps
+```
+
+该脚本默认使用本地`C:\Xlance\assets`下已有metadata/tokenizer，可传`--mmau/--mmar/--tokenizer`覆盖。
 Python3.10语法、两份Bash语法和差异空白检查通过。
 首次沙箱访问失败及首次空CSV导出失败分别保留在同名前缀的initial报告，最终报告为PASS_LOCAL。
 本次没有自动stage/commit/push，也没有提交真实GPU作业。
