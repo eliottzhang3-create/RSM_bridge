@@ -1,9 +1,9 @@
 {
   "latest": {
     "status": "PASS_LOCAL_CPU",
-    "tests": 23,
+    "tests": 32,
     "skipped": 0,
-    "seconds": 11.390156499997829,
+    "seconds": 19.301338199991733,
     "failures": []
   },
   "scope": "synthetic real JSON/TSV, real complete official tokenizer, exact correct-choice permutations and exceptions, direct-only AudioMCQ, original metadata preserved, no audio open/import under guards, stat-only invalid-content fixture, original coverage, tamper/reseal rejection, lock/atomic publication/read-only reuse, no-ML real CLI, real Bash with explicit conda/python interfaces",
@@ -12,14 +12,14 @@
     "prepare_samsone_spri_stage1_data.sh": "06c5cd65b691db6ad88905fa89ceb7a13e5478bb9070a458319107d07ce63fd3",
     "samsone_spri_stage1_data_prepare/__init__.py": "c93aecfaa61f7411bfff8bc675b8367f02eec46904bb30e3ea9a0befc6dce9c9",
     "samsone_spri_stage1_data_prepare/__main__.py": "7491f206b86d68ec205df1ae1e66018875ceaf9a44999ebff32549daac4f6c15",
-    "samsone_spri_stage1_data_prepare/audio.py": "4a708090d5c4e9ab54d339e42648924f9d79e1b2bf623d0d1c6f84059ef0d4f4",
-    "samsone_spri_stage1_data_prepare/audit.py": "e03308cfeb6cf557bbd7ae8897c95010ace0bfe23d467ac62999c3a5214e1c2e",
-    "samsone_spri_stage1_data_prepare/copied_sources.json": "f347d229e8225bb90af21437cd5a34ecb9f25b25eebd9c1171ee41a5e86574e2",
+    "samsone_spri_stage1_data_prepare/audio.py": "6fd2ef6fc487e6d24c2f6e7ec011cd82d121a75c7d4ea0feed87a9a62974ba8e",
+    "samsone_spri_stage1_data_prepare/audit.py": "ecbadcdb85703c08e828a07bee07c6b1d8f6fe8d768164e90f55cb50cf9c8b31",
+    "samsone_spri_stage1_data_prepare/copied_sources.json": "437dd7fbb6c7e7de67108f9eac9950e5c92bc95c8ee60737b6c7e5eb03774496",
     "samsone_spri_stage1_data_prepare/io_utils.py": "b0a66f1036dafc56013466744b346cf47cecea2d1d153c51418c522a1058e4f6",
-    "samsone_spri_stage1_data_prepare/prepare.py": "7a92280755eb4adebd1f91474d95dbf065b4775621a061f2b9ba788e8617b8a4",
-    "samsone_spri_stage1_data_prepare/schema.py": "f80ca487d2a807d76d31f36a4f85ac419b286df64297ecebb5db937eb662ce5c",
+    "samsone_spri_stage1_data_prepare/prepare.py": "a61085ebb848c3fa7c4cce21d3da1fc717ab681762d4cb43e76b94ef2d2f2a80",
+    "samsone_spri_stage1_data_prepare/schema.py": "d3f35d9846531759ac7c33544a24fc1546c037ac39f3b1b8c9ac57cb724870ce",
     "samsone_spri_stage1_data_prepare/text.py": "2968d8248c2bf98d94b5257e9a884ca6c0eb32551784b27a4f083320b54483db",
-    "samsone_spri_stage1_data_prepare/verify.py": "ec05cf1645f8a8f8d22bf16ca76cafae84e15bfb7188cbb4159d7f360733d956"
+    "samsone_spri_stage1_data_prepare/verify.py": "c3eee6c107c1d5a22e77cc6a639a821be418ef9bd7c1cb0cee74d4f6e2db4bf3"
   },
   "production_remote_manifest": "NOT_RUN",
   "gpu": "NOT_RUN",
@@ -28,80 +28,215 @@
   "audio_decode": "NOT_RUN_BY_DESIGN",
   "delivery_checks": {
     "sync_files": 17,
-    "readme_bash_blocks": 5,
+    "readme_bash_blocks": 7,
     "python310_syntax": "PASS",
     "bash_syntax": "PASS",
-    "new_file_trailing_whitespace": "PASS",
     "tested_source_identity_matches_current": true
   },
   "development_notes": [
     "Initial sandbox test could not access freshly created Windows temporary directories; rerun outside sandbox. No production input was used."
   ],
-  "local_reference_parser": {
-    "scope": "LOCAL_UNFILTERED_REFERENCE_SELECTION_ONLY_NOT_REMOTE_NOT_A_PUBLISHED_DATASET",
-    "input": {
-      "path": "C:\\Xlance\\assets\\Mizar\\data\\manifests\\s1.json",
-      "bytes": 1501923979,
-      "sha256": "de92b7efd1dd6b5fd30b3f62c31639a3bcff6766a088849658fdd6bc8520641d"
-    },
-    "rows": 1477976,
-    "counts": {
-      "excluded": 551997,
-      "retained": 925979
-    },
-    "excluded": {
-      "reasonaqa_open_qa_or_caption": 401824,
-      "audiomcq_cot_view": 150000,
-      "question_requires_two_audio_recordings": 173
-    },
-    "retained_views": {
-      "audiomcq_mcq": 570943,
-      "reasonaqa_mcq": 348411,
-      "reasonaqa_yes_no": 6625
-    },
-    "order_policies": {
-      "audiomcq_original_order": 570943,
-      "random_permutation": 346761,
-      "yes_no_original_order": 6625,
-      "positional_reference_original_order": 1650
-    },
-    "reasonaqa_shuffled_gold_labels": {
-      "before": {
-        "b": 192945,
-        "a": 41685,
-        "c": 89825,
-        "d": 22306
+  "previous_runs": [
+    {
+      "latest": {
+        "status": "PASS_LOCAL_CPU",
+        "tests": 23,
+        "skipped": 0,
+        "seconds": 11.390156499997829,
+        "failures": []
       },
-      "after": {
-        "b": 86909,
-        "a": 86151,
-        "c": 86965,
-        "d": 86736
+      "scope": "synthetic real JSON/TSV, real complete official tokenizer, exact correct-choice permutations and exceptions, direct-only AudioMCQ, original metadata preserved, no audio open/import under guards, stat-only invalid-content fixture, original coverage, tamper/reseal rejection, lock/atomic publication/read-only reuse, no-ML real CLI, real Bash with explicit conda/python interfaces",
+      "forbidden_modules": [],
+      "tested_source_identity": {
+        "prepare_samsone_spri_stage1_data.sh": "06c5cd65b691db6ad88905fa89ceb7a13e5478bb9070a458319107d07ce63fd3",
+        "samsone_spri_stage1_data_prepare/__init__.py": "c93aecfaa61f7411bfff8bc675b8367f02eec46904bb30e3ea9a0befc6dce9c9",
+        "samsone_spri_stage1_data_prepare/__main__.py": "7491f206b86d68ec205df1ae1e66018875ceaf9a44999ebff32549daac4f6c15",
+        "samsone_spri_stage1_data_prepare/audio.py": "4a708090d5c4e9ab54d339e42648924f9d79e1b2bf623d0d1c6f84059ef0d4f4",
+        "samsone_spri_stage1_data_prepare/audit.py": "e03308cfeb6cf557bbd7ae8897c95010ace0bfe23d467ac62999c3a5214e1c2e",
+        "samsone_spri_stage1_data_prepare/copied_sources.json": "f347d229e8225bb90af21437cd5a34ecb9f25b25eebd9c1171ee41a5e86574e2",
+        "samsone_spri_stage1_data_prepare/io_utils.py": "b0a66f1036dafc56013466744b346cf47cecea2d1d153c51418c522a1058e4f6",
+        "samsone_spri_stage1_data_prepare/prepare.py": "7a92280755eb4adebd1f91474d95dbf065b4775621a061f2b9ba788e8617b8a4",
+        "samsone_spri_stage1_data_prepare/schema.py": "f80ca487d2a807d76d31f36a4f85ac419b286df64297ecebb5db937eb662ce5c",
+        "samsone_spri_stage1_data_prepare/text.py": "2968d8248c2bf98d94b5257e9a884ca6c0eb32551784b27a4f083320b54483db",
+        "samsone_spri_stage1_data_prepare/verify.py": "ec05cf1645f8a8f8d22bf16ca76cafae84e15bfb7188cbb4159d7f360733d956"
+      },
+      "production_remote_manifest": "NOT_RUN",
+      "gpu": "NOT_RUN",
+      "model_weights": "NOT_LOADED",
+      "audio_content_read": false,
+      "audio_decode": "NOT_RUN_BY_DESIGN",
+      "delivery_checks": {
+        "sync_files": 17,
+        "readme_bash_blocks": 5,
+        "python310_syntax": "PASS",
+        "bash_syntax": "PASS",
+        "new_file_trailing_whitespace": "PASS",
+        "tested_source_identity_matches_current": true
+      },
+      "development_notes": [
+        "Initial sandbox test could not access freshly created Windows temporary directories; rerun outside sandbox. No production input was used."
+      ],
+      "local_reference_parser": {
+        "scope": "LOCAL_UNFILTERED_REFERENCE_SELECTION_ONLY_NOT_REMOTE_NOT_A_PUBLISHED_DATASET",
+        "input": {
+          "path": "C:\\Xlance\\assets\\Mizar\\data\\manifests\\s1.json",
+          "bytes": 1501923979,
+          "sha256": "de92b7efd1dd6b5fd30b3f62c31639a3bcff6766a088849658fdd6bc8520641d"
+        },
+        "rows": 1477976,
+        "counts": {
+          "excluded": 551997,
+          "retained": 925979
+        },
+        "excluded": {
+          "reasonaqa_open_qa_or_caption": 401824,
+          "audiomcq_cot_view": 150000,
+          "question_requires_two_audio_recordings": 173
+        },
+        "retained_views": {
+          "audiomcq_mcq": 570943,
+          "reasonaqa_mcq": 348411,
+          "reasonaqa_yes_no": 6625
+        },
+        "order_policies": {
+          "audiomcq_original_order": 570943,
+          "random_permutation": 346761,
+          "yes_no_original_order": 6625,
+          "positional_reference_original_order": 1650
+        },
+        "reasonaqa_shuffled_gold_labels": {
+          "before": {
+            "b": 192945,
+            "a": 41685,
+            "c": 89825,
+            "d": 22306
+          },
+          "after": {
+            "b": 86909,
+            "a": 86151,
+            "c": 86965,
+            "d": 86736
+          }
+        },
+        "errors": {},
+        "error_examples": {},
+        "seconds": 136.37824750000436,
+        "audio_content_read": false,
+        "audio_stat": "NOT_RUN_REFERENCE_METADATA_ONLY",
+        "tokenization": "NOT_RUN_REFERENCE_SELECTION_ONLY"
+      },
+      "parent_integrity": {
+        "inspected_parent_files": [
+          "code\\RSmol\\samsone_s2_full_finetune\\train.py",
+          "code\\RSmol\\mizar_s3_data_prepare\\io_utils.py",
+          "code\\RSmol\\samsone_s2_data_prepare\\audio.py",
+          "RM.md",
+          "code\\RSmol\\samsone_ac_avqa_data_prepare\\verify.py",
+          "code\\RSmol\\samsone_ac_avqa_data_prepare\\prepare.py"
+        ],
+        "existing_implementation_files_unchanged": true,
+        "RM_md": "Changed concurrently by another workflow; not written by this task; new Speech Stage1 records preserved",
+        "concurrent_changes": {
+          "RM.md": {
+            "before": "6152A461D842DB71048352530A150C34C29C43F7F37D7EDF5C39ECB0D4C021BD",
+            "current": "34D34FB8FFC5E43D935EE0565B3D2997A8C0E3491B389448B4A39FF5F1B670F1"
+          }
+        }
       }
     },
-    "errors": {},
-    "error_examples": {},
-    "seconds": 136.37824750000436,
-    "audio_content_read": false,
-    "audio_stat": "NOT_RUN_REFERENCE_METADATA_ONLY",
-    "tokenization": "NOT_RUN_REFERENCE_SELECTION_ONLY"
-  },
-  "parent_integrity": {
-    "inspected_parent_files": [
-      "code\\RSmol\\samsone_s2_full_finetune\\train.py",
-      "code\\RSmol\\mizar_s3_data_prepare\\io_utils.py",
-      "code\\RSmol\\samsone_s2_data_prepare\\audio.py",
-      "RM.md",
-      "code\\RSmol\\samsone_ac_avqa_data_prepare\\verify.py",
-      "code\\RSmol\\samsone_ac_avqa_data_prepare\\prepare.py"
-    ],
-    "existing_implementation_files_unchanged": true,
-    "RM_md": "Changed concurrently by another workflow; not written by this task; new Speech Stage1 records preserved",
-    "concurrent_changes": {
-      "RM.md": {
-        "before": "6152A461D842DB71048352530A150C34C29C43F7F37D7EDF5C39ECB0D4C021BD",
-        "current": "34D34FB8FFC5E43D935EE0565B3D2997A8C0E3491B389448B4A39FF5F1B670F1"
+    {
+      "latest": {
+        "status": "PASS_LOCAL_CPU",
+        "tests": 31,
+        "skipped": 0,
+        "seconds": 20.845376099998248,
+        "failures": []
+      },
+      "scope": "synthetic real JSON/TSV, real complete official tokenizer, exact correct-choice permutations and exceptions, direct-only AudioMCQ, original metadata preserved, no audio open/import under guards, stat-only invalid-content fixture, original coverage, tamper/reseal rejection, lock/atomic publication/read-only reuse, no-ML real CLI, real Bash with explicit conda/python interfaces",
+      "forbidden_modules": [],
+      "tested_source_identity": {
+        "prepare_samsone_spri_stage1_data.sh": "06c5cd65b691db6ad88905fa89ceb7a13e5478bb9070a458319107d07ce63fd3",
+        "samsone_spri_stage1_data_prepare/__init__.py": "c93aecfaa61f7411bfff8bc675b8367f02eec46904bb30e3ea9a0befc6dce9c9",
+        "samsone_spri_stage1_data_prepare/__main__.py": "7491f206b86d68ec205df1ae1e66018875ceaf9a44999ebff32549daac4f6c15",
+        "samsone_spri_stage1_data_prepare/audio.py": "6fd2ef6fc487e6d24c2f6e7ec011cd82d121a75c7d4ea0feed87a9a62974ba8e",
+        "samsone_spri_stage1_data_prepare/audit.py": "43dcb3d3ff93075535d21a9d3c90ce152f0c50004a0aa2210d752100716299b8",
+        "samsone_spri_stage1_data_prepare/copied_sources.json": "437dd7fbb6c7e7de67108f9eac9950e5c92bc95c8ee60737b6c7e5eb03774496",
+        "samsone_spri_stage1_data_prepare/io_utils.py": "b0a66f1036dafc56013466744b346cf47cecea2d1d153c51418c522a1058e4f6",
+        "samsone_spri_stage1_data_prepare/prepare.py": "e5c26da49dc50afb9116f11210a4aa204237ad97680e2b53ed4a6ebe5e2d2d31",
+        "samsone_spri_stage1_data_prepare/schema.py": "8d21de2e35dcaaf18a9088985628e4469c48fbd17e9c9758335378ce21907aa6",
+        "samsone_spri_stage1_data_prepare/text.py": "2968d8248c2bf98d94b5257e9a884ca6c0eb32551784b27a4f083320b54483db",
+        "samsone_spri_stage1_data_prepare/verify.py": "ec05cf1645f8a8f8d22bf16ca76cafae84e15bfb7188cbb4159d7f360733d956"
+      },
+      "production_remote_manifest": "NOT_RUN",
+      "gpu": "NOT_RUN",
+      "model_weights": "NOT_LOADED",
+      "audio_content_read": false,
+      "audio_decode": "NOT_RUN_BY_DESIGN",
+      "delivery_checks": {
+        "sync_files": 17,
+        "readme_bash_blocks": 7,
+        "python310_syntax": "PASS",
+        "bash_syntax": "PASS"
+      },
+      "development_notes": [
+        "Initial sandbox test could not access freshly created Windows temporary directories; rerun outside sandbox. No production input was used."
+      ],
+      "local_reference_parser": {
+        "scope": "LOCAL_UNFILTERED_REFERENCE_SELECTION_ONLY_NOT_REMOTE_NOT_A_PUBLISHED_DATASET",
+        "input": {
+          "path": "C:\\Xlance\\assets\\Mizar\\data\\manifests\\s1.json",
+          "bytes": 1501923979,
+          "sha256": "de92b7efd1dd6b5fd30b3f62c31639a3bcff6766a088849658fdd6bc8520641d"
+        },
+        "rows": 1477976,
+        "counts": {
+          "excluded": 402019,
+          "retained": 1075957
+        },
+        "excluded": {
+          "reasonaqa_open_qa_or_caption": 401824,
+          "question_requires_two_audio_recordings": 195
+        },
+        "retained_views": {
+          "audiomcq_mcq": 720921,
+          "reasonaqa_mcq": 348411,
+          "reasonaqa_yes_no": 6625
+        },
+        "order_policies": {
+          "audiomcq_original_order": 720921,
+          "random_permutation": 346761,
+          "yes_no_original_order": 6625,
+          "positional_reference_original_order": 1650
+        },
+        "reasonaqa_shuffled_gold_labels": {
+          "before": {
+            "b": 192945,
+            "a": 41685,
+            "c": 89825,
+            "d": 22306
+          },
+          "after": {
+            "b": 86909,
+            "a": 86151,
+            "c": 86965,
+            "d": 86736
+          }
+        },
+        "errors": {},
+        "error_examples": {},
+        "seconds": 199.74436229999992,
+        "audio_content_read": false,
+        "audio_stat": "NOT_RUN_REFERENCE_METADATA_ONLY",
+        "tokenization": "NOT_RUN_REFERENCE_SELECTION_ONLY"
       }
     }
+  ],
+  "corrections": {
+    "audiomcq": "Keep direct and CoT source rows; supervise structured gold answer only; never delete CoT source rows",
+    "annotation_disagreement": "Preserve cross-record original annotation targets, warn; v1 incorrectly classified this as mapping/stat failure",
+    "remote_1940_root_cause": "NOT_CONFIRMED_WITH_ACTUAL_ISSUES_YET; use diagnose-issues without full rescan",
+    "v1_reuse": "completed-failed-build native text audits bound to same source/tokenizer; no old-file mutation",
+    "audio_content_read": false,
+    "gpu": "NOT_RUN"
   }
 }

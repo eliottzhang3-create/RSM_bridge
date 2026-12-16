@@ -77,7 +77,7 @@ def verify_dataset(root, *, check_inputs=False):
                     if provenance.get("source_row_index") != index:
                         raise ValueError("input provenance must cover every original row once, in order")
                     action = provenance["action"]
-                    row, reason = None, None
+                    row, reason, disagreement = None, None, False
                     if action == "retained":
                         row = next(retained, None)
                         if row is None:
@@ -96,7 +96,7 @@ def verify_dataset(root, *, check_inputs=False):
                             if resolved != Path(path).resolve(strict=True):
                                 raise ValueError("retained recording differs from original historical mapping")
                         used.add(path)
-                        question_consistency(db, row)
+                        disagreement = question_consistency(db, row)
                         try:
                             db.execute("INSERT INTO samples VALUES (?)", (row["sample_key"],))
                         except sqlite3.IntegrityError as error:
@@ -128,7 +128,7 @@ def verify_dataset(root, *, check_inputs=False):
                         raise ValueError("blocked/unknown action in a published dataset")
                     if originals is not None and next(originals, None) != raw:
                         raise ValueError("candidate coverage differs from actual original metadata")
-                    summary.add(raw, action, row, reason)
+                    summary.add(raw, action, row, reason, annotation_disagreement=disagreement)
                     if index and index % 10000 == 0:
                         db.commit()
                 if any(next(stream, None) is not None for stream in (retained, excluded, map_rows, reader)):

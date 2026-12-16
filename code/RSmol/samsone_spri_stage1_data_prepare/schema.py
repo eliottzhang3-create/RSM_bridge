@@ -7,7 +7,7 @@ import re
 from .io_utils import digest
 
 BASE = "/hpc_stor03/sjtu_home/jinwei.zhang"
-FORMAT = "samsone134m_spri_stage1_mcq_single_recording_v1"
+FORMAT = "samsone134m_spri_stage1_mcq_single_recording_v2"
 S1_COUNTS = {"reasonaqa_oneaudio": 756968, "AudioCaps": 113844, "Clotho": 4798,
              "CompA-R": 249161, "LP-MusicCaps-MTT": 19632, "MusicCaps": 3221,
              "SpeechCraft": 287727, "TACOS": 42141}
@@ -20,10 +20,11 @@ POLICY = {
     "reasonaqa": "single-original-recording MCQ plus explicit yes/no tasks; exclude open QA/captions and multi-recording tasks",
     "reasonaqa_shuffle": "uniform deterministic SHA256 Fisher-Yates per original question; except yes/no and positional/letter-dependent choices/questions which retain original order by user instruction; identity permutation is a valid random outcome",
     "yes_no": "preserve explicit yes/no option order and original input/answer; preserve unlabelled ClothoAQA yes/no supervision",
-    "audiomcq": "only audiomcq_mcq direct-answer rows, strong and weak; exclude audiomcq_cot; original input/answer/order unchanged",
+    "audiomcq": "retain every direct/CoT original row, strong and weak, without deduplication; supervise direct gold-letter plus original correct choice only; CoT preserved as provenance, never a target; original input/choice order unchanged",
     "supervision": "preserve correct option content; change only ReasonAQA choice order and the corresponding answer label",
     "audio": "exact historical field/raw_path mapping; regular nonempty file stat only; no audio content reads, hashing, decoding, features, copies or GPU",
     "duplicates": "retain every eligible original row; no deduplication, resampling or source reweighting",
+    "annotations": "validate gold against choices within each original row; retain cross-record annotation disagreement with original targets and report a warning, never classify it as a mapping failure",
     "blocking": "ambiguous metadata/gold/options, missing/conflicting mapping, bad stat, tokenization or overlength block publication",
     "native_text": "native Samsone normalization, exact answer cue, complete answer plus one EOS0, pruned34111, 52 audio/SEP positions, no truncation",
 }
@@ -128,6 +129,26 @@ def gold_index(raw, choices):
     return index, match
 
 
+def audiomcq_gold(raw, choices, variant):
+    """Use structured gold for CoT views, never treat reasoning as supervision."""
+    letter = raw.get("gold_letter")
+    if not isinstance(letter, str) or len(letter) != 1 or letter not in "abcd":
+        raise ValueError("AudioMCQ needs an explicit original gold_letter")
+    index = ord(letter) - ord("a")
+    if "gold_option_index" in raw and (type(raw["gold_option_index"]) is not int or raw["gold_option_index"] != index):
+        raise ValueError("AudioMCQ structured gold index contradicts gold_letter")
+    if "gold_choice" in raw and comparable(raw["gold_choice"]) != comparable(choices[index]):
+        raise ValueError("AudioMCQ structured gold choice contradicts gold_letter")
+    original = require_text(raw, "answer")
+    if variant == "audiomcq_mcq":
+        gold_index(raw, choices)
+        return index, original
+    prefix = re.match(r"^\s*([A-Za-z])\)", original)
+    if prefix and prefix.group(1).lower() != letter:
+        raise ValueError("AudioMCQ CoT leading label contradicts structured gold")
+    return index, f"{letter}) {choices[index]}"
+
+
 def permutation(key, size, seed):
     """Unbiased Fisher-Yates with a version-independent SHA256 random stream."""
     if type(seed) is not int or seed < 0:
@@ -150,11 +171,10 @@ def permutation(key, size, seed):
 def transform(raw, seed):
     source = source_label(raw)
     reasonaqa = raw["source"] == "reasonaqa_oneaudio"
+    variant = None
     if not reasonaqa:
         variant = require_text(raw, "stageE_variant")
-        if variant == "audiomcq_cot":
-            raise Excluded("audiomcq_cot_view")
-        if variant != "audiomcq_mcq":
+        if variant not in {"audiomcq_mcq", "audiomcq_cot"}:
             raise ValueError("unregistered AudioMCQ view: " + variant)
     multi = multi_audio_reason(raw)
     if multi:
@@ -187,11 +207,14 @@ def transform(raw, seed):
                 raise ValueError("AudioMCQ needs an original sample ID")
         elif "choices" in raw and raw["choices"] != choices:
             raise ValueError("ReasonAQA structured choices differ from original input")
-        old_gold, answer_match = gold_index(raw, choices)
+        if reasonaqa:
+            old_gold, answer_match = gold_index(raw, choices)
+        else:
+            old_gold, answer = audiomcq_gold(raw, choices, variant)
         answer_mode = "labelled_choice"
     yes_no = len(choices) == 2 and {comparable(x).rstrip(".!") for x in choices} == {"yes", "no"}
     field = "filepath1_original" if reasonaqa else "audio_path"
-    raw_path = require_text(raw, field)
+    raw_path = require_text(raw, field).strip()  # same lookup key as the legacy trainer/audit
     key = digest([raw["source"], source, subtype, raw.get("id"), raw_path, question, choices])
     positional = bool(POSITION_REFERENCE.search(question) or any(POSITION_REFERENCE.search(x) for x in choices))
     shuffle = reasonaqa and not yes_no and not positional
@@ -216,6 +239,8 @@ def transform(raw, seed):
         "input": prompt, "answer": answer, "question": question, "choices": new_choices,
         "gold_option_index": new_gold, "gold_letter": None if implicit else chr(ord("a") + new_gold),
         "gold_choice": new_choices[new_gold], "answer_mode": answer_mode,
+        "original_view": raw.get("stageE_variant"),
+        "cot_target_replaced_with_direct_answer": variant == "audiomcq_cot",
         "duplicate_normalized_choices": len({comparable(x) for x in choices}) != len(choices),
         "audio_reference": {"field": field, "raw_path": raw_path}, "question_key": key,
         "shuffle": {"applied": shuffle, "policy": order_policy, "order_changed": new_to_old != list(range(len(choices))),

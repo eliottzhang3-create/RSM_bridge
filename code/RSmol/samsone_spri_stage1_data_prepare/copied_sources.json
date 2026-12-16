@@ -10,7 +10,7 @@
       "source": "samsone_s2_data_prepare/audio.py",
       "source_sha256": "1c93e5a05938626ce8ddca634c567894298f2888014052670243990578ee93c0",
       "destination": "audio.py",
-      "adaptation": "unmodified"
+      "adaptation": "Cache successful initial stat by requested path before filesystem access; retain unique-file publication rechecks and cross-mount persisted stat semantics"
     },
     {
       "source": "samsone_ac_avqa_data_prepare/text.py",

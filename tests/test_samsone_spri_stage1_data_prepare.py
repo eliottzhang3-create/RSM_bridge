@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "code/RSmol"))
 from samsone_spri_stage1_data_prepare.audio import AudioAuditor
 from samsone_spri_stage1_data_prepare.io_utils import digest, iter_rows, sha256_file, write_json
-from samsone_spri_stage1_data_prepare.prepare import prepare, source_identity
+from samsone_spri_stage1_data_prepare.prepare import prepare, source_identity, diagnose_issues
 from samsone_spri_stage1_data_prepare.schema import Excluded, normalize, transform
 from samsone_spri_stage1_data_prepare.text import NativeTextAudit
 from samsone_spri_stage1_data_prepare.verify import verify_dataset, iter_training_records
@@ -96,22 +96,28 @@ class PreparationTests(unittest.TestCase):
         initial = {str(p): sha256_file(p) for p in (f.source, f.audit, f.audio)}
         seal = f.run()
         rows = list(iter_training_records(f.output))
-        self.assertEqual(seal["rows"], 5)
-        self.assertEqual([r["origin"]["source_row_index"] for r in rows], [0, 1, 2, 6, 7])
+        self.assertEqual(seal["rows"], 6)
+        self.assertEqual([r["origin"]["source_row_index"] for r in rows], [0, 1, 2, 6, 7, 8])
         for row in rows:
             self.assertEqual(row["original_metadata"], f.rows[row["origin"]["source_row_index"]])
             self.assertEqual(row["choices"][row["gold_option_index"]].strip().lower(), row["gold_choice"].strip().lower())
         self.assertEqual(rows[0]["gold_choice"], "train")
         for row in rows[1:]:
             self.assertFalse(row["shuffle"]["applied"])
-            self.assertEqual((row["input"], row["answer"]), (row["original_metadata"]["input"], row["original_metadata"]["answer"]))
+            self.assertEqual(row["input"], row["original_metadata"]["input"])
+            if not row["cot_target_replaced_with_direct_answer"]:
+                self.assertEqual(row["answer"], row["original_metadata"]["answer"])
+        self.assertEqual(rows[-1]["answer"], "b) train")
+        self.assertTrue(rows[-1]["cot_target_replaced_with_direct_answer"])
         self.assertEqual(rows[1]["answer_mode"], "unlabelled_yes_no")
         self.assertIsNone(rows[1]["gold_letter"])
         self.assertEqual(rows[1]["answer"], "yes")
         self.assertEqual(len(list(iter_rows(f.output / "provenance.jsonl"))), len(f.rows))
         report = json.loads((f.output / "dataset_report.json").read_text())
         self.assertEqual(report["input_rows"], report["rows"] + report["excluded_rows"])
-        self.assertEqual(report["excluded_rows"], 4)
+        self.assertEqual(report["excluded_rows"], 3)
+        self.assertEqual(report["audiomcq_cot_rows_retained_with_direct_target"], 1)
+        self.assertNotIn("audiomcq_cot_view", report["excluded_by_reason"])
         self.assertFalse(report["audio_content_read"])
         self.assertEqual(report["decode_status"], "NOT_CHECKED")
         self.assertEqual(initial, {str(p): sha256_file(p) for p in (f.source, f.audit, f.audio)})
@@ -141,7 +147,7 @@ class PreparationTests(unittest.TestCase):
         f = self.f
         f.rows += [copy.deepcopy(f.rows[0]), reason("What else is heard?")]
         f.save()
-        self.assertEqual(f.run()["rows"], 7)
+        self.assertEqual(f.run()["rows"], 8)
         rows = list(iter_rows(f.output / "train.jsonl"))
         self.assertEqual(rows[0]["shuffle"], rows[-2]["shuffle"])
         self.assertNotEqual(rows[0]["sample_key"], rows[-2]["sample_key"])
@@ -153,9 +159,9 @@ class PreparationTests(unittest.TestCase):
         f.save()
         f.run()
         exclusions = list(iter_rows(f.output / "excluded.jsonl"))
-        self.assertEqual(len(exclusions), 6)
+        self.assertEqual(len(exclusions), 5)
         self.assertTrue(any(e["reason"] == "question_requires_two_audio_recordings" for e in exclusions))
-        self.assertEqual(len(list(iter_rows(f.output / "train.jsonl"))), 5)
+        self.assertEqual(len(list(iter_rows(f.output / "train.jsonl"))), 6)
 
     def test_missing_conflicting_and_unsuccessful_mapping_block_publication(self):
         for change in ("missing", "conflict", "failed"):
@@ -165,13 +171,125 @@ class PreparationTests(unittest.TestCase):
                     f.rows[0]["filepath1_original"] = "unmapped.wav"; f.save()
                 else:
                     with f.audit.open("a", encoding="utf-8") as handle:
-                        handle.write(f"filepath1_original\t{f.rows[0]['filepath1_original']}\tmissing\t\n")
+                        handle.write(f"filepath1_original\t{f.rows[0]['filepath1_original']}\texists\t{f.audio}.other\n")
                     if change == "failed":
                         f.audit.write_text(f.audit.read_text().replace("\texists\t", "\tmissing\t"))
                 with self.assertRaisesRegex(ValueError, "rows blocked"):
                     f.run()
                 self.assertFalse(f.output.exists())
                 self.assertTrue((f.failed() / "failure.json").is_file())
+
+    def test_successful_mapping_matches_legacy_ignore_failure_observations_and_strip_raw(self):
+        f = self.f
+        with f.audit.open("a", encoding="utf-8") as handle:
+            handle.write(f"filepath1_original\t{f.rows[0]['filepath1_original']}\tmissing\t\n")
+        f.rows[0]["filepath1_original"] = " " + f.rows[0]["filepath1_original"] + " "
+        f.save()
+        self.assertEqual(f.run()["rows"], 6)
+
+    def test_cot_metadata_generates_answer_without_parsing_reasoning_and_preserves_every_row(self):
+        f = self.f
+        for i, answer in enumerate(("b) train, because a) car was rejected", "A long chain of thought, conclusion train")):
+            f.rows.append(dict(audiomcq(), stageE_variant="audiomcq_cot", answer=answer, id=str(i)))
+        f.save()
+        self.assertEqual(f.run()["rows"], 8)
+        rows = list(iter_rows(f.output / "train.jsonl"))
+        cot = [r for r in rows if r["original_view"] == "audiomcq_cot"]
+        self.assertEqual(len(cot), 3)
+        self.assertTrue(all(r["answer"] == "b) train" for r in cot))
+        self.assertTrue(all(r["choices"] == r["original_metadata"]["choices"] for r in cot))
+        self.assertEqual([r["original_metadata"]["answer"] for r in cot[-2:]], [r["answer"] for r in f.rows[-2:]])
+
+    def test_cot_contradictory_gold_blocks_without_dropping_row(self):
+        raw = dict(audiomcq(), stageE_variant="audiomcq_cot", answer="a) Car, because it is loud")
+        with self.assertRaisesRegex(ValueError, "CoT leading label contradicts"):
+            transform(raw, 1234)
+
+    def test_one_initial_stat_per_unique_recording_and_publication_recheck(self):
+        f = self.f
+        original = AudioAuditor.stat
+        calls = []
+        def counting(path):
+            calls.append(str(path))
+            return original(path)
+        with patch.object(AudioAuditor, "stat", staticmethod(counting)):
+            f.run()
+        report = json.loads((f.output / "dataset_report.json").read_text())
+        self.assertEqual(report["performance"]["unique_initial_stat_calls"], 1)
+        self.assertEqual(report["performance"]["stat_cache_hits"], 5)
+        self.assertGreater(len(calls), 1)  # final unique-file stat checks retained
+        self.assertLess(len(calls), 6)
+
+    def test_mapping_diagnostic_replays_only_issues_without_tokenizer(self):
+        f = self.f
+        f.rows[0]["filepath1_original"] = "missing.wav"; f.save()
+        with self.assertRaises(ValueError):
+            f.run()
+        with patch.object(NativeTextAudit, "__init__", side_effect=AssertionError("no tokenization")), contextlib.redirect_stdout(io.StringIO()):
+            result = diagnose_issues(f.failed() / "issues.jsonl", f.audit)
+        self.assertEqual(result["rows"], 1)
+        self.assertEqual(result["current_results"], {"historical_mapping_missing_or_multiple_successes": 1})
+        self.assertFalse(result["audio_content_read"])
+
+    def test_failed_build_reuses_unchanged_tokens_but_cot_still_direct(self):
+        f = self.f
+        old = f.audit.read_text()
+        f.audit.write_text(old.replace("audiocaps_audios/original.wav", "unmapped.wav"))
+        with self.assertRaises(ValueError):
+            f.run()
+        failed = f.failed()
+        f.audit.write_text(old)
+        f.output = f.folder / "v2"
+        check = NativeTextAudit.check
+        calls = []
+        def counting(auditor, prompt, answer):
+            calls.append((prompt, answer))
+            return check(auditor, prompt, answer)
+        with patch.object(NativeTextAudit, "check", counting):
+            self.assertEqual(f.run(reuse_building=failed)["rows"], 6)
+        report = json.loads((f.output / "dataset_report.json").read_text())
+        self.assertEqual(report["performance"]["reused_token_audits"], 3)
+        self.assertEqual(len(calls), 3)
+        verify_dataset(f.output, check_inputs=True)
+
+    def test_old_v1_cache_restores_previously_excluded_cot_rows_and_preserves_build(self):
+        f = self.f
+        f.rows[0]["filepath1_original"] = "unmapped.wav"; f.save()
+        with self.assertRaises(ValueError):
+            f.run()
+        failed = f.failed()
+        # Explicit v1 artifact fixture: CoT was excluded and new schema fields
+        # were absent; only unchanged source-bound tokens can be reused.
+        rows = [r for r in iter_rows(failed / "train.jsonl") if r["original_view"] != "audiomcq_cot"]
+        for row in rows:
+            row["schema_version"] = "samsone134m_spri_stage1_mcq_single_recording_v1"
+            row.pop("original_view"); row.pop("cot_target_replaced_with_direct_answer")
+        (failed / "train.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        (failed / "audio_path_map.jsonl").write_text("".join(json.dumps({"sample_key": r["sample_key"], "audio_reference": r["audio_reference"],
+            "resolved_path": r["resolved_path"], "row_sha256": digest(r)}) + "\n" for r in rows))
+        report = json.loads((failed / "dataset_report.json").read_text()); report["rows"] = len(rows)
+        write_json(failed / "dataset_report.json", report)
+        snapshots = {p.name: sha256_file(p) for p in failed.iterdir() if p.is_file()}
+        f.output = f.folder / "v2"
+        with f.audit.open("a", encoding="utf-8") as handle:
+            handle.write(f"filepath1_original\tunmapped.wav\texists\t{f.audio}\n")
+        self.assertEqual(f.run(reuse_building=failed)["rows"], 6)
+        self.assertEqual(snapshots, {p.name: sha256_file(p) for p in failed.iterdir() if p.is_file()})
+        result = json.loads((f.output / "dataset_report.json").read_text())
+        self.assertEqual(result["performance"]["reused_token_audits"], 4)
+        self.assertEqual(result["audiomcq_cot_rows_retained_with_direct_target"], 1)
+
+    def test_cache_rejects_changed_source_or_incomplete_old_artifacts(self):
+        f = self.f
+        f.rows[0]["filepath1_original"] = "unmapped.wav"; f.save()
+        with self.assertRaises(ValueError):
+            f.run()
+        failed = f.failed()
+        f.output = f.folder / "v2"
+        (failed / "train.jsonl").write_text("")
+        (failed / "audio_path_map.jsonl").write_text("")
+        with self.assertRaisesRegex(ValueError, "retained row count differs"):
+            f.run(reuse_building=failed)
 
     def test_gold_metadata_and_direct_answer_body_must_agree(self):
         for updates in ({"gold_letter": "a"}, {"gold_option_index": 0}, {"answer": "A) train"}, {"answer": "B) train because it moves"}):
@@ -263,13 +381,25 @@ class PreparationTests(unittest.TestCase):
             f.run()
         self.assertFalse(f.output.exists())
 
-    def test_same_question_conflicting_gold_blocks(self):
+    def test_same_question_different_original_annotations_kept_with_warning(self):
         f = self.f
         f.rows.append(dict(f.rows[0], answer="A) Car"))
         f.save()
-        with self.assertRaisesRegex(ValueError, "rows blocked"):
-            f.run()
-        self.assertIn("conflicting recording or gold", (f.failed() / "issues.jsonl").read_text())
+        self.assertEqual(f.run()["rows"], 7)
+        rows = list(iter_rows(f.output / "train.jsonl"))
+        self.assertEqual(rows[0]["gold_choice"], "train")
+        self.assertEqual(rows[-1]["gold_choice"], "Car")
+        report = json.loads((f.output / "dataset_report.json").read_text())
+        self.assertEqual(report["warnings"]["cross_record_annotation_disagreement_original_target_preserved"], 1)
+        verify_dataset(f.output, check_inputs=True)
+
+    def test_clothoaqa_yes_no_annotator_disagreement_is_not_mapping_failure(self):
+        f = self.f
+        f.rows.append(dict(f.rows[1], answer="no")); f.save()
+        self.assertEqual(f.run()["rows"], 7)
+        rows = list(iter_rows(f.output / "train.jsonl"))
+        yesno = [r for r in rows if r["answer_mode"] == "unlabelled_yes_no"]
+        self.assertEqual([r["answer"] for r in yesno], ["yes", "no"])
 
     def test_readonly_reuse_seed_conflict_and_existing_unknown_output(self):
         f = self.f

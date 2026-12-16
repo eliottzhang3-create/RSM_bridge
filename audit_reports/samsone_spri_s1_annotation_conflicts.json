@@ -1,0 +1,87 @@
+{
+  "scope": "LOCAL_REFERENCE_ONLY",
+  "conflicting_same_question_rows": {
+    "ReasonAQA_ClothoAQA": 1930
+  },
+  "examples": {
+    "ReasonAQA_ClothoAQA": [
+      {
+        "row": 30491,
+        "first_row": 10,
+        "first_gold": "no",
+        "gold": "yes",
+        "raw": {
+          "taskname": "clotho_aqa_train",
+          "filepath1": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/3fe42e4434976f99__Mechanical_camera_sound__chunk1.wav",
+          "filepath2": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/3fe42e4434976f99__Mechanical_camera_sound__chunk2.wav",
+          "caption1": "",
+          "caption2": "",
+          "input": "Is someone taking a shower? Answer only using yes or no.",
+          "answer": "yes",
+          "subtype": "ClothoAQA.json",
+          "filepath1_original": "ClothoAQA/audio_files/Mechanical camera sound.wav",
+          "source": "reasonaqa_oneaudio",
+          "stageE_variant": "reasonaqa_oneaudio"
+        }
+      },
+      {
+        "row": 51664,
+        "first_row": 4342,
+        "first_gold": "no",
+        "gold": "yes",
+        "raw": {
+          "taskname": "clotho_aqa_train",
+          "filepath1": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/2e7d22734a13132f__dish_washing_distance_ambience__chunk1.wav",
+          "filepath2": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/2e7d22734a13132f__dish_washing_distance_ambience__chunk2.wav",
+          "caption1": "",
+          "caption2": "",
+          "input": "Can a truck be heard reversing? Answer only using yes or no.",
+          "answer": "yes",
+          "subtype": "ClothoAQA.json",
+          "filepath1_original": "ClothoAQA/audio_files/dish washing, distance, ambience .wav",
+          "source": "reasonaqa_oneaudio",
+          "stageE_variant": "reasonaqa_oneaudio"
+        }
+      },
+      {
+        "row": 66870,
+        "first_row": 4961,
+        "first_gold": "yes",
+        "gold": "no",
+        "raw": {
+          "taskname": "clotho_aqa_train",
+          "filepath1": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/47f0633e47123440__Traffic_Ambient__chunk1.wav",
+          "filepath2": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/47f0633e47123440__Traffic_Ambient__chunk2.wav",
+          "caption1": "",
+          "caption2": "",
+          "input": "Are wheels going through puddles? Answer only using yes or no.",
+          "answer": "no",
+          "subtype": "ClothoAQA.json",
+          "filepath1_original": "ClothoAQA/audio_files/Traffic Ambient.wav",
+          "source": "reasonaqa_oneaudio",
+          "stageE_variant": "reasonaqa_oneaudio"
+        }
+      },
+      {
+        "row": 73986,
+        "first_row": 31725,
+        "first_gold": "no",
+        "gold": "yes",
+        "raw": {
+          "taskname": "clotho_aqa_train",
+          "filepath1": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/a7beefcb4c3d20a3__cat_hiss_yowl__chunk1.wav",
+          "filepath2": "/mnt/ons_data/kaiyli/mellow_eval/audiomcq_stageF/processed_clips/reasonaqa_first20_split/a7beefcb4c3d20a3__cat_hiss_yowl__chunk2.wav",
+          "caption1": "",
+          "caption2": "",
+          "input": "is that a sound a frog makes? Answer only using yes or no.",
+          "answer": "yes",
+          "subtype": "ClothoAQA.json",
+          "filepath1_original": "ClothoAQA/audio_files/cat hiss yowl.wav",
+          "source": "reasonaqa_oneaudio",
+          "stageE_variant": "reasonaqa_oneaudio"
+        }
+      }
+    ]
+  },
+  "seconds": 20.60229550000804
+}

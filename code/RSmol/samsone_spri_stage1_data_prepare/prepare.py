@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from collections import Counter
 from contextlib import ExitStack
 import csv
 import json
@@ -12,6 +13,7 @@ import sqlite3
 import sys
 import tempfile
 import traceback
+import time
 import uuid
 
 from .audio import AudioAuditor
@@ -56,9 +58,9 @@ def portable_invocation(value):
     return {k: portable(v) for k, v in value.items()}
 
 
-def mapping_entry(row):
+def mapping_entry(row, row_hash=None):
     return {"sample_key": row["sample_key"], "audio_reference": row["audio_reference"],
-            "resolved_path": row["resolved_path"], "row_sha256": digest(row)}
+            "resolved_path": row["resolved_path"], "row_sha256": row_hash if row_hash is not None else digest(row)}
 
 
 def tsv_entry(row):
@@ -67,10 +69,10 @@ def tsv_entry(row):
             "raw_path": row["audio_reference"]["raw_path"], "resolved_path": row["resolved_path"]}
 
 
-def event(raw, index, action, *, row=None, reason=None):
+def event(raw, index, action, *, row=None, reason=None, row_hash=None):
     value = {**origin(raw, index), "action": action}
     if row is not None and action == "retained":
-        value.update(sample_key=row["sample_key"], row_sha256=digest(row))
+        value.update(sample_key=row["sample_key"], row_sha256=row_hash if row_hash is not None else digest(row))
     if reason is not None:
         value["reason"] = reason
     return value
@@ -83,7 +85,10 @@ def audit_paths(path):
         if not {"field", "raw_path", "status", "resolved_path"} <= set(reader.fieldnames or ()):
             raise ValueError("historical audit needs field/raw_path/status/resolved_path columns")
         for item in reader:
-            if item["field"] in {"audio_path", "filepath1_original"}:
+            if item["field"] in {"audio_path", "filepath1_original"} and item["status"] == "exists":
+                # Match the previous production trainer's successful-resolution
+                # semantics. Historical unsuccessful observations are not an
+                # alternative successful recording.
                 result.setdefault((item["field"], item["raw_path"]), set()).add((item["status"], item["resolved_path"]))
     return result
 
@@ -99,17 +104,152 @@ def resolve_reference(reference, mappings):
     return path
 
 
+def error_kind(error):
+    message = str(error)
+    if "missing/conflicting historical mapping" in message:
+        return "historical_mapping_missing_or_multiple_successes"
+    if "historical mapping" in message:
+        return "historical_mapping_invalid_path"
+    if isinstance(error, FileNotFoundError):
+        return "mapped_path_not_found_on_current_mount"
+    if isinstance(error, PermissionError):
+        return "mapped_path_permission_denied"
+    if "regular nonempty" in message:
+        return "mapped_path_nonregular_or_empty"
+    return type(error).__name__
+
+
+def diagnose_issues(issues_path, historical_audit):
+    """Replay only failed references; stdout report, no tokenizer or publication."""
+    mappings, audio = audit_paths(historical_audit), AudioAuditor()
+    from collections import Counter
+    old, old_kinds, current, by_source, by_subtype = Counter(), Counter(), Counter(), Counter(), Counter()
+    examples, sampled = [], set()
+    for record in records(issues_path):
+        raw = record["original_metadata"]
+        source = raw.get("source_dataset") or raw.get("source")
+        by_source[str(source)] += 1
+        by_subtype[str(raw.get("subtype") or raw.get("stageE_variant"))] += 1
+        original_error = record.get("error", "")
+        old[": ".join(original_error.split(": ")[:2])] += 1
+        old_kinds["cross_record_gold_or_recording_check" if "same original question has conflicting recording or gold" in original_error
+                  else "historical_mapping" if "historical mapping" in original_error
+                  else original_error.split(":", 1)[0]] += 1
+        field = "filepath1_original" if raw.get("source") == "reasonaqa_oneaudio" else "audio_path"
+        reference = {"field": field, "raw_path": str(raw.get(field, "")).strip()}
+        mapped = None
+        try:
+            mapped = resolve_reference(reference, mappings)
+            info = audio.check(mapped)
+            current["resolved_stat_ok"] += 1
+        except (ValueError, OSError) as error:
+            kind = error_kind(error)
+            current[kind] += 1
+            sample_key = kind, field, reference["raw_path"]
+            if len(examples) < 12 and sample_key not in sampled:
+                sampled.add(sample_key)
+                examples.append({"source_row_index": record.get("source_row_index"), "source": source,
+                                 "subtype": raw.get("subtype"),
+                                 "reference": reference, "mapped_path": mapped,
+                                 "original_error": original_error, "current_error": str(error), "error_kind": kind})
+    result = {"event": "SPRI_S1_MAPPING_DIAGNOSIS", "rows": sum(current.values()), "old_errors": dict(old), "old_error_kinds": dict(old_kinds),
+              "current_results": dict(current), "source_counts": dict(by_source), "subtype_counts": dict(by_subtype), "examples": examples,
+              "unique_initial_stat_calls": audio.initial_stat_calls, "cached_stat_hits": audio.cache_hits,
+              "audio_content_read": False, "decode_status": "NOT_CHECKED", "tokenization": "NOT_RUN"}
+    print(canonical(result), flush=True)
+    return result
+
+
+class PreviousTokens:
+    """Reuse text audits from a completed failed build, with source/tokenizer binding."""
+    def __init__(self, root, inputs):
+        self.root, self.hits = Path(root).resolve(strict=True), 0
+        report_path = self.root / "dataset_report.json"
+        old = json.loads(report_path.read_text(encoding="utf-8"))
+        if not (self.root / "failure.json").is_file() or ".building-" not in self.root.name:
+            raise ValueError("reuse requires a completed failed .building-* directory")
+        lock = self.root.with_name(self.root.name.split(".building-", 1)[0] + ".prepare.lock")
+        if lock.exists():
+            raise ValueError("previous preparation still owns its lock; cannot reuse a running build")
+        if old.get("blocked_rows", 0) <= 0 or old.get("expected_source_counts_match") is not True:
+            raise ValueError("previous build lacks completed source-count admission")
+        if old.get("policy", {}).get("native_text") != POLICY["native_text"]:
+            raise ValueError("previous native tokenization policy differs")
+        self.expected_rows = old.get("rows")
+        if type(self.expected_rows) is not int or self.expected_rows < 0:
+            raise ValueError("previous build has invalid retained count")
+        self.read_rows = 0
+        old_inputs = old["binding"]["inputs"]
+        token_keys = {k for k in inputs if k.startswith("tokenizer:")}
+        if token_keys != {k for k in old_inputs if k.startswith("tokenizer:")}:
+            raise ValueError("previous tokenizer asset inventory differs")
+        for key in {"s1_manifest"} | token_keys:
+            if any(inputs[key][part] != old_inputs[key][part] for part in ("bytes", "sha256")):
+                raise ValueError("previous source/tokenizer identity differs: " + key)
+        self.identities = {n: identity(self.root / n) for n in ("dataset_report.json", "failure.json", "train.jsonl", "audio_path_map.jsonl")}
+        self.rows, self.maps = iter(records(self.root / "train.jsonl")), iter(records(self.root / "audio_path_map.jsonl"))
+        self.last = -1
+        self.next = self._read()
+
+    def _read(self):
+        row, mapped = next(self.rows, None), next(self.maps, None)
+        if row is None:
+            if mapped is not None:
+                raise ValueError("previous train/map coverage differs")
+            if self.read_rows != self.expected_rows:
+                raise ValueError("previous retained row count differs from completed report")
+            return None
+        index = row["origin"]["source_row_index"]
+        if (type(index) is not int or index <= self.last or mapped is None
+                or mapped.get("sample_key") != row["sample_key"] or mapped.get("row_sha256") != digest(row)):
+            raise ValueError("previous token-cache row/map checksum or order differs")
+        self.last = index
+        self.read_rows += 1
+        return row
+
+    def get(self, index, raw, selected):
+        while self.next is not None and self.next["origin"]["source_row_index"] < index:
+            self.next = self._read()
+        if self.next is None or self.next["origin"]["source_row_index"] != index:
+            return None
+        previous = self.next
+        if previous["origin"] != origin(raw, index) or previous["original_metadata"] != raw:
+            raise ValueError("previous token-cache original metadata changed")
+        if previous["input"] != selected["input"] or previous["answer"] != selected["answer"]:
+            return None
+        value = previous["text_audit"]
+        if (value.get("audio_sep_prefix_tokens") != 52 or any(type(value.get(k)) is not int or value[k] <= 0 for k in
+                ("prompt_tokens", "answer_tokens_including_eos", "sequence_tokens"))
+                or value["sequence_tokens"] != 52 + value["prompt_tokens"] + value["answer_tokens_including_eos"]):
+            raise ValueError("previous token-cache audit is invalid")
+        self.hits += 1
+        return dict(value)
+
+    def recheck(self):
+        while self.next is not None:
+            self.next = self._read()
+        if any(not identity_unchanged(value) for value in self.identities.values()):
+            raise ValueError("previous build changed while reusing token audits")
+
+    def close(self):
+        for stream in (self.rows, self.maps):
+            if hasattr(stream, "close"):
+                stream.close()
+
+
 def question_consistency(db, row):
+    """Keep original cross-record annotation disagreement; report it, never relabel."""
     signature = row["question_key"]
     value = (row["resolved_path"], row["shuffle"]["original_gold_option_index"])
     old = db.execute("SELECT path,gold FROM questions WHERE key=?", (signature,)).fetchone()
-    if old is not None and old != value:
-        raise ValueError("same original question has conflicting recording or gold")
+    if old is not None and old[0] != value[0]:
+        raise ValueError("same original question maps to a different original recording")
     db.execute("INSERT OR IGNORE INTO questions VALUES (?,?,?)", (signature, *value))
+    return old is not None and old[1] != value[1]
 
 
 def prepare(s1_manifest, historical_audit, text_dir, output_dir, *, seed=1234, max_sequence_tokens=500,
-            progress_every=10000, expected_s1_counts=None):
+            progress_every=10000, expected_s1_counts=None, reuse_building=None, work_dir=None):
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
     if type(seed) is not int or seed < 0 or type(max_sequence_tokens) is not int or max_sequence_tokens <= 52 or progress_every <= 0:
         raise ValueError("nonnegative seed, positive progress interval and token limit >52 required")
@@ -139,7 +279,7 @@ def prepare(s1_manifest, historical_audit, text_dir, output_dir, *, seed=1234, m
     owner = os.fstat(fd)
     os.write(fd, token.encode())
     os.close(fd)
-    stage, db = None, None
+    stage, db, previous, workspace = None, None, None, None
     try:
         stage = Path(tempfile.mkdtemp(prefix=output.name + ".building-", dir=output.parent))
         print(f"[spri-s1] metadata/stat only; no audio content reads; diagnostics={stage}", flush=True)
@@ -147,9 +287,12 @@ def prepare(s1_manifest, historical_audit, text_dir, output_dir, *, seed=1234, m
         inputs = {"s1_manifest": identity(s1_manifest), "historical_audit": identity(historical_audit),
                   **{"tokenizer:" + k: v for k, v in tokenizer.inputs.items()}}
         binding = {"invocation": requested, "inputs": inputs, "code": code}
+        previous = PreviousTokens(reuse_building, inputs) if reuse_building else None
         mappings, audio, summary, used = audit_paths(historical_audit), AudioAuditor(), Summary(), set()
-        db = sqlite3.connect(str(stage / ".questions.sqlite"))
+        workspace = tempfile.TemporaryDirectory(prefix="spri-s1-work-", dir=work_dir)
+        db = sqlite3.connect(str(Path(workspace.name) / "questions.sqlite"))
         db.execute("PRAGMA journal_mode=OFF")
+        db.execute("PRAGMA synchronous=OFF")
         db.execute("CREATE TABLE questions (key TEXT PRIMARY KEY, path TEXT, gold INTEGER)")
         names = ("train.jsonl", "audio_path_map.jsonl", "provenance.jsonl", "excluded.jsonl", "issues.jsonl")
         with ExitStack() as stack:
@@ -157,11 +300,16 @@ def prepare(s1_manifest, historical_audit, text_dir, output_dir, *, seed=1234, m
             th = stack.enter_context((stage / "resolved_paths.tsv").open("w", encoding="utf-8", newline=""))
             writer = csv.DictWriter(th, fieldnames=TSV_FIELDS, delimiter="\t", lineterminator="\n")
             writer.writeheader()
+            started = time.monotonic()
+            phases = Counter()
             for index, raw in enumerate(iter_rows(s1_manifest)):
-                row, reason, phase = None, None, "selection_or_supervision"
+                row, reason, phase, disagreement = None, None, "selection_or_supervision", False
                 try:
+                    begin = time.monotonic()
                     selected = transform(raw, seed)
+                    phases["selection_seconds"] += time.monotonic() - begin
                     phase = "historical_mapping_or_audio_stat"
+                    begin = time.monotonic()
                     path = resolve_reference(selected["audio_reference"], mappings)
                     info = audio.check(path)
                     if Path(info["resolved_path"]).is_relative_to(resolved):
@@ -169,17 +317,25 @@ def prepare(s1_manifest, historical_audit, text_dir, output_dir, *, seed=1234, m
                     row = {"schema_version": FORMAT, "sample_key": f"s1:{raw['source']}:{index}",
                            **selected, "audio_mode": "single_original_recording_stat_only",
                            "resolved_path": info["resolved_path"], "origin": origin(raw, index), "original_metadata": raw}
-                    question_consistency(db, row)
+                    phase = "original_recording_identity"
+                    disagreement = question_consistency(db, row)
+                    phases["mapping_stat_sqlite_seconds"] += time.monotonic() - begin
                     phase = "native_text_or_length"
-                    row["text_audit"] = dict(tokenizer.check(row["input"], row["answer"]))
+                    begin = time.monotonic()
+                    cached = previous.get(index, raw, selected) if previous else None
+                    row["text_audit"] = cached if cached is not None else dict(tokenizer.check(row["input"], row["answer"]))
+                    phases["native_text_or_cache_seconds"] += time.monotonic() - begin
                     if row["text_audit"]["sequence_tokens"] > max_sequence_tokens:
                         raise ValueError(f"complete sequence {row['text_audit']['sequence_tokens']} exceeds {max_sequence_tokens}; truncation forbidden")
                     action = "retained"
+                    begin = time.monotonic()
+                    row_hash = digest(row)
                     line(handles["train.jsonl"], row)
-                    line(handles["audio_path_map.jsonl"], mapping_entry(row))
+                    line(handles["audio_path_map.jsonl"], mapping_entry(row, row_hash))
                     writer.writerow(tsv_entry(row))
                     used.add(row["resolved_path"])
-                    item = event(raw, index, action, row=row)
+                    item = event(raw, index, action, row=row, row_hash=row_hash)
+                    phases["serialization_write_seconds"] += time.monotonic() - begin
                 except Excluded as error:
                     action, reason = "excluded", error.reason
                     item = event(raw, index, action, reason=reason)
@@ -188,12 +344,17 @@ def prepare(s1_manifest, historical_audit, text_dir, output_dir, *, seed=1234, m
                     action, reason = "blocked", phase
                     item = event(raw, index, action, reason=reason)
                     line(handles["issues.jsonl"], {**item, "error": type(error).__name__ + ": " + str(error),
-                                                  "original_metadata": raw, "candidate": row})
+                                                  "error_kind": error_kind(error), "original_metadata": raw, "candidate": row})
                 line(handles["provenance.jsonl"], item)
-                summary.add(raw, action, row, reason)
+                summary.add(raw, action, row, reason, annotation_disagreement=disagreement)
                 if (index + 1) % progress_every == 0:
                     db.commit()
-                    print(canonical({"event": "SPRI_S1_PROGRESS", **summary.snapshot()}), flush=True)
+                    elapsed = time.monotonic() - started
+                    print(canonical({"event": "SPRI_S1_PROGRESS", **summary.snapshot(), "elapsed_seconds": round(elapsed, 2),
+                                     "rows_per_second": round((index+1)/max(elapsed, .001), 2),
+                                     "phase_seconds": {k: round(v, 2) for k, v in phases.items()},
+                                     "unique_initial_stat_calls": audio.initial_stat_calls, "stat_cache_hits": audio.cache_hits,
+                                     "reused_token_audits": previous.hits if previous else 0}), flush=True)
             for handle in (*handles.values(), th):
                 sync(handle)
         snapshot = summary.snapshot()
@@ -204,6 +365,10 @@ def prepare(s1_manifest, historical_audit, text_dir, output_dir, *, seed=1234, m
                   "unique_audio_files": len(used), "unique_audio_bytes": sum(audio.cache[p]["stat"]["bytes"] for p in used),
                   "audio_content_read": False, "decode_status": "NOT_CHECKED", "waveform_processing": "NOT_RUN",
                   "training_adapter_implemented": False, "existing_training_loader_compatible": False}
+        report["performance"] = {"phase_seconds": dict(phases), "scan_seconds": time.monotonic()-started,
+                                 "unique_initial_stat_calls": audio.initial_stat_calls, "stat_cache_hits": audio.cache_hits,
+                                 "reused_token_audits": previous.hits if previous else 0}
+        report["previous_token_cache"] = {"path": str(previous.root), "inputs": previous.identities} if previous else None
         write_json(stage / "dataset_report.json", report)
         write_json(stage / "choice_distribution.json", summary.choice_report())
         write_json(stage / "token_length_report.json", summary.length_report(max_sequence_tokens))
@@ -217,6 +382,8 @@ def prepare(s1_manifest, historical_audit, text_dir, output_dir, *, seed=1234, m
             raise ValueError(f"{snapshot['blocked_rows']} rows blocked or no eligible rows; not published; see {stage / 'issues.jsonl'}")
         audio.recheck()
         tokenizer.recheck()
+        if previous:
+            previous.recheck()
         for saved in inputs.values():
             if not identity_unchanged(saved):
                 raise ValueError("source metadata/tokenizer changed: " + saved["path"])
@@ -224,7 +391,6 @@ def prepare(s1_manifest, historical_audit, text_dir, output_dir, *, seed=1234, m
             raise ValueError("preparation code changed during execution")
         db.close()
         db = None
-        (stage / ".questions.sqlite").unlink()
         seal = {"format": FORMAT, "status": "PASS", "rows": snapshot["rows"], "binding": binding, "policy": POLICY,
                 "audio_content_read": False, "decode_status": "NOT_CHECKED", "waveform_processing": "NOT_RUN",
                 "files": {n: {"bytes": (stage / n).stat().st_size, "sha256": sha256_file(stage / n)} for n in FILES}}
@@ -250,6 +416,10 @@ def prepare(s1_manifest, historical_audit, text_dir, output_dir, *, seed=1234, m
     finally:
         if db is not None:
             db.close()
+        if workspace is not None:
+            workspace.cleanup()
+        if previous is not None:
+            previous.close()
         if lock.exists():
             current = lock.stat()
             if (current.st_dev, current.st_ino) == (owner.st_dev, owner.st_ino) and lock.read_text() == token:
@@ -261,13 +431,16 @@ def main(argv=None):
     parser.add_argument("--s1-manifest", type=Path, default=Path(BASE + "/data/Mizar/s1_stage1_hybrid_filtered.json"))
     parser.add_argument("--historical-audit", type=Path, default=Path(BASE + "/outputs/RSmol/mizar_s1_audio_audit_s2_hybrid_20261024_170403/resolved_paths.tsv"))
     parser.add_argument("--text-model-dir", type=Path, default=Path(BASE + "/models/SmolLM2"))
-    parser.add_argument("--output-dir", type=Path, default=Path(BASE + "/data/Mizar/samsone134m_spri_stage1_mcq_single_v1"))
+    parser.add_argument("--output-dir", type=Path, default=Path(BASE + "/data/Mizar/samsone134m_spri_stage1_mcq_single_v2"))
+    parser.add_argument("--reuse-building", type=Path, help="reuse unchanged text audits from a completed failed build")
+    parser.add_argument("--work-dir", type=Path, help="local directory for the temporary SQLite work index; defaults to TMPDIR")
     parser.add_argument("--seed", type=int, default=1234)
     parser.add_argument("--max-sequence-tokens", type=int, default=500)
     parser.add_argument("--progress-every", type=int, default=10000)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check-args", action="store_true")
     mode.add_argument("--verify-only", action="store_true")
+    mode.add_argument("--diagnose-issues", type=Path, help="replay only failed mapping/stat records; no full scan/tokenization")
     args = parser.parse_args(argv)
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
     try:
@@ -276,6 +449,8 @@ def main(argv=None):
         if args.check_args:
             print(canonical({"mode": "CPU_ONLY", **{k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
                              "policy": POLICY, "audio_content_read": False, "no_model_weights": True}))
+        elif args.diagnose_issues:
+            diagnose_issues(args.diagnose_issues, args.historical_audit)
         elif args.verify_only:
             from .verify import verify_dataset
             seal = verify_dataset(args.output_dir, check_inputs=True)
@@ -283,7 +458,8 @@ def main(argv=None):
                              "audio_content_read": False, "decode_status": "NOT_CHECKED"}))
         else:
             prepare(args.s1_manifest, args.historical_audit, args.text_model_dir, args.output_dir,
-                    seed=args.seed, max_sequence_tokens=args.max_sequence_tokens, progress_every=args.progress_every)
+                    seed=args.seed, max_sequence_tokens=args.max_sequence_tokens, progress_every=args.progress_every,
+                    reuse_building=args.reuse_building, work_dir=args.work_dir)
         return 0
     except Exception as error:
         print(f"ERROR: {type(error).__name__}: {error}", file=sys.stderr)

@@ -13,6 +13,9 @@ class AuditInputChanged(RuntimeError):
 class AudioAuditor:
     def __init__(self):
         self.cache = {}
+        self.request_cache = {}
+        self.initial_stat_calls = 0
+        self.cache_hits = 0
         self.policy = {"mode": "regular_nonempty_file_stat_only", "decode_status": "NOT_CHECKED",
                        "audio_content_read": False, "waveform_processing": "NOT_RUN"}
 
@@ -44,8 +47,14 @@ class AudioAuditor:
         return current
 
     def check(self, path):
+        requested = str(Path(path))
+        if requested in self.request_cache:
+            self.cache_hits += 1
+            return self.cache[self.request_cache[requested]]
+        self.initial_stat_calls += 1
         resolved, stamp = self.stat(path)
         key = str(resolved)
+        self.request_cache[requested] = key
         if key in self.cache:
             if self.cache[key]["stat"] != stamp:
                 raise AuditInputChanged(f"audio file metadata changed during audit: {resolved}")
