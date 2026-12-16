@@ -1,0 +1,44 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "route": "samsone134m_spri4_l6_25_full_cot_fp32_1epoch_gbs128_lb0p01_v2",
+  "code_identity": "ccecfbeca326c63c56d1612e3765c61775421ae00053f5a3b07942b0eab72c5a",
+  "validation_tests": 23,
+  "validation_seconds": 157.96,
+  "validation_report": "audit_reports/samsone_spri_stage1_probe_fix_validation.json",
+  "source_stable_during_tests": true,
+  "modified_runtime": "code/RSmol/samsone_spri_stage1/model.py",
+  "probe_rtol": 0.0001,
+  "probe_atol": 0.0001,
+  "reported_remote_max_absolute_error": 3.266334533691406E-05,
+  "recorded_metrics": [
+    "rtol",
+    "atol",
+    "compared_logits",
+    "max_absolute_error",
+    "max_tolerance_fraction"
+  ],
+  "output_locations": [
+    "SOURCE_PROBE_PASS.logit_comparisons",
+    "formal/config_audit.json:source_probes"
+  ],
+  "retained_guards": [
+    "FP32/shape/finite",
+    "above-tolerance prefix change",
+    "first-answer-token argmax",
+    "labels/SEP/EOS",
+    "native30 layer trajectory"
+  ],
+  "data_rows": 1477384,
+  "lb_coefficient": 0.01,
+  "z_coefficient": 0.0001,
+  "entrypoint": "code/RSmol/run_samsone_spri_stage1_3090.sh",
+  "rerun": "fresh job, no resume checkpoint or old admission",
+  "protected_file_count": 41,
+  "protected_files_unchanged": true,
+  "rm_previous_bytes": 1443058,
+  "rm_previous_sha256": "f3bc6a8dd2eebeabe1bf7ad031d53f1920e9f3019d54beca1e0a9855ded2695a",
+  "rm_history_preserved": true,
+  "production_checkpoint_cuda_nccl_training_submission": "NOT_RUN",
+  "automatic_git_commit_push": false,
+  "final_sync_paths": 241
+}

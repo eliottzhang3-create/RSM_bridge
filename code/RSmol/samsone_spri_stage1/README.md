@@ -68,7 +68,7 @@ dummy不进入路由计数或损失分母。所有rank前反传与collective次�
 ```powershell
 git add --pathspec-from-file=code/RSmol/samsone_spri_stage1/sync_files.txt
 git diff --cached --stat
-git commit -m "Adapt Samsone SPRI stage one to full v4 supervision and lb 0.01"
+git commit -m "Fix SPRI FP32 causal probe tolerance and diagnostics"
 git push
 ```
 
@@ -123,6 +123,14 @@ CPU准入只检查metadata/tokenizer/模型，**不stat/读取/解码音频**。
 不消费正式updates；失败则停止。结果在`formal/node_smoke.json`，resume要求匹配既有成功记录。
 此探针验证最长序列的训练显存；不声称预先解码验证了所有音频或模型收敛。
 
+source probe的前缀/完整序列和未来token扰动比较统一采用FP32容差`rtol=1e-4, atol=1e-4`，
+不再要求未来扰动后的前缀logits逐位相同。改变未来token会改变专家dispatch批次大小，
+GPU GEMM形状变化可能引入小幅浮点差异。NaN/Inf、超过容差的差异仍失败；首答案token的argmax、
+labels/SEP/EOS和30层轨迹检查保留。
+`SOURCE_PROBE_PASS`及`formal/config_audit.json`的`source_probes`保存逐样本`logit_comparisons`，
+包含两项比较的rtol/atol、logit数量、最大绝对误差及最大`error/(atol+rtol*abs(reference))`，通过时该比值应不超过1。
+旧作业在source probe阶段失败时尚无正式更新，重新运行提交入口会创建新输出；不使用`--resume-checkpoint`或旧admission。
+
 ## 日志与完整恢复
 
 `formal/metrics.jsonl`每更新持久写入，控制台每10步和关键诊断步打印：
@@ -162,7 +170,7 @@ wrapper从checkpoint推导原外层目录，拒绝跨数据/实现/环境恢复�
 使用现有本地依赖，不安装：
 
 ```powershell
-.\.hrm_test_runtime\Scripts\python.exe -B tests/validate_samsone_spri_stage1.py --dependency-dir .eureka_test_deps --dependency-dir .hrm_test_runtime/audio_packages
+.\.hrm_test_runtime\Scripts\python.exe -B tests/validate_samsone_spri_stage1.py --dependency-dir .eureka_test_deps --dependency-dir .hrm_test_runtime/audio_packages --report-path audit_reports/samsone_spri_stage1_probe_fix_validation.json
 ```
 
 真实小native30/34111词表、完整官方tokenizer、合成可解码WAV与原生16k预处理、封存v2→v3→v4六视图token索引，
@@ -170,4 +178,5 @@ wrapper从checkpoint推导原外层目录，拒绝跨数据/实现/环境恢复�
 独立MoE/损失/梯度参考及两个真实Gloo进程执行生产trainer/空rank尾批/解冻恢复。
 音频encoder/features与Bash conda/vc接口为明确夹具，Windows既有torchaudio CPU ABI适配仅在测试启动器中。
 实际发布权重、生产音频全库、8GPU CUDA/NCCL、显存吞吐与最终收敛仍须远程验证。
-本轮报告为`audit_reports/samsone_spri_stage1_v4_validation.json`，旧v3报告保留历史。
+本轮报告为`audit_reports/samsone_spri_stage1_probe_fix_validation.json`；此前v3/v4报告保留历史。
+数值回归覆盖日志中3.27e-5漂移可通过、明显前缀变化和NaN/Inf拒绝，以及实际native30探针和首token argmax门槛。

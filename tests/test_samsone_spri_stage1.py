@@ -182,6 +182,71 @@ class Tests(unittest.TestCase):
         self.assertTrue(all(m.p == 0 for m in wrapped.modules() if isinstance(m,nn.Dropout)))
         wrapped.train(); self.assertFalse(any(m.training for m in wrapped.audio_lm.audio_encoder.modules()))
 
+    def test_fp32_probe_accepts_reported_drift_and_rejects_nonfinite_or_large_error(self):
+        expected = torch.tensor([0., -1e-8, 100.], dtype=torch.float32)
+        actual = expected+torch.tensor([3.266334533691406e-5, -3e-5, .005])
+        with self.assertRaises(AssertionError):
+            torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+        report=model._probe_logits_close(actual, expected, check="reported_fp32_drift")
+        self.assertEqual(report["compared_logits"],3)
+        self.assertGreater(report["max_absolute_error"],0)
+        self.assertLessEqual(report["max_tolerance_fraction"],1)
+        with self.assertRaisesRegex(AssertionError,"future_perturbation"):
+            model._probe_logits_close(torch.tensor([1e-3]),torch.tensor([0.]),check="future_perturbation")
+        for value in (float("nan"),float("inf"),float("-inf")):
+            with self.subTest(value=value),self.assertRaisesRegex(ValueError,"nonfinite logits"):
+                model._probe_logits_close(torch.tensor([value]),torch.tensor([value]),check="nonfinite")
+
+    def test_native_source_probe_accepts_tiny_future_drift_and_rejects_material_change(self):
+        _,_,bundle,dataset=self.batch_fixture()
+        wrapped=bundle[0];wrapped.eval()
+        batch=data.collate([dataset[0]],self.tokenizer)
+        lm=wrapped.audio_lm.text_model.model
+        for delta in (3.266334533691406e-5,.01):
+            with self.subTest(delta=delta):
+                calls=[]
+                def perturb_future(_m,_args,output):
+                    calls.append(1)
+                    # First native training forward, whole, prefix, then future.
+                    if len(calls)==4:
+                        output.logits=output.logits.clone()
+                        output.logits[:,0,0]+=delta
+                handle=lm.register_forward_hook(perturb_future)
+                try:
+                    if delta<1e-4:
+                        report=model.source_probe(wrapped,batch)
+                        comparison=report["logit_comparisons"][0]["future_perturbation"]
+                        self.assertEqual(report["prefix_logits_and_future_causality"],"PASS")
+                        self.assertGreater(comparison["max_absolute_error"],3e-5)
+                        self.assertLessEqual(comparison["max_tolerance_fraction"],1)
+                        self.assertEqual(comparison["rtol"],1e-4)
+                        self.assertEqual(comparison["atol"],1e-4)
+                    else:
+                        with self.assertRaisesRegex(AssertionError,"future_perturbation"):
+                            model.source_probe(wrapped,batch)
+                    self.assertEqual(len(calls),4)
+                finally:handle.remove()
+
+    def test_source_probe_still_rejects_first_token_argmax_change_within_tolerance(self):
+        _,_,bundle,dataset=self.batch_fixture()
+        wrapped=bundle[0];wrapped.eval()
+        batch=data.collate([dataset[0]],self.tokenizer)
+        calls=[]
+        start=52+int((batch["response_mask_batch"][0]==0).sum())
+        def swap_near_tie(_m,_args,output):
+            calls.append(1)
+            if len(calls) in (2,3):
+                index=start-1 if len(calls)==2 else -1
+                output.logits=output.logits.clone()
+                output.logits[:,index,:]=-1.
+                output.logits[:,index,:2]=1.
+                if len(calls)==3:output.logits[:,index,1]+=5e-5
+        handle=wrapped.audio_lm.text_model.model.register_forward_hook(swap_near_tie)
+        try:
+            with self.assertRaisesRegex(ValueError,"first-token argmax mismatch"):
+                model.source_probe(wrapped,batch)
+        finally:handle.remove()
+
     def test_v4_token_index_matches_audit_no_audio_decode_and_tamper(self):
         f = fixture(self.folder)
         with patch("samsone_stage1.audio.load_audio", side_effect=AssertionError("index cannot decode")):

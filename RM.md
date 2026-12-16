@@ -1,3 +1,15 @@
+## 2026-12-17：修正SPRI Stage1 CUDA因果探针零容差误判，23项本地CPU/Gloo通过
+
+用户回传旧作业在source probes阶段失败：rank0 future perturbation前缀logits零容差比较最大绝对差3.266334533691406e-5，93.5%元素非逐位相同，错误经collective通知8rank退出；后台raw copy当时15488/413229。该阶段早于正式optimizer更新，NCCL Destroy和其余rank报错是集体退出，不能将此日志当作DDP死锁或音频映射错误。当前v4版也保留同一rtol=0/atol=0检查，前轮仅核查确认，用户本轮明确授权修正并交付重新提交命令。
+
+仅改现有samsone_spri_stage1/model.py数值探针、测试、README和sync_files，不改数据、MoE前向、loss、训练参数或launcher入口。统一prefix-vs-full和future-perturbation为FP32 rtol=1e-4/atol=1e-4，比较前核shape/FP32/finite。数学上的因果独立不要求CUDA逐位相同；改变未来token可能改变专家dispatch大小和GEMM核形状。日志的小幅误差与此相符，单凭该日志不证明真实未来泄漏。
+
+新增小helper记录每项比较的compared_logits、max_absolute_error和max_tolerance_fraction=error/(atol+rtol*abs(reference))，成功时比例不超过1。source_probe结果逐样本logit_comparisons自动进入已有SOURCE_PROBE_PASS控制台及formal/config_audit.json/source_probes；超阈值报错含具体check名和数值。NaN/Inf、超容差差异、首答案token argmax变化仍失败，labels/SEP/EOS及30层轨迹检查保留，没有删除因果性验证。
+
+新增3项有正负样本的回归：近零logits上的用户3.27e-5漂移旧零容差失败、新容差通过；明确较大前缀变化和NaN/Inf拒绝；真实native30 forward hook仅在未来扰动前向注入小漂移可过、大变化被拒；另构造容差内近并列top1改变，确认首token argmax守卫仍拒绝。最终完整23/23离线CPU、0skip、157.96秒，源码测试期间稳定，保护母本及producer/filter/merge41文件原字节保持。包含真实双进程Gloo稀疏专家/GA/空rank尾批和跨解冻恢复模型及AdamW逐值对照、v4六视图/完整CoT/上下文及staging回归。Windows沙箱拒读已有依赖后经授权沙箱外测试，未安装升级、联网、读取远程生产资产或实际运行CUDA/NCCL/提交GPU。新报告audit_reports/samsone_spri_stage1_probe_fix_{validation,delivery}.json，此前v3/v4报告保留历史。
+
+本地用户按现有sync_files审阅commit/push；远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone_spri_stage1_3090.sh --check-args，再正式同命令去掉--check-args。此前失败在正式更新前，本次直接新作业，不带--resume-checkpoint、不复用旧admission或失败非空output。入口自动用当前源码重建准入身份/缓存并建新时间戳输出；无需重生成manifest或做音频时长审计。数据仍1477384完整v4、LB.01/z.0001、FP32/8xmicro4xGA4、11543更新，正式节点自动执行修正探针再训练。尚未验证用户远程CUDA实跑，不能声称八卡训练已完成。本条前插保留此前全部历史原字节。
+
 ## 2026-12-17：原入口适配SPRI Stage1完整v4监督及LB 1e-2，本地20项CPU/DDP通过
 
 用户授权直接修改code/RSmol/run_samsone_spri_stage1_3090.sh及现有samsone_spri_stage1实现，不另建训练目录。默认读取已远程PASS的data/Mizar/samsone134m_spri_stage1_full_single_reasonaqa_v4，1477384条：AudioMCQ直接答案570625、完整原CoT149899；ReasonAQA MCQ348411、yes/no6625、开放问答333969、caption67855。普通ReasonAQA沿用已重排的题面/gold，直接答案与CoT各保留，不重合并、不按正文去重、不改现成manifest或producer。LB系数改.01，z仍.0001，均先mean20再乘一次。CE保持整个update全部rank/GA有效答案加EOS token全局均值；aux仍rank-local micro独立排padding/dummy后mean20，再平均实际非空rank-micro。

@@ -8,6 +8,7 @@ from .moe import SPRIMoE
 
 EMBEDDING_ALIASES = {"audio_lm.text_model." + name for name in
                      ("model.model.embed_tokens.weight", "model.lm_head.weight", "embedding_layer.weight")}
+PROBE_RTOL, PROBE_ATOL = 1e-4, 1e-4
 
 
 def trainable_name(name):
@@ -153,6 +154,26 @@ def gradient_audit(model, detailed=False, phase_b=True):
     return {"l2": float(norm), "dtype": "float32", "roles": roles if detailed else None}
 
 
+def _probe_logits_close(actual, expected, *, check):
+    """FP32 numerical agreement, including finite checks and recorded error bounds.
+
+    Changing future tokens can change expert dispatch sizes and GEMM kernels.
+    Causal independence therefore does not imply bitwise-identical CUDA logits.
+    """
+    if actual.shape != expected.shape or actual.dtype != torch.float32 or expected.dtype != torch.float32:
+        raise ValueError(f"{check}: expected shape-matched FP32 logits")
+    if not bool(torch.isfinite(actual).all()) or not bool(torch.isfinite(expected).all()):
+        raise ValueError(f"{check}: nonfinite logits")
+    error = (actual-expected).abs()
+    tolerance = PROBE_ATOL + PROBE_RTOL*expected.abs()
+    report = {"rtol": PROBE_RTOL, "atol": PROBE_ATOL, "compared_logits": actual.numel(),
+              "max_absolute_error": float(error.max()),
+              "max_tolerance_fraction": float((error/tolerance).max())}
+    torch.testing.assert_close(actual, expected, rtol=PROBE_RTOL, atol=PROBE_ATOL,
+        msg=lambda message: f"{check}: {report}\n{message}")
+    return report
+
+
 def source_probe(model, batch):
     """Native training labels/prefix/causality audit on a real source sample."""
     native, captured, trace = model.audio_lm, {}, []
@@ -172,6 +193,7 @@ def source_probe(model, batch):
     if trace != list(range(30)):
         raise ValueError("native 30-layer trajectory differs")
     labels, embeddings, mask = (captured[k] for k in ("labels", "inputs_embeds", "attention_mask"))
+    comparisons = []
     for i in range(labels.shape[0]):
         length = int(mask[i].sum())
         response = batch["response_mask_batch"][i].bool()
@@ -186,12 +208,16 @@ def source_probe(model, batch):
         with torch.no_grad():
             whole = lm(inputs_embeds=embeddings[i:i+1, :length], attention_mask=mask[i:i+1, :length], use_cache=False).logits
             first = lm(inputs_embeds=prefix, attention_mask=mask[i:i+1, :start], use_cache=False).logits[:, -1]
-            torch.testing.assert_close(first, whole[:, start-1], rtol=1e-4, atol=1e-4)
+            prefix_check = _probe_logits_close(first, whole[:, start-1], check="prefix_vs_full")
             if not torch.equal(first.argmax(-1), whole[:, start-1].argmax(-1)):
                 raise ValueError("training/inference first-token argmax mismatch")
             altered = embeddings[i:i+1, :length].clone()
             altered[:, start+1:] = 0
             future = lm(inputs_embeds=altered, attention_mask=mask[i:i+1, :length], use_cache=False).logits
-            torch.testing.assert_close(future[:, :start+1], whole[:, :start+1], rtol=0, atol=0)
+            future_check = _probe_logits_close(future[:, :start+1], whole[:, :start+1],
+                                               check="future_perturbation")
+            comparisons.append({"sample_in_batch": i, "sequence_tokens": length,
+                                "prefix_vs_full": prefix_check, "future_perturbation": future_check})
     return {"loss": float(loss), "sequence_tokens": int(labels.shape[1]), "layer_trace": trace,
-            "native_labels_eos_sep": "PASS", "prefix_logits_and_future_causality": "PASS"}
+            "native_labels_eos_sep": "PASS", "prefix_logits_and_future_causality": "PASS",
+            "logit_comparisons": comparisons}

@@ -21,6 +21,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dependency-dir",type=Path,action="append",default=[])
     parser.add_argument("--test",action="append",help="specific unittest name; default entire new suite")
+    parser.add_argument("--report-path",type=Path,default=ROOT/"audit_reports/samsone_spri_stage1_v4_validation.json")
     args=parser.parse_args()
     os.environ["CUDA_VISIBLE_DEVICES"]=""
     sys.path[:0]=[str(p.resolve()) for p in args.dependency_dir]+[str(ROOT/"tests"),str(ROOT/"code/RSmol")]
@@ -63,8 +64,9 @@ def main():
             "source_stable_during_tests":stable,"delivery_checks":{"sync_paths":len(entries),"readme_bash_blocks":len(blocks),"python310_syntax":"PASS","bash_syntax":"PASS"},
             "versions":{"torch":str(torch.__version__),"transformers":transformers.__version__,"soundfile":soundfile.__version__},
             "scope":"real native30 width16/34111 vocab, production576/1536/30 meta inventory; full tokenizer and real WAV/16k preprocessing; sealed v2->v3->v4 six-view full-answer index and one-SVD artifact; >500 full CoT native forward, context overflow rejection without truncation, standalone v4 admission without audio stat/open, missing file-size resolution during staging; independent CE/.01 LB/z/gradient ratio references, plus two actual Gloo ranks with forced rank/micro-dependent sparse routes, GA and empty-rank tail; production train and bitwise model/AdamW boundary resume; old schema41 rejection; phaseA/B smoke exact state/RNG restore; staging bytes/capacity/owner; real Bash with conda/vc fixtures. Audio encoder/features are tiny fixtures. Local torchaudio ABI adapter is test-only.",
+            "probe_regression":"reported 3.27e-5 drift passes; material prefix change and NaN/Inf fail; native30 integration and first-token argmax guard",
             "production_checkpoint":"REMOTE_ONLY_NOT_RUN","production_data":"REMOTE_ONLY_NOT_RUN","cuda_nccl":"NOT_RUN","vc_submission":"NOT_RUN"}
-    output=ROOT/"audit_reports/samsone_spri_stage1_v4_validation.json"
+    output=args.report_path
     output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8",newline="\n")
     print(json.dumps({k:report[k] for k in ("status","tests","skipped","seconds","protected_parent_unchanged")}))
     return int(report["status"]!="PASS_LOCAL_CPU")
