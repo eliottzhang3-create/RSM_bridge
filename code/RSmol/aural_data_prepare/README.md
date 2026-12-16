@@ -74,3 +74,28 @@ HumanSpeech_en 的 `humanspeech_82824` 虽标为 en，回复实际是日语：�
 覆盖真实 Parquet 分批读取、完整原文/音频对应、重复音频不同监督保留、中断续跑、源与输出损坏、未知目录保护、锁、跨目录搬移、无 PyArrow 的 verify CLI 等。合成 FLAC 只有有效 STREAMINFO 和不透明测试载荷，不冒充波形可解码性；验收另导出三份本地真实数据的少量内嵌 FLAC。报告明确区分本地 CPU 验证与远程全量完成，均不进行音频解码。
 
 本轮 Python 3.10/PyArrow 24 与 Python 3.13/PyArrow 26 两环境分别 14/14 通过、0 跳过，均另有三份真实数据各 3 条（合计 9 条）导出后全字段与音频字节完全一致；72 份实际输入 footer/schema 均满足本工具的严格格式检查。Windows 沙箱阻止测试临时目录访问，获准在沙箱外离线复验后通过；历史结果保留在 validation 报告。远程全量导出尚未执行。
+
+## 后续：完整 CoT 训练文本视图和总长 1024 过滤
+
+用户随后回传远程 `AURAL_AUDIO_READY`，165396 行/165277 唯一 FLAC 已全量准备成功。无需再次导出音频。新增独立 `text_view.py` 只读已完成资产的 metadata，不打开 FLAC、不依赖 PyArrow、不进行 staging 或 GPU 提交；需要当前训练环境已有的 `tokenizers`。
+
+```bash
+cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
+git pull --ff-only
+conda activate mellow_c8204d8
+python -B code/RSmol/aural_data_prepare/text_view.py
+```
+
+默认从 `AURAL_prepared/v1` 生成旁边新目录 `AURAL_prepared/samsone356m_cot_text_1024_v1`。不会改动原 metadata、FLAC、已封存导出结果或旧训练入口。
+
+规范化只用于派生训练字符串：弯引号转直引号、长破折号转带空格的 ` - `、省略号转 `...`，拉丁重音字母以 NFKD 去组合重音（例如 é→e、ñ→n），显式 ł→l；保留换行，将水平连续空白合为一个空格，去首尾空白、小写化。已发现的单个装饰 emoji 🎉 转为空格并在原文中保留；其它未处理的非 ASCII/控制字符明确失败，绝不任意删除后继续。原始所有字段保存在每行 `original`，可核对规范化前后内容。
+
+response 含 CJK 的完整记录从本训练视图排除，写入 `excluded.jsonl`，原因 `non_english_response_cjk`；当前只有已核实的 `HumanSpeech_en:humanspeech_82824`。不翻译、不将日语删空后用剩余 CoT 训练，不删除原资产。空 instruction 合法，transcript 不作为输入或目标。
+
+输入为原生音频50位置及两SEP＋规范化 instruction＋精确 ` answer: `；模型完整生成 `<think>{reasoning}</think><answer>{response}</answer>` 加一次 EOS0。标签为普通文本、不扩词表，全部 token 严格映射原34111词表。prompt 与 target 分别 tokenize，再拼接，保持原生边界；只有完整 target（含起止标签及EOS）对应 response_mask=1。
+
+过滤长度 = **52＋prompt实际tokens＋完整target实际tokens（含EOS）**。严格大于1024排除，1024恰好保留；padding不计数，不截断任何字段或CoT。库内重复音频对应的不同监督行仍保留。本地当前全量文本实测预计仅排除上述1条，长度超限0条，最终165395行；远程结果以 `AURAL_TEXT_READY` 为准。
+
+产物为 `train.jsonl`（原文、规范化文本、原生token IDs、loss mask、长度、相对音频引用）、`offsets.u64`（每行随机读取起止偏移）、`excluded.jsonl`、`staging_audio.jsonl`（保留行实际引用的唯一音频与引用数）、report及最后发布的manifest。后续训练直接消费已保存token IDs，不能再套旧ASCII规范化或旧500token上限；新训练forward和生成协议也须显式采用本视图合同。
+
+构建前后只校验小型资产metadata文件与manifest的摘要，不重复读13GiB音频；原始音频完整性已由独立导出阶段验证。重复运行同命令会只读校验并复用已完成视图；中断可重跑重新构建文本，已有音频无任何复制或写入。新规则/1024上限/tokenizer代码与输入摘要均绑定进manifest，改变规则需新目录。

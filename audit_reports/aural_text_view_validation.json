@@ -1,0 +1,93 @@
+{
+  "full_local_text_audit": {
+    "scope": "read all actual local Parquet text fields; no audio column reads or waveform decode; current native tokenizer and exact new normalization",
+    "datasets": {
+      "EmotionCOT": {
+        "counts": {
+          "input": 17840,
+          "retained": 17840
+        },
+        "max_total_tokens": 181,
+        "changed_fields": {
+          "instruction": 17840,
+          "reasoning": 17840
+        }
+      },
+      "HumanSpeech_en": {
+        "counts": {
+          "input": 27007,
+          "retained": 27006,
+          "excluded": 1
+        },
+        "max_total_tokens": 222,
+        "changed_fields": {
+          "reasoning": 27006,
+          "response": 27006
+        }
+      },
+      "LIME": {
+        "counts": {
+          "input": 120549,
+          "retained": 120549
+        },
+        "max_total_tokens": 226,
+        "changed_fields": {
+          "reasoning": 120549,
+          "response": 120549
+        }
+      }
+    },
+    "exclusions": [
+      {
+        "sample_key": "HumanSpeech_en:humanspeech_82824",
+        "reason": "non_english_response_cjk"
+      }
+    ],
+    "input_rows": 165396,
+    "retained_rows": 165395,
+    "excluded_over1024": 0,
+    "elapsed_seconds": 94.261,
+    "code": {
+      "prepare.py": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+      "text_view.py": "f6c21b7f13a3cb6b5b970c3fcb12b0a652277839098606d3de31c5334b694816"
+    },
+    "recipe": {
+      "normalization": "english_ascii_surface_v1",
+      "unicode_database": "15.1.0",
+      "input": "empty pretext; SEP + audio50 + SEP; normalized instruction + ' answer: '",
+      "target": "<think>{normalized reasoning}</think><answer>{normalized response}</answer> + EOS0",
+      "audio_and_sep_positions": 52,
+      "eos_id": 0,
+      "padding": "dynamic_right_not_counted_in_length",
+      "loss": "complete target including markers and one EOS; prompt/audio/padding masked",
+      "non_english_response": "exclude rows containing CJK characters in response; preserve source assets",
+      "overlength": "exclude total_tokens > max_sequence_tokens; never truncate",
+      "transcript": "provenance only, excluded from prompt and target",
+      "special_token_addition": false
+    },
+    "remote_view_status": "NOT_RUN"
+  },
+  "tests": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 7,
+    "skipped": 0,
+    "elapsed_seconds": 46.61,
+    "failures": [],
+    "includes_independent_original_native_qatextdataset_parity": true
+  },
+  "status": "PASS_LOCAL_CPU",
+  "normalization_comparison": {
+    "lower_only_unmappable_rows": {
+      "EmotionCOT": 0,
+      "HumanSpeech_en": 1355,
+      "LIME": 12655
+    },
+    "raw_ascii_deletion_rejected_as_default": "would delete accents and word separators; new explicit transformations preserve word boundaries",
+    "unknown_nonascii_policy": "fail; no silent arbitrary deletion",
+    "scope": "actual local full Parquet metadata scanned; waveform decoding not performed"
+  },
+  "python310_syntax": "PASS",
+  "source_original_audio_export_script_sha256_unchanged": "35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963",
+  "rm_original_suffix_preserved": true,
+  "rm_previous_sha256": "34d7eac6284ff377937dfefee42918f531b912aa1eea5bde412cc1e59f27cf93"
+}

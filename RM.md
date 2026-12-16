@@ -1,3 +1,31 @@
+## 2026-12-16：AURAL 完整CoT训练文本视图，显式字符规范化与含音频总长1024过滤
+
+用户询问文本规范化/日语异常处理，并明确要求排除含音频tokens总长度大于1024的记录。新增独立 code/RSmol/aural_data_prepare/text_view.py、tests/test_aural_text_view.py 和 audit_reports/aural_text_view_validation.json；更新本包README与sync_files。原FLAC导出prepare.py SHA35a18e076b5bc81978a8bd2b469afada18cb854756d7bb8bb7b7526a9bc05963保持，原训练/评测/vendor和已有资产不改。仍本地代码→用户GitHub同步→远程Linux，未自动Git提交、安装或生产GPU提交。
+
+只读全量本地文本对比：仅lower仍使HumanSpeech_en1355行、LIME12655行无法映射34111裁剪词表。选择english_ascii_surface_v1：弯引号→直引号、长破折号→带空格的 - 、省略号→...、NFKD去拉丁组合重音（é→e、ñ→n）、显式ł→l、已有装饰🎉→空格、小写、合并水平空白/去首尾，保留换行。未知非ASCII/控制字符明确失败，不能直接删除所有非ASCII导致词连接或词中丢字母。原始所有字段逐行保存在original用于审计，正常CoT/答案不截断或删句。
+
+response含CJK整行从训练视图排除并写excluded.jsonl，当前唯一HumanSpeech_en:humanspeech_82824，不翻译、不清空后只训CoT、不删除原资产。空instruction合法，transcript只溯源，不输入模型。输入保持空pretext/两SEP+audio50/规范化instruction+精确 answer: ，目标完整<think>reasoning</think><answer>response</answer>＋一次EOS0。标签普通BPE不扩词表，完整原49152 tokenizer和34111映射/config/tokenizer_config LF SHA锁定；input和target分开编码后拼接，target全部标签及EOS mask1，输入及padding不监督。
+
+总长度=52+prompt实际tokens+完整target实际tokens含EOS，严格>1024排除，恰好1024保留；不计padding、不按字数估算、不截CoT或response。最终实现对本地165396行全量实测（94.261秒、仅读Parquet文本、不读audio列/解码）：EmotionCOT17840保留/最长181，HumanSpeech_en27006保留/最长222/日语排除1，LIME120549保留/最长226；总保留165395、长度超限0、无未处理字符或词表缺失。当前视图源码SHA见报告，远程视图尚未执行，不把本地全量审计写成远程PASS。
+
+默认读取远程AURAL_prepared/v1已完成manifest及metadata，核metadata产物SHA而不重读全量FLAC/Parquet；新输出AURAL_prepared/samsone356m_cot_text_1024_v1。train.jsonl含原文/规范化完整文本/真实pruned token IDs/response mask/长度/相对音频引用；offsets.u64支持随机读取，excluded.jsonl保留整行及原因，staging_audio.jsonl只列保留行所需唯一FLAC及实际保留引用次数。report/manifest绑定原资产seal、规则含Unicode版本、1024上限、tokenizer与代码。中断重跑重建文本，完成后同合同只读复用；从不复制或删除音频。
+
+本地最终7/7 CPU测试通过0skip（46.336秒），包括原生真实HF QATextDataset与新token IDs/mask逐值对照（空/非空instruction）、完整EOS和target、1024/1025精确边界、不截断、日语排除、未知字符/标签拒绝、原文字段保持、offset真实随机读取、不同规则拒绝、已完成视图损坏拒绝/只读复用。通过删除测试夹具FLAC后仍可构建证明文本准备不打开音频。Windows沙箱临时目录限制下获准沙箱外离线验收，无安装联网/生产GPU；源代码Python3.10语法通过。
+
+用户同步本包sync_files后远程RSLAM根 git pull --ff-only、conda activate mellow_c8204d8、python -B code/RSmol/aural_data_prepare/text_view.py，成功回传AURAL_TEXT_READY，以远程实际报告为准。后续新Samsone356M训练器应直接消费保存的token IDs、使用1024合同并接节点staging/CPU预取，不能再套旧ASCII清洗或500上限；训练架构/epochs/GBS等尚未最终确认，未修改训练器或开始训练。
+
+
+## 2026-12-16：用户回传 AURAL 三库独立 FLAC 远程全量准备成功
+
+用户在远程完成 aural_data_prepare/prepare.py，回传完整 CHECK_SOURCE/DATASET_EXPORTED/VERIFY_EXPORT/VERIFY_AUDIO/RECHECK_SOURCE 及 AURAL_AUDIO_READY。此为用户提供的真实远程结果，本地未连接服务器或自行读取生产文件。输出实际解析路径为 /mnt/cloudstorfs/sjtu_home/jinwei.zhang/data/AURAL_prepared/v1；这是工具 Path.resolve 后的输出路径，原命令使用 /hpc_stor03/sjtu_home/jinwei.zhang/data/AURAL_prepared/v1，后续不能因挂载别名不同而误判数据身份。metadata/audio 引用为相对路径，后续节点 staging 可整体迁移。
+
+完整监督165396行：EmotionCOT17840、HumanSpeech_en27007、LIME120549；language字段全部en。来源：EmotionCOT=MSP-Podcast3772/Expresso4472/IEMOCAP3260/MELD5839/EARS497；HumanSpeech_en=GigaSpeech-Podcast4629/GigaSpeech-YouTube6729/GigaSpeech-Audiobook9310/VoxMovies128/Affective-media6211；LIME=ECD-TSE24123/ESD8643/LIME-English87783。未按旧配额采样、不剥CoT、不加128-token过滤。
+
+独立唯一FLAC165277份，119条额外音频引用仍保留对应监督行；唯一音频13505387826字节，按行编码音频13511190447字节，按记录头时长190.052625小时（非去重音频时长）。唯一文件数与此前本地全量审计一致。已完成全库输出音频bytes/SHA回读、metadata位置覆盖/引用核验、输入Parquet完整SHA再核对和最终manifest发布；未解码音频、不生成tar，此PASS不等于波形可解码性或训练/GPU准入PASS。
+
+cjk_response_rows_preserved=1，具体HumanSpeech_en:humanspeech_82824日语回复原样保留；后续训练视图如何处理仍待用户确定，不能直接沿旧ASCII清洗将其回复删空。准备资产已完成，可作为后续Samsone356M完整CoT+answer数据源；训练器、新token索引、文本规范化、CPU预取、计算节点staging及正式训练超参数尚未实现或最终锁定。本次只登记远程完成事实，不修改既有导出/训练实现、不重复要求全库复核、不提交GPU或Git。
+
+
 ## 2026-12-16：AURAL 三份已审计 Parquet 的 CPU 原样 FLAC 导出工具
 
 用户确认不生成 tar，授权先准备独立音频和完整 metadata，训练实现另议。新增独立 code/RSmol/aural_data_prepare/{prepare.py,__init__.py,__main__.py,README.md,sync_files.txt} 及两份 CPU 验收脚本；不改已有训练/评测/共享 vendor，不自动 stage/commit/push、安装依赖、联网或提交 GPU。仍为本地 Windows 维护核心代码、用户经 GitHub 同步、远程 Linux 持生产数据/权重/输出并执行。

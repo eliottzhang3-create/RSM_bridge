@@ -1,9 +1,16 @@
 RM.md
 audit_reports/aural_data_prepare_validation.json
+audit_reports/aural_text_view_validation.json
 code/RSmol/aural_data_prepare/README.md
 code/RSmol/aural_data_prepare/__init__.py
 code/RSmol/aural_data_prepare/__main__.py
 code/RSmol/aural_data_prepare/prepare.py
+code/RSmol/aural_data_prepare/text_view.py
 code/RSmol/aural_data_prepare/sync_files.txt
+code/RSmol/samsone356m_s2_full_finetune/assets/smollm2-360m/config.json
+code/RSmol/samsone356m_s2_full_finetune/assets/smollm2-360m/tokenizer.json
+code/RSmol/samsone356m_s2_full_finetune/assets/smollm2-360m/tokenizer_config.json
+code/RSmol/samsone_stage1/prune_map.json
 tests/test_aural_data_prepare.py
+tests/test_aural_text_view.py
 tests/validate_aural_data_prepare.py
