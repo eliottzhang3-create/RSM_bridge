@@ -1,3 +1,18 @@
+## 2026-12-16：Stage1远程REVIEW后增量修复合法SWBD词标记，复用12万MP3审计与旧候选库
+
+用户真实远程Stage1 audit已完成5334.05秒，状态REVIEW而非READY：SWBD391593输入/248591合格，DailyTalk21232相邻pair/neutral16728+emotional4492合格，Para metadata924651且检查120000音频全部合格；配额足额但blocking790=SWBD未知标记778、DailyTalk词表6/未处理字符1/同speaker5。三任务最大总长154/113/307，音频SWBD最长27.976125/Daily17.836689/Para30秒，未解码。保留此原始失败审计，不强行build或要求再次89分钟audit。
+
+用户回传完整标记分类：coinage349、spoken/intended327、other98、coinage+spoken/intended3、coinage+other1，总778。六条other例子为嵌套laughter词、becau[se_1]-与401[K]-等。官方ISIP Switchboard规则确认花括号为自造词，[实际发音/意图词]前侧为说出词，应保留左侧，例如[disea-/diesel]→disea-；不能强改为diesel。Daily文字六条均连续---导致pruned ID5583不可用，另一条实际为英文Nancy Brown句末中文句号U+3002（不是本地HF副本的乱码），可保留全部英文并将句号转英文。五同speaker对话604/1023/1118/1187/2300保持原ID并从下一说话人回复任务明确排除，不猜speaker。
+
+新增独立code/RSmol/samsone_speech_stage1_prepare/repair.py及test/validate_samsone_speech_stage1_repair，更新README/sync清单。不修改旧prepare.py（SHA3bab21e17e875b74ff5fc5f730349aaccf52b81d4e01f7905a8fe8ade0d1294b）、prompts.py、audio_info.py、原AURAL或训练代码。旧完整producer七份SHA硬锁，新增repair.py进入当前来源身份，拒未知旧producer。仅对旧blocking记录重放；先核所有旧审计产物/原metadata SHA、SQLite backup复制到新stage1_400k_v2，复用旧audio_headers及既有12万MP3选择/头信息，MP3正文/头零重新打开。已有候选record/tokens/mask/prompt逐值不变；只对修复行检查缓存WAV的stat，必要时读取新的WAV头；不解码，不切片或复制音频。大候选库复制/哈希和metadata重核仍需磁盘I/O，不能声称完全无等待。输入旧v1只读，parent seal/code与修复规则写入新binding，原始/修复目标及结果逐行写repair_log.jsonl。
+
+修复规则：保留{coinage}词；保留[spoken/intended]左侧；平衡解开laughter外括号后再去掉未说出的内嵌词片段，避免原清洗一遍后遗留[laughter-s-]；片段允许数字/词典后缀，becau[se_1]-→becau-、401[K]-→401-，保持发音部分和restart短横线；无法解释符号仍blocking，不一刀切禁用检查。仅对旧被阻断的目标将连续≥3个ASCII-转成带空格的 - 、U+3002转.，随后复用原小写/词表/1024检查，不改变已合格行。5同speaker转为非阻断明确排除dailytalk_same_speaker_reply_reviewed_excluded。重新计算合格池/目标回复情绪/neutral补齐/排除计数，并检查已复制候选+恢复行精确覆盖；剩余未知仍REVIEW。新audit manifest最后写入，完成同合同修复重跑只读复核，未封存中断可重新拷贝重放。
+
+本地最终21/21离线CPU通过0skip，31.603秒，原14流程回归+7修复，真实SQLite backup和旧数据mtime/字节保持、已接受tokens逐值保持、只补blocked、MP3重开禁止、未知producer/标记/metadata或WAV变更拒绝、可中断恢复和实际repair/build/verify CLI禁PyArrow及解码ML包通过。首轮6项修复测试核心断言通过但4项Windows夹具清理因SQLite连接未显式关闭而失败，改closing后6项通过；最终扩至7修复并21总通过，报告保留历史说明。另用户真实回传文本6条SWBD样例和7条Daily文字全部经过实际修复/原tokenizer映射/长度检查，5同speaker确认；不是全778行远程修复PASS。Python3.10语法/22项sync清单与diff检查通过；Windows沙箱临时目录限制下获准离线沙箱外验证，无网络安装/GPU。
+
+用户同步新sync后远程RSLAM根git pull --ff-only、conda activate mellow_c8204d8，运行python -B code/RSmol/samsone_speech_stage1_prepare/repair.py，默认source=stage1_400k_v1/output=stage1_400k_v2。若STAGE1_AUDIT_READY，再用原prepare.py build和verify，均显式--output-dir /hpc_stor03/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_400k_v2；如仍REVIEW，对新v2运行report回传。不要在v1重跑audit、不要删除旧审计。远程全量增量结果尚未回传，训练及SWBD短音频物化仍未开始。本地Windows核心代码→用户GitHub→远程Linux生产资产/执行流程保持，未自动commit/push或提交GPU。
+
+
 ## 2026-12-16：交付Speech Stage1 CPU准入和40万固定清单，全部prompt/target预先小写
 
 用户批准Stage1准备方案并授权实现，随后再次明确所有prompt和监督答案必须小写。新增独立code/RSmol/samsone_speech_stage1_prepare/{prepare.py,prompts.py,audio_info.py,__init__.py,__main__.py,README.md,sync_files.txt}，测试/验收脚本及audit_reports/samsone_speech_stage1_prepare_validation.json。原AURAL导出/文本视图及现有Samsone训练实现保持，不修改其他会话并发工作；本地Windows代码经用户GitHub同步到远程Linux，不自动Git提交/安装/生产GPU提交。

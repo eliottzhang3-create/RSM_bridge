@@ -97,3 +97,40 @@ SWBD：音频片段→25个用户ASR_PROMPTS随机固定一个→完整转写＋
 用真实PCM WAV、MPEG头及不透明合成payload、真实Parquet/SQLite/完整tokenizer跑生产audit/build/verify；合成MPEG不冒充真实可解码音频。测试覆盖固定配额/重复身份/无历史相邻轮/1024和30秒边界/缺失损坏/恢复锁/原数据保持，另读本地真实Para metadata样例。不访问远程资产，生产合格池和400000清单以用户回传为准。
 
 本次最终14/14 CPU测试通过、0skip，约12.3秒；另有50条本地真实Para metadata及完整tokenizer检查通过。Windows沙箱对测试临时目录的已知访问限制下，经授权沙箱外离线验收；未安装依赖、未解码或使用GPU。报告为 `audit_reports/samsone_speech_stage1_prepare_validation.json`，含源码身份、既有AURAL/训练代码保持检查及历史结果。
+
+## 已完成v1审计出现790条blocking：增量修复到新v2目录
+
+用户真实远程审计结果：SWBD合格248591、Para metadata924651/检查音频120000/合格120000、DailyTalk合法文本pair21220（neutral16728/emotional4492）。预算足额，但SWBD未知标记778、DailyTalk连续`---`词表错误6/中文句号1/同speaker配对5，最终REVIEW，不能直接build。
+
+新增 `repair.py` **不修改上述旧prepare.py或v1审计**。锁定其完整历史producer代码SHA及tokenizer，先核对旧审计产物与原metadata摘要，SQLite backup复制磁盘候选库到独立 `stage1_400k_v2`，仅重放旧excluded中的blocking行。复用既有120000个MP3头结果，不重开MP3、不重读全部Para行或解码音频；已有候选的原tokens/mask/prompt/音频选择逐值保持。会读取/复制大候选数据库并重核metadata摘要，所以仍有CPU/磁盘I/O，但不重做原5334秒的全库审计。需预留另一份候选数据库空间。
+
+明确规则：`{coinage}`保留词；`[spoken/intended]`保留斜杠左侧实际发音及restart短横线；先解开可嵌套`[laughter-...]`再去掉未发音片段；`becau[se_1]-→becau-`、`401[K]-→401-`。剩余不明标记仍blocking。仅对原被阻断的目标，连续3个及更多ASCII短横线变` - `，中文句号U+3002变`.`，然后按原规则小写/规范化/编码；不改变原始文本。5条同speaker配对明确排除，原因`dailytalk_same_speaker_reply_reviewed_excluded`，不猜speaker/不强行改标签或配音频。新来源规则及父审计seal写入binding，修复恢复与保留排除逐条记录于repair_log.jsonl。
+
+同步本包新sync清单后，只运行下面的修复命令，**不用再次audit**：
+
+```bash
+cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
+git pull --ff-only
+conda activate mellow_c8204d8
+python -B code/RSmol/samsone_speech_stage1_prepare/repair.py
+```
+
+默认读取 `data/SamsoneSpeech/stage1_400k_v1`，新输出 `data/SamsoneSpeech/stage1_400k_v2`，可用`--source-dir`/`--output-dir`覆盖。成功事件STAGE1_AUDIT_READY后，**对v2目录**build/verify：
+
+```bash
+python -B code/RSmol/samsone_speech_stage1_prepare/prepare.py build \
+  --output-dir /hpc_stor03/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_400k_v2
+python -B code/RSmol/samsone_speech_stage1_prepare/prepare.py verify \
+  --output-dir /hpc_stor03/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_400k_v2
+```
+
+如仍REVIEW，读取新目录精简原因即可；此时不能强制build：
+
+```bash
+python -B code/RSmol/samsone_speech_stage1_prepare/prepare.py report \
+  --output-dir /hpc_stor03/sjtu_home/jinwei.zhang/data/SamsoneSpeech/stage1_400k_v2
+```
+
+修复输出不覆盖旧v1；未知producer、原metadata变化、旧审计产物篡改、恢复记录涉及的WAV stat改变均拒绝。重复同修复命令只读验证复用，半成品可重跑。build仍会核对最终选中源文件stat，继承MP3头检查不意味着跳过训练前源身份验证。新manifest与旧不兼容，不能在v1目录直接build或重新audit，也不能跳过修复的来源绑定。
+
+本地最终21/21 CPU测试通过、零skip（31.603秒）：原14项回归＋7项增量修复，含原token逐值保持、MP3读取禁止、原审计字节/mtime保持、SQLite拷贝/中断恢复、未知producer/剩余未知标记拒绝、真实repair→build→verify CLI（禁止PyArrow和解码器导入）。另将用户回传的6条SWBD剩余样例与7条DailyTalk文字原文实际执行修复/分词全部通过，并确认5条同speaker。报告 `audit_reports/samsone_speech_stage1_repair_validation.json` 明确生产全量修复未运行；首次集成测试发现SQLite连接context未关闭导致Windows夹具清理失败，现已显式关闭并通过复验，历史说明保留。
