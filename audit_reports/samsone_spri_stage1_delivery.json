@@ -1,0 +1,51 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "route": "samsone134m_spri4_l6_25_fp32_1epoch_gbs128_v1",
+  "code_identity": "b8a7544e3bb813bab9ea7d51b1d76e5b849a89c55cf2a5829cec84cedf4ef8cc",
+  "validation_tests": 15,
+  "validation_seconds": 129.23,
+  "geometry": {
+    "rows": 925596,
+    "world_size": 8,
+    "microbatch": 4,
+    "accumulation": 4,
+    "global_batch_size": 128,
+    "epochs": 1,
+    "steps_per_epoch": 7232,
+    "total_steps": 7232,
+    "warmup_steps": 362,
+    "phase_a_updates": 723,
+    "gate_up_warmup_steps": 200,
+    "last_update_rows": 28,
+    "checkpoint_steps": [
+      723,
+      923,
+      1000,
+      2000,
+      3000,
+      4000,
+      5000,
+      6000,
+      7000,
+      7232
+    ]
+  },
+  "protected_parent_files": 16,
+  "protected_parent_unchanged": true,
+  "sync_paths": 226,
+  "validation_report": "audit_reports/samsone_spri_stage1_validation.json",
+  "rm_history_preserved": true,
+  "rm_previous_bytes": 1427586,
+  "rm_previous_sha256": "28ac81a37aa9989a8caf8ae349ba8c5126d398987bcadb41ea54d3ceefab9a52",
+  "remote_v3_user_reported": {
+    "rows": 925596,
+    "removed_cot": 149877,
+    "views": {
+      "audiomcq_mcq": 570560,
+      "reasonaqa_mcq": 348411,
+      "reasonaqa_yes_no": 6625
+    }
+  },
+  "production_weights_cuda_nccl_submission": "NOT_RUN",
+  "automatic_git_commit_push": false
+}

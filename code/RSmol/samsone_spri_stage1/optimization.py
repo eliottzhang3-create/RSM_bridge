@@ -1,0 +1,142 @@
+"""Global token CE, microbatch auxiliary objectives and exact gradient diagnostics."""
+from __future__ import annotations
+
+from contextlib import nullcontext
+import math
+import torch
+import torch.distributed as dist
+
+from .contract import DECAYS, PEAKS, LB_COEFFICIENT, Z_COEFFICIENT, lr_at
+from .model import active_parameter, gradient_audit, parameter_role
+
+
+def build_optimizer(model, g):
+    grouped = {role: [] for role in PEAKS}
+    for name, p in model.named_parameters():
+        if p.requires_grad:
+            grouped[parameter_role(name, p)].append(p)
+    if not all(grouped.values()):
+        raise ValueError("all five named optimizer roles must be nonempty")
+    return torch.optim.AdamW([
+        {"params": params, "role": role, "lr": lr_at(0, g, role), "weight_decay": DECAYS[role]}
+        for role, params in grouped.items()], betas=(.9, .999), eps=1e-8, foreach=False, fused=False)
+
+
+def set_lrs(optimizer, completed, g):
+    for group in optimizer.param_groups:
+        group["lr"] = lr_at(completed, g, group["role"])
+
+
+def move(batch, device):
+    return {key: {k: v.to(device) for k, v in value.items()} if isinstance(value, dict) else value.to(device)
+            for key, value in batch.items()}
+
+
+def _global_ce_probe(ddp, batches, active, optimizer, device, factor, phase_b, collective):
+    """Only .backward under no_sync; manual allreduce, no autograd.grad/DDP hook mixing.
+
+    Replays the SAME already decoded update. No parameter step, RNG consumption,
+    routing-log counters or durable journal changes. CPU CE snapshots only on rank0.
+    """
+    from .checkpoint import rng_state, restore_rng
+    rng = rng_state(device)
+    optimizer.zero_grad(set_to_none=True)
+    try:
+        with ddp.no_sync():
+            for batch, real in zip(batches, active):
+                parts = collective("CE diagnostic forward", lambda: ddp(move(batch, device), is_real=real))
+                (parts["ce_sum"]*factor).backward()
+        collective("CE diagnostic finite gradients", lambda: gradient_audit(ddp.module))
+        result = {}
+        for name, p in ddp.module.named_parameters():
+            if p.requires_grad:
+                dist.all_reduce(p.grad)
+                p.grad.div_(dist.get_world_size())
+                if dist.get_rank() == 0 and active_parameter(name, p, phase_b):
+                    result[name] = p.grad.detach().cpu().clone()
+        return result
+    finally:
+        optimizer.zero_grad(set_to_none=True)
+        restore_rng(rng, device)
+
+
+def gradient_ratios(model, ce, phase_b):
+    values = {"all_active": [0., 0.], "router": [0., 0.]}
+    for name, p in model.named_parameters():
+        if not active_parameter(name, p, phase_b):
+            continue
+        current, task = p.grad.detach().cpu(), ce[name]
+        aux_sq = float((current.double()-task.double()).square().sum())
+        ce_sq = float(task.double().square().sum())
+        for group in ("all_active", "router") if parameter_role(name, p) == "router" else ("all_active",):
+            values[group][0] += aux_sq
+            values[group][1] += ce_sq
+    return {name: {"aux_grad_norm": math.sqrt(a), "ce_grad_norm": math.sqrt(c),
+                   "aux_over_ce": math.sqrt(a)/(math.sqrt(c)+1e-12), "near_zero_ce": c < 1e-24}
+            for name, (a, c) in values.items()}
+
+
+def optimizer_update(ddp, batches, active, optimizer, device, g, completed, collective, *, diagnose=False, detailed=False):
+    world = dist.get_world_size()
+    if len(batches) != len(active) or not batches:
+        raise ValueError("nonempty aligned accumulation window required")
+    denominators = torch.tensor([
+        sum(int(b["response_mask_batch"].sum()) for b, real in zip(batches, active) if real),
+        sum(active)], device=device, dtype=torch.int64)
+    dist.all_reduce(denominators)
+    total_tokens, micros = map(int, denominators.tolist())
+    if not total_tokens or not micros:
+        raise ValueError("globally empty optimizer update")
+    ce_factor, aux_factor = world/total_tokens, world/micros
+    phase_b = completed >= g["phase_a_updates"]
+    for group in optimizer.param_groups:
+        if group["lr"] != lr_at(completed, g, group["role"]):
+            raise ValueError("actual optimizer LR differs from named schedule")
+    ce_probe = _global_ce_probe(ddp, batches, active, optimizer, device, ce_factor, phase_b, collective) if diagnose else None
+    optimizer.zero_grad(set_to_none=True)
+    losses = torch.zeros(3, device=device, dtype=torch.float64)
+    counts = torch.zeros(20, 4, device=device, dtype=torch.int64)
+    tokens = torch.zeros(20, device=device, dtype=torch.int64)
+    entropy = torch.zeros(20, device=device, dtype=torch.float64)
+    for micro, (batch, real) in enumerate(zip(batches, active)):
+        with ddp.no_sync() if micro+1 < len(batches) else nullcontext():
+            parts = collective("native SPRI forward", lambda: ddp(move(batch, device), is_real=real))
+            aux = LB_COEFFICIENT*parts["lb"] + Z_COEFFICIENT*parts["z"]
+            loss = parts["ce_sum"]*ce_factor + aux*(aux_factor if real else 0.)
+            collective("finite SPRI loss", lambda: _finite_loss(loss))
+            loss.backward()
+        losses += torch.stack([parts["ce_sum"].detach(), parts["lb"].detach()*int(real), parts["z"].detach()*int(real)]).double()
+        counts += parts["counts"]
+        tokens += parts["tokens"]
+        entropy += parts["entropy_sum"].double()
+    # All future-trainable Gate/Up are registered in DDP from construction.
+    # None, not zero, is essential: no Adam state and no decoupled weight decay.
+    if not phase_b:
+        for group in optimizer.param_groups:
+            if group["role"] == "routed_gate_up":
+                for p in group["params"]:
+                    p.grad = None
+    audit = collective("FP32 synchronized gradients", lambda: gradient_audit(ddp.module, detailed=detailed, phase_b=phase_b))
+    ratio = collective("gradient decomposition", lambda: gradient_ratios(ddp.module, ce_probe, phase_b)
+                       if diagnose and dist.get_rank() == 0 else None)
+    parameters = [p for n, p in ddp.module.named_parameters() if active_parameter(n, p, phase_b)]
+    torch.nn.utils.clip_grad_norm_(parameters, 1., error_if_nonfinite=True)
+    after = float(torch.linalg.vector_norm(torch.stack(torch._foreach_norm([p.grad for p in parameters]))))
+    optimizer.step()
+    for tensor in (losses, counts, tokens, entropy):
+        dist.all_reduce(tensor)
+    ce = float(losses[0]/total_tokens)
+    lb, z = float(losses[1]/micros), float(losses[2]/micros)
+    audit.update(after_clip_l2=after, phase="B" if phase_b else "A", gradient_ratio=ratio)
+    metrics = {"loss": ce+LB_COEFFICIENT*lb+Z_COEFFICIENT*z, "ce": ce, "lb_mean20": lb,
+               "z_mean20": z, "weighted_lb": LB_COEFFICIENT*lb, "weighted_z": Z_COEFFICIENT*z,
+               "global_answer_tokens": total_tokens, "nonempty_rank_microbatches": micros,
+               "routing_counts": counts.cpu().tolist(), "routing_valid_tokens": tokens.cpu().tolist(),
+               "routing_assignment_share": (counts.double()/(2*tokens.clamp_min(1)[:, None])).cpu().tolist(),
+               "router_entropy": (entropy/tokens.clamp_min(1)).cpu().tolist()}
+    return metrics, audit
+
+
+def _finite_loss(loss):
+    if not bool(torch.isfinite(loss)):
+        raise ValueError("nonfinite SPRI loss; optimizer not advanced")

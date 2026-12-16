@@ -1,3 +1,23 @@
+## 2026-12-16：Samsone134M SPRI-4 Stage1 独立训练实现与CPU/DDP验收完成
+
+用户回传正式v3过滤SPRI_S1_FILTER_PASS：data/Mizar/samsone134m_spri_stage1_mcq_single_no_cot_v3共925596，AudioMCQ原直接答案570560、ReasonAQA MCQ348411、yes/no6625，全部149877 CoT来源行已剔除；仅metadata，未重新stat/读取/解码音频。其余题面、选项、gold与旧token审计保持。用户已确认最终计划并授权复制隔离实施、交付正式提交命令。
+
+新增code/RSmol/samsone_spri_stage1和run_samsone_spri_stage1_3090.sh，主要复制samsone_s2_full_finetune并独立修改；母本16文件原字节摘要在parent_sources.json，本地验收保护均通过。原v2/v3 producer、旧训练和vendor未修改。仍本地Windows核心代码→用户GitHub→远程Linux权重/数据/训练；没有安装升级依赖、自动git暂存commit/push或实际提交GPU。
+
+严格完整原发布134M初始化后，30层576宽/1536 FFN/9:3 GQA/34111绑定词表；L6–25逐层Shared1＋Routed4 Top2，Shared复制dense，routed Gate/Up复制，Down用FP64 SVD连续两谱组各288方向/两个expert，rho1e-3/分母1e-12/缩放后噪声std1e-5，Router std1e-3，初始化artifact最终FP32并封存实际范数/输出偏差。CPU一次转换，各rank恢复完整artifact，不各自SVD。无循环、缩窄expert或LoRA。全FP32/noAMP/noTF32/noScaler/无activation checkpoint，dropout全0；冻结eval音频encoder/pooler、SEP与绑定embed/head，训练projector及LM主干。
+
+单epoch/seed1234/8×micro4×GA4=GBS128，总7232更新，尾28不补不丢。前723步Router/Down/Projector/主干含Shared更新；Gate/Up保留固定DDP注册集，同步后grad=None，保证无更新/WD/Adam状态。第724步开始，Gate/Up Adam step1，200个线性点从1e-6到第923步当时专家cosine约3.9410924e-5，再跟随全局曲线。全局362 warmup首1e-6→主干1e-5/专家4e-5/Router8e-5峰值，cosine末分别1e-6/4e-6/8e-6；AdamW(.9,.999)/eps1e-8，主干矩阵WD.01/Norm-bias0、routed.01、Router0，GA/DDP后统一clip1，非finite失败。
+
+序列复用原生空pretext/SEP/audio50/SEP/小写规范化题面choices＋精确 answer: /分别编码完整答案＋EOS0，500总长不截断，EOS/PAD同0按mask判断。音频沿母本单原录音SoundFile/16k/mono/前30秒或右补480000/Whisper50。CPU一次token索引逐条核v3已保存长度/ID摘要，训练不在线分词。CE为整个update所有rank/GA有效答案＋EOS token全局均值；aux各rank-local micro独立完整有效mask算LB/z（含audio/SEP/prompt/答案/EOS，排padding/dummy），先mean20层再平均实际非空rank-micro；系数LB.002/z.0001只乘一次。未选中expert dummy单token前向乘零，空rank另保留Router零依赖；各rank同步次数一致。
+
+继承shared-first后台原字节tmpfs staging，唯一音频保存bytes＋32GiB余量准入，整库复制完optimizer边界全卡切换；源stat/目标大小/owner清理保持。默认8×pdgpu-3090/64CPU/256G/1node原镜像与mellow_c8204d8，可显式--queue pdgpu-5090、--memory-gib增RAM，不自动变micro/精度。新作业正式更新前用最长保留序列重复到实际micro/GA做A/B显存梯度探针，再精确恢复模型/RNG/清空临时optimizer，formal_updates_consumed=0，resume核已有同合同node_smoke成功记录。
+
+每更新JSONL持久化CE/raw加权LB-z/LR/clip前后norm/吞吐读取模式，控制台每10步打印完整20×4路由assignment占比(count/2N，均衡25%)和熵；每100及1/2/723/724/923/924/7232记录全部实际更新参数与Router单独的加权aux/CE梯度范数比。诊断同一已解码update在no_sync内额外CE backward并显式allreduce，再以正常DDP总梯度减CE得到aux，裁剪前统计；不用autograd.grad处理DDP参数，恢复RNG/不推进状态/不重复路由计数。schema41保存全模型/具名五组AdamW/局部GateUp步数/next LRs/阶段/各rank RNG/数据游标/完整合同；每1000及723/923/7232，关键保留、普通最近2份，metrics尾部先备份后恢复。
+
+最终本地15/15离线CPU、0skip、129.23秒，源码全程稳定。真实native30宽16/完整34111头与官方BPE、合成可解码WAV及16k预处理、v2→v3封存与token摘要、一次SVD artifact/损坏检测；生产576/1536/30 meta库存；独立损失/梯度/clip/phaseA零Adam及phaseB首次状态；真实两Gloo进程强制rank/micro不同稀疏专家、GA末micro未选中和单真实样本空rank尾批，对照独立全局CE/aux梯度与比值；完整12步连续/step1跨解冻恢复模型和AdamW逐值相同；A/B节点探针精确恢复状态/RNG；staging原字节/缺空间/owner，实际Bash预览、只CPU零提交、一次8GPU资源和CPU失败零提交均通过。音频encoder/features与conda/vc为明确夹具，Windows既有音频ABI适配仅测试。生产checkpoint/音频库、CUDA/NCCL/8卡显存吞吐和收敛尚未运行，不声称远程训练PASS。
+
+用户按新包sync_files审阅提交push，远程RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone_spri_stage1_3090.sh --check-args、正式同命令去掉--check-args。可先--preflight-only准备CPU缓存不提交；正式默认外层outputs/RSmol/samsone134m_spri4_l6_25_fp32_1epoch_gbs128_v1/formal_RUN。恢复--resume-checkpoint实际最新未完成文件。最终formal/training_report.json必须PASS、7232更新、925596曝光和one_epoch coverage，最终model--step-7232.ckpt。详细README及audit_reports/samsone_spri_stage1_{validation,delivery}.json。本次RM前插保留写入前最新历史全部原字节。
+
 ## 2026-12-16：交付隔离Samsone356M Speech Stage1训练，节点全量staging＋FP32八卡GBS128一轮
 
 用户授权按上一轮计划复制隔离已有训练器并交付实现/提交命令；最新文字“345M”按此前持续明确且已核模型配置的356M处理，开工已说明。新增code/RSmol/samsone356m_speech_stage1与run_samsone356m_speech_stage1_3090.sh，从原samsone356m_s2_full_finetune复制初始化/32层wrapper/DDP/完整恢复/提交设施后独立修改，旧训练、Stage1准入/repair/audio物化和AURAL工具82份文件原字节保持，保护摘要本包parent_sources.json。没有子agent/安装联网/自动Git暂存commitpush/实际生产GPU提交；本地Windows→用户GitHub→远程Linux生产权重数据流程保持。
