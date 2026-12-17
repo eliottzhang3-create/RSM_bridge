@@ -1,3 +1,23 @@
+## 2026-12-17：交付隔离SPRI 5＋20×2＋5逐token门控双遍训练，完整v4继续2epochs
+
+用户确认详细计划后授权实现及正式提交命令。从code/RSmol/samsone_spri_stage1和run_samsone_spri_stage1_3090.sh复制隔离为samsone_spri_loop_5_20x2_5及run_samsone_spri_loop_5_20x2_5_3090.sh，未修改原Stage1/正式评测/诊断/producer/vendor；本包parent_sources记录103保护文件SHA，最终全部原字节保持。仍Windows本地核心代码→用户GitHub→远程Linux生产资产/执行，未自动Git暂存commitpush、安装升级、联网下载资产或提交生产GPU；没有子agent。
+
+固定继承用户Stage1 schema42完整v4最终11543（formal_20261217_012050081194372），复用既有严格模型恢复核完整state/recipe/geometry/发布SHA/冻结值/库存，来源stage1模型权重原值保持，不重新SVD、不重置专家Router，不恢复旧optimizer/scheduler/RNG。CPU构建并封存独立loop初始化artifact，新7组AdamW从update0开始。转换核gate_override=0且跳过step embedding时与来源logits逐位相同，默认小门输出finite并记录偏移。GPU从JSON读取的checkpoint字符串先转Path再调用恢复器，已回归。
+
+L1–5→L6–25第一遍→共享L6–25第二遍→L26–30→FinalNorm/head，物理30/逻辑50，Shared1/Routed4/Top2不变。第二遍独立克隆训练后两Norm，逐物理层/逐token Attention和完整Shared+Routed残差增量各有标量sigmoid门，weight0/bias-3（约.0474259），入口step embedding零初始化；新增46696参数。完整两遍反向不detach，参数只登记一次。首版完整因果注意力和原序列真实RoPE，两遍不增加序列位置；推理支持50独立等长逻辑KV，严格physical→logical slot映射不改原layer_idx，不混合KV/LoRA/动态停机。pad query安全self且有效query屏蔽pad，各block/入口/final norm清pad，MoE排padding/dummy。每次调用即收集aux，禁止第二遍覆盖第一遍last；forward/异常及时清临时记录。
+
+继续已PASS数据samsone134m_spri_stage1_full_single_reasonaqa_v4，1477384（AudioMCQ direct570625/完整CoT149899；ReasonAQA MCQ348411/yesno6625/open333969/caption67855）。2epochs2954768曝光；8×micro4×GA4=GBS128，每轮11543更新尾8，共23086。每轮randperm(seed1234+epoch)无放回/不补重复/不丢尾、不跨轮拼尾批；已有选项重排/gold和原生小写精确 answer: /完整目标+EOS0保持，actual8192上下文不截断，无500限制。CPU只核封存metadata和原生文本索引，不stat/open/decode音频或全库时长审计；正式训练正常按样本解码。
+
+FP32/noAMP/noTF32/noGradScaler/dropout0/noactivation-checkpoint；Whisper/pooler eval冻结、SEP和绑定embed/head冻结，Projector及其余LM/Shared/Router/Routed所有GateUpDown/新adapter从update1全部训练，不再前10%冻结或局部200步。AdamW(.9,.999)/eps1e-8，七组峰值主干矩阵和norm1e-5/routedDown与GateUp4e-5/Router8e-5/adapter矩阵和非衰减5e-5；起点全1e-6，ceil5%全局1155warmup、连续cosine到23086的.1peak，epoch2不重启。矩阵WD.01，Router0、Norm/bias0、新step0。全局DDP/GA完成后一次clip1，非有限直接失败。CE最终出口一次按全部rank/micro答案+EOS token全局均值；LB.01和z.0001各rank-local micro排pad/dummy独立计算、mean40真实MoE调用后平均非空rank-micro，不按门值缩放、不给CE或共享梯度额外除2；无中间CE/门控奖励/一致性/蒸馏/GRPO。
+
+每update记录CE/LBmean40/zmean40/两遍各mean20/加权值/七LR/clip/吞吐/显存/读取模式，路由2×20×4每10控制台。每100及首2/warmup/epoch边界/末步记录加权aux/CE梯度比、两遍Routed/Shared平方和Fro比、两门分布/关闭饱和/门后增量对残差比、Top2跨遍两个/一个/零重合和新专家比例，范围明确所有有效audio/SEP/prompt/answer。源探针labels/SEP/EOS/50轨迹/prefix与未来扰动因果检查保留FP32 rtol/atol1e-4。节点最长样本actual micro4/GA4执行两临时optimizer更新含Adam moments和诊断，随后精确恢复参数/RNG、清临时optimizer、不消费正式更新；不自动改batch/精度/截断。
+
+复用shared-first后台raw staging，缺size只在节点补stat、容量+32GiB余量、源前后stat/目标大小/owner清理，独立/dev/shm/samsone_spri_loop_<token>一份供两轮使用，完成后optimizer边界全rank切换。原mellow_c8204d8/Transformers4.54.1/镜像、pdgpu3090单节点8GPU64CPU256G，可显式5090或增RAM。新schema431/route隔离旧state，完整7组库存/moments/nextLR/游标/每rank RNG，1000及1155/11543/23086保存，关键保留和最近2普通；拒旧schema42/换组/缺moment/错scheduler/非最新恢复，原outer root同合同精确续训。最终报告两轮完整覆盖及最终checkpoint重读逐值一致才TRAINING_PASS。
+
+最终15/15离线CPU/Gloo、0skip，主体103.597秒/含交付107.977秒，4.54.1，源码全程稳定。真实native30小宽/34111和完整tokenizer/WAV/16k、独立第二遍矩阵/40loss与全局梯度参考、gate0恒等、eager/SDPA六步缓存及chunk/因果/pad/dummy、7组全参数梯度；生产576/1536/9:3 meta库存46696新增和真实短序列数值；真实双Gloo强制稀疏GA/单真实样本空rank尾批、两轮及epoch边界中断恢复模型和AdamW在FP32容差内一致；artifact原值保持/缓存/错误schema库存schedulermoments拒绝；准入无音频、完整CoT>500、最长探针精确恢复、raw staging/所有权、实际Bash预览和CPU失败零提交/单次八卡提交均通过。小音频encoder/features、生产构造及conda-vc为明确夹具；未实跑生产checkpoint/音频/CUDA-NCCL/3090显存吞吐或收敛。沙箱临时目录和Bash限制后经批准只在本地沙箱外测试，无依赖变更。
+
+用户本地按新包sync_files审阅commitpush；远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone_spri_loop_5_20x2_5_3090.sh --check-args，再同入口不带check正式一次提交。可--preflight-only只CPU。新输出outputs/RSmol/samsone134m_spri4_loop_5_20x2_5_full_cot_fp32_2epochs_gbs128_lb0p01_v1/formal_<timestamp>/formal；日志code/RSmol/log/samsone_spri_loop_5_20x2_5。最终model--step-23086.ckpt，training_report PASS/complete_all_epochs_coverage/2954768曝光。README和audit_reports/samsone_spri_loop_{validation,delivery}.json交付。非循环baseline本次不新增或启动。本条前插保留写入前RM历史全部字节。
+
 ## 2026-12-17：SPRI诊断改为当前节点CPU直跑，旧--submit不再调度
 
 用户要求诊断直接在CPU/登录节点执行，不排GPU、不做staging。仅调整独立samsone_spri_stage1_diagnostics入口/README和对应测试，未改训练、MoE统计数学、正式评测、manifest或权重。默认device固定cpu、4线程，可--cpu-threads设置正整数；shell屏蔽CUDA可见设备并设OMP/MKL默认4。删除vc命令构造和subprocess提交分支；--submit保留为兼容参数，与不传相同直接在当前CPU执行，--check-args仍纯预览且vc_args=null。report及启动事件明确execution=local_cpu、scheduler_submission=false、staging_run=false。原checkpoint/真实初始化artifact核验、两集各8条和全部指标/一致性检查保持。
