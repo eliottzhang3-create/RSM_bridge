@@ -1,4 +1,4 @@
-"""Fixed-manifest one-epoch native speech Stage-1 DDP, with full-state resume."""
+"""Three-epoch native speech CoT+reply Stage2, with full-state resume."""
 from __future__ import annotations
 
 import argparse
@@ -23,7 +23,7 @@ from . import checkpoint
 from .contract import (EPOCHS, RECIPE, WORLD_SIZE, SEED, MAX_GRAD_NORM, TASKS, EXPECTED_TASK_ROWS, code_identity, cursor, digest, geometry,
                        identity, load_sealed, lr_at, lrs_at, set_optimizer_lrs, write_json)
 from .data import AudioDataset, Records, collate, verify_index, verify_sources, source_manifests
-from .model import build, frozen_digest, gradient_audit, source_probe
+from .model import build, frozen_digest, gradient_audit, source_probe, generation_probe
 from .preflight import build_optimizer, environment_identity
 from .staging import stage
 
@@ -329,12 +329,26 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                 for name, value in model.state_dict().items():
                     if not torch.equal(value.detach().cpu(), saved["state_dict"][name]):
                         raise ValueError(f"final saved value differs: {name}")
+                generated = {}
+                if model_bundle is None:
+                    rng = checkpoint.rng_state(device)
+                    model.eval()
+                    try:
+                        for task in TASKS:
+                            batch = move(collate([dataset[records.seal["probe_rows"][task]]], tokenizer), device)
+                            generated[task] = generation_probe(model, batch, tokenizer, max_new_tokens=256)
+                            print(json.dumps({"event": "STAGE2_GENERATION_DIAGNOSTIC", "dataset": task, **generated[task]}), flush=True)
+                    finally:
+                        model.train()
+                        checkpoint.restore_rng(rng, device)
+                    write_json(run / "generation_sanity.json", generated)
                 write_json(run / "training_report.json", {"status": "PASS", "route": RECIPE["route"],
                     "geometry": g, "optimizer_steps": step, "checkpoint": str(path), "checkpoint_reload": "PASS",
                     "epochs": EPOCHS, "complete_epoch_coverage": True, "dataset_rows": g["rows"],
                     "total_training_rows": EPOCHS*g["rows"], "frozen_sha256": initial_frozen,
                     "task_rows": records.seal["source_counts"], "staging_files": records.seal["staging_files"],
                     "staging_total_bytes": records.seal["staging_total_bytes"], "epoch_shuffle": "seed+epoch exact permutation",
+                    "generation_sanity": generated, "source_stage1": contract.get("source_stage1"),
                     "precision": "float32", "contract_sha256": digest(contract)})
         collective("final checkpoint reload", final)
         if rank == 0:

@@ -1,0 +1,152 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "source_parent": "samsone356m_speech_stage1_audio_last2",
+  "protected_files": 118,
+  "protected_files_unchanged": true,
+  "initialization_constructor_copy_exact": true,
+  "source_checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_speech_stage1_audio_last2_fp32_epoch1_gbs128_v1/formal_20261217_144141338917589/formal/checkpoints/model--step-3125.ckpt",
+  "initialization_mode": "completed Stage1 model only; new Stage2 AdamW/scheduler/RNG",
+  "code_identity": "4c82723b6d04ec744507aa3f98e96020e033af2f742baad10fe54b57847f4865",
+  "validation_status": "PASS_LOCAL_CPU",
+  "validation_tests": 15,
+  "python310_syntax_files": 13,
+  "bash_scripts": 2,
+  "readme_bash_blocks": 3,
+  "sync_paths": 306,
+  "sync_missing": [],
+  "sync_ignored": [],
+  "production_geometry": {
+    "rows": 165395,
+    "world_size": 8,
+    "microbatch": 2,
+    "accumulation": 8,
+    "global_batch_size": 128,
+    "epochs": 3,
+    "steps_per_epoch": 1293,
+    "total_steps": 3879,
+    "warmup_steps": 194,
+    "last_update_rows": 19,
+    "checkpoint_steps": [
+      500,
+      1000,
+      1293,
+      1500,
+      2000,
+      2500,
+      2586,
+      3000,
+      3500,
+      3879
+    ]
+  },
+  "recipe": {
+    "route": "samsone356m_speech_stage2_cot_fp32_3epochs_gbs128_v1",
+    "epochs": 3,
+    "seed": 1234,
+    "world_size": 8,
+    "microbatch": 2,
+    "accumulation": 8,
+    "dtype": "float32",
+    "autocast": false,
+    "tf32": false,
+    "grad_scaler": false,
+    "gradient_clipping": 1.0,
+    "use_cache": false,
+    "gradient_checkpointing": false,
+    "trainable": [
+      "projector",
+      "all native 32 decoder layers",
+      "LM final norm",
+      "Whisper encoder blocks2,3 including internal norms"
+    ],
+    "frozen_eval": [
+      "audio conv frontend",
+      "audio positions",
+      "Whisper blocks0,1",
+      "Whisper output layer_norm",
+      "pooler"
+    ],
+    "sep_trainable": false,
+    "audio_layer_indices": [
+      2,
+      3
+    ],
+    "audio_output_layer_norm_trainable": false,
+    "embedding_trainable": false,
+    "tied_output_head_trainable": false,
+    "physical_layers": 32,
+    "dropout": 0.0,
+    "expected_task_rows": {
+      "EmotionCOT": 17840,
+      "HumanSpeech_en": 27006,
+      "LIME": 120549
+    },
+    "adamw": {
+      "initial_lr": 1e-06,
+      "max_lr": 2e-05,
+      "min_lr": 2e-06,
+      "named_lr_groups": {
+        "main": [
+          1e-06,
+          2e-05,
+          2e-06
+        ],
+        "audio_last2": [
+          1e-07,
+          2e-06,
+          2e-07
+        ]
+      },
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01,
+      "amsgrad": false,
+      "maximize": false,
+      "foreach": null,
+      "capturable": false,
+      "differentiable": false,
+      "fused": null
+    },
+    "warmup_ratio": 0.05,
+    "warmup_rounding": "ceil",
+    "lr": "continuous across3 epochs; main1e-6->2e-5->2e-6; audio_last2 1e-7->2e-6->2e-7",
+    "max_sequence_tokens": 1024,
+    "truncation": "forbidden",
+    "sequence": "native [SEP][audio50][SEP]think and respond. answer: <think>reasoning</think><answer>response</answer>[EOS0]",
+    "fixed_prompt": "think and respond. answer: ",
+    "target": "<think>{reasoning}</think><answer>{response}</answer>",
+    "initialization": "specified completed Stage1 step3125 model only; new Stage2 AdamW/scheduler/RNG",
+    "loss": "native HF answer+EOS shifted CE; microbatch token mean, actual microbatch mean, active-rank mean",
+    "sampling": "complete deterministic global shuffle seed+epoch each epoch; no resampling, padding or dropped tail",
+    "audio": "SoundFile FP32 -> per-channel16k -> native mono/pad480000 -> Whisper; over30 fails, no target truncation",
+    "staging": "all unique individual encoded files copied+SHA-verified once per job before probes/updates; no tar",
+    "prefetch": "bounded one optimizer window CPU thread prefetch; rank-local decode failure is collective"
+  },
+  "lr_first": {
+    "main": 1e-06,
+    "audio_last2": 1e-07
+  },
+  "lr_warmup_last": {
+    "main": 2e-05,
+    "audio_last2": 2e-06
+  },
+  "lr_final_update": {
+    "main": 2e-06,
+    "audio_last2": 2e-07
+  },
+  "fixed_prompt_tokens": 7,
+  "sample_counts": {
+    "EmotionCOT": 17840,
+    "HumanSpeech_en": 27006,
+    "LIME": 120549
+  },
+  "total_training_exposures": 496185,
+  "rm_history_prepend_preserved": true,
+  "remote_checkpoint_gpu_execution": "NOT_RUN; user performs GitHub sync and remote launch",
+  "automatic_commit_push_or_submission": false,
+  "rm_previous_history_bytes": 1470006,
+  "rm_previous_history_sha256": "28c663ab64ad642c79c07a7f7b4aa8a5e08dfa53410e50b00a1e1793181cf213"
+}

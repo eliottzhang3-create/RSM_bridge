@@ -215,6 +215,61 @@ class Stage2Tests(unittest.TestCase):
             path = self.folder / f"bad_{mutation}.ckpt"; torch.save(value, path)
             with self.assertRaises(ValueError, msg=mutation): stage1_source.restore_stage1(wrapped, path)
 
+    def test_build_uses_release_to_validate_then_keeps_learned_stage1_parameters(self):
+        from samsone356m_speech_stage2_cot import initialization
+        wrapped, instance, _ = tiny_bundle(self.text)
+        saved = self.source_payload(wrapped)
+        path = self.folder / "stage1.ckpt"; torch.save(saved, path)
+        options = SimpleNamespace(base_checkpoint="release.ckpt", checkpoint=path)
+        with patch.object(initialization, "construct", return_value=(instance, {"checkpoint_sha256": contract.PUBLISHED_CHECKPOINT_SHA256})) as construct, \
+             patch.object(contract, "identity", return_value={"sha256": contract.PUBLISHED_CHECKPOINT_SHA256}):
+            actual, _, audit = model.build(options, torch.device("cpu"))
+        self.assertEqual(construct.call_args.args[0].checkpoint, "release.ckpt")
+        self.assertTrue(audit["stage1_transfer"]["all_values_exact"])
+        for name, value in actual.state_dict().items(): self.assertTrue(torch.equal(value, saved["state_dict"][name]), name)
+
+    def test_generation_uses_only_fixed_prefix_and_reports_marker_closure(self):
+        wrapped, instance, _ = tiny_bundle(self.text); wrapped.eval()
+        _, _, index = self.fixture()
+        records = data.Records(index); self.addCleanup(records.close)
+        dataset = data.AudioDataset(records, instance)
+        batch = data.collate([dataset[0]], instance.model.text_model.tokenizer)
+        row = records[0]
+        scripted = torch.tensor([row["post"][7:]], dtype=torch.long)
+        with patch.object(wrapped.audio_lm.text_model.model, "generate", return_value=scripted) as generate:
+            result = model.generation_probe(wrapped, batch, instance.model.text_model.tokenizer, max_new_tokens=256)
+        self.assertEqual(generate.call_args.kwargs["inputs_embeds"].shape[1], 59)
+        self.assertEqual(generate.call_args.kwargs["max_new_tokens"], 256)
+        self.assertNotIn("labels", generate.call_args.kwargs)
+        self.assertTrue(result["markers_complete"])
+        self.assertEqual(result["parsed_reply"], row["reply"])
+        self.assertTrue(result["eos_generated"])
+        self.assertFalse(result["reference_target_used_as_input"])
+        with patch.object(wrapped.audio_lm.text_model.model, "generate", return_value=torch.tensor([[44, 0]])):
+            result = model.generation_probe(wrapped, batch, instance.model.text_model.tokenizer)
+        self.assertFalse(result["markers_complete"])
+        self.assertIsNone(result["parsed_reply"])
+
+    def test_stage2_checkpoint_rejects_stage1_and_wrong_group_lr_or_frozen_values(self):
+        wrapped, _, _ = tiny_bundle(self.text)
+        g = contract.geometry(165395)
+        optimizer = preflight.build_optimizer(wrapped, g)
+        for parameter in wrapped.parameters():
+            if parameter.requires_grad: parameter.grad = torch.ones_like(parameter) * .001
+        optimizer.step(); contract.set_optimizer_lrs(optimizer, 1, g)
+        c = {"geometry": g, "recipe": contract.RECIPE}
+        saved = checkpoint.payload(wrapped, optimizer, c, 1,
+            [checkpoint.rng_state(torch.device("cpu")) for _ in range(8)], model.frozen_digest(wrapped))
+        self.assertEqual(checkpoint.validate(saved, wrapped, optimizer, c), 1)
+        for mutation in ("schema", "group", "lr", "frozen", "scheduler"):
+            value = copy.deepcopy(saved)
+            if mutation == "schema": value["schema_version"] = 202
+            elif mutation == "group": value["optimizer"]["param_groups"].reverse()
+            elif mutation == "lr": value["optimizer"]["param_groups"][1]["lr"] *= 10
+            elif mutation == "frozen": value["state_dict"]["audio_lm.sep_token"][0] += 1
+            else: value["scheduler"]["next_lrs"]["audio_last2"] *= 10
+            with self.assertRaises(ValueError, msg=mutation): checkpoint.validate(value, wrapped, optimizer, c)
+
     def test_staging_and_metadata_change_detection(self):
         view, audio, index = self.fixture()
         target = self.folder / "samsone_speech356m_stage2_cot_test"

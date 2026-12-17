@@ -1,10 +1,12 @@
 """FP32 trainability around the unchanged native AudioLM training forward."""
 from __future__ import annotations
 
+import json
+import re
 import torch
 from torch import nn
 
-from .contract import MAX_TOKENS, TASKS, AUDIO_LAYER_INDICES, PARAM_GROUPS
+from .contract import MAX_TOKENS, TASKS, PROMPT, AUDIO_LAYER_INDICES, PARAM_GROUPS, ROOT
 
 EMBEDDING_ALIASES = {"audio_lm.text_model." + name for name in
                      ("model.model.embed_tokens.weight", "model.lm_head.weight", "embedding_layer.weight")}
@@ -254,3 +256,35 @@ def source_probe(model, batch):
             torch.testing.assert_close(future[:, :start+1], whole[:, :start+1], rtol=1e-4, atol=1e-4)
     return {"loss": float(loss), "sequence_tokens": int(labels.shape[1]), "layer_trace": trace,
             "native_labels_eos_sep": "PASS", "prefix_logits_and_future_causality": "PASS"}
+
+
+def generation_probe(model, batch, tokenizer, max_new_tokens=256):
+    """Greedy from audio+fixed prompt only; format is diagnostic, not a score."""
+    if batch["task_ids"].numel() != 1 or not 1 <= max_new_tokens <= 512:
+        raise ValueError("generation diagnostic requires batch1 and budget1..512")
+    native = model.audio_lm
+    prompt_length = int((batch["response_mask_batch"][0] == 0).nonzero()[-1]) + 1
+    # Use the explicit seven-token prompt boundary, excluding any padding.
+    if prompt_length != 7:
+        raise ValueError("generation probe requires the fixed Stage2 prompt")
+    post = {key: value[:, :prompt_length] for key, value in batch["post_audio_tokens_batch"].items()}
+    with torch.inference_mode():
+        audio, audio_mask = native.audio_encoder(batch["audio_features_batch"])
+        audio, audio_mask = native.projector(audio, audio_mask)
+        prefix, mask = native._combine_embeds_for_lm_input(audio, audio_mask, batch["metadata_batch"],
+            native.text_model.get_embeddings_from_tokens(batch["pre_audio_tokens_batch"]["input_ids"]),
+            batch["pre_audio_tokens_batch"]["attention_mask"], post,
+            native.text_model.get_embeddings_from_tokens(post["input_ids"]), post["attention_mask"],
+            response_mask_batch=None, max_tokens=None)
+        if prefix.shape[1] != 59:
+            raise ValueError("generation contains target leakage or wrong native prefix")
+        ids = native.text_model.model.generate(inputs_embeds=prefix, attention_mask=mask,
+            do_sample=False, num_beams=1, max_new_tokens=max_new_tokens,
+            eos_token_id=0, pad_token_id=0, use_cache=True)[0].tolist()
+    mapping = {int(k): int(v) for k, v in json.loads((ROOT / "samsone_stage1/prune_map.json").read_text()).items()}
+    text = tokenizer.decode([mapping[value] for value in ids], skip_special_tokens=True).strip()
+    match = re.fullmatch(r"<think>(.+?)</think><answer>(.+?)</answer>", text, flags=re.DOTALL)
+    return {"prompt": PROMPT, "prefix_tokens": int(prefix.shape[1]), "max_new_tokens": max_new_tokens,
+            "generated_tokens": len(ids), "eos_generated": 0 in ids, "budget_reached": len(ids) >= max_new_tokens and 0 not in ids,
+            "text": text, "markers_complete": bool(match), "parsed_reply": match.group(2).strip() if match else None,
+            "reference_target_used_as_input": False, "scope": "training-sample generation sanity, not held-out evaluation"}

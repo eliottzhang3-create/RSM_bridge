@@ -56,7 +56,7 @@ def prepare(args):
     offline()
     if args.stage_workers <= 0 or args.loader_workers <= 0:
         raise ValueError("worker counts must be positive")
-    print("[speech-stage1] joining sealed lowercase tokens and final audio mapping; metadata/stat only", flush=True)
+    print("[speech-stage2] fixed prompt plus preserved sealed CoT/answer IDs; metadata/stat only", flush=True)
     index_dir = build_index(args.data_dir, args.audio_dir, args.text_model_dir, args.index_cache_root)
     index = verify_index(index_dir)
     if index["source_counts"] != EXPECTED_TASK_ROWS or index["rows"] != sum(EXPECTED_TASK_ROWS.values()):
