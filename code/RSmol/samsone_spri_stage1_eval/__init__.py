@@ -1,1 +1,1 @@
-"""Three isolated schema104 two-pass Orthograd evaluations; original protocols."""
+"""Schema42 SPRI Stage1 MMAU/MMAR/ADQA with original Samsone protocols."""
