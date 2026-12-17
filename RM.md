@@ -1,3 +1,11 @@
+## 2026-12-17：SPRI诊断改为当前节点CPU直跑，旧--submit不再调度
+
+用户要求诊断直接在CPU/登录节点执行，不排GPU、不做staging。仅调整独立samsone_spri_stage1_diagnostics入口/README和对应测试，未改训练、MoE统计数学、正式评测、manifest或权重。默认device固定cpu、4线程，可--cpu-threads设置正整数；shell屏蔽CUDA可见设备并设OMP/MKL默认4。删除vc命令构造和subprocess提交分支；--submit保留为兼容参数，与不传相同直接在当前CPU执行，--check-args仍纯预览且vc_args=null。report及启动事件明确execution=local_cpu、scheduler_submission=false、staging_run=false。原checkpoint/真实初始化artifact核验、两集各8条和全部指标/一致性检查保持。
+
+最终9/9离线本地CPU、0skip、主体3.226秒通过，新增默认/旧--submit/weights-only入口均只调用本地execute、禁止scheduler子进程及线程覆盖回归；原生30层/增量/实际分支参考/真实WAV与tokenizer/初始化绑定/生成不变等既有项全部通过。Python3.10、Bash/README命令、无ML预览及diff检查通过；训练和正式评测无差异。此前沙箱已阻止临时目录和Bash管道，本次经授权在沙箱外本地测试，未安装依赖、读取远程生产文件、自动git提交push或执行远程任务。
+
+用户同步Git后，远程RSLAM根执行bash code/RSmol/samsone_spri_stage1_diagnostics/run.sh即可CPU直跑；原带--submit命令同样CPU直跑不再入队。--weights-only只比较权重；默认输出仍outputs/RSmol/samsone134m_spri_diagnostics/<timestamp>。该诊断尚未在用户生产checkpoint/音频上实际运行。本条前插保留旧RM全部字节。
+
 ## 2026-12-17：新增SPRI最终checkpoint独立分支/路由/初始化权重诊断
 
 用户询问已有日志是否记录Routed/Shared输出范数比，以及能否对checkpoint少量ReasonAQA/MMAU记录路由和权重变化。核对现有metrics仅有路由熵/分配率及定期aux/CE梯度比，没有分支输出比、logits spread或权重漂移。新增独立code/RSmol/samsone_spri_stage1_diagnostics，未改训练、MoE前向、正式评测或manifest；仍本地Windows代码→用户GitHub→远程Linux权重/数据/执行，未自动git提交push或生产vc提交，未安装升级。

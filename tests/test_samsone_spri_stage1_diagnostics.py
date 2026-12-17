@@ -145,6 +145,10 @@ class Diagnostics(unittest.TestCase):
                     report = run.execute(args)
             self.assertEqual(report['status'], 'PASS', report)
             self.assertEqual(report['samples_completed'], 2)
+            self.assertEqual(report['device'], 'cpu')
+            self.assertEqual(report['execution'], 'local_cpu')
+            self.assertFalse(report['scheduler_submission'])
+            self.assertFalse(report['staging_run'])
             rows = [json.loads(x) for x in (args.output_dir/'samples.jsonl').read_text().splitlines()]
             self.assertTrue(all(x['generation']['generated_token_ids'] == [0] for x in rows))
             self.assertTrue(all(x['observer_generation_parity'] for x in rows))
@@ -190,12 +194,25 @@ class Diagnostics(unittest.TestCase):
             selected = run.reasonaqa_rows(args, seal['seal_sha256'])
             self.assertEqual(len(selected), 8)
             self.assertEqual([sum(x['view'] == v for _,x in selected) for v in views], [2]*4)
-            with patch.object(run, 'execute', side_effect=AssertionError('no model')), patch.object(run.subprocess, 'run', side_effect=AssertionError('no submit')):
+            with patch.object(run, 'execute', side_effect=AssertionError('no model')), patch('subprocess.run', side_effect=AssertionError('no submit')):
                 with contextlib.redirect_stdout(io.StringIO()) as output:
                     self.assertEqual(run.main(['--submit', '--check-args']), 0)
-                command = json.loads(output.getvalue())['vc_args']
-                self.assertEqual(command[command.index('-g')+1], '1')
-                self.assertIn('samsone_spri_stage1_diagnostics/run.sh', command[-1])
+                preview = json.loads(output.getvalue())
+                self.assertIsNone(preview['vc_args'])
+                self.assertEqual(preview['arguments']['device'], 'cpu')
+                self.assertEqual(preview['execution'], 'local_cpu')
+                self.assertFalse(preview['scheduler_submission'])
+                self.assertFalse(preview['staging_run'])
+
+    def test_legacy_submit_and_default_execute_locally_on_cpu(self):
+        for argv in ([], ['--submit'], ['--submit', '--weights-only'], ['--cpu-threads', '2']):
+            with patch.object(run, 'execute', return_value={'status':'PASS'}) as execute, patch('subprocess.run', side_effect=AssertionError('no scheduler')):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(run.main(argv), 0)
+                args = execute.call_args.args[0]
+                self.assertEqual(args.device, 'cpu')
+                self.assertEqual(args.cpu_threads, 2 if '--cpu-threads' in argv else 4)
+        self.assertFalse(hasattr(run, 'submit_command'))
 
 
 if __name__ == '__main__':

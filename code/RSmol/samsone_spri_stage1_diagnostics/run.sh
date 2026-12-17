@@ -5,5 +5,6 @@ RSMOL_CONDA_BASE="${RSMOL_CONDA_BASE:-${MELLOW_CONDA_BASE:-/hpc_stor03/sjtu_home
 source "$RSMOL_CONDA_BASE/etc/profile.d/conda.sh"
 conda activate "${SAMSONE_CONDA_ENV:-mellow_c8204d8}"
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONIOENCODING=utf-8
+export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}" MKL_NUM_THREADS="${MKL_NUM_THREADS:-4}"
 cd "$(dirname "$SCRIPT_DIR")"
 exec python -u -B -m samsone_spri_stage1_diagnostics.run "$@"

@@ -3,6 +3,8 @@
 独立只读诊断已完成的 schema42 / step11543 checkpoint，不修改训练、正式评测、manifest 或权重。
 复用已有严格模型恢复、原生音频/文本处理、MMAU 少样本 reader 与原生 greedy generation。
 Windows 本地维护代码，经用户 GitHub 同步；权重、初始化 artifact、数据和执行均在远程 Linux。
+直接使用当前节点的CPU，默认4个线程；不排队、不调用vc、不申请GPU、不做staging。
+`--submit` 仅兼容旧命令，效果与不传该参数相同，均立即在当前节点执行。
 
 现有训练 `metrics.jsonl` 已有 `router_entropy`、`routing_counts`、`routing_assignment_share`、
 `routing_valid_tokens` 和定期 `gradient_ratio`；没有分支输出比、logits spread 或权重漂移。
@@ -43,26 +45,29 @@ MMAU 生成IDs/text/prompt/prefix相同。无训练、反向、optimizer、SVD�
 纯预览，不读权重/数据、不提交：
 
 ```bash
-bash code/RSmol/samsone_spri_stage1_diagnostics/run.sh --submit --check-args
+bash code/RSmol/samsone_spri_stage1_diagnostics/run.sh --check-args
 ```
 
-提交一个3090单卡任务（8CPU/32G，原镜像及 mellow_c8204d8），跑两种数据各8条并比较权重：
+在当前CPU/登录节点直接运行，沿用已有 mellow_c8204d8，跑两种数据各8条并比较权重：
 
 ```bash
-bash code/RSmol/samsone_spri_stage1_diagnostics/run.sh --submit
+bash code/RSmol/samsone_spri_stage1_diagnostics/run.sh
 ```
 
-已经位于分配好的 GPU 节点时，去掉 `--submit` 直接运行。只跑一个数据集：
+旧命令 `bash code/RSmol/samsone_spri_stage1_diagnostics/run.sh --submit` 同样CPU直跑，不再提交作业。
+只跑一个数据集的4条记录，或通过 `--cpu-threads N` 显式设置线程数：
 
 ```bash
-bash code/RSmol/samsone_spri_stage1_diagnostics/run.sh --submit --dataset mmau --samples 8
+bash code/RSmol/samsone_spri_stage1_diagnostics/run.sh --dataset mmau --samples 4 --cpu-threads 4
 ```
 
 权重变化完全不需要样本/音频/GPU，可先直接在 CPU 上运行：
 
 ```bash
-bash code/RSmol/samsone_spri_stage1_diagnostics/run.sh --weights-only --device cpu
+bash code/RSmol/samsone_spri_stage1_diagnostics/run.sh --weights-only
 ```
+
+设备固定为CPU（兼容 `--device cpu`），shell入口屏蔽CUDA可见设备；不自动选择GPU或增加线程。
 
 初始化目录默认从训练 `formal/attempt-*.json` 自动定位，并核 checkpoint 保存的
 `moe_initialization_seal`、原发布权重SHA及 artifact 完整性。目录必须含 `initialization.json` 和 `model.pt`。
@@ -82,13 +87,14 @@ bash code/RSmol/samsone_spri_stage1_diagnostics/run.sh --weights-only --device c
 - `samples.jsonl`：每条原始题面/目标或生成结果，以及20层各范围的激活统计。
 - `activation_summary.json`：按数据集/ReasonAQA视图汇总；仍须分别解读 teacher forcing 与自由生成。
 
-GPU任务日志 `code/RSmol/log/samsone_spri_stage1_diagnostics/`；SUBMITTED不代表诊断完成。
+进度直接打印到当前终端，详细结果写入上述独立目录；不创建调度作业日志。
+`report.json` 明确记录 `execution=local_cpu`、CPU线程数、`scheduler_submission=false`、`staging_run=false`。
 查看逐层 `answer_prediction` 最适合比较直接参与答案预测的位置；同时参考 prompt/audio，
 不能仅凭负载均衡或单一输出范数认定专家有用/无用。
 
 测试 `tests/test_samsone_spri_stage1_diagnostics.py` 覆盖独立全专家矩阵参考、实际30层前向与KV增量、
 观察器移除/异常清理、真实WAV和完整tokenizer的teacher forcing、原生greedy生成、零Shared分母、
-实际初始化artifact绑定与漂移、样本选择、纯预览和单卡命令。
-本地小LM/音频encoder/features及生产构造入口为明确夹具；远程生产权重/音频和CUDA结果尚未运行。
+实际初始化artifact绑定与漂移、样本选择、无ML纯预览、默认CPU及旧--submit兼容入口不触发调度。
+本地小LM/音频encoder/features及生产构造入口为明确夹具；该诊断尚未读取远程生产权重/音频。
 
-本次本地验证：8/8 CPU通过、0skip（主体4.939秒）；Python3.10/Bash/README命令语法与无ML预览通过。
+本版本地验证：9/9 CPU通过、0skip（主体3.226秒）；含CPU直跑与旧--submit兼容行为。

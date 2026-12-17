@@ -1,11 +1,9 @@
-"""Few-sample FP32 diagnostics of the existing final SPRI checkpoint."""
+"""Run few-sample FP32 diagnostics directly on the current node's CPU."""
 from __future__ import annotations
 
 from datetime import datetime
 import json
 from pathlib import Path
-import shlex
-import subprocess
 import traceback
 
 from samsone_stage1 import common
@@ -22,18 +20,19 @@ def parse(argv=None):
     p.add_argument('--samples', type=int, default=8, help='per dataset, 1..20; ReasonAQA stratified over four views')
     for key in ('dataset-dir', 'metadata-json', 'parquet', 'audio-root', 'output-dir'):
         p.add_argument('--'+key, type=Path)
-    p.add_argument('--device', choices=('cpu', 'cuda:0'), default='cuda:0')
+    p.add_argument('--device', choices=('cpu',), default='cpu')
+    p.add_argument('--cpu-threads', type=int, default=4)
     p.add_argument('--weights-only', action='store_true')
     p.add_argument('--skip-weight-drift', action='store_true')
-    p.add_argument('--submit', action='store_true', help='submit one 3090 job; never called by a normal diagnostic run')
+    p.add_argument('--submit', action='store_true', help='compatibility alias: run directly on CPU; no scheduler submission')
     p.add_argument('--check-args', action='store_true')
     a = p.parse_args(argv)
     if not 1 <= a.samples <= 20:
         p.error('--samples must be 1..20')
+    if a.cpu_threads <= 0:
+        p.error('--cpu-threads must be positive')
     if a.weights_only and a.skip_weight_drift:
         p.error('weights-only requires weight drift')
-    if a.submit and (a.weights_only or a.device != 'cuda:0'):
-        p.error('--submit is for CUDA sample diagnostics; run weights-only directly on CPU')
     a.dataset_dir = a.dataset_dir or common.REMOTE/'data/MMAU_test_mini'
     a.metadata_json = a.metadata_json or a.dataset_dir/'mmau-test-mini.json'
     a.parquet = a.parquet or a.dataset_dir/'test_mini.parquet'
@@ -52,23 +51,6 @@ def parse(argv=None):
     if any(a.output_dir == x or a.output_dir.is_relative_to(x) or x.is_relative_to(a.output_dir) for x in protected):
         p.error('output must be separate from training, benchmark outputs and data/model assets')
     return a
-
-
-def submit_command(a):
-    forwarded = []
-    for key in ('checkpoint', 'initial_checkpoint', 'moe_initialization', 'text_model_dir', 'whisper_dir',
-                'data_dir', 'dataset', 'samples', 'dataset_dir', 'metadata_json', 'parquet', 'audio_root',
-                'output_dir', 'device'):
-        value = getattr(a, key)
-        if value is not None:
-            forwarded += ['--'+key.replace('_', '-'), str(value)]
-    if a.skip_weight_drift:
-        forwarded.append('--skip-weight-drift')
-    name = 'spri-diag-'+common.sha(str(a.output_dir))[:12]
-    return ['vc', 'submit', '-p', 'pdgpu-3090', '-i', 'docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1',
-            '-c', '8', '-m', '32G', '-g', '1', '-n', '1', '-j', name, '-d', str(common.ROOT), 'JOB=1:1',
-            str(common.ROOT/'log/samsone_spri_stage1_diagnostics'/f'{name}.JOB.log'), '--cmd',
-            shlex.join(['bash', 'samsone_spri_stage1_diagnostics/run.sh', *forwarded])]
 
 
 def initialization_path(a, contract):
@@ -157,7 +139,7 @@ def execute(a):
     from samsone_spri_stage1.initialization import verify_artifact
     from samsone_spri_stage1_eval import runtime
     from .metrics import BranchObserver, weight_drift
-    torch.set_num_threads(4)
+    torch.set_num_threads(a.cpu_threads)
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     if a.output_dir.exists():
@@ -173,6 +155,8 @@ def execute(a):
     a.output_dir.mkdir(parents=True)
     report = dict(status='RUNNING', checkpoint=str(a.checkpoint), step=11543, samples_completed=0,
                   output_dir=str(a.output_dir),
+                  execution='local_cpu', cpu_threads=torch.get_num_threads(),
+                  scheduler_submission=False, staging_run=False,
                   training_run=False, optimizer_created=False, svd_recomputed=False,
                   full_audio_audit=False, scoring_run=False, dtype='float32', device=a.device,
                   selection='first selected records; ReasonAQA quotas over MCQ/yes-no/open-QA/caption; not representative accuracy')
@@ -244,12 +228,12 @@ def execute(a):
 def main(argv=None):
     a = parse(argv)
     if a.check_args:
-        print(json.dumps(dict(arguments=common.printable(a), vc_args=submit_command(a) if a.submit else None)))
+        print(json.dumps(dict(arguments=common.printable(a), vc_args=None, execution='local_cpu',
+                              scheduler_submission=False, staging_run=False)))
         return 0
-    if a.submit:
-        (common.ROOT/'log/samsone_spri_stage1_diagnostics').mkdir(parents=True, exist_ok=True)
-        result = subprocess.run(submit_command(a), check=False)
-        return result.returncode
+    print(json.dumps(dict(event='SPRI_DIAGNOSTIC_LOCAL_CPU', checkpoint=str(a.checkpoint),
+                          output_dir=str(a.output_dir), cpu_threads=a.cpu_threads,
+                          scheduler_submission=False, staging_run=False)), flush=True)
     report = execute(a)
     print(json.dumps(report, ensure_ascii=False, allow_nan=False), flush=True)
     return int(report['status'] != 'PASS')
