@@ -1,0 +1,222 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "tests": 22,
+  "skipped": 0,
+  "elapsed_seconds": 151.23,
+  "failures": [],
+  "selection": [
+    "test_samsone356m_speech_stage1_audio_last2"
+  ],
+  "protected_existing_files": 100,
+  "protected_existing_files_unchanged": true,
+  "tested_code_identity": "a60274d26e0c2d1be2dc41c9f5f619e8977d706b99fef036d215ab2b93da8881",
+  "recipe": {
+    "route": "samsone356m_speech_stage1_audio_last2_fp32_epoch1_gbs128_v1",
+    "epochs": 1,
+    "seed": 1234,
+    "world_size": 8,
+    "microbatch": 2,
+    "accumulation": 8,
+    "dtype": "float32",
+    "autocast": false,
+    "tf32": false,
+    "grad_scaler": false,
+    "gradient_clipping": 1.0,
+    "use_cache": false,
+    "gradient_checkpointing": false,
+    "trainable": [
+      "projector",
+      "all native 32 decoder layers",
+      "LM final norm",
+      "Whisper encoder blocks2,3 including internal norms"
+    ],
+    "frozen_eval": [
+      "audio conv frontend",
+      "audio positions",
+      "Whisper blocks0,1",
+      "Whisper output layer_norm",
+      "pooler"
+    ],
+    "sep_trainable": false,
+    "audio_layer_indices": [
+      2,
+      3
+    ],
+    "audio_output_layer_norm_trainable": false,
+    "embedding_trainable": false,
+    "tied_output_head_trainable": false,
+    "physical_layers": 32,
+    "dropout": 0.0,
+    "expected_task_rows": {
+      "swbd": 240000,
+      "paraspeechcaps": 120000,
+      "dailytalk": 40000
+    },
+    "adamw": {
+      "initial_lr": 1e-06,
+      "max_lr": 6e-05,
+      "min_lr": 6e-06,
+      "named_lr_groups": {
+        "main": [
+          1e-06,
+          6e-05,
+          6e-06
+        ],
+        "audio_last2": [
+          1e-07,
+          6e-06,
+          6e-07
+        ]
+      },
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.01,
+      "amsgrad": false,
+      "maximize": false,
+      "foreach": null,
+      "capturable": false,
+      "differentiable": false,
+      "fused": null
+    },
+    "warmup_ratio": 0.05,
+    "warmup_rounding": "ceil",
+    "lr": "common warmup/cosine progress; main1e-6->6e-5->6e-6; audio_last2 1e-7->6e-6->6e-7",
+    "max_sequence_tokens": 1024,
+    "truncation": "forbidden",
+    "sequence": "native [SEP][audio50][SEP][saved lowercase prompt incl answer cue][saved complete target][EOS0]",
+    "loss": "native HF answer+EOS shifted CE; microbatch token mean, actual microbatch mean, active-rank mean",
+    "sampling": "consume sealed fixed global-mixed train order once; no resampling, shuffle, padding or dropped tail",
+    "audio": "SoundFile FP32 -> per-channel16k -> native mono/pad480000 -> Whisper; over30 fails, no target truncation",
+    "staging": "all unique individual encoded files copied+SHA-verified once per job before probes/updates; no tar",
+    "prefetch": "bounded one optimizer window CPU thread prefetch; rank-local decode failure is collective"
+  },
+  "code_stable_during_validation": true,
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0"
+  },
+  "python310_syntax_files": 12,
+  "bash_scripts": 2,
+  "scope": "Real four-block HF Whisper: production384/6heads/FF1536/1500positions one-sample backward and width16/50positions CPU-DDP fixtures; exact last2 gradient graph, first2/conv/positions/output norm frozen, internal norms trainable. Native32 Llama/projector width16 and full official tokenizer; two named LR curves/AdamW inventories/schema202 and group restoration; actual sealed data joins/staging/audio frontend and two real Gloo ranks GA8+clip+prefetch+single-real-row tail/full-state resume. GPU production dimensions/weights remain remote; shorter Whisper/LM and feature/CLI interfaces explicitly identified fixtures.",
+  "production_checkpoint": "REMOTE_ONLY_NOT_LOADED",
+  "cuda_nccl_8gpu": "NOT_RUN",
+  "remote_submission": "NOT_RUN",
+  "previous_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 21,
+      "skipped": 0,
+      "elapsed_seconds": 160.574,
+      "failures": [],
+      "selection": [
+        "test_samsone356m_speech_stage1_audio_last2"
+      ],
+      "protected_existing_files": 100,
+      "protected_existing_files_unchanged": true,
+      "tested_code_identity": "a60274d26e0c2d1be2dc41c9f5f619e8977d706b99fef036d215ab2b93da8881",
+      "recipe": {
+        "route": "samsone356m_speech_stage1_audio_last2_fp32_epoch1_gbs128_v1",
+        "epochs": 1,
+        "seed": 1234,
+        "world_size": 8,
+        "microbatch": 2,
+        "accumulation": 8,
+        "dtype": "float32",
+        "autocast": false,
+        "tf32": false,
+        "grad_scaler": false,
+        "gradient_clipping": 1.0,
+        "use_cache": false,
+        "gradient_checkpointing": false,
+        "trainable": [
+          "projector",
+          "all native 32 decoder layers",
+          "LM final norm",
+          "Whisper encoder blocks2,3 including internal norms"
+        ],
+        "frozen_eval": [
+          "audio conv frontend",
+          "audio positions",
+          "Whisper blocks0,1",
+          "Whisper output layer_norm",
+          "pooler"
+        ],
+        "sep_trainable": false,
+        "audio_layer_indices": [
+          2,
+          3
+        ],
+        "audio_output_layer_norm_trainable": false,
+        "embedding_trainable": false,
+        "tied_output_head_trainable": false,
+        "physical_layers": 32,
+        "dropout": 0.0,
+        "expected_task_rows": {
+          "swbd": 240000,
+          "paraspeechcaps": 120000,
+          "dailytalk": 40000
+        },
+        "adamw": {
+          "initial_lr": 1e-06,
+          "max_lr": 6e-05,
+          "min_lr": 6e-06,
+          "named_lr_groups": {
+            "main": [
+              1e-06,
+              6e-05,
+              6e-06
+            ],
+            "audio_last2": [
+              1e-07,
+              6e-06,
+              6e-07
+            ]
+          },
+          "betas": [
+            0.9,
+            0.95
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.01,
+          "amsgrad": false,
+          "maximize": false,
+          "foreach": null,
+          "capturable": false,
+          "differentiable": false,
+          "fused": null
+        },
+        "warmup_ratio": 0.05,
+        "warmup_rounding": "ceil",
+        "lr": "common warmup/cosine progress; main1e-6->6e-5->6e-6; audio_last2 1e-7->6e-6->6e-7",
+        "max_sequence_tokens": 1024,
+        "truncation": "forbidden",
+        "sequence": "native [SEP][audio50][SEP][saved lowercase prompt incl answer cue][saved complete target][EOS0]",
+        "loss": "native HF answer+EOS shifted CE; microbatch token mean, actual microbatch mean, active-rank mean",
+        "sampling": "consume sealed fixed global-mixed train order once; no resampling, shuffle, padding or dropped tail",
+        "audio": "SoundFile FP32 -> per-channel16k -> native mono/pad480000 -> Whisper; over30 fails, no target truncation",
+        "staging": "all unique individual encoded files copied+SHA-verified once per job before probes/updates; no tar",
+        "prefetch": "bounded one optimizer window CPU thread prefetch; rank-local decode failure is collective"
+      },
+      "code_stable_during_validation": true,
+      "versions": {
+        "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu",
+        "soundfile": "0.14.0"
+      },
+      "python310_syntax_files": 12,
+      "bash_scripts": 2,
+      "scope": "Real four-block HF Whisper: production384/6heads/FF1536/1500positions one-sample backward and width16/50positions CPU-DDP fixtures; exact last2 gradient graph, first2/conv/positions/output norm frozen, internal norms trainable. Native32 Llama/projector width16 and full official tokenizer; two named LR curves/AdamW inventories/schema202 and group restoration; actual sealed data joins/staging/audio frontend and two real Gloo ranks GA8+clip+prefetch+single-real-row tail/full-state resume. GPU production dimensions/weights remain remote; shorter Whisper/LM and feature/CLI interfaces explicitly identified fixtures.",
+      "production_checkpoint": "REMOTE_ONLY_NOT_LOADED",
+      "cuda_nccl_8gpu": "NOT_RUN",
+      "remote_submission": "NOT_RUN"
+    }
+  ]
+}

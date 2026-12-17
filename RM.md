@@ -1,3 +1,20 @@
+## 2026-12-17：交付隔离Speech Stage1 Whisper后两层解冻版，双学习率与完整恢复
+
+用户先要求计划并明确audio encoder后两层用1e-7→6e-6→6e-7、其余1e-6→6e-5→6e-6，已只读确认Whisper-tiny4block并提出仅layers.2/.3解冻（含内部norm）、独立输出layer_norm保持冻结；用户本轮批准复制隔离实施并交付提交命令。新增code/RSmol/samsone356m_speech_stage1_audio_last2与run_samsone356m_speech_stage1_audio_last2_3090.sh，从现有speech_stage1整包复制隔离，默认仍从原发布356M严格初始化而非冻结版训练结果。初始化源码与母本逐字节相同、发布SHA8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8保持。母本/共享vendor/producer等100份既有文件原字节受保护，本包parent_sources.json留SHA；旧冻结版路线、原音频/文本准备不改。无子agent、安装联网、自动Git暂存commitpush或生产GPU提交。本地Windows代码→用户GitHub→远程Linux权重数据训练流程保持。
+
+训练白名单精确为audio_lm.audio_encoder.encoder.encoder.layers.2./.3.与原projector+LM32/LM final norm，生产音频新增3548160参数。Whisper实际四层类型/长度硬检查；卷积、位置embedding、前两层、独立输出layer_norm/pooler继续冻结eval，后两层随train/eval切换；各层内部attention/FFN/bias/norm一起训练。设置HF functional dropout/activation/attention/LayerDrop全0，音频无gradient checkpointing。前两层输入和参数均无grad自然不建图，后两层到冻结输出norm/pooling仍保持反向，不detach或用整encoder no_grad；SEP/绑定embed-head保持冻结。FP32/noAMP/noTF32/AdamW(.9,.95)/eps1e-8/WD.01、dropout0和原生答案EOS CE保持，所有可训练参数两组合并一次全局clip1。
+
+AdamW固定命名main和audio_last2两组，精确覆盖全部可训练参数且无重复遗漏。共同warmup/cosine时间轴，main首1e-6/峰6e-5/末6e-6，audio首1e-7/峰6e-6/末6e-7，全程比例0.1。生产8xmicro2xGA8=GBS128/1epoch400000/3125更新/157warmup保持，不自动减batch或降精度。训练逐组核当前LR、设置nextLR，记录两组LR与裁剪前后各组norm，首步role含audio_layer2/audio_layer3，完整冻结摘要排除这两层但继续核其它冻结值。新schema202/独立route保存完整两组库存/moments、next_lrs/scheduler、游标及各rank Python/NumPy/CPU/CUDA RNG，拒schema201/单组/组交换/漏moment/错误audioLR；同原outer root最新未完成快照恢复，不重置优化器和LR。保存500/1000/1500/2000/2500/3000/3125、留最新4，最终完整快照逐值重读才PASS。
+
+仍只读复用data/SamsoneSpeech/stage1_400k_v3及stage1_audio_v1，400000曝光/381227唯一文件/31660770980字节（29.486391GiB），不用重跑audit/物化或重生成清单。新路线独立索引核双seal、完整token/mask/映射引用与stat，不在线规范化/重分词/重抽样，固定已混排顺序一遍，含音频总长1024/不截断。原SoundFileFP32→每声道16k→mono/右补30秒→Whisper，损坏或解码>30s明确失败。私有staging换成/dev/shm/samsone_speech356m_audio_last2_<token>，唯一原字节全复制/源与目标完整SHA/容量inode-cgroup+32GiB余量/全复制完才训练、每rank预取下一window保持，无tar；仅按精确root/token清理本作业副本。
+
+同一次作业内新增每任务最长样本实际micro2反向探针，检查两音频层/projector/32层/final norm梯度并记录CUDA peak；只清grad、不step，不变模型/moments/LR，探针后精确恢复RNG。fresh moments未分配明确记录，不能声称探针涵盖AdamW/DDP全部显存，首次真实更新仍验证。因音频反向在pool前1500位置，不仅按新增参数估显存。新版本未来扰动因果probe改为与prefix一致FP32 rtol/atol1e-4避免CUDA逐位要求；首tokenargmax/labels/SEP/EOS/finite/32层轨迹保持，独立回归3.27e-5漂移通过、.01/NaN拒绝；未改旧冻结版探针或训练loss。
+
+最终22/22本地离线CPU通过、0skip、151.23秒；首轮21项亦通过，最终只增加数值探针正负回归。真实生产Whisper4x384/FF1536/6heads/1500位置单样本前反向，验证前两层输出无图/后两层有图及新增参数3548160；小尺寸但真实四层Whisper+原生32层Llama/完整tokenizer/真实MP3-WAV重采样Whisper前端、封存audit-build-materialize-index/staging/所有权/缺空间/配额和mask1024，两个真实Gloo rank GA8/预取/合并clip/33行含单行空rank尾批，连续与step1中断恢复模型/两组AdamW逐值装载及精确各rank RNG、续训在FP32 rtol1e-5/atol1e-8内一致。真实Bash预览/单次8GPU64CPU256G/CPU失败零提交/失败cleanup测试通过，conda-vc接口与小LM/短音频位置为明确夹具。100保护文件不变、源码测试期间稳定。未运行发布生产权重、CUDA/NCCL8卡显存/吞吐或收敛，测试不冒充远程实跑。报告audit_reports/samsone356m_speech_stage1_audio_last2_{validation,delivery}.json，源码身份a60274d26e0c2d1be2dc41c9f5f619e8977d706b99fef036d215ab2b93da8881。
+
+用户本地按新包sync_files（282路径）审阅git add/commit/push；远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_speech_stage1_audio_last2_3090.sh，CPU准入通过后单次vc正式作业。可选--check-args纯预览、--preflight-only只CPU；本路线--resume-checkpoint原outer/formal/checkpoints/model--step-STEP.ckpt恢复，首次不传旧冻结版checkpoint。默认outputs/RSmol/samsone356m_speech_stage1_audio_last2_fp32_epoch1_gbs128_v1/formal_<timestamp>/formal，日志code/RSmol/log/samsone356m_speech_stage1_audio_last2；最终需training_report PASS/TRAINING_PASS。资源继续pdgpu-3090/8GPU/64CPU/256G/单节点/原镜像/mellow_c8204d8，Stage2继续再议。本条仅前插保留写入前最新全部历史原字节。
+
+
 ## 2026-12-17：修正SPRI Stage1 CUDA因果探针零容差误判，23项本地CPU/Gloo通过
 
 用户回传旧作业在source probes阶段失败：rank0 future perturbation前缀logits零容差比较最大绝对差3.266334533691406e-5，93.5%元素非逐位相同，错误经collective通知8rank退出；后台raw copy当时15488/413229。该阶段早于正式optimizer更新，NCCL Destroy和其余rank报错是集体退出，不能将此日志当作DDP死锁或音频映射错误。当前v4版也保留同一rtol=0/atol=0检查，前轮仅核查确认，用户本轮明确授权修正并交付重新提交命令。
