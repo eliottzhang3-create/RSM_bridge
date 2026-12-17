@@ -1,3 +1,15 @@
+## 2026-12-17：新增SPRI最终checkpoint独立分支/路由/初始化权重诊断
+
+用户询问已有日志是否记录Routed/Shared输出范数比，以及能否对checkpoint少量ReasonAQA/MMAU记录路由和权重变化。核对现有metrics仅有路由熵/分配率及定期aux/CE梯度比，没有分支输出比、logits spread或权重漂移。新增独立code/RSmol/samsone_spri_stage1_diagnostics，未改训练、MoE前向、正式评测或manifest；仍本地Windows代码→用户GitHub→远程Linux权重/数据/执行，未自动git提交push或生产vc提交，未安装升级。
+
+复用既有schema42最终11543严格模型恢复、原生FP32/noAMP/noTF32/batch1、音频/小写answer:处理、MMAU少样本reader和greedy/cache/max100/EOS0。默认ReasonAQA四视图各前2条teacher forcing完整目标，MMAU原序前8条自由生成，不全量音频审计/索引/staging或评分。仅对选中音频正常解码；每条另做无分支观察器前向/生成一致性校验。逐20层观察真实Shared和Top2实际加权专家输出，独立scratch聚合不改模型/路由/cache；不用总输出减Shared以免小残差相消。记录整体Fro比、token比值分布/近零分母、分支norm、每token router max-min、四专家softmax熵/归一熵/最大概率、assignment_share和token_selection_rate。按all/audio/SEP/prompt/answer_prediction及teacher-forced answer_input或decode_input分别统计，sample/dataset/ReasonAQA视图汇总，不把不同监督模式当同口径准确率。
+
+权重比较从formal/attempt-*.json自动定位实际训练初始化model.pt和initialization.json，也允许显式--moe-initialization，核checkpoint中moe_initialization_seal和原发布SHA/完整artifact。逐320矩阵（Router20/Routed240/Shared60）记录||W-W0||/||W0||及初始/当前/绝对norm，按角色平方和汇总；Down对比实际残差初始化而非dense Down，不重SVD。缺artifact明确失败，不伪造基准；--skip-weight-drift可独立测激活。--weights-only --device cpu完全不读样本音频或创建推理模型。只写新的独立诊断目录，拒绝覆盖或写进资产/训练/正式评测输出。
+
+最终8/8离线CPU、0skip、主体4.939秒通过；独立全专家矩阵参考/原生30层与KV增量/异常hook清理/零Shared分母；完整tokenizer+真实WAV/16k的teacher forcing，原生greedy少样本与汇总和参数不变；实际初始化artifact绑定/错误seal拒绝、权重基准/选择与纯预览单卡命令。小LM/音频encoder/features、生产构造与MMAU选择入口为明确夹具，未读远程生产权重/音频或运行CUDA。Python3.10语法、真实Bash和README命令语法、sync文件、无ML导入预览通过；沙箱阻止临时目录/Bash信号管道后经授权本地沙箱外测试，未改系统环境。
+
+用户本地按本包sync_files审阅commit/push，远程RSLAM根git pull --ff-only后bash code/RSmol/samsone_spri_stage1_diagnostics/run.sh --weights-only --device cpu可先核权重；--submit --check-args纯预览，--submit提交一个3090/8CPU/32G任务，两集各8条。已分配GPU节点直接不传--submit。默认outputs/RSmol/samsone134m_spri_diagnostics/<timestamp>生成report.json/weight_drift.json/samples.jsonl/activation_summary.json；PASS只表示诊断完成。README详述指标、范围、artifact缺失与命令。本条前插保留原RM全部字节。
+
 ## 2026-12-17：交付Samsone134M SPRI Stage1最终11543的MMAU/MMAR/ADQA隔离评测
 
 用户指定/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone134m_spri4_l6_25_full_cot_fp32_1epoch_gbs128_lb0p01_v2/formal_20261217_012050081194372/formal/checkpoints/model--step-11543.ckpt，先只读调研原134M和成熟三项评测后，用户明确授权按该计划落实现并交付提交命令。新增code/RSmol/samsone_spri_stage1_eval和run_samsone_spri_stage1_eval_3090.sh，从samsone356m_twopass_option_orthograd_eval复制隔离三项data/benchmark/submit/preflight及原参考比较，再独立适配SPRI。原训练/评测/vendor/producer185份源码和资产原字节保持（本包parent_sources.json），未修改共享reader/scorer或原训练MoE前向。仍Windows本地代码→用户GitHub→远程Linux资产/执行，未自动Git暂存commit/push、安装升级、联网或提交生产GPU。
