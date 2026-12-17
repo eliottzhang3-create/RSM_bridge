@@ -1,0 +1,61 @@
+"""Offline local validation; never accesses production assets or submits jobs."""
+import argparse
+import ast
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import sysconfig
+import time
+import unittest
+from unittest.mock import patch
+ROOT=Path(__file__).resolve().parents[1]
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--dependency-dir',type=Path,action='append',default=[]);args=p.parse_args()
+    sys.path[:0]=[str(x.resolve()) for x in args.dependency_dir]+[str(ROOT/'tests'),str(ROOT/'code/RSmol')]
+    spec=importlib.util.spec_from_file_location('code',Path(sysconfig.get_path('stdlib'))/'code.py')
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);sys.modules['code']=module
+    find=importlib.util.find_spec
+    with patch('importlib.util.find_spec',lambda n,*a,**k:None if n=='torchaudio.lib._torchaudio' else find(n,*a,**k)):
+        import torchaudio
+    import torch,transformers,soundfile
+    torch.set_num_threads(1)
+    from samsone356m_mesh_l14_28x2.contract import code_identity,RECIPE,geometry
+    package=ROOT/'code/RSmol/samsone356m_mesh_l14_28x2'
+    tests=[ROOT/'tests'/n for n in ('test_samsone356m_mesh.py','samsone356m_mesh_cpu_worker.py','validate_samsone356m_mesh.py')]
+    sources=[*package.glob('*.py'),*tests,package/'run.sh',ROOT/'code/RSmol/run_samsone356m_mesh_l14_28x2_3090.sh']
+    def hashes():return {str(x.relative_to(ROOT)):hashlib.sha256(x.read_bytes()).hexdigest() for x in sources}
+    before=hashes();identity=code_identity();start=time.monotonic()
+    result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromName('test_samsone356m_mesh'))
+    for x in sources:
+        if x.suffix=='.py':ast.parse(x.read_text(encoding='utf-8'),feature_version=(3,10))
+    bash='C:/Program Files/Git/bin/bash.exe' if os.name=='nt' else 'bash'
+    for x in (package/'run.sh',ROOT/'code/RSmol/run_samsone356m_mesh_l14_28x2_3090.sh'):
+        subprocess.run([bash,'-n',str(x)],check=True)
+    blocks=re.findall(r'```bash\n(.*?)```',(package/'README.md').read_text(encoding='utf-8'),re.S)
+    for block in blocks:subprocess.run([bash,'-n'],input=block,text=True,check=True)
+    parent=json.loads((package/'parent_sources.json').read_text())['files']
+    changed=[n for n,h in parent.items() if hashlib.sha256((ROOT/n).read_bytes()).hexdigest()!=h]
+    entries=(package/'sync_files.txt').read_text().splitlines()
+    missing=[n for n in entries if not (ROOT/n).is_file()]
+    ignored=subprocess.run(['git','check-ignore','--stdin'],input='\n'.join(entries)+'\n',text=True,capture_output=True)
+    stable=before==hashes() and identity==code_identity()
+    ok=result.wasSuccessful() and not result.skipped and not changed and not missing and ignored.returncode==1 and stable
+    report=dict(status='PASS_LOCAL_CPU' if ok else 'FAILED',tests=result.testsRun,skipped=len(result.skipped),
+        seconds=round(time.monotonic()-start,3),failures=[dict(test=str(t),traceback=v) for t,v in result.errors+result.failures],
+        source_stable_during_tests=stable,code_identity=code_identity(),source_raw_sha256=hashes(),
+        protected_files=len(parent),protected_changed=changed,missing_sync_files=missing,ignored_sync_files=ignored.stdout,
+        python310_ast='PASS',bash_syntax='PASS',readme_bash_blocks=len(blocks),sync_paths=len(entries),recipe=RECIPE,
+        geometry=geometry(1477384),versions=dict(python=sys.version,torch=str(torch.__version__),transformers=transformers.__version__,soundfile=soundfile.__version__),
+        scope='Tiny native32/34111 full tokenizer and real WAV; independent MeSH memory/query/output/gradient reference; strict BF16 model-only source restorer with explicit constructor fixture; native labels/causality/all32+six router gradients; production960/2560/15:5 meta inventory; full v4 CoT over500; independent microbatch-mean reference, real two Gloo ranks/GA4/one-row empty-rank tail, mid-epoch and epoch-boundary full model/Adam/RNG resume; probe restoration, staging, actual Bash with conda/vc fixtures.',
+        production_checkpoint='REMOTE_ONLY_NOT_RUN',production_audio='REMOTE_ONLY_NOT_RUN',cuda_nccl='NOT_RUN',vc_submission='NOT_RUN')
+    (ROOT/'audit_reports/samsone356m_mesh_validation.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+    print(json.dumps({k:report[k] for k in ('status','tests','skipped','seconds','protected_changed','source_stable_during_tests')}),flush=True)
+    return int(not ok)
+
+if __name__=='__main__':raise SystemExit(main())

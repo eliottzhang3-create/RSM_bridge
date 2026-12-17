@@ -1,0 +1,17 @@
+{
+  "status": "PASS_DELIVERY",
+  "code_identity": "e4d6b7ad9a4147f57a21bf20ac3da873acb8833f30b961d481d4b14037fd2749",
+  "validated_source_unchanged": true,
+  "tests": 15,
+  "skipped": 0,
+  "protected_files": 163,
+  "protected_changed": [],
+  "sync_paths": 370,
+  "rm_prepend_only": true,
+  "previous_rm_sha256": "5403b226df462252251316084e3640b353138dc1a3c088aad1e79ed5549a61ab",
+  "initialization_source_lf_equivalent": true,
+  "remote_command": "bash code/RSmol/run_samsone356m_mesh_l14_28x2_3090.sh",
+  "production_execution": "NOT_RUN",
+  "production_checkpoint_audio": "REMOTE_ONLY_NOT_READ",
+  "git_commit_push": "NOT_RUN"
+}
