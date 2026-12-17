@@ -1,3 +1,23 @@
+## 2026-12-18：交付Speech Stage2共享L14–28两遍与逐token标量gate
+
+用户要求从既有run_samsone356m_speech_stage2_cot_3090.sh复制隔离，L14–28总共执行两遍，参考旧concat gate但改为当前Core输出经过Linear(hidden,1)+sigmoid的逐token gate，weight零/bias=-2，gate LR 1e-6→8e-5→4e-6；只读计划确认后授权实施并交付正式命令。新增code/RSmol/samsone356m_speech_stage2_l14_28x2_token_gate及同名run_*_3090.sh，160份单遍Stage2/旧concat gate/Stage1/vendor/数据producer等母本原字节保护，parent_sources.json存SHA。仍本地Windows核心代码→用户GitHub→远程Linux权重/数据/GPU；无子agent、依赖安装联网、自动Git暂存commitpush或实际GPU提交。
+
+32个物理层对象/Parameter保持，执行L1–13→(共享L14–28+gate)×2→L29–32→finalnorm/head，47次层调用/一次finalnorm。每遍输入x、当前Core输出u，g=sigmoid(Wu+b)为[B,T,1]广播960通道，h=g*u+(1-g)*x；两遍共用一个Linear960→1，第一遍也融合。仅新增961参数，W=0/b=-2，初始g≈0.119202922；不拼接旧输入、不detach/除2、不加中间CE/辅助loss/norm。继承权重保持不等于单遍初始前向恒等。原生RoPE/位置/因果mask保持，重复层不重复token位置。严格Transformers4.54.1，禁KV和activation checkpointing；生成显式完整前缀逐步重算，未来缓存必须区分47次逻辑调用，不能直接沿用32槽。
+
+默认仍同Stage1 audio_last2最终/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_speech_stage1_audio_last2_fp32_epoch1_gbs128_v1/formal_20261217_144141338917589/formal/checkpoints/model--step-3125.ckpt初始化，不从单遍Stage2训练结果开始。原发布356M构造源码与母本逐字节相同、SHA8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8冻结参照保持；先原生构造并strict验证schema202/route/完整3125/cursor/来源recipe与库存/FP32有限值/冻结与tie，再逐值继承全部已学得Whisper2层/projector/LM/norm，最后才安装gate。仅模型初始化，新建Stage2 AdamW/schedule/RNG，不恢复Stage1训练状态。CPU→GPU绑定源和发布参考bytes/SHA。
+
+沿用AURAL_prepared/samsone356m_cot_text_1024_v1及v1全部165395行=EmotionCOT17840/HumanSpeech_en27006/LIME120549，165276唯一FLAC/13505246495字节。输入精确小写think and respond. answer: （末空格），原生7tokens；原完整<think>reasoning</think><answer>response</answer>及EOS0目标IDs逐值保留，仅替换prompt。不增加special token，不输入instruction/transcript，不重分词/规范化/裁短目标；音频50+SEP2+prompt7+全target≤1024，复用metadata≤30秒检查，异常明确阻断。CPU只metadata/stat，不读Parquet/音频内容或重做全库时长审计。每轮全量seed1234+epoch shuffle，不重采样/丢尾/补样本；3epochs496185曝光，每轮1293/尾19，总3879，warmup194。
+
+沿母本8GPU×micro2×GA8=GBS128，全FP32/noAMP/noTF32/noScaler/dropout0。projector/LM32含finalnorm主组1e-6→2e-5→2e-6；Whisper索引2/3含内部norm音频组1e-7→2e-6→2e-7；共享gate第三组1e-6→8e-5→4e-6，各自连续三轮ceil5%warmup+cosine不重启。Whisper卷积/位置/前两层/独立输出norm/pooler、SEP和绑定embed/head冻结。AdamW(.9,.95)/eps1e-8/WD.01含norm与bias及gate bias，全训练参数一次globalclip1。原native micro有效目标token均值→实际micro/活跃rank均值CE保持，无gate额外损失。
+
+同八卡作业内先全量原字节staging到独立/dev/shm/samsone_speech356m_token_gate_<token>，源流/目标回读SHA、前后stat与块/inode/tmpfs/cgroup/32GiB余量检查保持，无tar；正常训练才SoundFile→16k→mono补30秒→Whisper，损坏或实际>30秒集体失败。原pdgpu3090/8GPU64CPU256G/镜像/mellow保持，每rank4解码线程下一window预取、owner/token退出清理。先真实labels/SEP/EOS/47轨迹/因果/每集最长micro2反向和全角色梯度探针，不step且fresh moments未分配；额外15层提高显存计算，不保证3090生产显存或自动改batch/精度。每update额外记录两遍各自有效token数/mean/std/min/max/小于.05和大于.95比例，跨rank/micro汇总，排pad及dummy；三LR/组梯度/clip/任务统计保持。
+
+schema204/独立route保存完整模型含学得gate、三组具名moments/nextLR/游标及各rank Python-NumPy-CPU-CUDA RNG和来源数据代码环境合同，拒Stage1202和单遍Stage2203/错gate LR；同outer最新未完成快照full-resume不重置gate。500/1000/1293/1500/2000/2500/2586/3000/3500/3879保存留4。最终逐轮覆盖、3879/496185、冻结保持、最后checkpoint完整重读逐值一致才TRAINING_PASS。每集1条训练样本59位置无GT前缀greedy/EOS0/max256完整重算，记真实输出/标签闭合/预算，不强修，训练sanity非留出评测。
+
+最终20/20本地离线CPU/Gloo通过，0skip，主体185.443秒/入口192.462秒；160保护文件不变，源码测试期身份稳定。独立scalar公式/当前输出输入/两次gate/47层与完整梯度参考、961生产宽度gate库存、参数对象与tied head保持；真实小native32+四层Whisper/34111 tokenizer/合成AURAL Parquet导出到FLAC文本索引与实际音频前端、完整CoT目标/1024与时长阻断；双Gloo生产GA8三轮含单真实样本空rank尾批、轮内及轮边界恢复模型/三组AdamW/RNG精确一致，续训FP32容差一致并核gate学得非零权重、每update gate token数与真实样本总长完全一致；真实无cache greedy对独立前缀参考、格式helper明确脚本化token；BashCPU失败零提交/一次八卡提交/退出清理通过。生产来源构造、小音频模块和conda-vc为明确夹具，未加载远程实际checkpoint或跑CUDA/NCCL/生产显存吞吐收敛。14份Python3.10语法、两Bash/README三块命令、357同步路径检查通过；沙箱Bash信号管道失败后获批仅本地沙箱外检查，未安装联网。
+
+交付README、sync_files.txt、audit_reports/samsone356m_speech_stage2_l14_28x2_token_gate_{validation,delivery}.json。用户本地审阅git add --pathspec-from-file=code/RSmol/samsone356m_speech_stage2_l14_28x2_token_gate/sync_files.txt后commitpush；远程RSLAM根git pull --ff-only，bash code/RSmol/run_samsone356m_speech_stage2_l14_28x2_token_gate_3090.sh，CPU准入后只提交1个八卡作业。--check-args纯预览，--preflight-only CPU不提交。首次不传--resume-checkpoint，默认已绑定Stage1；恢复仅新route原outer快照。独立outputs/RSmol/samsone356m_speech_stage2_l14_28x2_token_gate_fp32_3epochs_gbs128_v1/formal_<timestamp>/formal，最终model--step-3879.ckpt。此条前插保留写入前RM全部原字节。
+
 ## 2026-12-17：交付Samsone356M L14–28两遍五槽MeSH，原发布权重与完整v4两轮训练
 
 用户先要求充分只读调研，确认从原发布Samsone356M开始、严格8GPU×micro4×GA4、沿旧356M的microbatch均值CE；随后授权复制隔离实施及交付正式命令。新增code/RSmol/samsone356m_mesh_l14_28x2与run_samsone356m_mesh_l14_28x2_3090.sh，组合356M原生构造/训练、旧五槽MeSH、SPRI非循环baseline v4数据/两轮控制流与分组LR/恢复；163份母本及共享依赖原字节保护（parent_sources.json）。仍Windows本地代码→用户GitHub→远程Linux资产执行，未自动暂存commitpush、安装升级、联网下载或实际提交生产GPU，无子agent。
