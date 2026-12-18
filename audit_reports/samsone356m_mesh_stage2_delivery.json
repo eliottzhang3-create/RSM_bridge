@@ -1,0 +1,46 @@
+{
+  "status": "PASS_DELIVERY",
+  "code_identity": "006e8608bd46ffcd05de988ae122f0096070f52e816bb1128331d173caffd24d",
+  "validated_source_unchanged": true,
+  "tests": 17,
+  "skipped": 0,
+  "protected_files": 245,
+  "protected_changed": [],
+  "exact_parent_runtime_files": [
+    "initialization.py",
+    "recurrent.py",
+    "optimization.py",
+    "smoke.py",
+    "native_text.py",
+    "native_preprocessing.py"
+  ],
+  "sync_paths": 399,
+  "rm_prepend_only": true,
+  "previous_rm_sha256": "1071f58534444e7b587b0bb501a1520b97866f6651a059c2d88843f5b6b105a9",
+  "source_checkpoint": "original MeSH schema451/final23086 model-only; all learned routers inherited",
+  "historical_geometry_example": {
+    "rows": 272824,
+    "world_size": 8,
+    "microbatch": 4,
+    "accumulation": 4,
+    "global_batch_size": 128,
+    "epochs": 2,
+    "steps_per_epoch": 2132,
+    "total_steps": 4264,
+    "warmup_steps": 214,
+    "last_update_rows": 56,
+    "checkpoint_steps": [
+      214,
+      1000,
+      2000,
+      2132,
+      3000,
+      4000,
+      4264
+    ]
+  },
+  "remote_command": "bash code/RSmol/run_samsone356m_mesh_l14_28x2_stage2_3090.sh",
+  "production_execution": "NOT_RUN",
+  "production_checkpoint_audio": "REMOTE_ONLY_NOT_READ",
+  "git_commit_push": "NOT_RUN"
+}
