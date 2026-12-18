@@ -1,0 +1,33 @@
+{
+  "status": "PASS_DELIVERY",
+  "code_identity": "fe6fe298e8b1a6f0e65f9e960e6f704d481e0c5b3c742f8a23e02d79fac48f93",
+  "validated_source_unchanged": true,
+  "tests": 19,
+  "skipped": 0,
+  "protected_files": 218,
+  "protected_changed": [],
+  "runtime_parent_files_exact": [
+    "initialization.py",
+    "recurrent.py",
+    "model.py",
+    "data.py",
+    "native_text.py",
+    "native_preprocessing.py",
+    "train.py",
+    "optimization.py",
+    "checkpoint.py",
+    "preflight.py",
+    "smoke.py"
+  ],
+  "only_initial_state_differences": [
+    "routers.read_0.bias",
+    "routers.read_final.bias"
+  ],
+  "sync_paths": 425,
+  "rm_prepend_only": true,
+  "previous_rm_sha256": "2b2faa5e5357dd283f59b6514afa825a78a784c369a1bfdd36124272f9950c60",
+  "remote_command": "bash code/RSmol/run_samsone356m_mesh_l14_28x2_aggressive_init_3090.sh",
+  "production_execution": "NOT_RUN",
+  "production_checkpoint_audio": "REMOTE_ONLY_NOT_READ",
+  "git_commit_push": "NOT_RUN"
+}
