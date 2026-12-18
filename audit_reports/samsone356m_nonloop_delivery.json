@@ -1,0 +1,18 @@
+{
+  "status": "PASS_DELIVERY",
+  "code_identity": "bf28fc17e9fd6a91d34eb89ba32b02b083aed4c51a8d003b57f77444417b9448",
+  "validated_source_unchanged": true,
+  "tests": 16,
+  "skipped": 0,
+  "protected_files": 191,
+  "protected_changed": [],
+  "sync_paths": 397,
+  "rm_prepend_only": true,
+  "previous_rm_sha256": "d3eba85bd92110d44410745aa8f515cf003392089a3e687a38a9372f815b1b4b",
+  "initialization_source_exact": true,
+  "data_source_exact": true,
+  "remote_command": "bash code/RSmol/run_samsone356m_nonloop_baseline_3090.sh",
+  "production_execution": "NOT_RUN",
+  "production_checkpoint_audio": "REMOTE_ONLY_NOT_READ",
+  "git_commit_push": "NOT_RUN"
+}
