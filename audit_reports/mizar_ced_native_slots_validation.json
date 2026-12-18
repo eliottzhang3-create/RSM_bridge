@@ -1,0 +1,9 @@
+{
+  "status": "PASS_LOCAL",
+  "tests": 16,
+  "skipped": [],
+  "failures": [],
+  "errors": [],
+  "production_checkpoint_audio_CUDA_vc": "NOT_RUN",
+  "scope": "real_small_CPU_Llama_and_explicit_synthetic_or_mock_fixtures"
+}

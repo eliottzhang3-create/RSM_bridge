@@ -1,0 +1,720 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "experiment": "mizar_ced_native_slots_clean_silence_v1",
+  "date": "2026-12-18",
+  "work_flow": "local_Windows_code_user_GitHub_remote_Linux_assets_and_compute",
+  "scheduler": {
+    "queue": "pdgpu-3090",
+    "jobs": 1,
+    "gpus_per_job": 1,
+    "cpus": 8,
+    "memory": "32G",
+    "nodes": 1,
+    "targets_sequential": [
+      "mesh",
+      "recursive"
+    ],
+    "independent_processes": true
+  },
+  "experiment_counts": {
+    "questions_per_target": 2000,
+    "conditions": [
+      "clean",
+      "silence"
+    ],
+    "native_trajectories": 8000,
+    "behavior_decisions": 20000,
+    "mesh_decision_lenses": 72000,
+    "fixed_source_trace_questions": 100
+  },
+  "validation": {
+    "status": "PASS_LOCAL",
+    "tests": 16,
+    "skipped": [],
+    "failures": [],
+    "errors": [],
+    "production_checkpoint_audio_CUDA_vc": "NOT_RUN",
+    "scope": "real_small_CPU_Llama_and_explicit_synthetic_or_mock_fixtures"
+  },
+  "input_audit": {
+    "status": "PASS_LOCAL_FULL2000_NATIVE_REGIONS",
+    "questions": 2000,
+    "decision_underlying_regions": {
+      "mmau": {
+        "padding": 1000
+      },
+      "mmar": {
+        "padding": 1000
+      }
+    }
+  },
+  "python310_syntax_files": 13,
+  "protected_parent_files_unchanged": 117,
+  "bash_syntax": {
+    "compute_run_sh": "PASS_current_repeat",
+    "launcher": "PASS_in_preceding_handoff_unchanged_since; repeat_invocation_rejected_by_user"
+  },
+  "diff_check": "PASS_scoped",
+  "sync_file_count": 158,
+  "sync_missing_files": [],
+  "rm_preservation": {
+    "previous_bytes": 1510223,
+    "previous_sha256": "a3b805d5a01b01296e282e31c202820675639c16c6b6ea38864a47f2f640c8cc",
+    "prepended_bytes": 5613,
+    "updated_sha256": "59478450c176a341966414a9a5bf65523381bd644b57792950b9a6d75653cb1c",
+    "previous_suffix_byte_identical": true
+  },
+  "source_files_lf_sha256": {
+    "code/RSmol/mizar_ced_native_slots_analysis/__init__.py": "ce7576b981bffab33c043a04bbf41702768d08a5b869401f60cce58d6ae5c563",
+    "code/RSmol/mizar_ced_native_slots_analysis/analysis.py": "ce2d4a91653a7843bee889411732f7029b20fd07fee62492ef086a2696bdae3d",
+    "code/RSmol/mizar_ced_native_slots_analysis/artifacts.py": "461c78b8c6e14ef5a297ee7bdd649f998443c85d8898e32ce7ef75f9439b306d",
+    "code/RSmol/mizar_ced_native_slots_analysis/config.py": "ffa5cf1532243258b3ad5357d21940f1818651eacbfdfdf00bfeb93091fe9d37",
+    "code/RSmol/mizar_ced_native_slots_analysis/diagnostics.py": "9f626b16b56b87d1c3eb250d94e36046c4bde4a234eba2c4fb5abe4f5a87fabb",
+    "code/RSmol/mizar_ced_native_slots_analysis/observer.py": "5dc86b23ac221f45e5dea11d97d8739500b81f7bcae7f7008e3efd037856b76a",
+    "code/RSmol/mizar_ced_native_slots_analysis/parent_sources.json": "556590e5a60bd3415d30160c0be6138732f8ad0d8c8480417d8f3f08748f0c88",
+    "code/RSmol/mizar_ced_native_slots_analysis/README.md": "db3bcaf768e34a19c4d396e2356d528d44701a7414478ba647fe2dddd4c9c5d5",
+    "code/RSmol/mizar_ced_native_slots_analysis/regions.py": "79324ce1a5e18f4b1cd64ed6df7d306b4cb440296240fefe22798dcd003d6a18",
+    "code/RSmol/mizar_ced_native_slots_analysis/run.sh": "d9d733f69830a9c2b241a8b7f3c288b5b550e5eb95c947e6d25f2bb1a12e13d9",
+    "code/RSmol/mizar_ced_native_slots_analysis/submit.py": "ef84cb5f5bf2e7645edbf13f1100eb72c3dc827cf265d186bfe93a326c8569a0",
+    "code/RSmol/mizar_ced_native_slots_analysis/sync_files.txt": "20143cbde47e55b8a8c2de28bae62e345e70ab7d8d9990c9150cf4df353c8cc2",
+    "code/RSmol/mizar_ced_native_slots_analysis/worker.py": "a477f430fc8633cd118697cfb3a19261d92a8e81b40b695fed4e7d9ec09d4d28",
+    "code/RSmol/run_mizar_ced_native_slots_analysis_3090.sh": "e03b5ea462ca72e0ad598a7fd86b356c7955bd6ee5e91d23bd46167e7ad56a28",
+    "tests/audit_mizar_ced_native_slots_inputs.py": "8e10863a141dc8b08d03bd8f17381c8ccd8a3a6593f64245d95f6a83b2fbe470",
+    "tests/test_mizar_ced_native_slots.py": "61dcb944648211316b3404ec45146e322303bb153a49b67d8ea87bd73c348662",
+    "tests/test_mizar_ced_native_slots_export.py": "1026edecc14f64450600e3d031899e1ddf0c437e3f3a6947e91376d2ad27a264",
+    "tests/validate_mizar_ced_native_slots.py": "244e0575963550efcdda8d137d45ab85f638c46ccea1f96048c5169aeee67bd9"
+  },
+  "delivery_files_bytes_sha256": {
+    "RM.md": {
+      "bytes": 1515836,
+      "sha256": "59478450c176a341966414a9a5bf65523381bd644b57792950b9a6d75653cb1c"
+    },
+    "audit_reports/mizar_ced_loop_exit_analysis_eight_options_rm_entry.md": {
+      "bytes": 2874,
+      "sha256": "0bc8fabc29789d841a664c842b7d03e176d6273424011fb60c7a0cc2c11e93b4"
+    },
+    "audit_reports/mizar_ced_loop_exit_analysis_initial_export_failure.json": {
+      "bytes": 1415,
+      "sha256": "000b1fbea5b49593bc30a831255ca698512ee7f18c8771e00b3a5bfa5b9f708e"
+    },
+    "audit_reports/mizar_ced_loop_exit_analysis_initial_sandbox_failure.json": {
+      "bytes": 19124,
+      "sha256": "02fbde244d1be464a4b1a16ed1b394db7e7ffc490770e51c4d33766390018062"
+    },
+    "audit_reports/mizar_ced_loop_exit_analysis_official_inputs.json": {
+      "bytes": 16456,
+      "sha256": "b79d856b9ff345211648337ad7a1d8593e8012ddd3a49d5cd6f0f507c0c9eafd"
+    },
+    "audit_reports/mizar_ced_loop_exit_analysis_rm_entry.md": {
+      "bytes": 6259,
+      "sha256": "2576fb29af6754613dc32c82055892a89df55ef23666118f442fbe9e4c4307b3"
+    },
+    "audit_reports/mizar_ced_loop_exit_analysis_sources_first_validation.json": {
+      "bytes": 1632,
+      "sha256": "bb3e834fbf0412511e423dba969e545f8ac06f0c9a288f86e402aeeb6e603e33"
+    },
+    "audit_reports/mizar_ced_loop_exit_analysis_sources_fix_rm_entry.md": {
+      "bytes": 3600,
+      "sha256": "a79eab708569faa8e65993fe42b7cc22d935b7ebe5ed3527df773d54cd84ff32"
+    },
+    "audit_reports/mizar_ced_loop_exit_analysis_validation.json": {
+      "bytes": 276,
+      "sha256": "d797d37e1299fc81d82d40ddd7a810fb24129bfbfe1d3e267400980b1264e12b"
+    },
+    "audit_reports/mizar_ced_native_slots_inputs.json": {
+      "bytes": 6723,
+      "sha256": "c55409eb11adb2c140f6144ba11055d24ee6f2252aeff734d5c70185b7ff4f59"
+    },
+    "audit_reports/mizar_ced_native_slots_rm_entry.md": {
+      "bytes": 5613,
+      "sha256": "c17c1fd1234db73b5a29ecb1cbf5433ec81f8c294118eea3c2d5b59400327614"
+    },
+    "audit_reports/mizar_ced_native_slots_rm_preservation.json": {
+      "bytes": 278,
+      "sha256": "605eb04d65bee3c9aacefe296af964ddc968321b70b69a3be3aad4610386f8d8"
+    },
+    "audit_reports/mizar_ced_native_slots_validation.json": {
+      "bytes": 222,
+      "sha256": "adcaf46c94e04d0189378b0d0314cb0718e656034c83aaf041cd7e9aa19ee2b1"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/README.md": {
+      "bytes": 13743,
+      "sha256": "64974d982caa0e7b40a09d5626e8a698834de00f420b379551e9f6a1bb7e128d"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/__init__.py": {
+      "bytes": 76,
+      "sha256": "acddeba3bdd6f2e73d7c4b569fabf2a4ab34861987413f761124ab2b8442b4bf"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/collect.py": {
+      "bytes": 6369,
+      "sha256": "ebafb28d131471909c965f1d633b9834387593d8c0191a66dd9868b24a48658a"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/config.py": {
+      "bytes": 4169,
+      "sha256": "b21d0215cf294523322d777bb1a7b7a14645bd8aa9eed8930ad0d949f67c7075"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/dataset.py": {
+      "bytes": 13018,
+      "sha256": "b3d856f67293d6618cbd28000c18cd4f56541be98dea8adde6a49da4e6e51a7a"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/engine.py": {
+      "bytes": 5796,
+      "sha256": "6cf5f42c33e4f2737a7201526c0d23087d5c6e37e4ff91ccd5c0ba5bd5599084"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/mmau_mapping.json": {
+      "bytes": 1489,
+      "sha256": "878863c28caeceecd4c33013981a1710da20048fe89ffd3b14eb4b9629f4d636"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/reports.py": {
+      "bytes": 6935,
+      "sha256": "171871ee3257d70f3638da69563b5f964d005ededd3cb1a1e7d9d5a4f4f963d3"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/run.sh": {
+      "bytes": 758,
+      "sha256": "11939e1ac11f96e33c1e6026b10ed36580099bc957c680eb71f3c3891e9582d1"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/scoring.py": {
+      "bytes": 5170,
+      "sha256": "99c22f513632d4cee1a409c5203d46850f00a7395913473bda2a742300a1a27c"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/source_manifest.json": {
+      "bytes": 31808,
+      "sha256": "ce0a4e2c6cb3b9b7470bdc1b0fc0b843e344cb2eb5559974bb64f85396cf06ea"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/storage.py": {
+      "bytes": 5034,
+      "sha256": "cfefbef6186cd5ceebd3316d11767f3dfd6eb4461e4fe2616c7e156ca9d46a55"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/submit.py": {
+      "bytes": 4249,
+      "sha256": "68d9e86eb4acfeadf04236c0869147dc9f8d76fab5a6793c1ccc2e1cb3b9c43c"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/sync_files.txt": {
+      "bytes": 19274,
+      "sha256": "1ee02bfa098b365ee7ce7b62e1cd6355346e8ef533062684e3d4c7fe726e343a"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/.gitignore": {
+      "bytes": 22,
+      "sha256": "1766f4a1a52993c00592281e808f5da9b698133665b4541a10da4424e8525764"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/LICENSE": {
+      "bytes": 1062,
+      "sha256": "38a24d3355eb2aa8d7bb2e66878e2a206ab97779bb1598832d4bce134bb3f8f0"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/NOTICE": {
+      "bytes": 1050,
+      "sha256": "4c59403f71c6c6a0953dbde58a0408884feb9da3708048864ab37f1808dd2931"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/README.md": {
+      "bytes": 10659,
+      "sha256": "6eedaaa00b64d72cf78de49f30a115f330839121ca7fd9c2dd0db0506673cd3d"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/audit_reference.py": {
+      "bytes": 10485,
+      "sha256": "501af9ce155f91155d585274e5e8dca15845a340861da1a69849b906c2a91f14"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/check_ced_assets.py": {
+      "bytes": 749,
+      "sha256": "075b49dc02eca6d5293f1abaadce736fece46a2fc67661324ac9b45913466367"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/contract.py": {
+      "bytes": 12979,
+      "sha256": "88458b10be82aa7daf00c3b959a4b91be87e2943c35562a5cc63fcf2277fcfbd"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/data/audio_paths.py": {
+      "bytes": 1398,
+      "sha256": "f65433f8db88a59bf1d7701ce9b0bfe85e8c00affa673b69246684ae34596685"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/data/audiotext_dataset.py": {
+      "bytes": 5088,
+      "sha256": "f41bbd8edf863c906d8ef996da87b726edaedae7987fa5507416e03113b5bf8b"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/data/fixed20.py": {
+      "bytes": 2175,
+      "sha256": "f4580fdaf1b75acd54bbd12dbfc72f18e2906e1dbcebd8ff8e5d1ff355ac6a5c"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/data/indexed_jsonl.py": {
+      "bytes": 1238,
+      "sha256": "1fac5952ad67609cc050d9b05cfac8c9cb16f4bf520b9eabbcfb0dee3af82e8a"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/data/prepared_index.py": {
+      "bytes": 3484,
+      "sha256": "9852107e00223c91bb07a4bf05347089884bbfcff9d5075cc60ef53086af57e3"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/data/sampler.py": {
+      "bytes": 6175,
+      "sha256": "66be929c5f5458816c64b12bec058791a173698290ea1e7a5ef80a730aa02525"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/data/staging.py": {
+      "bytes": 8730,
+      "sha256": "db7a465e90deb6be5aa0342afbb6cb56279fbea20081cd09f79c42db2fac4515"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/data/template.py": {
+      "bytes": 83538,
+      "sha256": "0c6b6de6740c1f693ddbb07361d710a664c5d95cc5d6cd286c940836a7277af2"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/licenses/Mizar-ClearBSD.txt": {
+      "bytes": 1702,
+      "sha256": "5970fc567fdfef751f3444fb0eb151c37900737223ef620eb6da8bc276e4bd59"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/models/audio.py": {
+      "bytes": 243,
+      "sha256": "de8394e231c4ee67d6a9baaad864032e2825c717f7e5c6c838543a613619ebb4"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/models/ced.py": {
+      "bytes": 9384,
+      "sha256": "67c101680a14ee8391568f892cf33f1748443af4c182ba5b3270707e210d3517"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/models/ced_offline.py": {
+      "bytes": 2870,
+      "sha256": "94a0d5ede90337b4b88b112dfaad3db0144e644458dcc1a744096c6f19f248af"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/models/decoder.py": {
+      "bytes": 3488,
+      "sha256": "81ea7fdd4c95e92864213e61aa9eccf1c18932de8c055c4fbc30401c357ed476"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/models/mellow.py": {
+      "bytes": 2386,
+      "sha256": "1990fe5eacd412a027fabd76f193975ddd5e22c9e02e7c371dc077030e07bdcf"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/optim.py": {
+      "bytes": 3411,
+      "sha256": "e0bd421eb5edf6dfc60a4e6e14e3d221de450ad94c4829c234e7c6058319036e"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/prepare_index.py": {
+      "bytes": 3079,
+      "sha256": "daf059301ff5cb2550a11e6f35cb53fe655b17b6b92cb0974da8f3da55f337e2"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/reference_audit.json": {
+      "bytes": 2480,
+      "sha256": "87340c3475bca40125b31c6b7c958b221226b44ac390259c3560b3d4edcfd6d0"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/run.sh": {
+      "bytes": 3550,
+      "sha256": "fb0dc04e9dc6d6a06927512b720026adabd7c1739b1bacc7c36e963f96d8e5f6"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/runtime_checks.py": {
+      "bytes": 19536,
+      "sha256": "a716e80cada057532e4e71ae19ff5b14379f7b7be6d9265ac9808f72eb1550fd"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/stage_data.py": {
+      "bytes": 23456,
+      "sha256": "83925428208c0b5e1859b3ccd9f41670235720a07c76c514bd1453c5eee205cf"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/train.py": {
+      "bytes": 28047,
+      "sha256": "e5e55ea68f19a9ef9aa6310a15629f4c29eb5a568211c52a3e8262a72d1d2729"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/utils/audio_io.py": {
+      "bytes": 872,
+      "sha256": "67f3680af4b8bb5cbc30426c54d71155d2b65f8cdd5c4fb89af08a374e63f311"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_ced_small/write_config.py": {
+      "bytes": 4499,
+      "sha256": "ea72c1b1e1e2e3e6ac6a9a5d752ac4310e1c16c9551dde5fa77557f32a12c37c"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/.gitignore": {
+      "bytes": 22,
+      "sha256": "1766f4a1a52993c00592281e808f5da9b698133665b4541a10da4424e8525764"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/LICENSE": {
+      "bytes": 1062,
+      "sha256": "38a24d3355eb2aa8d7bb2e66878e2a206ab97779bb1598832d4bce134bb3f8f0"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/NOTICE": {
+      "bytes": 1288,
+      "sha256": "547b820e4bfff3765eee9ee51cd19e410e5ee0feff18c447dae86ac4ab0b87ef"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/README.md": {
+      "bytes": 6575,
+      "sha256": "6179c3ce00240567e862e910820dc62076ffeb327c320b5fd31830bfecb6ee5c"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/audit_reference.py": {
+      "bytes": 15879,
+      "sha256": "21cbf5f8f943eb81b898e69c46d6a1addae24abdf7a694d83994d4d41c295172"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/check_ced_assets.py": {
+      "bytes": 749,
+      "sha256": "075b49dc02eca6d5293f1abaadce736fece46a2fc67661324ac9b45913466367"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/contract.py": {
+      "bytes": 24593,
+      "sha256": "8e5df2a783d89cce97207046d96ece560a305544d0e527ea9184efeddf38350c"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/data/audio_paths.py": {
+      "bytes": 1398,
+      "sha256": "f65433f8db88a59bf1d7701ce9b0bfe85e8c00affa673b69246684ae34596685"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/data/audiotext_dataset.py": {
+      "bytes": 5088,
+      "sha256": "f41bbd8edf863c906d8ef996da87b726edaedae7987fa5507416e03113b5bf8b"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/data/fixed20.py": {
+      "bytes": 2175,
+      "sha256": "f4580fdaf1b75acd54bbd12dbfc72f18e2906e1dbcebd8ff8e5d1ff355ac6a5c"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/data/indexed_jsonl.py": {
+      "bytes": 1238,
+      "sha256": "1fac5952ad67609cc050d9b05cfac8c9cb16f4bf520b9eabbcfb0dee3af82e8a"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/data/prepared_index.py": {
+      "bytes": 3484,
+      "sha256": "9852107e00223c91bb07a4bf05347089884bbfcff9d5075cc60ef53086af57e3"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/data/sampler.py": {
+      "bytes": 6175,
+      "sha256": "66be929c5f5458816c64b12bec058791a173698290ea1e7a5ef80a730aa02525"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/data/staging.py": {
+      "bytes": 8730,
+      "sha256": "db7a465e90deb6be5aa0342afbb6cb56279fbea20081cd09f79c42db2fac4515"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/data/template.py": {
+      "bytes": 83538,
+      "sha256": "0c6b6de6740c1f693ddbb07361d710a664c5d95cc5d6cd286c940836a7277af2"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/licenses/Mizar-ClearBSD.txt": {
+      "bytes": 1702,
+      "sha256": "5970fc567fdfef751f3444fb0eb151c37900737223ef620eb6da8bc276e4bd59"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/models/audio.py": {
+      "bytes": 243,
+      "sha256": "de8394e231c4ee67d6a9baaad864032e2825c717f7e5c6c838543a613619ebb4"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/models/ced.py": {
+      "bytes": 9384,
+      "sha256": "67c101680a14ee8391568f892cf33f1748443af4c182ba5b3270707e210d3517"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/models/ced_offline.py": {
+      "bytes": 2870,
+      "sha256": "94a0d5ede90337b4b88b112dfaad3db0144e644458dcc1a744096c6f19f248af"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/models/decoder.py": {
+      "bytes": 3419,
+      "sha256": "4fd99542941d7a05277a2ac005aa123128798f245b19fc1ffaf3ccd13d39e237"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/models/mellow.py": {
+      "bytes": 2386,
+      "sha256": "1990fe5eacd412a027fabd76f193975ddd5e22c9e02e7c371dc077030e07bdcf"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/models/recursive_text.py": {
+      "bytes": 3178,
+      "sha256": "5073dc131cba9b22b0d14150f08dfce892a061d7140a7617d9fa8b56486893ef"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/optim.py": {
+      "bytes": 3411,
+      "sha256": "e0bd421eb5edf6dfc60a4e6e14e3d221de450ad94c4829c234e7c6058319036e"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/prepare_index.py": {
+      "bytes": 3079,
+      "sha256": "daf059301ff5cb2550a11e6f35cb53fe655b17b6b92cb0974da8f3da55f337e2"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/reference_audit.json": {
+      "bytes": 5422,
+      "sha256": "e8af9c75e5a88c065b8b5f805595787a38390f0db4116d39442ca8c7e31dd506"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/run.sh": {
+      "bytes": 3584,
+      "sha256": "7387da4a130303df3e5d14599813586e53076f7317cc09559ad760ee2e6608bf"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/runtime_checks.py": {
+      "bytes": 20628,
+      "sha256": "939e6d9f24ab8359499dbb00e1d13434e3996929f68c0ad4ef2a0342632dd7d2"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/stage_data.py": {
+      "bytes": 23456,
+      "sha256": "83925428208c0b5e1859b3ccd9f41670235720a07c76c514bd1453c5eee205cf"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/train.py": {
+      "bytes": 32237,
+      "sha256": "6a01a92475a9d4206e13c08cb4a035ddc63fa593636de27cbd5a0ee0ab6bc82b"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/utils/audio_io.py": {
+      "bytes": 872,
+      "sha256": "67f3680af4b8bb5cbc30426c54d71155d2b65f8cdd5c4fb89af08a374e63f311"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small/write_config.py": {
+      "bytes": 4988,
+      "sha256": "56be1b94c0ac856a2cef69a4f55edc04944b216b62e9300fa2cbf320dc37f528"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/.gitignore": {
+      "bytes": 22,
+      "sha256": "1766f4a1a52993c00592281e808f5da9b698133665b4541a10da4424e8525764"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/LICENSE": {
+      "bytes": 1062,
+      "sha256": "38a24d3355eb2aa8d7bb2e66878e2a206ab97779bb1598832d4bce134bb3f8f0"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/NOTICE": {
+      "bytes": 1060,
+      "sha256": "e3cf0571effc79ffd3025ce4a913401bd41046fa067ee07390135f745a4f8593"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/README.md": {
+      "bytes": 7378,
+      "sha256": "5aab19d5427ed1567555e8385b85437b1e392f918488dfd97409aab7db804df0"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/audit_reference.py": {
+      "bytes": 13619,
+      "sha256": "d6e25040e57f3c405ed3a31bd462f1d83b8b486198d6fde4ef0594db39d083fd"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/check_ced_assets.py": {
+      "bytes": 749,
+      "sha256": "075b49dc02eca6d5293f1abaadce736fece46a2fc67661324ac9b45913466367"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/contract.py": {
+      "bytes": 23110,
+      "sha256": "fcfa16a089df52273177822aae2450b85f3f961d51eeea6c699470586e907753"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/data/audio_paths.py": {
+      "bytes": 1398,
+      "sha256": "f65433f8db88a59bf1d7701ce9b0bfe85e8c00affa673b69246684ae34596685"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/data/audiotext_dataset.py": {
+      "bytes": 5088,
+      "sha256": "f41bbd8edf863c906d8ef996da87b726edaedae7987fa5507416e03113b5bf8b"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/data/fixed20.py": {
+      "bytes": 2175,
+      "sha256": "f4580fdaf1b75acd54bbd12dbfc72f18e2906e1dbcebd8ff8e5d1ff355ac6a5c"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/data/indexed_jsonl.py": {
+      "bytes": 1238,
+      "sha256": "1fac5952ad67609cc050d9b05cfac8c9cb16f4bf520b9eabbcfb0dee3af82e8a"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/data/prepared_index.py": {
+      "bytes": 3484,
+      "sha256": "9852107e00223c91bb07a4bf05347089884bbfcff9d5075cc60ef53086af57e3"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/data/sampler.py": {
+      "bytes": 6175,
+      "sha256": "66be929c5f5458816c64b12bec058791a173698290ea1e7a5ef80a730aa02525"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/data/staging.py": {
+      "bytes": 8730,
+      "sha256": "db7a465e90deb6be5aa0342afbb6cb56279fbea20081cd09f79c42db2fac4515"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/data/template.py": {
+      "bytes": 83538,
+      "sha256": "0c6b6de6740c1f693ddbb07361d710a664c5d95cc5d6cd286c940836a7277af2"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/licenses/Mizar-ClearBSD.txt": {
+      "bytes": 1702,
+      "sha256": "5970fc567fdfef751f3444fb0eb151c37900737223ef620eb6da8bc276e4bd59"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/models/audio.py": {
+      "bytes": 243,
+      "sha256": "de8394e231c4ee67d6a9baaad864032e2825c717f7e5c6c838543a613619ebb4"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/models/ced.py": {
+      "bytes": 9384,
+      "sha256": "67c101680a14ee8391568f892cf33f1748443af4c182ba5b3270707e210d3517"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/models/ced_offline.py": {
+      "bytes": 2870,
+      "sha256": "94a0d5ede90337b4b88b112dfaad3db0144e644458dcc1a744096c6f19f248af"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/models/decoder.py": {
+      "bytes": 3406,
+      "sha256": "f7733393540929f5c6da8dd1e6b2f37f453bddffb75cd93be36953d538973511"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/models/mellow.py": {
+      "bytes": 2386,
+      "sha256": "1990fe5eacd412a027fabd76f193975ddd5e22c9e02e7c371dc077030e07bdcf"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/models/recursive_text.py": {
+      "bytes": 4023,
+      "sha256": "513b5b96baa8bcaf085ca68dd4184498a6651ab70fc26ba978dd68bd65e920f9"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/optim.py": {
+      "bytes": 3411,
+      "sha256": "e0bd421eb5edf6dfc60a4e6e14e3d221de450ad94c4829c234e7c6058319036e"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/prepare_index.py": {
+      "bytes": 3079,
+      "sha256": "daf059301ff5cb2550a11e6f35cb53fe655b17b6b92cb0974da8f3da55f337e2"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/reference_audit.json": {
+      "bytes": 4431,
+      "sha256": "4c61c97f1fb3899626d719d8e160dab96c2d3637f13878963946da29dfd17b6a"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/run.sh": {
+      "bytes": 3580,
+      "sha256": "5d67695db27539e433197e1535a122da622611733cbf23b9648e97b56129ac5b"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/runtime_checks.py": {
+      "bytes": 20598,
+      "sha256": "f464fac7735e7b97909bdd11f9c79cff228de66d704c2d53ae7340eb88b5853a"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/stage_data.py": {
+      "bytes": 23456,
+      "sha256": "83925428208c0b5e1859b3ccd9f41670235720a07c76c514bd1453c5eee205cf"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/train.py": {
+      "bytes": 32147,
+      "sha256": "1e4a15f59adee57064426d004b04652cf21e39636e95fe63535ae1458d1fb663"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/utils/audio_io.py": {
+      "bytes": 872,
+      "sha256": "67f3680af4b8bb5cbc30426c54d71155d2b65f8cdd5c4fb89af08a374e63f311"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small/write_config.py": {
+      "bytes": 4977,
+      "sha256": "dd93ddece983958a5241d6277999eacb685e294c24b5f66817feed02ea9b80ad"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/recursive_model_5_10_5.py": {
+      "bytes": 26579,
+      "sha256": "0208157d4bda977cfd1aac260f727df8f6f0dd2ed244a60c324bd5cbf4f1a5c9"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/recursive_model_5_10x2_5_mesh.py": {
+      "bytes": 29227,
+      "sha256": "152f8660de0e480494ff2d7dbb6835cf70ee6c41d92894d41f8ac99990ff2454"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/training_sources.py": {
+      "bytes": 4947,
+      "sha256": "118b7728b9eaf927cc034d99b6241bb085059e4e8a6fdd4ace0e95fb47054114"
+    },
+    "code/RSmol/mizar_ced_loop_exit_analysis/worker.py": {
+      "bytes": 14403,
+      "sha256": "9530aa9cfeabc287f1f6e7959462b2922218331d0f25ea32f368aeaceead3050"
+    },
+    "code/RSmol/mizar_ced_native_slots_analysis/README.md": {
+      "bytes": 14317,
+      "sha256": "db3bcaf768e34a19c4d396e2356d528d44701a7414478ba647fe2dddd4c9c5d5"
+    },
+    "code/RSmol/mizar_ced_native_slots_analysis/__init__.py": {
+      "bytes": 68,
+      "sha256": "ce7576b981bffab33c043a04bbf41702768d08a5b869401f60cce58d6ae5c563"
+    },
+    "code/RSmol/mizar_ced_native_slots_analysis/analysis.py": {
+      "bytes": 16950,
+      "sha256": "ce2d4a91653a7843bee889411732f7029b20fd07fee62492ef086a2696bdae3d"
+    },
+    "code/RSmol/mizar_ced_native_slots_analysis/artifacts.py": {
+      "bytes": 3333,
+      "sha256": "461c78b8c6e14ef5a297ee7bdd649f998443c85d8898e32ce7ef75f9439b306d"
+    },
+    "code/RSmol/mizar_ced_native_slots_analysis/config.py": {
+      "bytes": 2157,
+      "sha256": "ffa5cf1532243258b3ad5357d21940f1818651eacbfdfdf00bfeb93091fe9d37"
+    },
+    "code/RSmol/mizar_ced_native_slots_analysis/diagnostics.py": {
+      "bytes": 11726,
+      "sha256": "9f626b16b56b87d1c3eb250d94e36046c4bde4a234eba2c4fb5abe4f5a87fabb"
+    },
+    "code/RSmol/mizar_ced_native_slots_analysis/observer.py": {
+      "bytes": 4190,
+      "sha256": "5dc86b23ac221f45e5dea11d97d8739500b81f7bcae7f7008e3efd037856b76a"
+    },
+    "code/RSmol/mizar_ced_native_slots_analysis/parent_sources.json": {
+      "bytes": 25982,
+      "sha256": "556590e5a60bd3415d30160c0be6138732f8ad0d8c8480417d8f3f08748f0c88"
+    },
+    "code/RSmol/mizar_ced_native_slots_analysis/regions.py": {
+      "bytes": 3379,
+      "sha256": "79324ce1a5e18f4b1cd64ed6df7d306b4cb440296240fefe22798dcd003d6a18"
+    },
+    "code/RSmol/mizar_ced_native_slots_analysis/run.sh": {
+      "bytes": 765,
+      "sha256": "d9d733f69830a9c2b241a8b7f3c288b5b550e5eb95c947e6d25f2bb1a12e13d9"
+    },
+    "code/RSmol/mizar_ced_native_slots_analysis/submit.py": {
+      "bytes": 2407,
+      "sha256": "ef84cb5f5bf2e7645edbf13f1100eb72c3dc827cf265d186bfe93a326c8569a0"
+    },
+    "code/RSmol/mizar_ced_native_slots_analysis/sync_files.txt": {
+      "bytes": 20900,
+      "sha256": "20143cbde47e55b8a8c2de28bae62e345e70ab7d8d9990c9150cf4df353c8cc2"
+    },
+    "code/RSmol/mizar_ced_native_slots_analysis/worker.py": {
+      "bytes": 16966,
+      "sha256": "a477f430fc8633cd118697cfb3a19261d92a8e81b40b695fed4e7d9ec09d4d28"
+    },
+    "code/RSmol/recursive_model_5_10_5.py": {
+      "bytes": 26579,
+      "sha256": "0208157d4bda977cfd1aac260f727df8f6f0dd2ed244a60c324bd5cbf4f1a5c9"
+    },
+    "code/RSmol/recursive_model_5_10x2_5_mesh.py": {
+      "bytes": 29227,
+      "sha256": "152f8660de0e480494ff2d7dbb6835cf70ee6c41d92894d41f8ac99990ff2454"
+    },
+    "code/RSmol/run_mizar_ced_loop_exit_analysis_3090.sh": {
+      "bytes": 173,
+      "sha256": "1ddf19631702a6c321aa1224b82cf3a2f7c281e2baa80b46cc5f6176cb6752c4"
+    },
+    "code/RSmol/run_mizar_ced_native_slots_analysis_3090.sh": {
+      "bytes": 176,
+      "sha256": "e03b5ea462ca72e0ad598a7fd86b356c7955bd6ee5e91d23bd46167e7ad56a28"
+    },
+    "code/RSmol/scripts/evaluate_mizar_s1_ced_benchmark.py": {
+      "bytes": 25049,
+      "sha256": "5358e5da5ca18f32f4558b3f83683314c2dceca4e44a2d06c05677788431a343"
+    },
+    "code/RSmol/scripts/evaluate_mmar_5_10x2_5_mesh_mellow.py": {
+      "bytes": 38670,
+      "sha256": "702d0be1cdf86236487574ac8bb355f5adab3e2dbdc7f4bb3f2ab562529dffe6"
+    },
+    "code/RSmol/scripts/evaluate_mmau_test_mini_5_10x2_5_mesh_mellow.py": {
+      "bytes": 88002,
+      "sha256": "00daa81270013f7cbe1855cb371670428be844a8427ab2b9a839b2215da1fb3f"
+    },
+    "code/RSmol/scripts/mizar_s1_ced_eval_runtime.py": {
+      "bytes": 14149,
+      "sha256": "78e41b07ad54ecb182621a3103491a25092d38f16e0450b3bc25685c4e18ce2e"
+    },
+    "code/RSmol/scripts/mizar_s1_ced_recursive_eval_runtime.py": {
+      "bytes": 21092,
+      "sha256": "a56a8381b1212ee817a70981536173e68792cbd137c519a62e2b487f105af4fd"
+    },
+    "code/RSmol/scripts/mizar_s1_ced_recursive_mesh_eval_runtime.py": {
+      "bytes": 21248,
+      "sha256": "b408f0c9d45e3f77466c7fa7dea7e0de163a31b7e9315b4bf2b1a0308ee0e2ec"
+    },
+    "tests/audit_mizar_ced_loop_exit_official_inputs.py": {
+      "bytes": 6829,
+      "sha256": "966d2b38b688a88200555474708212f16a1e744b7a266509b16be34b0f1fad21"
+    },
+    "tests/audit_mizar_ced_native_slots_inputs.py": {
+      "bytes": 4568,
+      "sha256": "8e10863a141dc8b08d03bd8f17381c8ccd8a3a6593f64245d95f6a83b2fbe470"
+    },
+    "tests/build_mizar_ced_loop_exit_snapshot.py": {
+      "bytes": 3693,
+      "sha256": "6a148439921fc9ae6f049e030976bea05c677c4f7f17071239fd7e0bcdfbf872"
+    },
+    "tests/fixtures/mizar_ced_loop_exit_mmau_eight_options.json": {
+      "bytes": 851,
+      "sha256": "4b8204164d60c5e55afdc5002917f23250620ed7484c17ed5cacac0ada9a8085"
+    },
+    "tests/test_mizar_ced_loop_exit_analysis.py": {
+      "bytes": 16022,
+      "sha256": "b0d90053cc9975038fca874f7835df249b03df0d70fa72cce1057e2c04000452"
+    },
+    "tests/test_mizar_ced_loop_exit_analysis_tensor.py": {
+      "bytes": 13099,
+      "sha256": "5e724ec2e44205f4b88cb69c2828970453b917df96f5191ce92f76b6fcb89f89"
+    },
+    "tests/test_mizar_ced_loop_exit_sources.py": {
+      "bytes": 6405,
+      "sha256": "c0c8de2fdd1432a9552dd02a8a1bbee0f7e23b372fb4efdd776eb5c412dad413"
+    },
+    "tests/test_mizar_ced_native_slots.py": {
+      "bytes": 18482,
+      "sha256": "61dcb944648211316b3404ec45146e322303bb153a49b67d8ea87bd73c348662"
+    },
+    "tests/test_mizar_ced_native_slots_export.py": {
+      "bytes": 7332,
+      "sha256": "1026edecc14f64450600e3d031899e1ddf0c437e3f3a6947e91376d2ad27a264"
+    },
+    "tests/validate_mizar_ced_loop_exit_analysis.py": {
+      "bytes": 1914,
+      "sha256": "353a7e1b7f3f58d0570df4b6a79c73ead9a4207975fc3753efa05e01dffed290"
+    },
+    "tests/validate_mizar_ced_native_slots.py": {
+      "bytes": 1418,
+      "sha256": "244e0575963550efcdda8d137d45ab85f638c46ccea1f96048c5169aeee67bd9"
+    }
+  },
+  "production_checkpoint_audio_CUDA_vc": "NOT_RUN",
+  "git_stage_commit_push": "NOT_RUN",
+  "scope": "native_observation_and_input_silence_no_training_slot_ablation_mean_router_or_attention_knockout"
+}
