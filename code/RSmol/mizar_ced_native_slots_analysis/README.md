@@ -20,6 +20,8 @@ bash code/RSmol/run_mizar_ced_native_slots_analysis_3090.sh
 一个目标失败仍尝试另一个，作业最终非零退出。不是同时申请两张卡。
 沿原镜像`docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1`，compute端激活`mellow_c8204d8`，离线不安装依赖。
 提交入口CPU检查文件和原runtime源码合同，不加载Torch/CUDA模型；GPU工作仅在vc分配的计算节点执行。
+登录节点提交入口只依赖Python标准库，可以直接使用`base`，不要求安装NumPy/Torch。
+NumPy数组读写和诊断模块延迟到实际计算/汇总加载；计算节点仍由`run.sh`激活`mellow_c8204d8`。
 `--check-args`不读资产、不写输出、不调用vc。
 
 仅重提一个目标（每次仍一个单卡作业）：
@@ -221,6 +223,8 @@ python -B audit_mizar_ced_native_slots_inputs.py --dependency-dir ..\.codex_audi
 两条件完整journal/NPZ往返、静音波形编码/缓存、错误region或数组拒绝、合成全2000题完整汇总/打包、
 模拟vc一次单卡提交和独立子进程顺序、原117份依赖保护。
 全量本地metadata/native tokenizer offsets审计与生产parquet音频或GPU推理是不同验证范围。
-最终16项测试、零跳过见audit_reports/mizar_ced_native_slots_validation.json；
+另以`-I -S`隔离Python禁用site-packages、禁止导入数值库，验证真实模块help/check、
+原始源码/runtime文件预检和仅mock最后vc的单卡提交，并核对缺checkpoint时零提交。
+最终18项测试、零跳过见audit_reports/mizar_ced_native_slots_validation.json；
 官方2000题输入审计见mizar_ced_native_slots_inputs.json，交付摘要及文件指纹见mizar_ced_native_slots_delivery.json。
 本地CPU通过不能记为生产checkpoint/CED解码/CUDA/3090成功。本次不自动stage/commit/push或实际提交vc。

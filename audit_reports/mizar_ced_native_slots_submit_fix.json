@@ -1,0 +1,47 @@
+{
+  "status": "PASS_LOCAL_SUBMIT_STDLIB_FIX",
+  "date": "2026-12-18",
+  "reported_failure": "base_python_submit_import_worker_artifacts_numpy_ModuleNotFoundError_before_vc",
+  "cause": "top_level_numerical_imports_reached_from_stdlib_submission_entry",
+  "changes": [
+    "numpy_import_local_to_artifact_write_and_inspect",
+    "diagnostics_import_local_to_worker_run"
+  ],
+  "isolated_regression": "Python_-I_-S_no_site_packages_explicit_numerical_import_blocker",
+  "isolated_cases": [
+    "submit_worker_real_module_help_and_check_args",
+    "real_strict_source_runtime_file_preflight_only_vc_mocked",
+    "exactly_one_pdgpu3090_GPU1_job",
+    "missing_checkpoint_rejected_before_vc"
+  ],
+  "validation": {
+    "status": "PASS_LOCAL",
+    "tests": 18,
+    "skipped": [],
+    "failures": [],
+    "errors": [],
+    "production_checkpoint_audio_CUDA_vc": "NOT_RUN",
+    "scope": "real_small_CPU_Llama_and_explicit_synthetic_or_mock_fixtures"
+  },
+  "python310_syntax_files": 14,
+  "protected_parent_files_unchanged": 117,
+  "initial_sandbox_regression": "help_check_PASS;_temp_directory_permission_denied; approved_full_local_regression_PASS",
+  "production_checkpoint_audio_CUDA_vc": "NOT_RUN",
+  "git_stage_commit_push": "NOT_RUN",
+  "experiment_protocol_checkpoint_scheduler": "UNCHANGED_one3090_job_two_sequential_workers",
+  "prior_delivery_sha256": "066d1ca1a721b0e859623ec16656bce3bccd5747922e6f1fe25f3c529c50ab59",
+  "rm_preservation": {
+    "previous_bytes": 1515836,
+    "previous_sha256": "59478450c176a341966414a9a5bf65523381bd644b57792950b9a6d75653cb1c",
+    "prepended_bytes": 2184,
+    "updated_sha256": "1071f58534444e7b587b0bb501a1520b97866f6651a059c2d88843f5b6b105a9",
+    "previous_suffix_byte_identical": true
+  },
+  "changed_sources_lf_sha256": {
+    "code/RSmol/mizar_ced_native_slots_analysis/artifacts.py": "4d00f7510e5853dd22cb6020507da4703bd831df266275fe48e0e71ad93865d1",
+    "code/RSmol/mizar_ced_native_slots_analysis/worker.py": "f2a8642ebea427d92d4aee1dfb115d3b38457178d62f0597db8380a92171523b",
+    "tests/test_mizar_ced_native_slots_submit_stdlib.py": "2f4c2565a2134b21353310160ff15753bbc1f2489e8cd83bb31dad6300579be4",
+    "code/RSmol/mizar_ced_native_slots_analysis/README.md": "920928c1f2ab2f329c5b16f5d2a023f059fb795fa04a54ec7a42ce99fa004582",
+    "code/RSmol/mizar_ced_native_slots_analysis/sync_files.txt": "d867c230fcc4b7a10f17b160a4e949bce1bd88f98f74d49a7d5bd4ec45834899"
+  }
+}

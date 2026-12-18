@@ -29,7 +29,7 @@
   },
   "validation": {
     "status": "PASS_LOCAL",
-    "tests": 16,
+    "tests": 18,
     "skipped": [],
     "failures": [],
     "errors": [],
@@ -48,14 +48,14 @@
       }
     }
   },
-  "python310_syntax_files": 13,
+  "python310_syntax_files": 14,
   "protected_parent_files_unchanged": 117,
   "bash_syntax": {
     "compute_run_sh": "PASS_current_repeat",
     "launcher": "PASS_in_preceding_handoff_unchanged_since; repeat_invocation_rejected_by_user"
   },
   "diff_check": "PASS_scoped",
-  "sync_file_count": 158,
+  "sync_file_count": 161,
   "sync_missing_files": [],
   "rm_preservation": {
     "previous_bytes": 1510223,
@@ -65,29 +65,30 @@
     "previous_suffix_byte_identical": true
   },
   "source_files_lf_sha256": {
+    "code/RSmol/mizar_ced_native_slots_analysis/README.md": "920928c1f2ab2f329c5b16f5d2a023f059fb795fa04a54ec7a42ce99fa004582",
     "code/RSmol/mizar_ced_native_slots_analysis/__init__.py": "ce7576b981bffab33c043a04bbf41702768d08a5b869401f60cce58d6ae5c563",
     "code/RSmol/mizar_ced_native_slots_analysis/analysis.py": "ce2d4a91653a7843bee889411732f7029b20fd07fee62492ef086a2696bdae3d",
-    "code/RSmol/mizar_ced_native_slots_analysis/artifacts.py": "461c78b8c6e14ef5a297ee7bdd649f998443c85d8898e32ce7ef75f9439b306d",
+    "code/RSmol/mizar_ced_native_slots_analysis/artifacts.py": "4d00f7510e5853dd22cb6020507da4703bd831df266275fe48e0e71ad93865d1",
     "code/RSmol/mizar_ced_native_slots_analysis/config.py": "ffa5cf1532243258b3ad5357d21940f1818651eacbfdfdf00bfeb93091fe9d37",
     "code/RSmol/mizar_ced_native_slots_analysis/diagnostics.py": "9f626b16b56b87d1c3eb250d94e36046c4bde4a234eba2c4fb5abe4f5a87fabb",
     "code/RSmol/mizar_ced_native_slots_analysis/observer.py": "5dc86b23ac221f45e5dea11d97d8739500b81f7bcae7f7008e3efd037856b76a",
     "code/RSmol/mizar_ced_native_slots_analysis/parent_sources.json": "556590e5a60bd3415d30160c0be6138732f8ad0d8c8480417d8f3f08748f0c88",
-    "code/RSmol/mizar_ced_native_slots_analysis/README.md": "db3bcaf768e34a19c4d396e2356d528d44701a7414478ba647fe2dddd4c9c5d5",
     "code/RSmol/mizar_ced_native_slots_analysis/regions.py": "79324ce1a5e18f4b1cd64ed6df7d306b4cb440296240fefe22798dcd003d6a18",
     "code/RSmol/mizar_ced_native_slots_analysis/run.sh": "d9d733f69830a9c2b241a8b7f3c288b5b550e5eb95c947e6d25f2bb1a12e13d9",
     "code/RSmol/mizar_ced_native_slots_analysis/submit.py": "ef84cb5f5bf2e7645edbf13f1100eb72c3dc827cf265d186bfe93a326c8569a0",
-    "code/RSmol/mizar_ced_native_slots_analysis/sync_files.txt": "20143cbde47e55b8a8c2de28bae62e345e70ab7d8d9990c9150cf4df353c8cc2",
-    "code/RSmol/mizar_ced_native_slots_analysis/worker.py": "a477f430fc8633cd118697cfb3a19261d92a8e81b40b695fed4e7d9ec09d4d28",
+    "code/RSmol/mizar_ced_native_slots_analysis/sync_files.txt": "d867c230fcc4b7a10f17b160a4e949bce1bd88f98f74d49a7d5bd4ec45834899",
+    "code/RSmol/mizar_ced_native_slots_analysis/worker.py": "f2a8642ebea427d92d4aee1dfb115d3b38457178d62f0597db8380a92171523b",
     "code/RSmol/run_mizar_ced_native_slots_analysis_3090.sh": "e03b5ea462ca72e0ad598a7fd86b356c7955bd6ee5e91d23bd46167e7ad56a28",
     "tests/audit_mizar_ced_native_slots_inputs.py": "8e10863a141dc8b08d03bd8f17381c8ccd8a3a6593f64245d95f6a83b2fbe470",
     "tests/test_mizar_ced_native_slots.py": "61dcb944648211316b3404ec45146e322303bb153a49b67d8ea87bd73c348662",
     "tests/test_mizar_ced_native_slots_export.py": "1026edecc14f64450600e3d031899e1ddf0c437e3f3a6947e91376d2ad27a264",
+    "tests/test_mizar_ced_native_slots_submit_stdlib.py": "2f4c2565a2134b21353310160ff15753bbc1f2489e8cd83bb31dad6300579be4",
     "tests/validate_mizar_ced_native_slots.py": "244e0575963550efcdda8d137d45ab85f638c46ccea1f96048c5169aeee67bd9"
   },
   "delivery_files_bytes_sha256": {
     "RM.md": {
-      "bytes": 1515836,
-      "sha256": "59478450c176a341966414a9a5bf65523381bd644b57792950b9a6d75653cb1c"
+      "bytes": 1518020,
+      "sha256": "1071f58534444e7b587b0bb501a1520b97866f6651a059c2d88843f5b6b105a9"
     },
     "audit_reports/mizar_ced_loop_exit_analysis_eight_options_rm_entry.md": {
       "bytes": 2874,
@@ -133,9 +134,17 @@
       "bytes": 278,
       "sha256": "605eb04d65bee3c9aacefe296af964ddc968321b70b69a3be3aad4610386f8d8"
     },
+    "audit_reports/mizar_ced_native_slots_submit_fix.json": {
+      "bytes": 2419,
+      "sha256": "5457494de965b7630deefca5746a76084bca198069b5ced3db8860abde4db158"
+    },
+    "audit_reports/mizar_ced_native_slots_submit_fix_rm_entry.md": {
+      "bytes": 2184,
+      "sha256": "cc55d8182fdbc78f2d9bb5ddd085a19c0ba8b1695d714cce66bd189819f75626"
+    },
     "audit_reports/mizar_ced_native_slots_validation.json": {
       "bytes": 222,
-      "sha256": "adcaf46c94e04d0189378b0d0314cb0718e656034c83aaf041cd7e9aa19ee2b1"
+      "sha256": "27a9cab9c75534f3308ce5252659d7d6a9ece4bff6cd2e6f4395aac3b1a7f1be"
     },
     "code/RSmol/mizar_ced_loop_exit_analysis/README.md": {
       "bytes": 13743,
@@ -578,8 +587,8 @@
       "sha256": "9530aa9cfeabc287f1f6e7959462b2922218331d0f25ea32f368aeaceead3050"
     },
     "code/RSmol/mizar_ced_native_slots_analysis/README.md": {
-      "bytes": 14317,
-      "sha256": "db3bcaf768e34a19c4d396e2356d528d44701a7414478ba647fe2dddd4c9c5d5"
+      "bytes": 14755,
+      "sha256": "920928c1f2ab2f329c5b16f5d2a023f059fb795fa04a54ec7a42ce99fa004582"
     },
     "code/RSmol/mizar_ced_native_slots_analysis/__init__.py": {
       "bytes": 68,
@@ -590,8 +599,8 @@
       "sha256": "ce2d4a91653a7843bee889411732f7029b20fd07fee62492ef086a2696bdae3d"
     },
     "code/RSmol/mizar_ced_native_slots_analysis/artifacts.py": {
-      "bytes": 3333,
-      "sha256": "461c78b8c6e14ef5a297ee7bdd649f998443c85d8898e32ce7ef75f9439b306d"
+      "bytes": 3364,
+      "sha256": "4d00f7510e5853dd22cb6020507da4703bd831df266275fe48e0e71ad93865d1"
     },
     "code/RSmol/mizar_ced_native_slots_analysis/config.py": {
       "bytes": 2157,
@@ -622,12 +631,12 @@
       "sha256": "ef84cb5f5bf2e7645edbf13f1100eb72c3dc827cf265d186bfe93a326c8569a0"
     },
     "code/RSmol/mizar_ced_native_slots_analysis/sync_files.txt": {
-      "bytes": 20900,
-      "sha256": "20143cbde47e55b8a8c2de28bae62e345e70ab7d8d9990c9150cf4df353c8cc2"
+      "bytes": 21064,
+      "sha256": "d867c230fcc4b7a10f17b160a4e949bce1bd88f98f74d49a7d5bd4ec45834899"
     },
     "code/RSmol/mizar_ced_native_slots_analysis/worker.py": {
-      "bytes": 16966,
-      "sha256": "a477f430fc8633cd118697cfb3a19261d92a8e81b40b695fed4e7d9ec09d4d28"
+      "bytes": 16983,
+      "sha256": "f2a8642ebea427d92d4aee1dfb115d3b38457178d62f0597db8380a92171523b"
     },
     "code/RSmol/recursive_model_5_10_5.py": {
       "bytes": 26579,
@@ -705,6 +714,10 @@
       "bytes": 7332,
       "sha256": "1026edecc14f64450600e3d031899e1ddf0c437e3f3a6947e91376d2ad27a264"
     },
+    "tests/test_mizar_ced_native_slots_submit_stdlib.py": {
+      "bytes": 6434,
+      "sha256": "2f4c2565a2134b21353310160ff15753bbc1f2489e8cd83bb31dad6300579be4"
+    },
     "tests/validate_mizar_ced_loop_exit_analysis.py": {
       "bytes": 1914,
       "sha256": "353a7e1b7f3f58d0570df4b6a79c73ead9a4207975fc3753efa05e01dffed290"
@@ -716,5 +729,52 @@
   },
   "production_checkpoint_audio_CUDA_vc": "NOT_RUN",
   "git_stage_commit_push": "NOT_RUN",
-  "scope": "native_observation_and_input_silence_no_training_slot_ablation_mean_router_or_attention_knockout"
+  "scope": "native_observation_and_input_silence_no_training_slot_ablation_mean_router_or_attention_knockout",
+  "submit_fix": {
+    "status": "PASS_LOCAL_SUBMIT_STDLIB_FIX",
+    "date": "2026-12-18",
+    "reported_failure": "base_python_submit_import_worker_artifacts_numpy_ModuleNotFoundError_before_vc",
+    "cause": "top_level_numerical_imports_reached_from_stdlib_submission_entry",
+    "changes": [
+      "numpy_import_local_to_artifact_write_and_inspect",
+      "diagnostics_import_local_to_worker_run"
+    ],
+    "isolated_regression": "Python_-I_-S_no_site_packages_explicit_numerical_import_blocker",
+    "isolated_cases": [
+      "submit_worker_real_module_help_and_check_args",
+      "real_strict_source_runtime_file_preflight_only_vc_mocked",
+      "exactly_one_pdgpu3090_GPU1_job",
+      "missing_checkpoint_rejected_before_vc"
+    ],
+    "validation": {
+      "status": "PASS_LOCAL",
+      "tests": 18,
+      "skipped": [],
+      "failures": [],
+      "errors": [],
+      "production_checkpoint_audio_CUDA_vc": "NOT_RUN",
+      "scope": "real_small_CPU_Llama_and_explicit_synthetic_or_mock_fixtures"
+    },
+    "python310_syntax_files": 14,
+    "protected_parent_files_unchanged": 117,
+    "initial_sandbox_regression": "help_check_PASS;_temp_directory_permission_denied; approved_full_local_regression_PASS",
+    "production_checkpoint_audio_CUDA_vc": "NOT_RUN",
+    "git_stage_commit_push": "NOT_RUN",
+    "experiment_protocol_checkpoint_scheduler": "UNCHANGED_one3090_job_two_sequential_workers",
+    "prior_delivery_sha256": "066d1ca1a721b0e859623ec16656bce3bccd5747922e6f1fe25f3c529c50ab59",
+    "rm_preservation": {
+      "previous_bytes": 1515836,
+      "previous_sha256": "59478450c176a341966414a9a5bf65523381bd644b57792950b9a6d75653cb1c",
+      "prepended_bytes": 2184,
+      "updated_sha256": "1071f58534444e7b587b0bb501a1520b97866f6651a059c2d88843f5b6b105a9",
+      "previous_suffix_byte_identical": true
+    },
+    "changed_sources_lf_sha256": {
+      "code/RSmol/mizar_ced_native_slots_analysis/artifacts.py": "4d00f7510e5853dd22cb6020507da4703bd831df266275fe48e0e71ad93865d1",
+      "code/RSmol/mizar_ced_native_slots_analysis/worker.py": "f2a8642ebea427d92d4aee1dfb115d3b38457178d62f0597db8380a92171523b",
+      "tests/test_mizar_ced_native_slots_submit_stdlib.py": "2f4c2565a2134b21353310160ff15753bbc1f2489e8cd83bb31dad6300579be4",
+      "code/RSmol/mizar_ced_native_slots_analysis/README.md": "920928c1f2ab2f329c5b16f5d2a023f059fb795fa04a54ec7a42ce99fa004582",
+      "code/RSmol/mizar_ced_native_slots_analysis/sync_files.txt": "d867c230fcc4b7a10f17b160a4e949bce1bd88f98f74d49a7d5bd4ec45834899"
+    }
+  }
 }

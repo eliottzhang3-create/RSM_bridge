@@ -12,7 +12,7 @@ import traceback
 
 from mizar_ced_loop_exit_analysis import config as parent_config, dataset, engine as parent_engine
 from mizar_ced_loop_exit_analysis import reports as parent_reports, scoring, storage, worker as parent
-from . import artifacts, config, diagnostics, observer, regions
+from . import artifacts, config, observer, regions
 
 
 def parser():
@@ -147,6 +147,7 @@ def coverage(rows, target, manifest, directory):
 
 
 def run(args):
+    from . import diagnostics
     os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
     directory = args.output_root/args.target
     started, claimed = time.monotonic(), False

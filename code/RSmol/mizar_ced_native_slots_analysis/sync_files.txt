@@ -11,6 +11,8 @@ audit_reports/mizar_ced_native_slots_delivery.json
 audit_reports/mizar_ced_native_slots_inputs.json
 audit_reports/mizar_ced_native_slots_rm_entry.md
 audit_reports/mizar_ced_native_slots_rm_preservation.json
+audit_reports/mizar_ced_native_slots_submit_fix.json
+audit_reports/mizar_ced_native_slots_submit_fix_rm_entry.md
 audit_reports/mizar_ced_native_slots_validation.json
 code/RSmol/mizar_ced_loop_exit_analysis/README.md
 code/RSmol/mizar_ced_loop_exit_analysis/__init__.py
@@ -154,5 +156,6 @@ tests/test_mizar_ced_loop_exit_analysis_tensor.py
 tests/test_mizar_ced_loop_exit_sources.py
 tests/test_mizar_ced_native_slots.py
 tests/test_mizar_ced_native_slots_export.py
+tests/test_mizar_ced_native_slots_submit_stdlib.py
 tests/validate_mizar_ced_loop_exit_analysis.py
 tests/validate_mizar_ced_native_slots.py

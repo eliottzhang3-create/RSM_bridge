@@ -1,0 +1,8 @@
+## 2026-12-18：修复Mizar五槽观测提交端提前导入NumPy，base环境可标准库提交
+
+用户在远程base运行run_mizar_ced_native_slots_analysis_3090.sh，submit导入worker→artifacts时因numpy缺失退出，发生在vc调用前、未分配GPU或开始推理。此前本地测试环境自带NumPy，未覆盖无数值依赖的登录节点入口，这属于提交端依赖隔离遗漏。本轮将artifacts的NumPy导入延迟至实际NPZ写入/inspect读取，将worker的diagnostics导入延迟至实际run；参数解析、原117份源码保护、runtime/所需文件CPU预检和vc提交只用标准库。计算/汇总仍由原run.sh在分配计算节点激活mellow_c8204d8，无需在base安装NumPy或手动切训练环境。
+
+新增tests/test_mizar_ced_native_slots_submit_stdlib.py：独立子进程Python -I -S禁用site-packages并显式禁止NumPy/Torch/Transformers/音频和parquet库导入，实际执行submit/worker模块help/check；用明确的仅存在性checkpoint/metadata夹具、匹配原历史源码的runtime合同执行真实preflight，最后vc仅mock，核对all只一次pdgpu-3090单卡提交，以及缺checkpoint时零提交。没有通过mock整个预检隐藏数值依赖。修复后的完整18项本地CPU测试通过、零跳过；原真实小型模型/两条件memory/lens/NPZ往返、合成2000题汇总打包继续通过。初次沙箱测试临时目录权限失败后通过批准的沙箱外本地测试完成，不联网不安装。
+
+两模型/两条件/2000题/8000原生轨迹/20000行为决策/五槽分析协议、checkpoint与输出根不变，原117份复用代码未修改。更新README、sync_files及交付报告，新增audit_reports/mizar_ced_native_slots_submit_fix.json。本次失败在输出认领前，默认输出根可用于首次重提；同步完整修复后仍在远程仓库根bash code/RSmol/run_mizar_ced_native_slots_analysis_3090.sh --check-args，再同入口去掉--check-args。Windows本地代码→用户GitHub同步→远程Linux执行，未自动stage/commit/push或真实提交vc，生产checkpoint/CED/CUDA/3090运行仍未验证。本条仅前插，保留写入前最新RM全部原字节。
+

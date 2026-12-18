@@ -2,7 +2,6 @@
 import hashlib
 import os
 from pathlib import Path
-import numpy as np
 from mizar_ced_loop_exit_analysis import storage
 
 
@@ -11,6 +10,7 @@ def filename(record):
 
 
 def write(directory, record, arrays):
+    import numpy as np
     relative = filename(record)
     path = Path(directory)/relative
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -44,6 +44,7 @@ def verify(directory, row, inspect=False):
     if path.stat().st_size != item['bytes'] or storage.file_sha(path) != item['sha256']:
         raise ValueError(f'array artifact corrupt/missing: {path}')
     if inspect:
+        import numpy as np
         with np.load(path, allow_pickle=False) as values:
             if set(values.files) != set(item['arrays']):
                 raise ValueError('artifact array inventory differs')
