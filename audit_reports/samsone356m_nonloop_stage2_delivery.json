@@ -1,0 +1,46 @@
+{
+  "status": "PASS_DELIVERY",
+  "code_identity": "20758ae7e0e46ac5daae975cd461b3f0a6dd302590de2dcebb6543b1263380ad",
+  "validated_source_unchanged": true,
+  "tests": 17,
+  "skipped": 0,
+  "protected_files": 274,
+  "protected_changed": [],
+  "exact_baseline_runtime_files": [
+    "initialization.py",
+    "optimization.py",
+    "smoke.py",
+    "native_text.py",
+    "native_preprocessing.py"
+  ],
+  "s2_reader_exact_mesh_stage2": true,
+  "sync_paths": 454,
+  "rm_prepend_only": true,
+  "previous_rm_sha256": "ad8571917f46ce9e9f06751aa87a7c11bc277abf3e923407826e249c8218c26d",
+  "source_checkpoint": "baseline schema452/final23086 model-only",
+  "historical_geometry_example": {
+    "rows": 272824,
+    "world_size": 8,
+    "microbatch": 4,
+    "accumulation": 4,
+    "global_batch_size": 128,
+    "epochs": 2,
+    "steps_per_epoch": 2132,
+    "total_steps": 4264,
+    "warmup_steps": 214,
+    "last_update_rows": 56,
+    "checkpoint_steps": [
+      214,
+      1000,
+      2000,
+      2132,
+      3000,
+      4000,
+      4264
+    ]
+  },
+  "remote_command": "bash code/RSmol/run_samsone356m_nonloop_baseline_stage2_3090.sh",
+  "production_execution": "NOT_RUN",
+  "production_checkpoint_audio": "REMOTE_ONLY_NOT_READ",
+  "git_commit_push": "NOT_RUN"
+}

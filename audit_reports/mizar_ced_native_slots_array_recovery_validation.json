@@ -1,0 +1,9 @@
+{
+  "status": "PASS_LOCAL",
+  "tests": 14,
+  "skipped": [],
+  "failures": [],
+  "errors": [],
+  "scope": "real_native_small_CPU_tensor_suite_plus_explicit_synthetic2000_replay_storage_and_mock_vc",
+  "production_checkpoint_audio_CUDA_vc": "NOT_RUN"
+}

@@ -1,0 +1,14 @@
+## 2026-12-18：MeSH观测arrays误删无备份，交付独立3090单卡精确恢复入口
+
+用户确认outputs/RSmol/mizar_ced_native_slots_clean_silence_step17313_fp32_3090_v1/mesh整个arrays目录误删且无备份；MeSH原questions.jsonl、run_config、input_manifest、analysis_report和汇总CSV仍在，recursive目录含arrays完整。原collect逐题验证NPZ存在性/SHA，原worker续跑也先校验旧数组，因此不能直接collect或原目录重提来自动修复。本轮落实恢复而不放宽原校验。
+
+新增隔离code/RSmol/mizar_ced_native_slots_array_recovery与run_mizar_ced_native_slots_recover_mesh_arrays_3090.sh，不修改原native_slots/loop_exit源码或旧运行身份。131份原推理实现/快照及原说明清单LF归一化SHA保护；恢复提交前还必须匹配原run_config的实际sources、checkpoint/runtime绑定与原MeSH PASS/2000。登录端全标准库，允许base直接提交；独立vc作业pdgpu-3090/1GPU/8CPU/32G/1node，原镜像与mellow_c8204d8，普通循环不重跑。
+
+在原output-root/mesh_arrays_recovery_v1/recomputed/mesh独立调用未经修改的原worker.run，原指定step17313、MMAU1000+MMAR1000、Clean/Silence、全部原生观测/lens/行为出口/参数审计保持，完整重算MeSH2000题。新旧run_config须精确相同，逐题科学字段含输入、行为、几何/路由/lens及artifact绑定精确核对；仅移除“续跑首新题额外等价锚点有无”比较，所有已存锚点仍须PASS/零观测误差，静音完整prefix检查误差只能null或0。NPZ依据原JSONL保存的bytes/SHA/库存-shape-dtype/题目绑定核验，不用新SHA改写旧记录。全部2000题吻合后，持原mesh及combined锁将完整arrays同文件系统原子改名放回；不覆盖已有arrays，已有完整有效目录则核验后结束，部分/损坏拒绝。原mesh和recursive全部JSONL/JSON/CSV前后内容SHA不变。
+
+恢复中断后同恢复命令重提，在独立重跑目录按原worker规则续跑；若已放回数组但最终恢复报告未落盘，重提直接验证旧SHA后PASS，不再次推理。任何环境/数值/压缩字节不一致均失败并保留独立重跑结果，原记录不改，不能宣称已恢复。恢复报告在mesh_arrays_recovery_v1/recovery_report.json，最终MESH_ARRAY_RECOVERY_COMPLETE为PASS且collect_ready=true才可原collect。独立重跑目录发布后已无arrays，不对该目录collect。
+
+通过GitHub同步新包完整sync_files后，远程RSLAM根bash code/RSmol/run_mizar_ced_native_slots_recover_mesh_arrays_3090.sh --check-args，再同命令去掉check，日志code/RSmol/log/mizar-mesh-arrays-recover.<tag>.JOB.log。恢复PASS后在code/RSmol运行bash mizar_ced_native_slots_analysis/run.sh collect，回传原根mizar_ced_native_slots_results.tar.gz，恢复报告另附。
+
+本地最终14项CPU检查通过零跳过，包含真实小型383位置MeSH两条件重复原生计算/NPZ重新生成字节SHA完全一致，原生hook/来源/lens六项原测试；显式合成2000题恢复/原子发布后中断与重提/原结果字节保持，科学字段变化/坏数组/不安全路径/已有数组拒绝，131源保护；隔离Python -I -S禁止数值库导入，真实源码/runtime预检及仅mock最后vc的一次单3090提交，错源零提交；两份新Bash语法与Python3.10语法检查通过。合成2000题并非生产推理；未读取远程权重/音频、安装联网、自动stage/commit/push或实际提交GPU，真实旧数组精确复现仍待远程执行。报告audit_reports/mizar_ced_native_slots_array_recovery_{validation,delivery}.json；本条仅前插并保留写入前最新RM全部原字节。
+
