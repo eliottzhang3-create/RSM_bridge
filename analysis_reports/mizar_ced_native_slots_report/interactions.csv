@@ -1,0 +1,10 @@
+﻿cohort,path,kind,n,mean,lo,hi
+all,普通循环 T1→T2,clean_gain_minus_silence_gain,2000,0.007,-0.012,0.026
+all,MeSH direct→T2,clean_gain_minus_silence_gain,2000,0.023,0.001,0.0465
+all,MeSH bridge→T2,clean_gain_minus_silence_gain,2000,0.0365,0.015,0.059
+mmau,普通循环 T1→T2,clean_gain_minus_silence_gain,1000,0.019,-0.008,0.047
+mmau,MeSH direct→T2,clean_gain_minus_silence_gain,1000,0.002,-0.032,0.034
+mmau,MeSH bridge→T2,clean_gain_minus_silence_gain,1000,0.026,-0.007,0.057
+mmar,普通循环 T1→T2,clean_gain_minus_silence_gain,1000,-0.005,-0.032,0.022
+mmar,MeSH direct→T2,clean_gain_minus_silence_gain,1000,0.044,0.011,0.078
+mmar,MeSH bridge→T2,clean_gain_minus_silence_gain,1000,0.047,0.017,0.078

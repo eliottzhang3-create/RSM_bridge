@@ -1,0 +1,1209 @@
+{
+  "scope": "returned_records_only_no_npz_no_inference",
+  "models": {
+    "mesh": {
+      "status": "PASS_RECORDS_ONLY",
+      "counts": {
+        "questions": 2000,
+        "unmapped_gold": 5,
+        "full_trace_declared": 100,
+        "prompt_truncated": 0,
+        "decision_padding": 2000
+      },
+      "native_anchors": {
+        "clean": 8,
+        "silence": 8
+      },
+      "behavior_decisions": 12000,
+      "lens_decisions": 72000,
+      "arrays_present_locally": false,
+      "nll_identity_max_abs": 0.0,
+      "recomputed_summary_max_abs": 4.440892098500626e-16,
+      "derived_metric_recalculation_max_abs": 3.552713678800501e-15,
+      "derived_metric_tolerance": "5e-11_abs_relative_for_cross_platform_libm_only_journal_SHA_exact",
+      "shapes": {
+        "behavior": [
+          2000,
+          2,
+          3,
+          10
+        ],
+        "layer_rms": [
+          2000,
+          2,
+          9,
+          30
+        ],
+        "loop_cos": [
+          2000,
+          2,
+          9,
+          10
+        ],
+        "loop_relative": [
+          2000,
+          2,
+          9,
+          10
+        ],
+        "source_rms": [
+          2000,
+          2,
+          9,
+          4
+        ],
+        "route": [
+          2000,
+          2,
+          3,
+          2,
+          9,
+          5
+        ],
+        "route_entropy": [
+          2000,
+          2,
+          3,
+          2,
+          9
+        ],
+        "route_argmax": [
+          2000,
+          2,
+          3,
+          2,
+          9,
+          5
+        ],
+        "memory_rms": [
+          2000,
+          2,
+          4,
+          9,
+          5
+        ],
+        "slot_cos": [
+          2000,
+          2,
+          4,
+          9,
+          5,
+          5
+        ],
+        "update_rms": [
+          2000,
+          2,
+          3,
+          9,
+          5
+        ],
+        "source_coef": [
+          2000,
+          2,
+          3,
+          9,
+          4
+        ],
+        "source_proj": [
+          2000,
+          2,
+          3,
+          9,
+          4
+        ],
+        "source_component_rms": [
+          2000,
+          2,
+          3,
+          9,
+          4
+        ],
+        "slot_proj": [
+          2000,
+          2,
+          3,
+          9,
+          5
+        ],
+        "slot_component_rms": [
+          2000,
+          2,
+          3,
+          9,
+          5
+        ],
+        "cancel": [
+          2000,
+          2,
+          3,
+          9
+        ],
+        "read_rms": [
+          2000,
+          2,
+          3,
+          9
+        ],
+        "loop_route_jsd": [
+          2000,
+          2,
+          2,
+          9
+        ],
+        "clean_silence_route_jsd": [
+          2000,
+          3,
+          2,
+          9
+        ],
+        "lenses": [
+          2000,
+          2,
+          3,
+          6,
+          10
+        ]
+      },
+      "report": {
+        "schema": "mizar_ced_native_slots_clean_silence_v1",
+        "status": "PASS",
+        "target": "mesh",
+        "expected_questions": 2000,
+        "conditions": [
+          "clean",
+          "silence"
+        ],
+        "resumed_questions": 0,
+        "model_audit": {
+          "status": "PASS",
+          "checkpoint_step": 17313,
+          "checkpoint_epoch": 3,
+          "contract_sha256": "d3d3c7f9a95edc8790d2bbfde266accc334563266eedd696c7adf6b2350373d4",
+          "training_code_sha256": "87837e9ffafafcd58f54101d72f4763f422b894d6f2b70f839b7a6056475f976",
+          "strict_state_dict": true,
+          "tokenizer": {
+            "pad_token": "!",
+            "pad_id": 17,
+            "tokenizer_pad_id": 17,
+            "sep_id": 0,
+            "eos_id": 0,
+            "encoded_pad_ids": [
+              17
+            ],
+            "tokenizer_vocab_rows": 49152,
+            "embedding_rows": 49152,
+            "checkpoint_source": {
+              "source": "recursive_checkpoint",
+              "source_pad_token": "<|endoftext|>",
+              "source_pad_id": 0,
+              "source_mizar_pad_ids": [
+                17
+              ],
+              "mizar_pad_token": "!",
+              "mizar_pad_id": 17,
+              "mizar_pad_ids": [
+                17
+              ],
+              "mizar_pad_encoding": [
+                17
+              ],
+              "added_tokens": 1,
+              "vocabulary_growth": 0,
+              "eos_id": 0,
+              "source_vocab_rows": 49152,
+              "tokenizer_vocab_rows": 49152,
+              "model_vocab_size": 49152,
+              "existing_pad_contract": true
+            }
+          },
+          "assets": {
+            "status": "PASS",
+            "verified_files": 18,
+            "ced_files": [
+              "config.json",
+              "configuration_ced.py",
+              "modeling_ced.py",
+              "feature_extraction_ced.py",
+              "preprocessor_config.json",
+              "model.safetensors"
+            ]
+          },
+          "all_modules_eval": true,
+          "ced_all_eval": true,
+          "ced_parameters_frozen": true,
+          "dtype": "float32",
+          "deterministic_greedy": true,
+          "tf32": false,
+          "ddp_state_dict_prefix_normalized": false,
+          "state_dict_source": "training_checkpoint_state_dict",
+          "training_route": "ced_small_mizar_s1_fixed20_gbs256_recursive_mesh_v1",
+          "training_geometry": {
+            "rows": 1477492,
+            "world_size": 8,
+            "microbatch": 8,
+            "gradient_accumulation_steps": 4,
+            "global_batch_size": 256,
+            "rank_samples_per_optimizer_step": 32,
+            "samples_per_rank": 184686,
+            "steps_per_epoch": 5771,
+            "total_steps": 17313,
+            "warmup_steps": 866,
+            "dropped_rows_per_epoch": 116
+          },
+          "training_loss_reduction": "mean_of_rank_local_microbatch_token_means_then_DDP_mean",
+          "recursive_audit": {
+            "checkpoint": {
+              "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/stage4_5_10x2_5_mesh/formal_round2_lr2e-4_2e-5_resume5000_20260908/checkpoint-009244",
+              "config": {
+                "model_type": "llama",
+                "mesh_architecture_contract": "logical_30_physical_20_5_10x2_5",
+                "model_architecture_contract": "logical_30_physical_20_5_10x2_5_mesh",
+                "hidden_size": 576,
+                "logical_layers": 30,
+                "physical_layers": 20,
+                "recursive_loops": 2,
+                "memory_slots": 5,
+                "routers": 6,
+                "logical_to_physical": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19
+                ],
+                "vocab_size": 49152,
+                "eos_token_id": 0,
+                "pad_token_id": null
+              },
+              "tokenizer_files": [
+                "merges.txt",
+                "special_tokens_map.json",
+                "tokenizer.json",
+                "tokenizer_config.json",
+                "vocab.json"
+              ],
+              "weight_files": [
+                "model.safetensors"
+              ],
+              "tokenizer_contract": {
+                "pad_token": "!",
+                "separator_token_id": 0,
+                "eos_token_id": 0,
+                "comparison": "runtime AutoTokenizer audit against recursive checkpoint files"
+              }
+            },
+            "parameters": {
+              "parameter_count_unique": 99131358,
+              "parameter_count_references": 127442910,
+              "logical_layer_count": 30,
+              "physical_layer_count": 20,
+              "logical_cache_slot_count": 30,
+              "recursive_loops": 2,
+              "memory_slots": 5,
+              "router_count": 6,
+              "schedule": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19
+              ],
+              "source_mapping_0based": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                7,
+                9,
+                11,
+                13,
+                15,
+                17,
+                19,
+                21,
+                23,
+                25,
+                26,
+                27,
+                28,
+                29
+              ],
+              "router_parameter_names": [
+                "model.write_routers.0.weight",
+                "model.write_routers.0.bias",
+                "model.write_routers.1.weight",
+                "model.write_routers.1.bias",
+                "model.write_routers.2.weight",
+                "model.write_routers.2.bias",
+                "model.read_routers.0.weight",
+                "model.read_routers.0.bias",
+                "model.read_routers.1.weight",
+                "model.read_routers.1.bias",
+                "model.read_routers.2.weight",
+                "model.read_routers.2.bias"
+              ],
+              "router_parameter_count": 6,
+              "router_parameter_tensor_count": 12,
+              "router_objects_independent": true,
+              "embedding_scale": "disabled",
+              "transition_query": "prefix_output",
+              "memory_persistent": false
+            },
+            "implementation": "recursive_model_5_10x2_5_mesh",
+            "implementation_sha256": "152f8660de0e480494ff2d7dbb6835cf70ee6c41d92894d41f8ac99990ff2454",
+            "loaded_physical_layers": 20,
+            "loaded_routers": 6,
+            "loaded_router_parameter_tensors": 12,
+            "persistent_memory_tensors": []
+          },
+          "recursive_forward_audit": {
+            "checked_forwards": 4016,
+            "expected_schedule": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "status": "PASS",
+            "memory_policy": "fresh_per_full_sequence_forward",
+            "use_cache": false,
+            "last_sequence_tokens": 383
+          },
+          "expected_geometry": [
+            8,
+            8,
+            4
+          ],
+          "parameter_count": 123916190,
+          "torch": "2.11.0+cu128",
+          "cuda": "12.8",
+          "gpu": "NVIDIA GeForce RTX 3090",
+          "training_sources": {
+            "status": "PASS",
+            "kind": "bundled_exact_historical_training_sources",
+            "git_revision": "b97cacfd81c12832aff4a56971b9fd9e6359e440",
+            "training_code_sha256": "87837e9ffafafcd58f54101d72f4763f422b894d6f2b70f839b7a6056475f976",
+            "route_root": "/mnt/cloudstorfs/sjtu_home/jinwei.zhang/code/RSLAM/code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_mesh_ced_small"
+          }
+        },
+        "parameter_buffer_sha256_before": "501390f692be933183beca3ed8a1a9069d093e9751565036de451ce5b396a334",
+        "current_question": "mmar:BV19x411L7Ff_0-56_1-08",
+        "questions": 2000,
+        "native_trajectories": 4000,
+        "behavior_decisions": 12000,
+        "questions_by_benchmark": {
+          "mmau": 1000,
+          "mmar": 1000
+        },
+        "full_source_trace_questions": 100,
+        "parameter_buffer_sha256_after": "501390f692be933183beca3ed8a1a9069d093e9751565036de451ce5b396a334",
+        "source_and_input_recheck": "PASS",
+        "observer_anchors": {
+          "clean": [
+            {
+              "key": "mmau:3fe64f3d-282c-4bc8-a753-68f8f6c35652",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmau:72fb5481-73ae-409d-8e16-c94ac48d2ee4",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmau:6aee68bf-6629-442b-981d-ae8195597c8e",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmau:9b66a67f-d2a8-42df-a629-2d0035682fc7",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:f0VchKwpMAk_00-11-10_00-11-30",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:BV1o64y1G7p2_00-00-12_00-00-31",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:BV1j1ABeqEyp_00-06-02_00-06-16",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:BV19x411L7Ff_0-56_1-08",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            }
+          ],
+          "silence": [
+            {
+              "key": "mmau:3fe64f3d-282c-4bc8-a753-68f8f6c35652",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmau:72fb5481-73ae-409d-8e16-c94ac48d2ee4",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmau:6aee68bf-6629-442b-981d-ae8195597c8e",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmau:9b66a67f-d2a8-42df-a629-2d0035682fc7",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:f0VchKwpMAk_00-11-10_00-11-30",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:BV1o64y1G7p2_00-00-12_00-00-31",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:BV1j1ABeqEyp_00-06-02_00-06-16",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:BV19x411L7Ff_0-56_1-08",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            }
+          ]
+        },
+        "silence_encoder_calls_this_process": 9,
+        "score_kind": "diagnostic_letter_accuracy_and_native_route_geometry_not_official_generation",
+        "elapsed_seconds": 1830.707786578685
+      }
+    },
+    "recursive": {
+      "status": "PASS_RECORDS_ONLY",
+      "counts": {
+        "questions": 2000,
+        "unmapped_gold": 5,
+        "full_trace_declared": 100,
+        "prompt_truncated": 0,
+        "decision_padding": 2000
+      },
+      "native_anchors": {
+        "clean": 8,
+        "silence": 8
+      },
+      "behavior_decisions": 8000,
+      "lens_decisions": 0,
+      "arrays_present_locally": false,
+      "nll_identity_max_abs": 0.0,
+      "recomputed_summary_max_abs": 4.440892098500626e-16,
+      "derived_metric_recalculation_max_abs": 3.552713678800501e-15,
+      "derived_metric_tolerance": "5e-11_abs_relative_for_cross_platform_libm_only_journal_SHA_exact",
+      "shapes": {
+        "behavior": [
+          2000,
+          2,
+          2,
+          10
+        ],
+        "layer_rms": [
+          2000,
+          2,
+          9,
+          30
+        ],
+        "loop_cos": [
+          2000,
+          2,
+          9,
+          10
+        ],
+        "loop_relative": [
+          2000,
+          2,
+          9,
+          10
+        ],
+        "source_rms": [
+          2000,
+          2,
+          9,
+          4
+        ]
+      },
+      "report": {
+        "schema": "mizar_ced_native_slots_clean_silence_v1",
+        "status": "PASS",
+        "target": "recursive",
+        "expected_questions": 2000,
+        "conditions": [
+          "clean",
+          "silence"
+        ],
+        "resumed_questions": 0,
+        "model_audit": {
+          "status": "PASS",
+          "eval_variant": "recursive_5_10_5",
+          "checkpoint_step": 17313,
+          "checkpoint_epoch": 3,
+          "contract_sha256": "694670811d46e5abdec5c068dbd8575ac6d25698648bca7b7b535cfaff0642fc",
+          "training_code_sha256": "3d0051f394ed9c5d8f443f17c394e804a831fb11a7c9016bec005d2c6bc75b56",
+          "strict_state_dict": true,
+          "ddp_state_dict_prefix_normalized": false,
+          "state_dict_source": "training_checkpoint_state_dict",
+          "training_route": "ced_small_mizar_s1_fixed20_gbs256_recursive_5_10_5_v1",
+          "training_geometry": {
+            "rows": 1477492,
+            "world_size": 8,
+            "microbatch": 8,
+            "gradient_accumulation_steps": 4,
+            "global_batch_size": 256,
+            "rank_samples_per_optimizer_step": 32,
+            "samples_per_rank": 184686,
+            "steps_per_epoch": 5771,
+            "total_steps": 17313,
+            "warmup_steps": 866,
+            "dropped_rows_per_epoch": 116
+          },
+          "training_loss_reduction": "mean_of_rank_local_microbatch_token_means_then_DDP_mean",
+          "expected_geometry": [
+            8,
+            8,
+            4
+          ],
+          "tokenizer": {
+            "pad_token": "!",
+            "pad_id": 17,
+            "tokenizer_pad_id": 17,
+            "sep_id": 0,
+            "eos_id": 0,
+            "encoded_pad_ids": [
+              17
+            ],
+            "tokenizer_vocab_rows": 49152,
+            "embedding_rows": 49152,
+            "checkpoint_source": {
+              "source": "recursive_checkpoint",
+              "source_pad_token": "<|endoftext|>",
+              "source_pad_id": 0,
+              "source_mizar_pad_ids": [
+                17
+              ],
+              "mizar_pad_token": "!",
+              "mizar_pad_id": 17,
+              "mizar_pad_ids": [
+                17
+              ],
+              "mizar_pad_encoding": [
+                17
+              ],
+              "added_tokens": 1,
+              "vocabulary_growth": 0,
+              "eos_id": 0,
+              "source_vocab_rows": 49152,
+              "tokenizer_vocab_rows": 49152,
+              "model_vocab_size": 49152,
+              "existing_pad_contract": true
+            }
+          },
+          "assets": {
+            "status": "PASS",
+            "verified_files": 15,
+            "ced_files": [
+              "config.json",
+              "configuration_ced.py",
+              "modeling_ced.py",
+              "feature_extraction_ced.py",
+              "preprocessor_config.json",
+              "model.safetensors"
+            ]
+          },
+          "all_modules_eval": true,
+          "ced_all_eval": true,
+          "ced_parameters_frozen": true,
+          "dtype": "float32",
+          "deterministic_greedy": true,
+          "tf32": false,
+          "recursive_audit": {
+            "checkpoint": {
+              "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/stage4_5_10_5/formal-epoch2-continue-20260902_184936/checkpoint-step-009244",
+              "config": {
+                "model_type": "llama",
+                "model_architecture_contract": "logical_30_physical_20_5_10_5_loops_2_no_mesh",
+                "hidden_size": 576,
+                "logical_layers": 30,
+                "physical_layers": 20,
+                "recursive_loops": 2,
+                "recursive_loops_scope": "middle_only",
+                "source_layer_indices_0based": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  7,
+                  9,
+                  11,
+                  13,
+                  15,
+                  17,
+                  19,
+                  21,
+                  23,
+                  25,
+                  26,
+                  27,
+                  28,
+                  29
+                ],
+                "memory_slots": 0,
+                "routers": 0,
+                "logical_to_physical": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10,
+                  11,
+                  12,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  18,
+                  19
+                ],
+                "vocab_size": 49152,
+                "eos_token_id": 0,
+                "pad_token_id": null
+              },
+              "tokenizer_files": [
+                "merges.txt",
+                "special_tokens_map.json",
+                "tokenizer.json",
+                "tokenizer_config.json",
+                "vocab.json"
+              ],
+              "weight_files": [
+                "model.safetensors"
+              ],
+              "tokenizer_contract": {
+                "pad_token": "!",
+                "separator_token_id": 0,
+                "eos_token_id": 0,
+                "comparison": "runtime AutoTokenizer audit against recursive checkpoint files"
+              }
+            },
+            "parameters": {
+              "parameter_count_unique": 99114048,
+              "parameter_count_references": 127425600,
+              "logical_layer_count": 30,
+              "logical_cache_slot_count": 30,
+              "physical_layer_count": 20,
+              "recursive_layer_count": 20,
+              "recursive_loops": 2,
+              "middle_recurrent_count": 10,
+              "schedule": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19
+              ],
+              "schedule_length": 30,
+              "parameter_storage_unique": true,
+              "shared_middle_physical_indices": [
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              "depth_consistent": true,
+              "model_physical_module_count": 20
+            },
+            "implementation": "recursive_model_5_10_5",
+            "implementation_sha256": "0208157d4bda977cfd1aac260f727df8f6f0dd2ed244a60c324bd5cbf4f1a5c9",
+            "layer_order": [],
+            "reinjection": false,
+            "new_parameter_count": 0,
+            "memory_slots": 0,
+            "routers": 0
+          },
+          "recursive_forward_audit": {
+            "status": "PASS",
+            "checked_forwards": 4016,
+            "use_cache": false,
+            "expected_schedule": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "expected_injection_trace": [],
+            "last_sequence_tokens": 383,
+            "last_physical_schedule": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ],
+            "last_injection_trace": []
+          },
+          "parameter_count": 123898880,
+          "torch": "2.11.0+cu128",
+          "cuda": "12.8",
+          "gpu": "NVIDIA GeForce RTX 3090",
+          "training_sources": {
+            "status": "PASS",
+            "kind": "bundled_exact_historical_training_sources",
+            "git_revision": "232fa624edc126d3f88a911ca13ccb7c71ebaeb6",
+            "training_code_sha256": "3d0051f394ed9c5d8f443f17c394e804a831fb11a7c9016bec005d2c6bc75b56",
+            "route_root": "/mnt/cloudstorfs/sjtu_home/jinwei.zhang/code/RSLAM/code/RSmol/mizar_ced_loop_exit_analysis/training_snapshot/code/RSmol/mellow_official_training_c8204d8_adamw_cosine/mizar_stage1_fixed20_gbs256_3epochs_recursive_5_10_5_ced_small"
+          }
+        },
+        "parameter_buffer_sha256_before": "bf271bbfa6b20b8cf36e448d7ee065ca56202e767f0a6e37e5a1db7280786a82",
+        "current_question": "mmar:BV19x411L7Ff_0-56_1-08",
+        "questions": 2000,
+        "native_trajectories": 4000,
+        "behavior_decisions": 8000,
+        "questions_by_benchmark": {
+          "mmau": 1000,
+          "mmar": 1000
+        },
+        "full_source_trace_questions": 100,
+        "parameter_buffer_sha256_after": "bf271bbfa6b20b8cf36e448d7ee065ca56202e767f0a6e37e5a1db7280786a82",
+        "source_and_input_recheck": "PASS",
+        "observer_anchors": {
+          "clean": [
+            {
+              "key": "mmau:3fe64f3d-282c-4bc8-a753-68f8f6c35652",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmau:72fb5481-73ae-409d-8e16-c94ac48d2ee4",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmau:6aee68bf-6629-442b-981d-ae8195597c8e",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmau:9b66a67f-d2a8-42df-a629-2d0035682fc7",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:f0VchKwpMAk_00-11-10_00-11-30",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:BV1o64y1G7p2_00-00-12_00-00-31",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:BV1j1ABeqEyp_00-06-02_00-06-16",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:BV19x411L7Ff_0-56_1-08",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            }
+          ],
+          "silence": [
+            {
+              "key": "mmau:3fe64f3d-282c-4bc8-a753-68f8f6c35652",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmau:72fb5481-73ae-409d-8e16-c94ac48d2ee4",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmau:6aee68bf-6629-442b-981d-ae8195597c8e",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmau:9b66a67f-d2a8-42df-a629-2d0035682fc7",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:f0VchKwpMAk_00-11-10_00-11-30",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:BV1o64y1G7p2_00-00-12_00-00-31",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:BV1j1ABeqEyp_00-06-02_00-06-16",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            },
+            {
+              "key": "mmar:BV19x411L7Ff_0-56_1-08",
+              "status": "PASS",
+              "compared_vocabulary_logits": 49152,
+              "observer_vs_unobserved_max_abs": 0.0,
+              "old_full_exit_max_abs": 0.0
+            }
+          ]
+        },
+        "silence_encoder_calls_this_process": 9,
+        "score_kind": "diagnostic_letter_accuracy_and_native_route_geometry_not_official_generation",
+        "elapsed_seconds": 589.4675051593222
+      }
+    }
+  },
+  "source_files": {
+    "mesh/analysis_report.json": {
+      "bytes": 12032,
+      "sha256": "5e4f8539d5f7902a91dc6ddaf87501a73c50f75fe7fbbd248e0b19a89c18d204"
+    },
+    "mesh/behavior_summary.csv": {
+      "bytes": 18357,
+      "sha256": "cb30dc8b55b475d31648012881475ac4edcf7119cc5d1119d6bee1062bb37b28"
+    },
+    "mesh/decision_lenses.csv": {
+      "bytes": 15509002,
+      "sha256": "c723e39c5d16546f5caf18ffce91c064ca5a9a1a195bee7b459768f9ca35c185"
+    },
+    "mesh/geometry_summary.csv": {
+      "bytes": 3564467,
+      "sha256": "93ca8a0aa5088a361430726b9df2b348b86a328a0c3d08a3b813cdb0288a61ad"
+    },
+    "mesh/input_manifest.json": {
+      "bytes": 4644329,
+      "sha256": "f16c81478664d5a0e67888cde945dc02b882feefaaef04d30de79af038e0cf7e"
+    },
+    "mesh/paired_summary.csv": {
+      "bytes": 47263,
+      "sha256": "069ed070b8e5b787cd6817c11c21b11e7fcc384f35a32b21b89897a362aa4890"
+    },
+    "mesh/questions.jsonl": {
+      "bytes": 561109896,
+      "sha256": "ec780a8a6ccdc6404034bc0c0d1b497b08d93fcb3945f8987a257ec97596c597"
+    },
+    "mesh/routing_question_means.csv": {
+      "bytes": 48419802,
+      "sha256": "11956c8631db90b563802fd5281ac174f97abee23b8e59ee0e8faeec689d73b7"
+    },
+    "mesh/routing_region_contrasts.csv": {
+      "bytes": 29965,
+      "sha256": "931bde249d52b132cc2d7ddfeb202f1ebdda4f890c09c29cd4d1972f4e604bcd"
+    },
+    "mesh/run_config.json": {
+      "bytes": 312618,
+      "sha256": "e2286ee13275f373246d93c512ee2ce2786d413343da9ca13c282c9abc0ffb53"
+    },
+    "mesh/summary.json": {
+      "bytes": 221582,
+      "sha256": "14ed60ed6a333b7cf49564e32e80bc91e442ac03f178597f8823e853b8d5f1ed"
+    },
+    "recursive/analysis_report.json": {
+      "bytes": 12064,
+      "sha256": "e412cc86c5236ccc8eb78c93f9eb6ee0eea8f26e68006137a07927b4c8290cd2"
+    },
+    "recursive/behavior_summary.csv": {
+      "bytes": 12401,
+      "sha256": "630ed545c471caf8fbca72b770e706f00d0482505b6ca2e5b7b6c3162f93ea81"
+    },
+    "recursive/decision_lenses.csv": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "recursive/geometry_summary.csv": {
+      "bytes": 636830,
+      "sha256": "4fb56bfacc3ad0ab0e2ac2c2f970f8bc9e72b3b648320398dd723034112bfaa1"
+    },
+    "recursive/input_manifest.json": {
+      "bytes": 4644329,
+      "sha256": "f16c81478664d5a0e67888cde945dc02b882feefaaef04d30de79af038e0cf7e"
+    },
+    "recursive/paired_summary.csv": {
+      "bytes": 21560,
+      "sha256": "08b081a6b57035f9dc19c13d0e4c13d106ad07bbd31ddf93257b99b13ce1c007"
+    },
+    "recursive/questions.jsonl": {
+      "bytes": 92134309,
+      "sha256": "fdcd10c32cd23f1195ed92ad4f531e783dbc1887e13944b0066b36c221cd7b12"
+    },
+    "recursive/routing_question_means.csv": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "recursive/run_config.json": {
+      "bytes": 312625,
+      "sha256": "42ea94e1264e02b146a8c8ddb6a8e6f8e485d080fff76506daf3a7aca64c1b48"
+    },
+    "recursive/summary.json": {
+      "bytes": 113970,
+      "sha256": "eb171837052ebf3a5e5439aef52c7afec4ab0418d366331608922a132e3e930c"
+    }
+  },
+  "cross_model_same_inputs": 2000,
+  "status": "PASS_RETURNED_RECORDS_ARRAY_COMPLETENESS_NOT_VERIFIABLE"
+}

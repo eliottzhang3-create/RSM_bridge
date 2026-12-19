@@ -1,0 +1,19 @@
+﻿cohort,path,condition,n,corrected,degraded,both_correct,both_wrong
+all,普通循环 T1→T2,clean,2000,388,288,514,810
+all,普通循环 T1→T2,silence,2000,370,284,465,881
+all,MeSH direct→T2,clean,2000,397,209,547,847
+all,MeSH direct→T2,silence,2000,359,217,498,926
+all,MeSH bridge→T2,clean,2000,517,226,427,830
+all,MeSH bridge→T2,silence,2000,469,251,388,892
+mmau,普通循环 T1→T2,clean,1000,178,154,342,326
+mmau,普通循环 T1→T2,silence,1000,162,157,307,374
+mmau,MeSH direct→T2,clean,1000,193,93,348,366
+mmau,MeSH direct→T2,silence,1000,204,106,293,397
+mmau,MeSH bridge→T2,clean,1000,284,87,257,372
+mmau,MeSH bridge→T2,silence,1000,279,108,218,395
+mmar,普通循环 T1→T2,clean,1000,210,134,172,484
+mmar,普通循环 T1→T2,silence,1000,208,127,158,507
+mmar,MeSH direct→T2,clean,1000,204,116,199,481
+mmar,MeSH direct→T2,silence,1000,155,111,205,529
+mmar,MeSH bridge→T2,clean,1000,233,139,170,458
+mmar,MeSH bridge→T2,silence,1000,190,143,170,497

@@ -1,0 +1,19 @@
+﻿cohort,path,condition,n,mean,lo,hi
+all,普通循环 T1→T2,clean,2000,0.05,0.025,0.0755
+all,普通循环 T1→T2,silence,2000,0.043,0.018,0.068
+all,MeSH direct→T2,clean,2000,0.094,0.07,0.118
+all,MeSH direct→T2,silence,2000,0.071,0.0475,0.0945
+all,MeSH bridge→T2,clean,2000,0.1455,0.1195,0.1715
+all,MeSH bridge→T2,silence,2000,0.109,0.0845,0.135
+mmau,普通循环 T1→T2,clean,1000,0.024,-0.012,0.06
+mmau,普通循环 T1→T2,silence,1000,0.005,-0.031,0.04
+mmau,MeSH direct→T2,clean,1000,0.1,0.067,0.132
+mmau,MeSH direct→T2,silence,1000,0.098,0.064,0.133
+mmau,MeSH bridge→T2,clean,1000,0.197,0.161,0.233
+mmau,MeSH bridge→T2,silence,1000,0.171,0.133,0.20802499999999963
+mmar,普通循环 T1→T2,clean,1000,0.076,0.04,0.113
+mmar,普通循环 T1→T2,silence,1000,0.081,0.047,0.116
+mmar,MeSH direct→T2,clean,1000,0.088,0.05397500000000001,0.123
+mmar,MeSH direct→T2,silence,1000,0.044,0.012,0.076
+mmar,MeSH bridge→T2,clean,1000,0.094,0.057,0.13
+mmar,MeSH bridge→T2,silence,1000,0.047,0.011,0.083

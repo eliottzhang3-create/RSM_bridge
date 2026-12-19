@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "tests_run": 24,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "elapsed_seconds": 43.209,
+  "source_sha256": {
+    "code/RSmol/prepare_sdeval_test_emo_audio.py": "e4ceeaab53f2d010f32df82c02fbbcfa36d83e9f7fbd79fa7c5291851421f57c",
+    "code/RSmol/audit_sdeval_test_emo.py": "eeba4cc9ebf8367fd8d3ab0f3a780734daed6da9819ffb01d813f846b037a874",
+    "tests/test_sdeval_test_emo_audio_prepare.py": "040371d18d5143530dc86560da17ba572e3ca37f2195f00b874abc9b700bdcab"
+  },
+  "source_stable": true,
+  "python310_syntax": "PASS",
+  "cli": [
+    {
+      "arguments": [
+        "--help"
+      ],
+      "returncode": 0,
+      "stdout": "usage: prepare_sdeval_test_emo_audio.py [-h] [--root ROOT]\n                                        [--audit-dir AUDIT_DIR]\n                                        [--output-dir OUTPUT_DIR]\n                                        [--ffmpeg FFMPEG] [--ffprobe FFPROBE]\n                                        [--decode-timeout DECODE_TIMEOUT]\n                                        [--check-args]\n                                        [{prepare,verify}]\n\nCPU-only preparation from the completed SD-Eval test-emo audit. RAVDESS\nreferences remain read-only. JL retains encoded audio bytes. MEAD is stored as\nnative-rate/native-channel FLOAT WAV with exact audited FP32 samples. No\nmodel/torch/CUDA imports, network, resampling, mono conversion or API calls.\n\npositional arguments:\n  {prepare,verify}\n\noptions:\n  -h, --help            show this help message and exit\n  --root ROOT\n  --audit-dir AUDIT_DIR\n  --output-dir OUTPUT_DIR\n  --ffmpeg FFMPEG\n  --ffprobe FFPROBE\n  --decode-timeout DECODE_TIMEOUT\n  --check-args          print paths and policy; no assets/imports/mutations\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "--check-args"
+      ],
+      "returncode": 0,
+      "stdout": "{\"event\": \"ARGS\", \"mode\": \"prepare\", \"root\": \"\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\data\\\\SDeval\", \"audit_dir\": \"\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\data\\\\SDeval\\\\audit_reports\\\\test_emo_20261219_225704\", \"output_dir\": \"\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\data\\\\SDeval\\\\prepared\\\\test_emo_audio_v1\", \"policy\": {\"format\": 1, \"subset\": \"test-emo\", \"rows\": 1289, \"counts\": {\"RAVDESS\": 80, \"JL-Corpus\": 384, \"MEAD\": 825}, \"metadata_sha256\": \"feabf44492e0553e1219e62f094735f79b78a192f9826f943cee856496fdccac\", \"auditor_sha256\": \"eeba4cc9ebf8367fd8d3ab0f3a780734daed6da9819ffb01d813f846b037a874\", \"ravdess\": \"reference original WAV, exact encoded and decoded hash\", \"jl\": \"extract exact encoded bytes; no re-encoding\", \"mead\": \"native sample-rate/channels FLOAT little-endian WAV; exact audited FP32 samples\", \"resample\": false, \"mono\": false, \"normalize\": false, \"denoise\": false, \"crop\": false, \"max_seconds\": 30, \"permanent_m4a\": false}, \"network_used\": false, \"gpu_used\": false}\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "verify",
+        "--check-args"
+      ],
+      "returncode": 0,
+      "stdout": "{\"event\": \"ARGS\", \"mode\": \"verify\", \"root\": \"\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\data\\\\SDeval\", \"audit_dir\": \"\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\data\\\\SDeval\\\\audit_reports\\\\test_emo_20261219_225704\", \"output_dir\": \"\\\\hpc_stor03\\\\sjtu_home\\\\jinwei.zhang\\\\data\\\\SDeval\\\\prepared\\\\test_emo_audio_v1\", \"policy\": {\"format\": 1, \"subset\": \"test-emo\", \"rows\": 1289, \"counts\": {\"RAVDESS\": 80, \"JL-Corpus\": 384, \"MEAD\": 825}, \"metadata_sha256\": \"feabf44492e0553e1219e62f094735f79b78a192f9826f943cee856496fdccac\", \"auditor_sha256\": \"eeba4cc9ebf8367fd8d3ab0f3a780734daed6da9819ffb01d813f846b037a874\", \"ravdess\": \"reference original WAV, exact encoded and decoded hash\", \"jl\": \"extract exact encoded bytes; no re-encoding\", \"mead\": \"native sample-rate/channels FLOAT little-endian WAV; exact audited FP32 samples\", \"resample\": false, \"mono\": false, \"normalize\": false, \"denoise\": false, \"crop\": false, \"max_seconds\": 30, \"permanent_m4a\": false}, \"network_used\": false, \"gpu_used\": false}\n",
+      "stderr": ""
+    }
+  ],
+  "log": "test_audit_records_sha_mismatch_rejected (test_sdeval_audio.PreparationTests.test_audit_records_sha_mismatch_rejected) ... ok\ntest_changed_metadata_rejected (test_sdeval_audio.PreparationTests.test_changed_metadata_rejected) ... ok\ntest_changed_source_container_stat_rejected (test_sdeval_audio.PreparationTests.test_changed_source_container_stat_rejected) ... ok\ntest_completed_run_reused_without_new_decode (test_sdeval_audio.PreparationTests.test_completed_run_reused_without_new_decode) ... ok\ntest_corrupt_complete_journal_row_rejected (test_sdeval_audio.PreparationTests.test_corrupt_complete_journal_row_rejected) ... ok\ntest_decoded_sample_change_rejected (test_sdeval_audio.PreparationTests.test_decoded_sample_change_rejected) ... ok\ntest_decoder_version_change_rejected (test_sdeval_audio.PreparationTests.test_decoder_version_change_rejected) ... ok\ntest_full_1289_control_flow_and_counts (test_sdeval_audio.PreparationTests.test_full_1289_control_flow_and_counts) ... ok\ntest_interruption_and_partial_journal_resume (test_sdeval_audio.PreparationTests.test_interruption_and_partial_journal_resume) ... ok\ntest_invalid_orphan_file_is_not_overwritten (test_sdeval_audio.PreparationTests.test_invalid_orphan_file_is_not_overwritten) ... ok\ntest_locator_wrong_mead_level_rejected (test_sdeval_audio.PreparationTests.test_locator_wrong_mead_level_rejected) ... ok\ntest_no_ml_or_network_in_preview (test_sdeval_audio.PreparationTests.test_no_ml_or_network_in_preview) ... ok\ntest_nonempty_unknown_output_refused (test_sdeval_audio.PreparationTests.test_nonempty_unknown_output_refused) ... ok\ntest_nonready_audit_rejected (test_sdeval_audio.PreparationTests.test_nonready_audit_rejected) ... ok\ntest_output_inside_source_refused (test_sdeval_audio.PreparationTests.test_output_inside_source_refused) ... ok\ntest_output_lock_rejects_second_writer (test_sdeval_audio.PreparationTests.test_output_lock_rejects_second_writer) ... ok\ntest_prepared_file_tamper_rejected (test_sdeval_audio.PreparationTests.test_prepared_file_tamper_rejected) ... ok\ntest_provenance_change_fails_verify (test_sdeval_audio.PreparationTests.test_provenance_change_fails_verify) ... ok\ntest_real_parquet_tar_and_float_wav_exact_samples_source_unchanged (test_sdeval_audio.PreparationTests.test_real_parquet_tar_and_float_wav_exact_samples_source_unchanged) ... ok\ntest_same_stat_changed_jl_audio_bytes_rejected (test_sdeval_audio.PreparationTests.test_same_stat_changed_jl_audio_bytes_rejected) ... ok\ntest_same_stat_changed_rav_bytes_rejected (test_sdeval_audio.PreparationTests.test_same_stat_changed_rav_bytes_rejected) ... ok\ntest_source_root_relocation_portable (test_sdeval_audio.PreparationTests.test_source_root_relocation_portable) ... ok\ntest_verify_uses_no_parquet_tar_or_ffmpeg (test_sdeval_audio.PreparationTests.test_verify_uses_no_parquet_tar_or_ffmpeg) ... ok\ntest_wrong_source_counts_rejected (test_sdeval_audio.PreparationTests.test_wrong_source_counts_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 24 tests in 42.672s\n\nOK\n",
+  "dependencies": {
+    "numpy": "2.3.1",
+    "pyarrow": "26.0.1"
+  },
+  "actual_io": [
+    "PyArrow Parquet writing/row-group reading",
+    "TAR member exact lookup",
+    "disk PCM16/FLOAT RIFF WAV writing/reading",
+    "OS file lock",
+    "fsync conversion journal",
+    "full1289 synthetic dataset with80/384/825 counts"
+  ],
+  "explicit_fixtures": [
+    "SoundFile interface implemented by independent RIFF reader/writer",
+    "FFmpeg/ffprobe M4A decode mapped to fixed nontrivial stereo FP32 array"
+  ],
+  "limitations": [
+    "No production media/checkpoint or remote filesystem was accessed.",
+    "No actual FFmpeg AAC decoding or libsndfile FLOAT WAV compatibility was executed locally.",
+    "Remote prepare/verify is required for real conversion readiness."
+  ],
+  "production_media_tested": false,
+  "production_gpu_tested": false,
+  "network_used": false,
+  "environment_modified": false,
+  "rm_history_preserved": {
+    "previous_bytes": 1542555,
+    "previous_sha256": "dba5c5e213122119f5719e3c313cf4fde4839ded733832ce9434bfb53290e03d",
+    "prefix_bytes": 4089,
+    "tail_exact": true
+  },
+  "development_history": [
+    "Initial 19-case run: 18 passed, one fixture error caused by NumPy.testing platform lookup using the globally patched subprocess.",
+    "Used numpy.array_equal directly; 19/19 passed. Expanded 24/24 passed.",
+    "Final stable source run: 24/24 passed, no skips; actual codec validation remains remote."
+  ]
+}
