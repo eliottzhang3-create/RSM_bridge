@@ -1,3 +1,6 @@
+> 入口变更（2026-12-21）：四槽两循环、六槽两循环、六槽三循环的原 Stage1 公共入口现均为“发布权重直接训练 S2、Stage1 学习率”。当前工作流见 [direct-S2说明](../samsone356m_mesh_direct_s2_variants/README.md)。
+> 本文其余内容保留为切换前两阶段实现的历史记录；原入口不再用于本文 Stage1 提交及旧 run 恢复，旧 Stage2 合同仍仅接受其匹配的历史 Stage1 来源。
+
 # Samsone356M MeSH 记忆槽消融：B4 / B6 × Stage 1 / Stage 2
 
 四套训练均从原版五槽 MeSH 两阶段代码复制隔离。本地 Windows 仅维护核心代码，用户经 GitHub 同步到远程 Linux；权重、封存 manifest、原始音频和实际训练均在远程。旧训练、baseline、aggressive 和评测实现保持原样。

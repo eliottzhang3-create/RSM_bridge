@@ -1,0 +1,12 @@
+{
+  "files": {
+    "code/RSmol/run_samsone356m_mesh_l14_28x2_4slot_3090.sh": "6da0fd96ab2f5d914adf68374a643d673d5672e0c641a5ef5dd1b6ceccc85072",
+    "code/RSmol/run_samsone356m_mesh_l14_28x2_6slot_3090.sh": "08d9fe9c4a434006c55f8a9661f0e374ca786934ac90a227e4b74e4373fa6d70",
+    "code/RSmol/run_samsone356m_mesh_l14_28x3_6slot_3090.sh": "7070fc0ee5bc4f00e9af89887ce36cb7c6ca9bbf522db528b732a3b34c79e919",
+    "code/RSmol/samsone356m_mesh_l14_28x2_4slot/README.md": "496cb4eafdc9d74bca12e378d8f1f9a07497f5b9e8ed7749b301b86354cd93f1",
+    "code/RSmol/samsone356m_mesh_l14_28x2_6slot/README.md": "801c41418b0f425ad2d85bb9f2c0051596c417bb532475b9b7a3eb7191be08b8",
+    "code/RSmol/samsone356m_mesh_l14_28x3_6slot/README.md": "d05c4d66269cf0df563521a39062b6a6a84a33e20cff3e4e5d5451e570b699a2",
+    "code/RSmol/samsone356m_mesh_l3_b6/README.md": "d1f98fd59707700c9009a768bc3251f5882415fd67fece85b29e7be81ae53a6f",
+    "code/RSmol/samsone356m_mesh_slot_ablation/README.md": "8b29ad182b776f0d63198e507b24583460bb1888d6fa800b02b7743931b5e6ec"
+  }
+}

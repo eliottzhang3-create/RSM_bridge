@@ -1,0 +1,95 @@
+"""Published356M direct-S2 isolated architecture contract; no extra parameters."""
+from __future__ import annotations
+import math
+from pathlib import Path
+from samsone_spri_stage1_data_prepare.io_utils import digest, sha256_file, write_json
+from samsone_s2_data_prepare.schema import FORMAT
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = Path(__file__).resolve().parent
+BASE = '/hpc_stor03/sjtu_home/jinwei.zhang'
+ROUTE = 'samsone356m_loop_l14_28x2_stage2_from_released_fp32_2epochs_gbs128_s1lr_v1'
+SCHEMA = 468
+STAGE = 'LOOP_STAGE2_FROM_RELEASED'
+DEFAULT_CHECKPOINT = BASE+'/models/Samsone/samsone_356m_model_bf16.ckpt'
+DEFAULT_DATA = BASE+'/data/Mizar/s2_samsone_paths_filtered_v2'
+DEFAULT_TEXT = str(PACKAGE/'assets/smollm2-360m')
+PUBLISHED_SHA256 = '8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8'
+WORLD_SIZE, MICRO_BATCH, ACCUMULATION, EPOCHS, SEED = 8, 4, 4, 2, 1234
+TRACE = tuple(range(13))+tuple(range(13,28))*2+tuple(range(28,32))
+PEAKS = {'projector_decay':3e-5,'projector_no_decay':3e-5,
+         'lm_decay':5e-5,'lm_no_decay':5e-5}
+DECAYS = {'projector_decay':.01,'projector_no_decay':0.,'lm_decay':.01,'lm_no_decay':0.}
+RECIPE = dict(route=ROUTE, training_data_format=FORMAT, epochs=EPOCHS, seed=SEED,
+    world_size=WORLD_SIZE,microbatch=MICRO_BATCH,accumulation=ACCUMULATION,
+    dtype='float32',autocast=False,tf32=False,grad_scaler=False,dropout=0.,
+    gradient_clipping=1.,use_cache=False,gradient_checkpointing=False,
+    hidden_size=960,physical_layers=32,logical_layers=47,layer_trace=list(TRACE),
+    initialization='complete published Samsone356M model only; skip project Stage1; new S2 optimizer/schedule/RNG',
+    core_indices=list(range(13,28)),loops=2,memory_slots=0,router_count=0,added_parameters=0,architecture='shared L14-28 twice; direct first-core output to second-core input; no routers or memory; final norm/head once',
+    trainable=['projector','all32 decoder layers and final norm'],
+    frozen=['Whisper/pooler eval','SEP','tied embedding/head'],
+    adamw=dict(betas=[.9,.999],eps=1e-8,weight_decay_by_role=DECAYS,foreach=False,fused=False),
+    peak_lr_by_role=PEAKS,initial_lr=1e-6,final_lr_fraction=.1,warmup_ratio=.05,
+    schedule='ceil5% linear warmup then cosine across both epochs; first/peak/final actual-update endpoints',
+    loss='native HF shifted answer+EOS token mean per microbatch; actual microbatch mean and active-rank mean; one final exit; CE only',
+    sequence='SEP/audio50/SEP/native lowercase S2 prompt + exact answer cue/full original direct answer/EOS0',
+    max_sequence_tokens=8192,truncation='forbidden',sampling='randperm(seed+epoch); no replacement/padding/dropped tail',
+    audio='native SoundFile FP32/per-channel16k/mono/first30/right-pad480000/Whisper; encode and project once',
+    staging='shared-first background raw bytes; all-rank optimizer-boundary switch; one private tmpfs for both epochs')
+
+def identity(path):
+    path=Path(path)
+    before=path.stat()
+    result={'bytes':before.st_size,'sha256':sha256_file(path)}
+    after=path.stat()
+    if (before.st_size,before.st_mtime_ns)!=(after.st_size,after.st_mtime_ns):
+        raise ValueError('file changed while hashing: '+str(path))
+    return result
+
+def geometry(rows,world=WORLD_SIZE,micro=MICRO_BATCH,accumulation=ACCUMULATION):
+    if any(type(x) is not int or x<=0 for x in (rows,world,micro,accumulation)):
+        raise ValueError('positive integer geometry required')
+    batch=world*micro*accumulation
+    steps=math.ceil(rows/batch);total=EPOCHS*steps
+    warm=min(math.ceil(total*.05),total-1)
+    return dict(rows=rows,world_size=world,microbatch=micro,accumulation=accumulation,
+        global_batch_size=batch,epochs=EPOCHS,steps_per_epoch=steps,total_steps=total,
+        warmup_steps=warm,last_update_rows=rows%batch or batch,
+        checkpoint_steps=sorted({*range(1000,total,1000),warm,steps,total}-{0}))
+
+def lr_at(completed,g,role='lm_decay'):
+    peak=PEAKS[role];index=min(completed,g['total_steps']-1);warm=g['warmup_steps']
+    if index<warm:
+        return 1e-6+(peak-1e-6)*(index/(warm-1) if warm>1 else 1.)
+    progress=(index-warm+1)/(g['total_steps']-warm)
+    return .1*peak+.9*peak*.5*(1+math.cos(math.pi*progress))
+
+def lrs_at(completed,g):
+    return {role:lr_at(completed,g,role) for role in PEAKS}
+
+def cursor(step,g):
+    if type(step) is not int or not 0<=step<=g['total_steps']:
+        raise ValueError('invalid update cursor')
+    return divmod(step,g['steps_per_epoch'])
+
+def code_identity():
+    paths=[*PACKAGE.rglob('*.py'),*PACKAGE.rglob('*.json'),PACKAGE/'run.sh',ROOT/('run_'+PACKAGE.name+'_3090.sh')]
+    paths += [ROOT/'samsone_stage1'/n for n in ('runtime.py','common.py','audio.py','__init__.py','prune_map.json','upstream_manifest.json')]
+    paths += list((ROOT/'samsone_stage1/vendor').rglob('*.py'))
+    paths += list((ROOT/'samsone_stage1/assets/whisper-tiny').glob('*.json'))
+    for package in ('samsone_spri_stage1_manifest_merge','samsone_spri_stage1_manifest_filter',
+                    'samsone_spri_stage1_data_prepare','samsone_s2_data_prepare','mizar_s3_data_prepare'):
+        paths += list((ROOT/package).glob('*.py'))
+    paths += [ROOT/'scripts/audit_mizar_s1_raw_audio.py',ROOT/'samsone356m_nonloop_baseline/contract.py']
+    return digest({p.relative_to(ROOT).as_posix():digest(p.read_bytes().replace(b'\r\n',b'\n').hex()) for p in sorted(set(paths))})
+
+def seal_json(path,value):
+    value=dict(value);value['seal_sha256']=digest(value);write_json(path,value);return value
+
+def load_sealed(path):
+    import json
+    value=json.loads(Path(path).read_text(encoding='utf-8'))
+    if value.get('seal_sha256')!=digest({k:v for k,v in value.items() if k!='seal_sha256'}):
+        raise ValueError('invalid seal: '+str(path))
+    return value
