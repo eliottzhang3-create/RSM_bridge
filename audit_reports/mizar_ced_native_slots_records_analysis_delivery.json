@@ -1,0 +1,89 @@
+{
+  "status": "PASS_RECORDS_ANALYSIS_DELIVERED",
+  "date": "2026-12-19",
+  "source_path": "C:\\Xlance\\assets\\InnerAnalysis\\mizar_ced_native_slots_clean_silence_step17313_fp32_3090_v1",
+  "html": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\analysis_reports\\mizar_ced_native_slots_report\\mizar-native-slots-analysis.html",
+  "html_sha256": "472a17124c22541e0a0af105bb5e07afbc95ec16f33ce98e6853282e4c99bc1d",
+  "bundle": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\analysis_reports\\mizar_ced_native_slots_report\\mizar-native-slots-analysis-bundle.zip",
+  "bundle_bytes": 621866,
+  "bundle_sha256": "f960b1f8c9112befb3aa0a747887681740d53e73346aabe6cddc724c38053a8b",
+  "validation": {
+    "status": "PASS_RECORDS_ANALYSIS",
+    "source_files_unchanged": 21,
+    "decision_source_coefficient_formula_max_abs": 0.0,
+    "decision_slot_projection_sum_error": 3.765678446843168e-08,
+    "decision_source_projection_sum_error": 6.376646544126174e-08,
+    "decision_slot_component_rms_error": 8.467240686371724e-08,
+    "decision_source_component_rms_error": 8.881784197001252e-16,
+    "routing_csv_rows_matched": 192000,
+    "lens_csv_rows_matched": 72000,
+    "nll_decomposition": "PASS_same_valid_GT_subset",
+    "embedded_svg_variants": 66,
+    "complete_original_npz_audit": "NOT_POSSIBLE_MISSING",
+    "new_inference": "NOT_RUN"
+  },
+  "browser": {
+    "errors": [],
+    "remote": [],
+    "audit": [
+      {
+        "cohort": "all",
+        "condition": "clean",
+        "visible": 13,
+        "invalid": [],
+        "bounds": []
+      },
+      {
+        "cohort": "all",
+        "condition": "silence",
+        "visible": 13,
+        "invalid": [],
+        "bounds": []
+      },
+      {
+        "cohort": "mmau",
+        "condition": "clean",
+        "visible": 13,
+        "invalid": [],
+        "bounds": []
+      },
+      {
+        "cohort": "mmau",
+        "condition": "silence",
+        "visible": 13,
+        "invalid": [],
+        "bounds": []
+      },
+      {
+        "cohort": "mmar",
+        "condition": "clean",
+        "visible": 13,
+        "invalid": [],
+        "bounds": []
+      },
+      {
+        "cohort": "mmar",
+        "condition": "silence",
+        "visible": 13,
+        "invalid": [],
+        "bounds": []
+      }
+    ],
+    "mobile": {
+      "viewport": 390,
+      "body": 390,
+      "chartScrollers": 13
+    },
+    "download": "fig7-all-clean.svg"
+  },
+  "rm_preservation": {
+    "previous_bytes": 1546644,
+    "previous_sha256": "692a41cee900efd72bf9ba1da5dc32c09b653c4111f21c564f69509aa77ca6fa",
+    "prepended_bytes": 4253,
+    "previous_suffix_byte_identical": true,
+    "entry_offset_at_delivery": 0
+  },
+  "new_inference": "NOT_RUN",
+  "original_training_inference_code_modified": false,
+  "scoped_diff_check": "PASS"
+}

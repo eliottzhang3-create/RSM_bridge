@@ -341,8 +341,8 @@ def interpretation(i,cohort,condition):
     if i==8:
         co=G('source_coef',cohort)[c,2,8];p=G('source_proj',cohort)[c,2,8]
         return [f"<b>读图：</b>最终Decision中E/P/C1/C2的有效系数约为{co[0]:.6f}/{co[1]:.3f}/{co[2]:.3f}/{co[3]:.3f}；沿read方向的C2投影为{pct(p[3])}，P和C1为{pct(p[1])}、{pct(p[2])}。",
-            '<b>解释：</b>E是初始多模态embedding，P是prefix输出，C1/C2是两遍core输出。来源系数不要求和为1；投影取决于范数和相关方向，两者不能混用。slot0在初始化后仍可写，不能当不可变原始锚点。',
-            '<b>结论：</b>最终读出的直接E项极小，而第二遍C2方向占主导。这不意味着“不再用原音频”：E中的音频信息已可进入P/C1/C2；也不能据此断言音频端因果贡献为零。']
+            '<b>解释：</b>E是对应位置的初始embedding，P是prefix输出，C1/C2是两遍core输出。尤其Decision位置的E是padding embedding，不是原始音频向量。来源系数不要求和为1；投影取决于范数和方向，两者不能混用。slot0初始化后仍可写，不能当不可变原始锚点。',
+            '<b>结论：</b>最终Decision读出的直接E项极小，而C2方向占主导。这不意味着“不再用原音频”：音频信息可以经前文注意力进入P/C1/C2；是否回看Audio位置的原始锚点，不能由Decision位置的E系数回答。']
     if i==9:
         cos=G('slot_cos',cohort)[c,3,8]
         return [f"<b>读图：</b>最终Decision的slot1–slot4平均余弦为{cos[1,4]:.6f}，slot1–slot3为{cos[1,3]:.6f}；它们很接近同一方向。slot2在第二遍写入后与其他槽拉开。",
@@ -407,7 +407,7 @@ def main():
     audit_table=table(['模型','题数','行为决策','lens','原生锚点','指标复算最大差','本地原数组'],models)
     method='''<section id="methods"><div class="eyebrow">METHODS & LIMITS</div><h2>方法、核验与解释边界</h2>
     <p>读取用户回传的两个target目录，未重新训练或推理；原文件只读。4,000条JSONL记录逐条验证原record_sha256，核对原manifest全部元数据、题序、选项槽和跨模型同题输入指纹。两模型run_config中的数据、推理源码和固定trace题单一致。原report均PASS、每条件8个观测/非观测锚点的49,152词表最大差为0，原运行报告的参数/persistent buffer前后摘要相等。这里验证的是回传记录与报告；本地未包含任何NPZ，无法独立复查已删除数组本身或重新计算hidden。</p>
-    <p>所有行为与lens候选指标从保存的logits/logsumexp独立复算，最大差3.55×10⁻¹⁵，来自Linux/Windows数学函数舍入；采用5×10⁻¹¹绝对/相对容差。原JSONL记录校验仍为严格SHA相等。行为总体、benchmark和组别均值与原summary重建一致（浮点精度内）。</p>
+    <p>行为与lens的候选概率、accuracy、候选熵和NLL等派生指标从保存的候选logits/词表logsumexp独立复算，最大差3.55×10⁻¹⁵，来自Linux/Windows数学函数舍入；采用5×10⁻¹¹绝对/相对容差。未保存完整词表logits，因此不能独立重建词表熵、top10或GT完整词表排名。原JSONL记录校验仍为严格SHA相等。行为总体、benchmark和组别均值与原summary重建一致（浮点精度内）。</p>
     <p>主要总体2000题= MMAU test-mini1000 + MMAR1000。5道MMAR GT不能唯一映射，保留在accuracy分母并计错；NLL与gold margin在有效GT上统计（总体n=1995，MMAU1000，MMAR995）。候选字母裸logits argmax为诊断accuracy，不是官方自由生成评分。不同题选项数不同，不能统一用25%作随机基线。</p>
     <p>Accuracy变化、概率变化及跨模型差值均按同题配对；以问题为重采样单位，5000次percentile bootstrap，seed1234，95%区间。不把token数当独立样本数；区域统计先题内token平均，再题间等权。普通行为区间为逐项CI、不统一做多重校正，探索性小效应应保守解读。RQ1另对预设3阶段×2方向×3区域对×5槽=90个总体Clean差异，用中心化Rademacher multiplier max-|t|构造同时95%区间（5000次、seed1234、临界值3.314），86项不跨0；详细数值在routing_contrasts.csv。</p>
     <p>零波形Silence仍经各自CED与已训练mapper产生126个音频token。不是删除音频token、清零embedding，也不是第一遍后替换memory。本轮只比较从输入开始的Clean/Silence，不能识别第二遍音频端/文本端的因果分工。静音分布偏移也可能影响比较。</p>
@@ -443,7 +443,8 @@ def main():
     cohort.addEventListener('change',update);condition.addEventListener('change',update);
     document.querySelectorAll('.save-svg').forEach(button=>button.addEventListener('click',()=>{const section=button.closest('section');const svg=section.querySelector('.variant:not([hidden]) svg');if(!svg)return;const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=section.id+'-'+cohort.value+'-'+condition.value+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
     </script></body></html>'''
-    (HERE/'mizar-native-slots-analysis.html').write_text(html,encoding='utf-8')
+    html='\n'.join(line.rstrip() for line in html.replace('</section>','</section>\n').splitlines())+'\n'
+    (HERE/'mizar-native-slots-analysis.html').write_text(html,encoding='utf-8',newline='\n')
     print(json.dumps({'report':str(HERE/'mizar-native-slots-analysis.html'),'svg_variants':chart_count,'bytes':len(html.encode('utf-8'))},ensure_ascii=False))
 
 
