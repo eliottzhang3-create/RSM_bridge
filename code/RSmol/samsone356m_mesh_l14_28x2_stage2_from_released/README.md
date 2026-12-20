@@ -111,3 +111,8 @@ SUBMITTED/READY_FOR_GPU不表示GPU训练通过。旧Stage2 evaluator锁454/455�
 最长探针还原、staging-owner及Bash CPU失败零提交/成功一次8卡接口夹具。
 发布构造的生产规模、音频encoder/features和vc为明确夹具；不代表生产checkpoint/CUDA/NCCL/显存吞吐或收敛已验证。
 实际验收状态以 `audit_reports/samsone356m_mesh_direct_s2_validation.json` 的latest为准。
+
+最终完整本地离线CPU验收 **19/19通过，0跳过**，主体231.703秒，含交付检查238.275秒。
+测试期生产源码身份稳定，289份受保护原文件原字节保持；两进程Gloo实际训练、轮内/轮边界模型和具名Adam状态重载及各rank RNG恢复通过。
+本机现有Torch2.15.0+cpu/Transformers4.54.1。沙箱拒读现有torchaudio后，获准仅本地沙箱外离线验证；原生扩展排除仅在测试启动器，未安装升级或替换Linux生产后端。
+完整19项通过后只更正验证器的scope说明文字，生产源码和测试算法未变，原执行driver摘要与交付摘要均保存在报告中。

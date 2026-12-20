@@ -249,11 +249,17 @@
         "transformers": "4.54.1",
         "soundfile": "0.14.0"
       },
-      "scope": "Published356M direct-S2 fresh MeSH47 Stage1 LR; no Stage1 source. Legacy inherited test scope: schema451 complete23086 model-only transfer; learned tensors/routers/tie/frozen inventory preserved with explicit published-constructor fixture; no source optimizer/scheduler/RNG restore; real sealed S2 original-recording metadata/text index with complete direct answers and8192/no500; native32/34111 tokenizer/real WAV/labels/causality/all32+six router gradients and independent memory/gradient/CE references; production960/2560/15:5 meta inventory; real two Gloo micro4/GA4/33row two epochs/one-row empty-rank tail, mid-epoch and epoch-boundary model/Adam/RNG resume; source/admission tamper rejection, longest-probe restore, raw staging, real Bash with conda-vc fixtures",
+      "scope": "Published356M direct-S2 fresh MeSH47 Stage1 LR; no project Stage1 checkpoint. Actual BF16 tiny native32 full-state serialization/strict load and fresh original routers; initial forward/gradients equal original Stage1 with the same weights; published identity/race/tensor/tie rejection; production constructor is an explicit fixture, no source optimizer/scheduler/RNG restore. Real sealed S2 original-recording metadata/text index with complete direct answers and8192/no500; full34111 tokenizer/real WAV/labels/causality/all32+six router gradients and independent memory/gradient/CE references; production960/2560/15:5 meta inventory; every4264 LR position/two-epoch sampling and old S2 records agree; real two Gloo micro4/GA4/33row two epochs/one-row empty-rank tail, mid-epoch and epoch-boundary model/Adam/RNG restore; longest-probe restore, raw staging, real Bash with conda-vc fixtures",
       "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
       "production_audio": "REMOTE_ONLY_NOT_RUN",
       "cuda_nccl": "NOT_RUN",
-      "vc_submission": "NOT_RUN"
+      "vc_submission": "NOT_RUN",
+      "reporting_metadata_correction": {
+        "change": "scope string only, inherited Stage1-transfer prose replaced with actual direct-S2 test coverage",
+        "tested_driver_sha256": "6a43e5bfb6f4b7ce5cf217a089f21782773b331e826ddecf18d82e04b60b01af",
+        "delivered_driver_sha256": "3bbcd036ebc2251510d031c6f16bb5366b28c6e9cc4c19919d68ca77cd29c61e",
+        "production_source_changed": false
+      }
     }
   ],
   "latest": {
@@ -504,10 +510,16 @@
       "transformers": "4.54.1",
       "soundfile": "0.14.0"
     },
-    "scope": "Published356M direct-S2 fresh MeSH47 Stage1 LR; no Stage1 source. Legacy inherited test scope: schema451 complete23086 model-only transfer; learned tensors/routers/tie/frozen inventory preserved with explicit published-constructor fixture; no source optimizer/scheduler/RNG restore; real sealed S2 original-recording metadata/text index with complete direct answers and8192/no500; native32/34111 tokenizer/real WAV/labels/causality/all32+six router gradients and independent memory/gradient/CE references; production960/2560/15:5 meta inventory; real two Gloo micro4/GA4/33row two epochs/one-row empty-rank tail, mid-epoch and epoch-boundary model/Adam/RNG resume; source/admission tamper rejection, longest-probe restore, raw staging, real Bash with conda-vc fixtures",
+    "scope": "Published356M direct-S2 fresh MeSH47 Stage1 LR; no project Stage1 checkpoint. Actual BF16 tiny native32 full-state serialization/strict load and fresh original routers; initial forward/gradients equal original Stage1 with the same weights; published identity/race/tensor/tie rejection; production constructor is an explicit fixture, no source optimizer/scheduler/RNG restore. Real sealed S2 original-recording metadata/text index with complete direct answers and8192/no500; full34111 tokenizer/real WAV/labels/causality/all32+six router gradients and independent memory/gradient/CE references; production960/2560/15:5 meta inventory; every4264 LR position/two-epoch sampling and old S2 records agree; real two Gloo micro4/GA4/33row two epochs/one-row empty-rank tail, mid-epoch and epoch-boundary model/Adam/RNG restore; longest-probe restore, raw staging, real Bash with conda-vc fixtures",
     "production_checkpoint": "REMOTE_ONLY_NOT_RUN",
     "production_audio": "REMOTE_ONLY_NOT_RUN",
     "cuda_nccl": "NOT_RUN",
-    "vc_submission": "NOT_RUN"
+    "vc_submission": "NOT_RUN",
+    "reporting_metadata_correction": {
+      "change": "scope string only, inherited Stage1-transfer prose replaced with actual direct-S2 test coverage",
+      "tested_driver_sha256": "6a43e5bfb6f4b7ce5cf217a089f21782773b331e826ddecf18d82e04b60b01af",
+      "delivered_driver_sha256": "3bbcd036ebc2251510d031c6f16bb5366b28c6e9cc4c19919d68ca77cd29c61e",
+      "production_source_changed": false
+    }
   }
 }

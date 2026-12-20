@@ -1,3 +1,22 @@
+## 2026-12-20：交付Samsone356M跳过项目Stage1、发布权重直接S2的五槽MeSH，使用Stage1 LR
+
+用户确认计划后授权复制隔离原MeSH Stage2。新增code/RSmol/samsone356m_mesh_l14_28x2_stage2_from_released与run_samsone356m_mesh_l14_28x2_stage2_from_released_3090.sh；289份原Stage1/Stage2/既有eval和共享来源原字节保护未变。仍Windows本地核心代码→用户GitHub→远程Linux权重音频和GPU；无子agent、安装联网、自动stage/commit/push或实际vc提交。
+
+schema457/MESH_STAGE2_FROM_RELEASED，route samsone356m_mesh_l14_28x2_stage2_from_released_5slot_fp32_2epochs_gbs128_s1lr_v1。唯一默认初始化models/Samsone/samsone_356m_model_bf16.ckpt，发布SHA8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8，加载前后核bytes/SHA，strict继承全部Whisper/pooler/Projector/SEP/LM32/FinalNorm/绑定embed-head后转FP32。随后新建原版六Linear960→5共28830参数，weight0、bias精确沿原版Stage1，不用激进初值；无项目Stage1 checkpoint/训练库/旧staging访问。新optimizer/schedule/RNG/游标step0；initialization直接记录发布identity，无旧Stage2 base_initialization或stage1_transfer语义。
+
+32物理/47逻辑，L1–13→共享L14–28两遍→L29–32→一次FinalNorm/head；五槽每forward m0原多模态嵌入其余零、全部加性可写，原query/value与完整反传保持，无KV/activation checkpoint/新gate-LoRA-Norm/辅助loss。data/recurrent/optimization/smoke/initialization/native_text/native_preprocessing七核心文件与原Stage2字节一致；完整trainer仅初始化绑定移除Stage1参照条件，更新数学不变。
+
+同封存data/Mizar/s2_samsone_paths_filtered_v2全部直接答案/题选顺序/gold/seal/sample_key原录音；CPU只metadata/text、不重复全库音频stat/hash/decode/时长审计。原SoundFile逐声道16k→mono/首30右补480000→Whisper50、原生小写ASCII/prune/精确 answer: /两SEP/答案EOS0监督/PAD-mask分离保持。8192/max_tokens=None/禁截断、2epochs/seed1234/8×micro4×GA4=GBS128，randperm无重复补齐/丢尾；N272824历史例2132每轮/4264总步/214warmup/尾56实际GA2/2N曝光545648。
+
+Stage1 LR共同起1e-6，峰Projector3e-5、LM32-FinalNorm5e-5、router1e-4，末为峰10%；按S2动态total重算ceil5%linear warmup+cosine跨两轮连续，不搬Stage1 23086/1155。五具名AdamW/.9-.999/eps1e-8/矩阵WD.01、Norm-bias-routerWD0，原rank-local micro token均值→实际micro和活跃rank均值、GA/DDP后clip1、FP32/dropout0/noAMP-TF32-Scaler，冻结Whisper/pooler eval、SEP和绑定embed-head。与原两阶段比较同时改变初始化和S2 LR，解释边界明确。
+
+沿pdgpu3090/8GPU64CPU256G/1node/原镜像/mellow_c8204d8。独立output/log/index/tmpfs前缀samsone356m_mesh_direct_s2_；shared-first后台raw复制完整后optimizer边界全rank切换、32GiB余量/封存stat/owner-token及退出先回收线程保持。最长S2 actualmicro4/GA4两临时更新后精确还原模型/RNG，不消费正式步。完整checkpoint模型/学得router/五组Adam moments-nextLR/游标/各rank RNG与代码数据发布环境合同，每1000和warmup/轮边界/末步保存，三关键+最近2普通保留。full-resume仅本457同合同原outer最新未完成快照，拒451/454/456等其他路线，不reset学得router。
+
+完整离线CPU19/19通过、0skip，主体231.703秒/入口238.275秒，受测生产源码稳定、289保护文件不变。真实小native32完整BF16序列化/strict加载、fresh routers/原Stage1同权重初始前向梯度一致、坏来源SHA/加载竞争/shape-dtype-finite-alias拒绝、S2真实封存与原录音/完整tokenizer/WAV/>500与8192、独立五槽与全梯度、960/2560/15:5 meta库存、4264全LR/两轮采样/新旧reader逐记录一致、真实双Gloo micro4/GA4/33行两轮空rank尾批、轮内与轮边界完整模型/Adam/RNG恢复、最长探针/staging-owner/Bash零提交与一次8卡接口均通过。最后仅修正验证器scope说明，执行摘要与交付摘要保留，生产和测试算法未变。现有Torch2.15.0+cpu/Transformers4.54.1，沙箱拒既有torchaudio后获准仅本地沙箱外离线验证；音频扩展适配仅测试启动器。发布生产构造/小encoder-features/vc为明确夹具，未读生产checkpoint/完整音频或运行CUDA-NCCL显存吞吐收敛，不冒称远程PASS。
+
+用户本地按新sync_files审阅git add/commit/push；远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_mesh_l14_28x2_stage2_from_released_3090.sh --check-args，再同入口无参数正式一次八卡vc；--preflight-only仅CPU。默认已绑定发布权重/S2/Stage1 LR，首次不传resume。输出outputs/RSmol/<newroute>/formal_<timestamp>/formal，历史N最终checkpoints/model--step-4264.ckpt；完成需training_report PASS/TRAINING_PASS及精确两轮覆盖/最终重载。交付README/PLAN/sync/parent_sources、三份新测试与audit_reports/samsone356m_mesh_direct_s2_{validation,delivery}.json。旧Stage2评测锁454/455和Stage1来源，新457需另行隔离适配。此条仅前插，保留写入前最新RM全部原字节。
+
+
 ## 2026-12-20：交付两个Speech Stage2最终3879的SD-Eval emotion独立生成
 
 用户已完成test-emo音频AUDIO_READY/AUDIO_VERIFIED，明确授权按照既定计划实现生成并交付提交命令。新增code/RSmol/samsone_speech_sdeval_generation和run_samsone_speech_sdeval_generation_3090.sh。本地Windows代码经GitHub同步到远程Linux，权重/数据/实际执行在远程；不调用远程API、不实现judge、不自动Git暂存commitpush或真实vc提交，无子agent。100份既有训练、vendor前端、音频审计/准备及共享代码原字节保护未变。
