@@ -1,0 +1,7 @@
+﻿cohort,target,n,diagnostic_correct,generated_label_correct,official_correct,strip_prefix_official_correct,clean_body_official_correct,canonical_diag_official_correct,canonical_label_official_correct,first_id_is_gold,diag_correct_official_wrong,diag_wrong_official_correct,first_full_vocab_mismatch,first_non_option_letter,label_missing,label_body_disagreement,stop_max_new
+all,base,2000,938,923,922,952,952,956,941,923,55,39,0,44,4,153,1
+all,mesh,2000,944,891,896,922,922,960,907,891,71,23,0,82,0,177,1
+mmau,base,1000,544,544,519,545,545,556,556,544,36,11,0,0,0,76,0
+mmau,mesh,1000,541,533,512,533,533,551,543,533,37,8,0,8,0,66,0
+mmar,base,1000,394,379,403,407,407,400,385,379,19,28,0,44,4,77,1
+mmar,mesh,1000,403,358,384,389,389,409,364,358,34,15,0,74,0,111,1
