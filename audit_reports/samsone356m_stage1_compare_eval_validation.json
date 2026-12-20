@@ -1,0 +1,119 @@
+{
+  "status": "AWAITING_LOCAL_VALIDATION",
+  "validation_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 15,
+      "skipped": 0,
+      "seconds": 251.946,
+      "failures": [],
+      "selected_tests": [
+        "test_samsone356m_stage1_compare_eval"
+      ],
+      "source_stable_during_tests": true,
+      "source_identity": "bab66e765f8b62a841455f663265f3aae3dd2f2fad2dba49701e19115712be6b",
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_stage1_compare_eval/arguments.py": "0fa60abed2ebd7791062345bfd9c54247b626cbcfbea67b5a478eaec21370e03",
+        "code/RSmol/samsone356m_stage1_compare_eval/benchmark.py": "c194cd948fe5cd5cd799b57f55936cda8e811180048663f90f18a7141f40548f",
+        "code/RSmol/samsone356m_stage1_compare_eval/data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+        "code/RSmol/samsone356m_stage1_compare_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+        "code/RSmol/samsone356m_stage1_compare_eval/registry.py": "eaf02daedf732ea8e78f755d370cae8a8045c5cf8a7655e1d124c5f97b432d40",
+        "code/RSmol/samsone356m_stage1_compare_eval/runtime.py": "a506427dccf774dbb1d0e2f6baed4516eb2d8a7a5a66b9a363a4ce5b45b1492f",
+        "code/RSmol/samsone356m_stage1_compare_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+        "code/RSmol/samsone356m_stage1_compare_eval/submit.py": "f198153a7208767044539300129a09cae14c6e6b1b1024d84e90a1307a5a6876",
+        "code/RSmol/samsone356m_stage1_compare_eval/summarize.py": "00e9c5deafde1f1b0beb2283842bf3da860a50cf9b2c63b2bad3e820e18d3f90",
+        "code/RSmol/samsone356m_stage1_compare_eval/__init__.py": "26d0b54520ed4e77db7c310a19ad16f7e013ad39ace9005403dc13bd0d9691bb",
+        "code/RSmol/samsone356m_stage1_compare_eval/run.sh": "c298a0a1206a5e3951b9be02d3068f42ec02d36f2733a939e6aee9d9a1a07670",
+        "code/RSmol/run_samsone356m_stage1_compare_eval_3090.sh": "b739c0ef53896d56b676285c896f4e3dfccbc9aa9d5fc682a5c5409aad32a7d5",
+        "tests/test_samsone356m_stage1_compare_eval.py": "b976ff9ef23baa125c335a76fc04f12a60d27e9bfc640a41a07e24bb0f2a6230",
+        "tests/validate_samsone356m_stage1_compare_eval.py": "efe87cc89f24588c2f4af6f64c142bb56259a63ff0c50ac5ea1daf8e1c658a93"
+      },
+      "protected_sources": {
+        "status": "PASS",
+        "files": 270
+      },
+      "missing_sync_files": [],
+      "ignored_sync_files": "",
+      "gate_results": {
+        "tests": true,
+        "zero_skips": true,
+        "sync_complete": true,
+        "git_ignore": true,
+        "stable": true,
+        "rm_preserved": true
+      },
+      "git_ignore_returncode": 1,
+      "git_ignore_stderr": "",
+      "rm_original_bytes_preserved": true,
+      "python310_ast": "PASS",
+      "bash_syntax": "PASS",
+      "readme_bash_blocks": 5,
+      "sync_paths": 293
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 15,
+    "skipped": 0,
+    "seconds": 251.946,
+    "failures": [],
+    "selected_tests": [
+      "test_samsone356m_stage1_compare_eval"
+    ],
+    "source_stable_during_tests": true,
+    "source_identity": "bab66e765f8b62a841455f663265f3aae3dd2f2fad2dba49701e19115712be6b",
+    "source_raw_sha256": {
+      "code/RSmol/samsone356m_stage1_compare_eval/arguments.py": "0fa60abed2ebd7791062345bfd9c54247b626cbcfbea67b5a478eaec21370e03",
+      "code/RSmol/samsone356m_stage1_compare_eval/benchmark.py": "c194cd948fe5cd5cd799b57f55936cda8e811180048663f90f18a7141f40548f",
+      "code/RSmol/samsone356m_stage1_compare_eval/data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+      "code/RSmol/samsone356m_stage1_compare_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+      "code/RSmol/samsone356m_stage1_compare_eval/registry.py": "eaf02daedf732ea8e78f755d370cae8a8045c5cf8a7655e1d124c5f97b432d40",
+      "code/RSmol/samsone356m_stage1_compare_eval/runtime.py": "a506427dccf774dbb1d0e2f6baed4516eb2d8a7a5a66b9a363a4ce5b45b1492f",
+      "code/RSmol/samsone356m_stage1_compare_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+      "code/RSmol/samsone356m_stage1_compare_eval/submit.py": "f198153a7208767044539300129a09cae14c6e6b1b1024d84e90a1307a5a6876",
+      "code/RSmol/samsone356m_stage1_compare_eval/summarize.py": "00e9c5deafde1f1b0beb2283842bf3da860a50cf9b2c63b2bad3e820e18d3f90",
+      "code/RSmol/samsone356m_stage1_compare_eval/__init__.py": "26d0b54520ed4e77db7c310a19ad16f7e013ad39ace9005403dc13bd0d9691bb",
+      "code/RSmol/samsone356m_stage1_compare_eval/run.sh": "c298a0a1206a5e3951b9be02d3068f42ec02d36f2733a939e6aee9d9a1a07670",
+      "code/RSmol/run_samsone356m_stage1_compare_eval_3090.sh": "b739c0ef53896d56b676285c896f4e3dfccbc9aa9d5fc682a5c5409aad32a7d5",
+      "tests/test_samsone356m_stage1_compare_eval.py": "b976ff9ef23baa125c335a76fc04f12a60d27e9bfc640a41a07e24bb0f2a6230",
+      "tests/validate_samsone356m_stage1_compare_eval.py": "efe87cc89f24588c2f4af6f64c142bb56259a63ff0c50ac5ea1daf8e1c658a93"
+    },
+    "protected_sources": {
+      "status": "PASS",
+      "files": 270
+    },
+    "missing_sync_files": [],
+    "ignored_sync_files": "",
+    "gate_results": {
+      "tests": true,
+      "zero_skips": true,
+      "sync_complete": true,
+      "git_ignore": true,
+      "stable": true,
+      "rm_preserved": true
+    },
+    "git_ignore_returncode": 1,
+    "git_ignore_stderr": "",
+    "rm_original_bytes_preserved": true,
+    "python310_ast": "PASS",
+    "bash_syntax": "PASS",
+    "readme_bash_blocks": 5,
+    "sync_paths": 293
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0",
+    "pyarrow": "26.0.1"
+  },
+  "scope": "Small real native32/MeSH47 model state after real FP32 update with explicitly synthetic final23086 metadata and released constructor; independent explicit five-slot/no-cache equations, public native generation with real WAV and fixture encoder/features, actual BPE/meta960:15:5; complete10000 six-run data/scoring/journal fixtures with original cached official scorers and ADQA v3; CPU/vc interfaces are explicit fixtures.",
+  "local_audio_extension": "native_torchaudio_extension_excluded_due_ABI; real pure_Torch_resample_and_SoundFile_used",
+  "production": {
+    "checkpoints": "REMOTE_ONLY_NOT_RUN",
+    "datasets": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "vc_submission": "NOT_RUN"
+  }
+}
