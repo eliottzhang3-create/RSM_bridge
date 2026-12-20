@@ -1,3 +1,21 @@
+## 2026-12-20：交付两个Speech Stage2最终3879的SD-Eval emotion独立生成
+
+用户已完成test-emo音频AUDIO_READY/AUDIO_VERIFIED，明确授权按照既定计划实现生成并交付提交命令。新增code/RSmol/samsone_speech_sdeval_generation和run_samsone_speech_sdeval_generation_3090.sh。本地Windows代码经GitHub同步到远程Linux，权重/数据/实际执行在远程；不调用远程API、不实现judge、不自动Git暂存commitpush或真实vc提交，无子agent。100份既有训练、vendor前端、音频审计/准备及共享代码原字节保护未变。
+
+固定cot schema203：samsone356m_speech_stage2_cot_fp32_3epochs_gbs128_v1/formal_20261217_221829678912941/formal/checkpoints/model--step-3879.ckpt；token_gate schema204：samsone356m_speech_stage2_l14_28x2_token_gate_fp32_3epochs_gbs128_v1/formal_20261218_003639208904676/formal/checkpoints/model--step-3879.ckpt，二者均在/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol下。发布356M仅构造及冻结参照，严格恢复最终完整模型，核route/schema/3879/[3,0]/3epochs/165395行geometry/原recipe/合同自摘要/完成scheduler元数据/全state shape-FP32-finite/冻结逐值与摘要/具名main-audio_last2-gate库存/绑定head与加载后逐值相等。循环在最终加载前安装，继承已学门控，不重置，不回读Stage1或训练AURAL，不构造恢复optimizer/scheduler/RNG/训练游标；完整torch.load解析及整文件SHA的I/O仍存在。
+
+共用data/SDeval/prepared/test_emo_audio_v1，seal aad84d2552a5508206b95d002426c90037406a513ae16e6d7db98ef851c72a3e，metadata SHA feabf44492e0553e1219e62f094735f79b78a192f9826f943cee856496fdccac，RAV80/JL384/MEAD825全部1289原序ID。沿用原verify检查SoundFile/封存provenance/encoded及decoded SHA，不再读Parquet/TAR或FFmpeg转换。根相对路径及内容SHA适配/hpc_stor03与/mnt/cloudstorfs别名，不比跨节点inode。metadata独立官方来源未核实、镜像等价NOT_PROVEN继续披露。
+
+两个模型统一FP32/eval/inference_mode/batch1/seed1234/noAMP/noTF32/noKV，逐token完整前缀greedy。精确think and respond. answer: 末尾一空格，7个pruned prompt tokens；SEP/audio50/SEP/prompt7共59位置，1024完整序列上限给965个新tokens含CoT/标签/回复/EOS0，仅首次EOS0或预算终止。音频沿用SoundFile FP32→每声道16k sinc→mono→右补480000/Whisper50，过30秒拒绝，编码投影每题各一次。模型只收音频路径与内部固定prompt，不收transcript/info/refs。逐完整前向核32/47物理调用轨迹、0/2门控融合和1次FinalNorm/无cache/有限FP32 logits；首题同作业内三步独立公式参考、观察器有无完整ID/text一致、模型state不变，复用音频prefix。跨模型核waveform/features/prompt指纹，不要求各自已学audio/projector嵌入相等。
+
+输出run_config/model_audit/raw_generations/progress/predictions_for_judge/generation_report。预测为官方llm_eval.py要求的utt_id→reply字典；唯一闭合非空answer内部strip，缺失/重复/未闭合/空answer为空并保留分母，完整think格式/EOS/耗尽预算分开记，合法answer即使预算耗尽仍保留，不补写、不重生成。逐题append/fsync/checksum/进程锁，同身份只补连续缺失后缀，partial尾备份恢复，完整坏行或模型数据代码环境协议变化拒混写，已完成零新增生成。不同模型按各自formal源run独立目录，默认输出根samsone_speech_sdeval_generation_fp32_step3879_v1；GENERATION_PASS仅完整执行/覆盖，不代表质量或分数。
+
+入口cot/token_gate各一作业，all为两作业；pdgpu-3090/1GPU/8CPU/32G/1node，原镜像/mellow_c8204d8/Transformers4.54.1。check-args标准库无资产；CPU预检独立子进程退出释放模型后再vc，单目标失败隔离且整体非零；preflight-only零提交。GPU节点导入Torch前绑定唯一调度卡，复核CPU封存配置、权重、数据、资产、环境和源码。运行中不更新checkout。noKV/最大965的生产显存速度尚未实测，不自动缩budget/精度/跳题。
+
+最终15/15本地离线CPU测试通过、0skip，入口62.981秒，Torch2.15.0+cpu/Transformers4.54.1，Python3.10 AST通过，源代码测试期间稳定。真实小native32/token-gate47 eager/SDPA多prefix独立逐遍公式和argmax，真实四块小Whisper库存及actual producer载荷在FP32张量更新后恢复，已学gate不重置/冻结tie库存/错误合同与state拒绝；完整原BPE7tokens/59+965边界；965步tensor-logit夹具、EOS及hook清理；原生combiner首题控制、全2578两模型worker夹具、完成后零生成复用、1289 journal断尾/损坏拒绝、CPU配置封存及两CPU结束先于mock vc/失败隔离通过。3879完成元数据、发布构造、音频IO/features和全题生成/vc均为明确夹具，不是生产实测。
+
+既有SoundFile文件读取即使申请读取权限后仍由Windows拒绝，故本轮未验证真实SoundFile/TorchAudio音频执行；原前端不改、不安装依赖。Git Bash启动报could not create signal pipe/Win32 error5，Bash本地检查被环境阻断，不能称Bash PASS，README和交付命令已列远程bash -n两入口。未读远程生产checkpoint/完整真实SD-Eval音频，也未运行CUDA显存吞吐或judge评分。交付README、118路径sync_files、测试入口及audit_reports/samsone_speech_sdeval_generation_{validation,delivery}.json；用户本地按清单审阅后commitpush，远程pull及check-args后cot和token_gate各提交一次，或all一次代替两条。仅前插，保留写入前最新RM全部原字节。
+
 ## 2026-12-20：交付Samsone356M Stage1原版MeSH451与原生baseline452最终23086三项隔离评测
 
 用户指定两份Stage1最终checkpoint做MMAU/MMAR/ADQA，询问同架构是否只换路径即可。只读核实现有Stage2评测器锁454/455、4264、S2 recipe与base_initialization，说明需小范围加载适配后，用户明确授权交付评测实现和提交命令。新增code/RSmol/samsone356m_stage1_compare_eval与run_samsone356m_stage1_compare_eval_3090.sh，复制隔离现有stage2_compare_eval框架，270份原来源文件LF归一化SHA保护未变。本地Windows核心代码→用户GitHub→远程Linux权重音频/GPU；无子agent、依赖安装联网、自动stage/commit/push或真实vc提交。
