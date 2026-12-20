@@ -384,3 +384,92 @@ class CommonTests:
         calls=capture.read_text().splitlines()
         for value in ('--nproc_per_node=8',PACKAGE+'.train','--cleanup','--token'):
             self.assertIn(value,calls)
+
+
+class NativeTests(CommonTests,unittest.TestCase):
+    variant='native'
+
+    def test_original_native32_forward_is_unchanged(self):
+        from transformers.models.llama.modeling_llama import LlamaModel
+        native,_,_=parent_bundle(self.text,wrap=False)
+        native.text_model.model.config.max_position_embeddings=8192
+        native.float().eval()
+        for module in native.modules():
+            if isinstance(module,torch.nn.Dropout):module.p=0.
+        b=batch([10,20,30,0]);decoder=native.text_model.model.model
+        with torch.no_grad():expected,_=native(**b,max_tokens=None)
+        wrapped=model.TrainingModel(native)
+        self.assertIs(type(decoder),LlamaModel);self.assertIs(decoder,native.text_model.model.model)
+        captured={}
+        handle=native.text_model.model.register_forward_hook(lambda _m,_a,out:captured.update(logits=out.logits.detach().clone()))
+        try:
+            with torch.no_grad():actual=wrapped(b)
+        finally:handle.remove()
+        self.assertTrue(torch.equal(actual,expected.loss));self.assertTrue(torch.equal(captured['logits'],expected.logits))
+        self.assertEqual(contract.TRACE,tuple(range(32)))
+        with patch('transformers.__version__','4.57.6'):
+            with self.assertRaisesRegex(ValueError,'transformers4.54.1'):wrapped.audit()
+
+
+class LoopTests(CommonTests,unittest.TestCase):
+    variant='loop'
+
+    def test_parameter_objects_values_rng_and_reinstall_protection(self):
+        recurrent=importlib.import_module(PACKAGE+'.recurrent')
+        native,_,_=parent_bundle(self.text,wrap=False)
+        original={n:v.clone() for n,v in native.state_dict().items()};objects=dict(native.named_parameters())
+        rng=torch.get_rng_state().clone();decoder=recurrent.install(native.text_model.model)
+        self.assertTrue(torch.equal(rng,torch.get_rng_state()))
+        self.assertEqual(set(original),set(native.state_dict()))
+        for n,v in original.items():self.assertTrue(torch.equal(v,native.state_dict()[n]),n)
+        for n,p in objects.items():self.assertIs(p,dict(native.named_parameters())[n])
+        self.assertEqual(len({id(layer) for layer in decoder.layers}),32)
+        with self.assertRaises(ValueError):recurrent.install(native.text_model.model)
+
+    def test_independent_two_pass_equations_gradients_boundaries_and_one_final_norm(self):
+        from transformers.models.llama.modeling_llama import create_causal_mask
+        for implementation in ('eager','sdpa'):
+            wrapped,_,_=tiny_bundle(self.text);core=wrapped.audio_lm.text_model.model.model
+            core.config._attn_implementation=implementation
+            x=torch.randn(2,7,16,requires_grad=True);mask=torch.tensor([[1]*7,[1]*5+[0]*2])
+            reference=copy.deepcopy(core);y=x.detach().clone().requires_grad_(True)
+            inputs,outputs,norm_calls=[],[],[]
+            handles=[core.layers[13].register_forward_pre_hook(lambda _m,a:inputs.append(a[0])),
+                     core.layers[27].register_forward_hook(lambda _m,_a,out:outputs.append(out)),
+                     core.norm.register_forward_hook(lambda *_:norm_calls.append(1))]
+            try:actual=core(inputs_embeds=x,attention_mask=mask,use_cache=False).last_hidden_state
+            finally:
+                for h in handles:h.remove()
+            self.assertEqual(len(inputs),2);self.assertEqual(len(outputs),2);self.assertEqual(norm_calls,[1])
+            self.assertTrue(torch.equal(inputs[1],outputs[0]*mask[:,:,None]))
+            self.assertTrue(inputs[1].requires_grad);outputs[0].retain_grad()
+            pos=torch.arange(7);pid=pos[None]
+            causal=create_causal_mask(config=reference.config,input_embeds=y,attention_mask=mask,
+                cache_position=pos,past_key_values=None,position_ids=pid)
+            rope=reference.rotary_emb(y,pid);h=y*mask[:,:,None]
+            def blocks(value,indices):
+                for index in indices:
+                    value=reference.layers[index](value,attention_mask=causal,position_ids=pid,
+                        past_key_value=None,cache_position=pos,position_embeddings=rope)*mask[:,:,None]
+                return value
+            pre=blocks(h,range(13));first=blocks(pre,range(13,28));second=blocks(first,range(13,28))
+            expected=reference.norm(blocks(second,range(28,32)))*mask[:,:,None]
+            torch.testing.assert_close(actual,expected,rtol=1e-5,atol=1e-6)
+            weights=torch.randn_like(actual)
+            (actual*weights).sum().backward();(expected*weights).sum().backward()
+            self.assertGreater(float(outputs[0].grad.abs().sum()),0.)
+            torch.testing.assert_close(x.grad,y.grad,rtol=3e-4,atol=2e-6)
+            for (n,p),(rn,rp) in zip(core.named_parameters(),reference.named_parameters()):
+                self.assertEqual(n,rn)
+                if p.requires_grad:
+                    if p.grad is None:self.assertIsNone(rp.grad)
+                    else:torch.testing.assert_close(p.grad,rp.grad,rtol=3e-4,atol=3e-6,msg=n)
+            self.assertEqual(core.last_layer_trace,contract.TRACE);self.assertEqual(core.last_final_norm_calls,1)
+            first_result=actual.detach().clone()
+            again=core(inputs_embeds=x.detach(),attention_mask=mask,use_cache=False)
+            self.assertIsNone(again.past_key_values);self.assertTrue(torch.equal(first_result,again.last_hidden_state))
+            for kwargs in ({'use_cache':True},{'past_key_values':object()},{'cache_position':pos+1},{'attention_mask':None}):
+                options=dict(inputs_embeds=x.detach(),attention_mask=mask,use_cache=False);options.update(kwargs)
+                with self.assertRaises(ValueError):core(**options)
+            core.gradient_checkpointing=True
+            with self.assertRaises(ValueError):core(inputs_embeds=x.detach(),attention_mask=mask,use_cache=False)

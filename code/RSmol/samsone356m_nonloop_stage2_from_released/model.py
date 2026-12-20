@@ -41,6 +41,9 @@ class TrainingModel(nn.Module):
         return self
 
     def audit(self):
+        from transformers import __version__ as transformers_version
+        if transformers_version != '4.54.1':
+            raise ValueError('native32 control requires transformers4.54.1, matching the loop/MeSH controls')
         native = self.audio_lm
         if (len(native.text_model.model.model.layers) != 32
                 or len({id(layer) for layer in native.text_model.model.model.layers}) != 32):

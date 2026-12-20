@@ -81,7 +81,7 @@ def code_identity():
     for package in ('samsone_spri_stage1_manifest_merge','samsone_spri_stage1_manifest_filter',
                     'samsone_spri_stage1_data_prepare','samsone_s2_data_prepare','mizar_s3_data_prepare'):
         paths += list((ROOT/package).glob('*.py'))
-    paths += [ROOT/'scripts/audit_mizar_s1_raw_audio.py',ROOT/'samsone356m_nonloop_baseline/contract.py']
+    paths += [ROOT/'scripts/audit_mizar_s1_raw_audio.py']
     return digest({p.relative_to(ROOT).as_posix():digest(p.read_bytes().replace(b'\r\n',b'\n').hex()) for p in sorted(set(paths))})
 
 def seal_json(path,value):
