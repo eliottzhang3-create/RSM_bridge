@@ -1,3 +1,21 @@
+## 2026-12-20：交付两个Speech Stage2最终3879的标准库CPU SD-Eval情绪judge
+
+用户已完成urllib中转API测试（HTTP200/API_OK，返回gpt-4o-2024-11-20/fp_201741bab3），并回传两模型完整生成PASS：各1289/0skip，RAV80/JL384/MEAD825；cot全部合法格式/EOS/无空答，token_gate1288合法/EOS、1条965预算耗尽且answer未闭合，固定导出空字符串。该空题继续保留1289分母，不重生成/修复/剔除，也不预置0分，提交同一裁判获得实际1–10评分。此状态来自用户终端回传，本地不声称读取过远程生产artifact。
+
+新增独立code/RSmol/sdeval_judge及judge_sdeval_test_emo.py，不修改正在/已完成的生成代码。Windows本地核心代码→用户GitHub→远程Linux执行，纯Python3.10标准库urllib/JSON/AST，无openai-SDK/NumPy/Torch/音频依赖，无checkpoint或音频读取、vc/GPU提交。110份既有生成/训练/vendor/音频准备与测试文件原字节保护未变，原生成source identity仍ea70a6a2ee2ddbbf13fc3aac991b6b04b4f996007c71e1428b18e76d02772097。无子agent、依赖安装、自动Git暂存commitpush或付费API调用。
+
+默认读取用户两路径cot/formal_20261217_221829678912941/step-3879/test-emo与token_gate/formal_20261218_003639208904676/step-3879/test-emo，均位于outputs/RSmol/samsone_speech_sdeval_generation_fp32_step3879_v1。先纯只读核六artifact齐全、原203/204 route/3879恢复审计、run_config与GENERATION_PASS/progress1289/0skip/source counts、raw/pred摘要和每行binding-checksum/原序唯一ID/固定answer解析与pred一致、复算格式-stop-token统计，及两模型原输入waveform/features/prompt指纹、代码和协议一致。prepared只读manifest/inputs.jsonl/provenance/test-emo.json，核已封存seal aad84d2552a5508206b95d002426c90037406a513ae16e6d7db98ef851c72a3e及metadata SHA feabf44492e0553e1219e62f094735f79b78a192f9826f943cee856496fdccac；不再原音频verify/decode/读Parquet-TAR。两个模型全部准入后才允许API。保留metadata来源独立验证false/镜像等价NOT_PROVEN。
+
+官方llm_eval.py/prompts.py/Apache2.0 LICENSE原字节下载到official/并固定SHA，prompts 661e19c2d13de3f4a185e96d1fd8cb5eed228c7704abfdd731297a1542667f36，llm_eval a9047afd3e34a7bdec137fe4b01a3ad113f19f7435619b00c835dd937f2d7442。初次终端下载遭沙箱联网限制后获准仅公开源码下载；GitHub API commit查询403限流，sources.json如实记null，采用content SHA不编造commit。运行时AST只提取原emotion_sys/user模板和find_number_in_brackets函数，不执行官方SDK/CLI。原英文/空白/info.title/评分函数优先级保留，外加有限1–10校验；只发transcript、info和final reply，不发think、模型名、checkpoint、音频或五参考。temperature0/seed1337/非stream，和官方一样省略max_tokens及max_completion_tokens。默认https://api.xi-ai.cn/v1，request gpt-4o、强制响应gpt-4o-2024-11-20，记录model/fingerprint/usage/解释/request-id；报告说明relay自报版本不等于独立验证上游，seed不保证跨时间逐字一致。
+
+check all只校验不读key、不联网不创建输出；pilot all每模型原序每个source第一条（0/80/464）共6基础请求，正式相同提示词参数、同ID比较，PILOT_PASS不发布全量score。judge all顺序两模型各1289共2578基础评分，复用6条试评，不重复成功项；完整1289有效评分才SD_EVAL_JUDGE_PASS并算均值和source均分，未解决时JUDGE_INCOMPLETE/score null，不用成功子集冒充。summarize all重新验证输入/配置/每个raw请求与原解析，全覆盖后写comparison_summary.json及paired_scores.csv、token_gate减cot的1–10评分点差，不误称准确率百分点或统计显著。
+
+默认独立输出outputs/RSmol/sdeval_judge_gpt4o_step3879_v1/<model>/<source_run>/step-3879/test-emo。judge_config/input_catalog绑定原生成与metadata摘要/协议/endpoint/请求与返回版本/源码/传输参数；密钥只取SD_EVAL_API_KEY，仅Authorization内使用，禁止CLI/key源码持久化，HTTP重定向关闭/默认HTTPS证书验证，错误与原响应同值key脱敏。串行间隔.5秒/timeout60/每题每次执行最多3次；408/409/425/429/部分5xx与网络失败有限退避，401等fatal停止对应目标。模型变化/截断/拒答/非法分数保存原文停下，不自动换参数模型或重抽。request_started先fsync、结束结果再fsync-checksum；断尾仅修本judge journal且先备份，完整坏行拒绝。中断未持久保存响应可能已计费，默认不默默重发，已失败/含糊题需用户显式--retry-failed才新付费尝试，成功分数保持。传输重试也可能重复计费，明确披露。
+
+最终19/19标准库离线CPU测试通过、0skip，入口37.141秒，Python3.10 AST/源码测试期间稳定/110旧文件保护/24同步路径存在未忽略及本次文本空白检查通过，未导入torch/transformers/soundfile/torchaudio/numpy/openai。真实文件、JSON/SHA/锁/fsync/journal、官方snapshot AST/原prompt与parser、隔离-I -S预览、urllib Request/Bearer/禁重定向/HTTPError/脱敏；合成两完整1289生成、空答保留、两模型2578模拟评分/试评复用/完成零请求/残尾和含糊请求重试/429成功与预算耗尽/401和返回模型变化停止/评分中输入改变不发布PASS/配置损坏与未完整summary拒绝通过。所有生产artifact、checkpoint审计字段和API回复评分均为明确夹具，未访问中转站或远程输出，不把模拟7分称实测。只有官方公开源码下载使用网络；用户真实API连通回传另记。
+
+交付README、24路径sync_files、tests/test_sdeval_judge.py/validate_sdeval_judge.py及audit_reports/sdeval_judge_{validation,delivery}.json。用户本地清单审阅后自行commitpush；远程pull后python -B -u code/RSmol/judge_sdeval_test_emo.py check all，再隐藏read/export key与pilot all。试评正常后judge all及summarize all，无环境安装或GPU排队。仅前插，保存写入前最新RM所有原字节。
+
 ## 2026-12-20：交付原MeSH454与Baseline455最终4264的MMAU-Pro纯MCQ两个独立评测
 
 用户回传MMAU-Pro MCQ_MANIFEST_READY/VERIFIED：5305源行、4592选择题、713排除（open625/instruction following87/不足两选项1）、0非法记录、5039唯一音频；seal ac9712a064124e050dd13218c53bb86ce92e10b87fe196dde09a0ec021b0ea42，4162单/413双/17三音频。用户确认具体计划并授权实施，强调两个checkpoint不可混在一起。本轮新增code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval和run_samsone356m_stage2_mmau_pro_mcq_eval_3090.sh，复制隔离旧stage2_compare_eval模型恢复和无cache生成核心；244旧来源LF归一化SHA保护未变。仍本地Windows代码→用户GitHub→远程Linux权重数据/CPU准入/GPU，无子agent、下载安装、自动stage/commit/push或实际远程/vc操作。

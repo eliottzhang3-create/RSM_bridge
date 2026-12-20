@@ -90,8 +90,7 @@ bash code/RSmol/run_samsone356m_mesh_l14_28x2_6slot_stage2_3090.sh \
 本地 PowerShell（文件路径只针对本地代码）：
 
 ```powershell
-$meshSyncPaths = Get-Content code/RSmol/samsone356m_mesh_slot_ablation/sync_files.txt
-git add -- $meshSyncPaths
+git add --pathspec-from-file=code/RSmol/samsone356m_mesh_slot_ablation/sync_files.txt
 git diff --cached --stat
 git commit -m "Add isolated four and six slot MeSH two-stage training"
 git push
