@@ -1,3 +1,41 @@
+## 2026-12-20：交付Samsone356M激进初始化来源MeSH Stage2，从453最终23086继承并与原S2配方对齐
+
+用户指定激进版Stage1最终 /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_aggressive_init_5slot_fp32_2epochs_gbs128_v1/formal_20261218_165837472741418/formal/checkpoints/model--step-23086.ckpt，要求同原版MeSH Stage2、封存S2两轮。只读计划后明确授权复制隔离实施；其间用户要求继续完成。新增code/RSmol/samsone356m_mesh_l14_28x2_aggressive_init_stage2与run_samsone356m_mesh_l14_28x2_aggressive_init_stage2_3090.sh。313份既有原Stage2/激进Stage1/基线/评测及共享来源文件原字节保护未变。本地Windows核心代码→用户GitHub→远程Linux权重、数据和执行；无子agent、安装联网、自动Git暂存commitpush或真实GPU提交。
+
+新route samsone356m_mesh_l14_28x2_aggressive_init_stage2_5slot_fp32_2epochs_gbs128_v1/schema456/stage=MESH_AGGRESSIVE_STAGE2。来源校验专门接受aggressive schema453/对应route/MESH/最终23086/cursor[2,0]/2epochs、原aggressive recipe/1477384行geometry/context8192、发布初始化SHA/完成scheduler元数据及合同checksum，拒原版451及伪造来源recipe。完整模型state键shape/FP32有限值、冻结checksum/逐值冻结参照、绑定head别名、五组具名库存全部核验。发布356M（SHA8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8）仅构造与冻结参照，strict覆盖全部来源state后逐tensor复核；Projector/LM32/FinalNorm/六router weight和bias均继承学习值，不清零router或重新施加初始bias。不安装来源optimizer/moments/scheduler/RNG/游标，不打开Stage1训练数据或旧staging；新S2 step0/AdamW/seed。
+
+recurrent/initialization/optimization/smoke/native_text/native_preprocessing/data/model/train九文件与原版Stage2逐字节一致；仅contract、来源适配、checkpoint标识、日志和运行/私有目录隔离。原生32×960/FF2560/15:5GQA/34111绑定词表，32物理/47逻辑，L1–13→共享L14–28两遍→L29–32→FinalNorm/head一次。五槽每forward m0为Prelude前完整多模态嵌入、其余零、全部加性可写，pre/loop query/value保持。六Linear960→5共28830参数已学值继承。完整反传、不detach/除2，不增adapter/LoRA/norm/中间loss；原RoPE/禁KV/禁activation checkpoint保持。contract中历史激进bias只用于构造临时值，正式训练前被来源完整state覆盖。
+
+同data/Mizar/s2_samsone_paths_filtered_v2，完整封存S2直接答案/原题选顺序/gold/seal/selection/TSV/audio_path_map/audio_audit原样，sample_key映射原录音，AVQA旧chunk仅溯源，不重筛/去重/补回或重新准备manifest。CPU check_audio=False只metadata/text，不做全库音频stat/open/hash/decode或时长审计；节点按封存stat原字节staging并正式按需SoundFile FP32→每声道16k→mono/首30右补480000→Whisper50。native lowercase/ASCII/prune/精确 answer: /SEP-audio50-SEP-prompt-完整direct答案-EOS0，PAD/EOS mask分开，动态右padding、8192 context/max_tokens=None，无500上限或截断；坏音频集体失败不跳样本。
+
+固定2epochs/8GPU×micro4×GA4=GBS128/seed1234，每轮randperm(seed+epoch)，无放回/补齐/丢尾/跨轮拼尾。按实际N动态ceil(N/128)每轮、两倍total、ceil5%warmup；历史N272824时2132/4264/214warmup/尾56每rank7=micro4+3实际GA2/545648曝光。loss仍各rank-local micro有效目标token均值，再平均实际micro与活跃rank；空rank零loss同步不计曝光，最终出口CE一次无辅助项。Projector1e-6→1e-5→1e-6，LM32/FinalNorm1e-6→2e-5→2e-6，routers1e-6→4e-5→4e-6；连续两轮linear warmup+cosine不重启，五组AdamW(.9,.999)/eps1e-8/foreach-fusedFalse，矩阵WD.01、Norm/bias/routerWD0，GA/DDP后clip1。全FP32/noAMP/noTF32/noScaler/dropout0；冻结Whisper/pooler eval、SEP及绑定embed/head。
+
+保持原pdgpu-3090/8GPU64CPU256G/单节点/原镜像/mellow_c8204d8/Transformers4.54.1。新私有/dev/shm/samsone356m_mesh_aggressive_stage2_<token>两轮共一份raw、32GiB余量/前后stat/目标size/完整后optimizer边界全rank切换/owner-token清理，退出先回收线程。最长S2样本actualmicro4/GA4两临时更新覆盖Adam moments后精确恢复模型/RNG，丢临时optimizer不消费正式步，OOM不自动改batch/精度或截断。默认outputs/RSmol/<newroute>/formal_<timestamp>/formal，独立log/samsone356m_mesh_l14_28x2_aggressive_init_stage2和index_cache；旧训练/评测目录不改。
+
+完整checkpoint含全模型/已学router/五组具名Adam moments和nextLR/epoch-update游标/每rank Python-NumPy-CPU-CUDA RNG/来源发布数据代码环境合同。每1000及warmup/轮边界/末步保存，保留三关键点和最近2普通；历史N时214/1000/2000/2132/3000/4000/4264。full-resume仅本schema456/route/stage、原outer、同合同最新未完成快照，拒451/453/454/455及错stage/库存/moment/LR；CPU和节点复核bytes-SHA、metrics备份回退，完整恢复不重置router。每update CE/实际GBS/五LR/clip前后norm/六router有效token概率熵/读取模式，完成需两轮精确覆盖/2N曝光/冻结保持/最终完整快照重读一致及training_report PASS/TRAINING_PASS。
+
+最终完整本地离线CPU/Gloo 20/20通过、0skip，入口248.378秒，受测源码稳定、313旧文件原字节未变、569同步路径存在且未忽略，Python3.10 AST/Bash/README通过。真实小native32/34111训练后aggressive453 producer载荷＋明确合成23086完成元数据，验证全值和前向继承/所有router学习值不reset/新optimizer空/来源RNG不恢复、真实原451来源拒绝及aggressive recipe-bias/LR/冻结tie库存拒绝。与原Stage2同学习权重下前向/梯度/一步Adam逐值一致、九核心文件字节一致、两轮采样及全部4264更新LR-WD逐步一致；真实S2封存/原录音映射/direct答案>500与8192拒绝/完整tokenizer/真实WAV/独立五槽公式梯度和micro均值参考、生产960/2560/15:5 meta库存。双进程真实Gloo不等目标长度/空rank均值，33行S2两轮micro4/GA4含空rank尾批，轮内和轮边界恢复时模型/五组Adam/RNG精确一致、续训FP32容差一致；最长探针还原、raw staging-owner、Bash CPU失败零提交/只一次八卡提交和失败清理。
+
+首轮Torch2.9离线环境18/20通过，两个Gloo在初始化设备时失败、未进入训练；设备探测确认该构建无可用回环设备，切回原Stage2已用的既有.hrm环境Torch2.15.0+cpu/Transformers4.54.1并显式127.0.0.1原生Gloo后最终20全通过。此适配仅测试启动器，生产Linux NCCL未改。现有依赖受沙箱限制后经批准仅本地沙箱外离线验证，无环境安装升级或生产音频后端替换。发布构造/小encoder-features/合成完成元数据/conda-vc为明确夹具，未读远程生产checkpoint/全库真实音频或跑CUDA-NCCL显存吞吐收敛，不冒称生产训练PASS。
+
+交付README/sync_files、tests/test_samsone356m_mesh_aggressive_stage2.py、samsone356m_mesh_aggressive_stage2_cpu_worker.py、validate_samsone356m_mesh_aggressive_stage2.py及audit_reports/samsone356m_mesh_aggressive_stage2_{validation,delivery}.json。用户本地按新sync_files审阅git add/commit/push，远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_mesh_l14_28x2_aggressive_init_stage2_3090.sh --check-args，再同入口不带check正式一次八卡vc。--preflight-only仅CPU；首次不传resume，来源453最终23086和S2已默认。中断只传新路线原outer/formal/checkpoints/model--step-STEP.ckpt。本条仅前插，保留写入前最新RM全部原字节。
+
+## 2026-12-20：核对Mizar非循环Base/MeSH官方生成与受限字母诊断，分数反转集中MMAR二选题
+
+用户质疑MeSH相对Baseline诊断略高、过去官方却较低，提供C:/Xlance/assets/InnerAnalysis/MizarAnaysis/base及mesh。只读四组step17313官方raw_generations/predictions/run_config/evaluation_report/scorer日志，连接同目录mizar_ced_loop_exit_mmau_mmar_step17313_fp32_3090_v1/base和mesh逐题记录。新增analysis_reports/mizar_ced_score_gap，原推理/训练/评分与上份内部报告不修改，不新训练推理。
+
+首先明确上份原生两遍/五槽报告的45.1%是普通循环Recursive，不是非循环Base46.9%；与MeSH47.2%的比较对象不同。真正Base vsMeSH受限诊断MMAU54.4/54.1%、MMAR39.4/40.3%、全部46.9/47.2%；官方生成MMAU51.9/51.2%、MMAR40.3/38.4%、全部46.1/44.8%。模型差的按题配对bootstrap5000/seed1234：诊断MeSH−Base+.30pp[-2.05,2.75]，官方−1.30pp[-3.60,1.15]，均跨0，且独立训练checkpoint，不能宣称已超越或架构显著落后。
+
+四组原report PASS各1000生成/0跳过，checkpoint/runtime SHA与诊断一致；原题目记录/选项/GT/prompt逐题一致，两个官方scorer本地源码SHA与run_config相同。AST抽取原string_match函数本地复评精确复现Base519/403和MeSH512/384。所有4000题的实际首生成token ID都等于对应诊断的完整词表argmax ID，故能直接定位受限argmax与原生选择区别，不用猜设备数值变化；旧官方4090/诊断3090仍披露，旧生成无waveform/prefix SHA，不能声称原输入向量逐值同一。全部有效首字母均与受限选择ID一致；有1题Base首d为音名正文非d)标签但两口径都错，不影响准确率桥接。
+
+主要格式现象：MeSH82题首token不在有效选项字母中（80二选、2三选，皆d），Base44题；其中原受限诊断正确的MeSH53/Base15题，使实际开头标签正确数944→891与938→923。非法标签仍可能配正确正文，官方不直接判标签，所以不能把53直接叫官方损失。MMAR171二选题受限Base84/MeSH83，实际标签69/39，官方96/76，差20；整MMAR差19，其他题型合计MeSH反多1。具体如nAQGyJjR8X8：GTNo，Base受限Yes却生成d)no官方对，MeSH受限No却生成d)yes官方错。MMAU两选MeSH24/27、Base3/27，而大部分四选Base535/948、MeSH509/948，需保留题型混合解释，不称所有题型MeSH优。
+
+官方string_match是lowercase后regex词集合，要求包含所有GT词且不含错误选项独有词；不解析标签、不保词序/重复。正确a)中的a可能命中错误选项冠词a，去掉前缀Base922→952（+30）、MeSH896→922（+26），反而Base多受影响4题，并非MeSH落后主因。固定桥接：Base938→923→941→952→922，MeSH944→891→907→922→896；依次为受限槽GT/实际生成标签GT/标签对应标准正文官方/实际去标签正文官方/原完整官方。步差Base−15,+18,+11,−30；MeSH−53,+16,+15,−26。初始MeSH多6题，经首标签关变少32题，后续正文和评分合计回补6题，终少26。B/C是固定顺序评分反事实，非唯一机制因果贡献。
+
+直接诊断→官方双向统计：Base938−55+39=922；MeSH944−71+23=896。MeSH71个由对变错互斥原因13非法首token且最终正文错、32正确标签但正文变化/额外解释、26前缀污染；Base对应7/18/30。反向得分包含重复选项/同词不同序或正文与标签不一致，不能只报告扣分。五道GT未唯一映射MMAR在两模型官方也全错，不是反转来源。HTML含全体/MMAU/MMAR对照桥接/配对CI、二选拆分、四个真实样本和限定结论；支持文件analysis.json、summary/decomposition/paired_differences/breakdown CSV、4000条joined_questions.jsonl与复现脚本。36份输入文件SHA保持；独立桥接恒等式/前缀污染/有效首token等价核对通过，Edge离线无脚本错误/网络请求/文本越界、390px无整页溢出。
+
+交付analysis_reports/mizar_ced_score_gap/mizar-official-vs-choice-score.html。建议分别报告受限字母诊断与原始生成官方score，另列合法标签率/正文一致性/二选四选分组；若做规范化输出或受限解码需新协议独立报告，不覆盖官方结果。本轮不自动Git提交、不访问远程或改旧eval，RM仅前插保存写入前最新内容。
+
 ## 2026-12-20：交付Samsone356M Stage2 MeSH454与原生baseline455最终4264的MMAR/MMAU/ADQA隔离评测
 
 用户明确确认第三项是ADQA eval3000（非AVQA），在只读计划后授权两个checkpoint适配和交付提交命令。新增code/RSmol/samsone356m_stage2_compare_eval与run_samsone356m_stage2_compare_eval_3090.sh，复制既有twopass_option_orthograd_eval三项reader/scorer/journal/submit框架，参考旧s2_eval双模型加载，并复用两条Stage2自身模型定义。222份既有来源文件LF归一化SHA保护未变。本地Windows核心代码→用户GitHub→远程Linux权重/数据/GPU；无子agent、联网安装、自动stage/commit/push或真实vc提交。

@@ -1,0 +1,44 @@
+{
+  "status": "PASS_LOCAL_ANALYSIS_DELIVERED",
+  "date": "2026-12-20",
+  "validation": {
+    "status": "PASS_LOCAL_RECORDS_AND_OFFICIAL_SCORER_REPLAY",
+    "joined_rows": 4000,
+    "full_vocab_first_token_id_matches": 4000,
+    "official_correct_counts": {
+      "base_mmau": 519,
+      "base_mmar": 403,
+      "mesh_mmau": 512,
+      "mesh_mmar": 384
+    },
+    "input_files_unchanged": 36,
+    "telescoping_decomposition": "PASS",
+    "all_valid_first_letters_match_restricted_choice": "PASS",
+    "all_prefix_only_losses_confirm_label_word_contamination": "PASS",
+    "new_inference": "NOT_RUN"
+  },
+  "browser": {
+    "status": "PASS",
+    "errors": [],
+    "remote": [],
+    "issues": [],
+    "mobile": {
+      "width": 390,
+      "body": 390
+    }
+  },
+  "html": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\analysis_reports\\mizar_ced_score_gap\\mizar-official-vs-choice-score.html",
+  "html_sha256": "e9610d13f93f3bc824ff8a708883f13b2393f2855067028a0365a188b630cda1",
+  "archive": "C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\analysis_reports\\mizar_ced_score_gap\\mizar-score-gap-report.zip",
+  "archive_bytes": 631073,
+  "archive_sha256": "9eee1b7262a1d772735ea837980744c9e5fbe78a17132ef0acca67b3ed905f1b",
+  "rm_preservation": {
+    "before_bytes": 1565610,
+    "before_sha256": "c8d86e0feb25209b2423fdf2ad5d7ddc0c08530d1543de993a4712a3b3f10277",
+    "entry_bytes": 4389,
+    "prior_suffix_byte_identical": true
+  },
+  "new_inference": "NOT_RUN",
+  "training_eval_model_code_modified": false,
+  "git_stage_commit_push": "NOT_RUN"
+}
