@@ -1,0 +1,89 @@
+{
+  "status": "IMPLEMENTATION_READY",
+  "validation_status": "PASS_LOCAL_CPU",
+  "tests": 14,
+  "skipped": 0,
+  "validation_seconds": 180.449,
+  "validation_report_sha256": "69b6d2ff834d59381b3f798b978cab36eee32d10bc3e3bc17c9004e448a57f90",
+  "source_identity": "322a5c7aa5be68d06fdcd67a21b804b8a210d8ad0b731028ff1866137fc455ce",
+  "core_functions_AST_unchanged": [
+    "training_modules",
+    "checkpoint_contract",
+    "restore_state",
+    "construct",
+    "validate_prefix",
+    "greedy_full_prefix",
+    "reference_logits",
+    "full_prefix_reference"
+  ],
+  "protected_sources": {
+    "status": "PASS",
+    "files": 244
+  },
+  "sync_paths": 271,
+  "manifest_seal_sha256": "ac9712a064124e050dd13218c53bb86ce92e10b87fe196dde09a0ec021b0ea42",
+  "expected_questions_per_model": 4592,
+  "manifest_preparation": "USER_REMOTE_VERIFIED",
+  "runtime_cpu_preflight": "REMOTE_PENDING",
+  "generation": "REMOTE_PENDING",
+  "actual_scores": "REMOTE_PENDING",
+  "targets": {
+    "mesh": {
+      "schema": 454,
+      "stage": "MESH_STAGE2",
+      "source_run": "formal_20261218_235533710792184",
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_stage2_5slot_fp32_2epochs_gbs128_v1/formal_20261218_235533710792184/formal/checkpoints/model--step-4264.ckpt",
+      "output": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_mmau_pro_mcq_eval_fp32_step4264_v1/mesh/formal_20261218_235533710792184/step-4264/mmau_pro_mcq",
+      "submission_target": "mesh",
+      "submission_command": "bash code/RSmol/run_samsone356m_stage2_mmau_pro_mcq_eval_3090.sh mesh"
+    },
+    "baseline": {
+      "schema": 455,
+      "stage": "NONLOOP_STAGE2",
+      "source_run": "formal_20261219_185111308657375",
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_nonloop_stage2_fp32_2epochs_gbs128_v1/formal_20261219_185111308657375/formal/checkpoints/model--step-4264.ckpt",
+      "output": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_mmau_pro_mcq_eval_fp32_step4264_v1/baseline/formal_20261219_185111308657375/step-4264/mmau_pro_mcq",
+      "submission_target": "baseline",
+      "submission_command": "bash code/RSmol/run_samsone356m_stage2_mmau_pro_mcq_eval_3090.sh baseline"
+    }
+  },
+  "scoring_policy": "mmar_string_match_transferred_v1; NOT official MMAU-Pro NV-Embed scoring",
+  "limitations": [
+    "native_per_clip_first30s",
+    "native_channel_mean_mono",
+    "max100_new_tokens"
+  ],
+  "production_executed": false,
+  "gpu_executed": false,
+  "remote_submitted": false,
+  "git_stage_commit_push_executed": false,
+  "rm_update": {
+    "previous_bytes": 1616485,
+    "previous_sha256": "983c2b5e708163b64d7a48fc97cff6cbbd5048c94af4494599a7d76b2c70e6fd",
+    "prefix_bytes": 7431,
+    "previous_suffix_preserved": true
+  },
+  "new_artifact_sha256_lf": {
+    "audit_reports/samsone356m_stage2_mmau_pro_mcq_eval_validation.json": "b04935b4093aeb632a7961eca5a534dd3a127a05c38a97f60fcf621061142a1a",
+    "code/RSmol/run_samsone356m_stage2_mmau_pro_mcq_eval_3090.sh": "25077967ff164dbe0b4b36dfc321e63ff2b21e80527dfd609ff3bfcfde8aa848",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/__init__.py": "faeae607ed2be015194224ab7c9f2d9163f1751a0f1b740cd60247b1e85072b3",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/arguments.py": "e543ffddbd68002df46b734bb0499ab322d5d71896f4e2e8bed208bd62c91f5d",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/benchmark.py": "62d882ab380d74900d1b2657877eeb20b72dc9647d57a30394354834cd3d09e0",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/data.py": "70297531fc367120a5fe0a0adbec4174d91bf35b8eab960e9c448d60a1a8c96b",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/parent_sources.json": "a424f4c5c6c500912c0687fdb6942ab9c50af1d4fa28677982b69b3e971e154b",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/README.md": "d732897bb2d2c826140e1f85175490d11ed124a1aca464cb04d1d3a1fa9d14bc",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/registry.py": "e58d63d8905a3932c4962ea4d61e255f377c0d32f064f99b972f7b9819b63759",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/rm_before.json": "2e6c5c5cf8dd86cf4bf032f35527c7efe10e8cd63c06f0572360aba4412f5dc5",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/run.sh": "b0087e4c6dee68a70df32713cb5423f2000e90991ee0254d7e66309632cfed86",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/runtime.py": "4d35c437dc29738be3f225c6b5df7d2daafc1698bf7fc5e5ab4aceffd25b71e1",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/score.py": "9dc6bc83889ff8cf4703ff2158f34d02ef8fbea4b5c64bce45d28b7d624640b7",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/scoring.py": "071ea457907c9e4eedd5d1637f043162f665c5fdb208180ec1f296bac1565312",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/storage.py": "1d132593ba7a948387956d8ce674cd81af0305559a0e302ff33833b77a8d22c5",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/submit.py": "4f8f093a1e53bc1048dd97baec9ac0ed58e04fb230db34277420f04ddc97c740",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/summarize.py": "2612697eb5ac07ae5e36cbd5dd9bbc22e772fb3815bf71c5841c85d57286146c",
+    "code/RSmol/samsone356m_stage2_mmau_pro_mcq_eval/sync_files.txt": "27c1a4951de1e0122697d91e2d9c17131e2b0b771d405774adda593aa2158acb",
+    "tests/test_samsone356m_stage2_mmau_pro_mcq_eval.py": "a540851566e63790a7b586f37a83d650a307cb22318bc1bb56c3e16937702ffd",
+    "tests/validate_samsone356m_stage2_mmau_pro_mcq_eval.py": "71a144cf3056540fcbfbb3392aa312e21572bff396145e576500fcd42eef7bb8"
+  }
+}

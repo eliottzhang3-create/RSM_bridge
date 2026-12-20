@@ -1,0 +1,22 @@
+{
+  "retrieved_utc": "2026-12-20",
+  "commit": null,
+  "commit_lookup": "GitHub_API_HTTP403_rate_limit; content_SHA_pinned",
+  "files": {
+    "prompts.py": {
+      "url": "https://raw.githubusercontent.com/AmphionTeam/SD-Eval/main/prompts.py",
+      "bytes": 3882,
+      "sha256": "661e19c2d13de3f4a185e96d1fd8cb5eed228c7704abfdd731297a1542667f36"
+    },
+    "llm_eval.py": {
+      "url": "https://raw.githubusercontent.com/AmphionTeam/SD-Eval/main/llm_eval.py",
+      "bytes": 2696,
+      "sha256": "a9047afd3e34a7bdec137fe4b01a3ad113f19f7435619b00c835dd937f2d7442"
+    },
+    "LICENSE": {
+      "url": "https://raw.githubusercontent.com/AmphionTeam/SD-Eval/main/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    }
+  }
+}
