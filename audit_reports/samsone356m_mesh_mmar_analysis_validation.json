@@ -184,6 +184,44 @@
       "source_sha256": "44a36e633ddf2ae5b77f9260e55bbfc50f35062d5a55d4d4d4e32b02abec570a",
       "scope": "Real tiny native32/MeSH47 and BPE/WAV fixtures; all production weights/audio/CUDA/vc are NOT_RUN",
       "test_only_audio_extension_adaptation": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "gates": {
+        "tests": true,
+        "zero_skips": true,
+        "source_stable": true,
+        "bash": true
+      },
+      "tests": 16,
+      "skips": 0,
+      "seconds": 45.68932090001181,
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "numpy": "2.5.5",
+        "soundfile": "0.14.0",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [],
+      "bash": [
+        {
+          "file": "run.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "run_samsone356m_mesh_mmar_analysis_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "protected_files": 236,
+      "source_sha256": "44a36e633ddf2ae5b77f9260e55bbfc50f35062d5a55d4d4d4e32b02abec570a",
+      "scope": "Real tiny native32/MeSH47 and BPE/WAV fixtures; all production weights/audio/CUDA/vc are NOT_RUN",
+      "test_only_audio_extension_adaptation": true,
+      "deployed": true,
+      "local_analysis_file_sha256": "ded0641368ea065882e5e1cf93d551a9a1cb66736f8598cb20b50a86b9d68698"
     }
   ],
   "latest": {
@@ -196,7 +234,7 @@
     },
     "tests": 16,
     "skips": 0,
-    "seconds": 41.91875529999379,
+    "seconds": 45.68932090001181,
     "versions": {
       "torch": "2.15.0+cpu",
       "transformers": "4.54.1",
@@ -207,12 +245,12 @@
     "failures": [],
     "bash": [
       {
-        "file": "run_samsone356m_mesh_mmar_analysis_3090.sh",
+        "file": "run.sh",
         "returncode": 0,
         "stderr": ""
       },
       {
-        "file": "run.sh",
+        "file": "run_samsone356m_mesh_mmar_analysis_3090.sh",
         "returncode": 0,
         "stderr": ""
       }
@@ -220,6 +258,8 @@
     "protected_files": 236,
     "source_sha256": "44a36e633ddf2ae5b77f9260e55bbfc50f35062d5a55d4d4d4e32b02abec570a",
     "scope": "Real tiny native32/MeSH47 and BPE/WAV fixtures; all production weights/audio/CUDA/vc are NOT_RUN",
-    "test_only_audio_extension_adaptation": true
+    "test_only_audio_extension_adaptation": true,
+    "deployed": true,
+    "local_analysis_file_sha256": "ded0641368ea065882e5e1cf93d551a9a1cb66736f8598cb20b50a86b9d68698"
   }
 }

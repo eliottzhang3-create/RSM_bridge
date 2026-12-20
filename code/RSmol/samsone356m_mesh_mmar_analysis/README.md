@@ -29,6 +29,11 @@ FP32/finite、冻结参照及权重绑定。发布356M只作构造/冻结参照�
 每个 coda 都处理完整序列 L29–32，原FinalNorm/head一次，最后只读取最后前缀位置的第一个答案token logits。
 不做memory×query矩阵、自由生成、官方评分、逐层logit lens、探针训练或注意力头实验。
 
+实现和CSV的阶段编号0/1/2分别表示Prelude后、Loop0后、Loop1后（对应论文记号-1/0/1）：
+`write_pre/read_pre`、`write_0/read_0`、`write_1/read_final`。
+trajectory中的block_calls记录实际执行的本分支调用；Early共享第一轮状态，所以该字段只列后4层，
+`effective_model_blocks=32`记录其完整依赖路径，不能把分支调用数当作独立完整模型的计算量。
+
 ## 输入、指标和区域
 
 完整MMAR metadata1000原序，原选项槽序（含空槽），不裁题/删题/重排。保持原生SoundFile FP32→逐声道16k→mono→
@@ -126,3 +131,7 @@ MeSH calibration和逐题traces，以及逐文件SHA transfer_manifest；不含�
 15种完整后续重算、静态profile等价、完整序列coda、源分解、近one-hot读取屏蔽、状态不变/hook清理、
 原Stage2实际producer载荷严格恢复、完整MMAR BPE及WAV前缀、交叉拟合、两阶段中断续跑、完成复用、打包、本地统计与图表、Bash/单卡模拟提交。
 验证报告保留失败历史和最终结果。所有生产checkpoint、全库真实音频、CUDA显存吞吐和真实准确率均需远程实际执行。
+
+本地正式安装路径验证：16/16通过、0skip，源码身份与暂存版本一致；12类本地PNG/SVG图表使用明确CPU夹具验证。
+在既有本地环境运行 `tests/validate_samsone356m_mesh_mmar_analysis.py` 可复验；它调用当前工作区验证器，
+`--workspace`可显式指定分析工作区。该验证器不作为远程GPU作业的额外前置步骤。
