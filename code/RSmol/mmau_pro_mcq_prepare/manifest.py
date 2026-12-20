@@ -18,6 +18,7 @@ import sys
 import tempfile
 import time
 import uuid
+import zipfile
 
 from .io_utils import canonical, digest, loads, publish, sha256_file, sync, write_json
 
@@ -71,7 +72,25 @@ def relative_path(value):
     return value
 
 
-def audio_stat(root, relative):
+def zip_metadata(path):
+    """Read the ZIP central directory only, never decompress audio members."""
+    before = path.stat()
+    entries = {}
+    with zipfile.ZipFile(path) as archive:
+        for item in archive.infolist():
+            if item.is_dir():
+                continue
+            name = relative_path(item.filename)
+            if name in entries:
+                raise ValueError('duplicate ZIP file member: '+name)
+            entries[name] = dict(relative_path=name, bytes=item.file_size, crc32=item.CRC)
+    after = path.stat()
+    if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+        raise ValueError('ZIP changed while reading central directory')
+    return entries, dict(bytes=after.st_size, central_directory_sha256=digest(entries))
+
+
+def audio_stat(root, relative, archive_entries=None):
     relative = relative_path(relative)
     resolved = (root/relative).resolve(strict=True)
     if not resolved.is_relative_to(root):
@@ -79,7 +98,13 @@ def audio_stat(root, relative):
     value = resolved.stat()
     if not stat.S_ISREG(value.st_mode) or value.st_size <= 0:
         raise ValueError(f'audio missing, nonregular or empty: {relative}')
-    return {'relative_path': relative, 'bytes': value.st_size}
+    result = {'relative_path': relative, 'bytes': value.st_size}
+    if archive_entries is not None:
+        expected = archive_entries.get(relative)
+        if expected is None or expected['bytes'] != value.st_size:
+            raise ValueError(f'extracted audio path/size differs from ZIP: {relative}')
+        result['archive_crc32'] = expected['crc32']  # Recorded ZIP metadata, not a recomputed audio CRC.
+    return result
 
 
 def exclusion_reason(row):
@@ -98,7 +123,7 @@ def exclusion_reason(row):
     return None
 
 
-def make_record(row, source_index, subset_index, root, inventory):
+def make_record(row, source_index, subset_index, root, inventory, archive_entries=None):
     for field in ('question', 'answer'):
         if not isinstance(row.get(field), str) or not row[field].strip():
             raise ValueError(f'selected MCQ {field} must be a nonempty string')
@@ -111,7 +136,7 @@ def make_record(row, source_index, subset_index, root, inventory):
     for path in paths:
         path = relative_path(path)
         if path not in inventory:
-            inventory[path] = audio_stat(root, path)
+            inventory[path] = audio_stat(root, path, archive_entries)
         audio.append(dict(inventory[path]))
     prompt = (row['question'].strip()+' '+' '.join(
         f'{chr(ord("a")+i)}) {choice.strip()}' for i, choice in enumerate(row['choices']))).strip()
@@ -124,7 +149,7 @@ def make_record(row, source_index, subset_index, root, inventory):
     return result
 
 
-def collect(parquet, root):
+def collect(parquet, root, archive_entries=None):
     selected, excluded, errors, inventory, seen = [], [], [], {}, set()
     source_counts, selected_counts, reasons = Counter(), Counter(), Counter()
     choice_counts, audio_counts, length_counts = Counter(), Counter(), Counter()
@@ -146,7 +171,7 @@ def collect(parquet, root):
                     source_record_sha256=digest(row)))
                 reasons[reason] += 1
             else:
-                item = make_record(row, index, len(selected), root, inventory)
+                item = make_record(row, index, len(selected), root, inventory, archive_entries)
                 selected.append(item)
                 selected_counts[row['category']] += 1
                 choice_counts[str(len(row['choices']))] += 1
@@ -200,7 +225,7 @@ def output_lock(output):
         path.unlink()
 
 
-def verify(parquet, audio_root, output):
+def verify(parquet, audio_root, output, audio_zip=None):
     parquet, audio_root, output = parquet.resolve(strict=True), audio_root.resolve(strict=True), output.resolve(strict=True)
     if not audio_root.is_dir():
         raise ValueError('audio root must be a directory')
@@ -213,12 +238,15 @@ def verify(parquet, audio_root, output):
     before = content_identity(parquet)
     if before != manifest['source_parquet']:
         raise ValueError('source Parquet content identity differs')
+    archive_entries, archive_identity = zip_metadata(audio_zip) if audio_zip is not None else (None, None)
+    if archive_identity != manifest.get('source_zip'):
+        raise ValueError('ZIP source identity differs; supply the same --audio-zip policy as preparation')
     if set(manifest['files']) != set(ARTIFACTS):
         raise ValueError('manifest artifact inventory differs')
     for name, identity in manifest['files'].items():
         if content_identity(output/name) != identity:
             raise ValueError('manifest artifact changed: '+name)
-    selected, excluded, inventory, statistics, errors = collect(parquet, audio_root)
+    selected, excluded, inventory, statistics, errors = collect(parquet, audio_root, archive_entries)
     if errors:
         raise ValueError('source/audio validation failed: '+canonical(errors[:10]))
     for name, expected in zip(FILES, (selected, excluded, inventory)):
@@ -226,7 +254,8 @@ def verify(parquet, audio_root, output):
             raise ValueError('manifest selection/order/metadata/audio stat differs: '+name)
     if read_jsonl(output/'errors.jsonl'):
         raise ValueError('successful manifest must have zero input errors')
-    if statistics != manifest['statistics'] or content_identity(parquet) != before:
+    if (statistics != manifest['statistics'] or content_identity(parquet) != before
+            or (audio_zip is not None and zip_metadata(audio_zip)[1] != archive_identity)):
         raise ValueError('statistics/source changed during verification')
     return dict(status='MCQ_MANIFEST_VERIFIED', rows=len(selected), excluded_rows=len(excluded),
         unique_audio_files=len(inventory), manifest_seal_sha256=seal,
@@ -234,7 +263,7 @@ def verify(parquet, audio_root, output):
         gpu_used=False, model_loaded=False, scoring_run=False)
 
 
-def prepare(parquet, audio_root, output):
+def prepare(parquet, audio_root, output, audio_zip=None):
     parquet, audio_root = parquet.resolve(strict=True), audio_root.resolve(strict=True)
     if not audio_root.is_dir():
         raise ValueError('audio root must be a directory')
@@ -247,29 +276,32 @@ def prepare(parquet, audio_root, output):
     output.parent.mkdir(parents=True, exist_ok=True)
     with output_lock(output):
         if output.exists():
-            result = verify(parquet, audio_root, output)
+            result = verify(parquet, audio_root, output, audio_zip)
             return dict(result, status='MCQ_MANIFEST_READY', reused_completed_output=True, output_dir=str(output))
         stage = Path(tempfile.mkdtemp(prefix='.'+output.name+'.building-', dir=output.parent))
         started = time.monotonic()
         try:
             implementation = code_identity()
             before = content_identity(parquet)
-            selected, excluded, inventory, statistics, errors = collect(parquet, audio_root)
+            archive_entries, archive_identity = zip_metadata(audio_zip) if audio_zip is not None else (None, None)
+            selected, excluded, inventory, statistics, errors = collect(parquet, audio_root, archive_entries)
             for name, rows in zip(FILES, (selected, excluded, inventory)):
                 write_jsonl(stage/name, rows)
             write_jsonl(stage/'errors.jsonl', errors)
             if errors:
                 raise ValueError(f'{len(errors)} invalid inputs; see {stage}/errors.jsonl; no final manifest published')
-            if content_identity(parquet) != before or code_identity() != implementation:
+            if (content_identity(parquet) != before or code_identity() != implementation
+                    or (audio_zip is not None and zip_metadata(audio_zip)[1] != archive_identity)):
                 raise ValueError('source or implementation changed during preparation')
             # Verify stat-only inputs again before sealing, without opening audio contents.
-            if any(audio_stat(audio_root, row['relative_path']) != row for row in inventory):
+            if any(audio_stat(audio_root, row['relative_path'], archive_entries) != row for row in inventory):
                 raise ValueError('audio stat changed during preparation')
             manifest = dict(format=FORMAT, status='MCQ_MANIFEST_READY', policy=POLICY,
-                implementation_sha256=implementation, source_parquet=before, statistics=statistics,
+                implementation_sha256=implementation, source_parquet=before, source_zip=archive_identity, statistics=statistics,
                 files={name: content_identity(stage/name) for name in ARTIFACTS},
                 source_order='original Parquet physical order', paths='relative to --audio-root; original ordered list retained',
                 audio_check='stat-only; no decoded-waveform or audio-content integrity claim',
+                zip_check='central directory identity and extracted size; audio CRC is not recomputed',
                 intended_scoring='transferred MMAU/MMAR string_match; NOT official MMAU-Pro score',
                 gpu_used=False, model_loaded=False, scoring_run=False)
             manifest['seal_sha256'] = digest(manifest)
@@ -297,6 +329,7 @@ def parser():
         child.add_argument('--dataset-dir', type=Path, default=DEFAULT_ROOT)
         child.add_argument('--parquet', type=Path)
         child.add_argument('--audio-root', type=Path)
+        child.add_argument('--audio-zip', type=Path, help='Optional explicit ZIP; otherwise use dataset-dir/data.zip when present')
         child.add_argument('--output-dir', type=Path)
         child.add_argument('--check-args', action='store_true')
     return p
@@ -310,11 +343,13 @@ def main(argv=None):
     output = args.output_dir or args.dataset_dir/'manifests/mcq_textmatch_v1'
     if args.check_args:
         print(json.dumps(dict(command=args.command, parquet=str(parquet), audio_root=str(root),
+            audio_zip=str(args.audio_zip or args.dataset_dir/'data.zip'), zip_optional_if_default_missing=args.audio_zip is None,
             output_dir=str(output), policy=POLICY, gpu_used=False, model_loaded=False,
             dependency='PyArrow required only when executing prepare/verify'), ensure_ascii=False))
         return 0
     try:
-        result = prepare(parquet, root, output) if args.command == 'prepare' else verify(parquet, root, output)
+        archive = args.audio_zip or (args.dataset_dir/'data.zip' if (args.dataset_dir/'data.zip').exists() else None)
+        result = prepare(parquet, root, output, archive) if args.command == 'prepare' else verify(parquet, root, output, archive)
         print(json.dumps(result, ensure_ascii=False, allow_nan=False), flush=True)
         return 0
     except Exception as error:

@@ -1,0 +1,13 @@
+RM.md
+code/RSmol/prepare_mmau_pro_mcq_manifest.py
+code/RSmol/mmau_pro_mcq_prepare/__init__.py
+code/RSmol/mmau_pro_mcq_prepare/__main__.py
+code/RSmol/mmau_pro_mcq_prepare/io_utils.py
+code/RSmol/mmau_pro_mcq_prepare/manifest.py
+code/RSmol/mmau_pro_mcq_prepare/parent_sources.json
+code/RSmol/mmau_pro_mcq_prepare/README.md
+code/RSmol/mmau_pro_mcq_prepare/sync_files.txt
+tests/test_mmau_pro_mcq_prepare.py
+validate_mmau_pro_mcq_prepare.py
+audit_reports/mmau_pro_mcq_prepare_validation.json
+audit_reports/mmau_pro_mcq_prepare_delivery.json

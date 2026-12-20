@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "utc": "2026-12-20T12:17:21.175992+00:00",
+  "environment": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pyarrow": "26.0.1"
+  },
+  "tests": {
+    "run": 22,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "log": "test_busy_lock_and_unknown_nonempty_output_preserve_existing_files (test_mmau_pro_mcq_prepare.PreparationTests.test_busy_lock_and_unknown_nonempty_output_preserve_existing_files) ... ok\ntest_cli_automatically_binds_existing_data_zip (test_mmau_pro_mcq_prepare.PreparationTests.test_cli_automatically_binds_existing_data_zip) ... ok\ntest_cli_prepare_verify_and_failure_exit_code (test_mmau_pro_mcq_prepare.PreparationTests.test_cli_prepare_verify_and_failure_exit_code) ... ok\ntest_completed_prepare_is_read_only_and_wrong_output_is_not_overwritten (test_mmau_pro_mcq_prepare.PreparationTests.test_completed_prepare_is_read_only_and_wrong_output_is_not_overwritten) ... ok\ntest_corrupt_artifact_or_resealed_wrong_selection_is_rejected (test_mmau_pro_mcq_prepare.PreparationTests.test_corrupt_artifact_or_resealed_wrong_selection_is_rejected) ... ok\ntest_duplicate_source_ids_fail_even_if_one_row_is_excluded (test_mmau_pro_mcq_prepare.PreparationTests.test_duplicate_source_ids_fail_even_if_one_row_is_excluded) ... ok\ntest_duplicate_zip_members_are_rejected (test_mmau_pro_mcq_prepare.PreparationTests.test_duplicate_zip_members_are_rejected) ... ok\ntest_full_5305_synthetic_rows_and_dynamic_subset_denominator (test_mmau_pro_mcq_prepare.PreparationTests.test_full_5305_synthetic_rows_and_dynamic_subset_denominator) ... ok\ntest_missing_audio_reports_error_without_silently_shrinking_subset (test_mmau_pro_mcq_prepare.PreparationTests.test_missing_audio_reports_error_without_silently_shrinking_subset) ... ok\ntest_missing_columns_and_empty_or_no_mcq_sources_fail (test_mmau_pro_mcq_prepare.PreparationTests.test_missing_columns_and_empty_or_no_mcq_sources_fail) ... ok\ntest_model_input_has_no_answer_transcript_or_hidden_metadata (test_mmau_pro_mcq_prepare.PreparationTests.test_model_input_has_no_answer_transcript_or_hidden_metadata) ... ok\ntest_multi_audio_order_relative_paths_and_duplicate_audio_references (test_mmau_pro_mcq_prepare.PreparationTests.test_multi_audio_order_relative_paths_and_duplicate_audio_references) ... ok\ntest_no_ml_or_arrow_import_needed_for_real_cli_preview (test_mmau_pro_mcq_prepare.PreparationTests.test_no_ml_or_arrow_import_needed_for_real_cli_preview) ... ok\ntest_partial_extracted_audio_is_rejected_against_zip_size (test_mmau_pro_mcq_prepare.PreparationTests.test_partial_extracted_audio_is_rejected_against_zip_size) ... ok\ntest_paths_reject_absolute_traversal_windows_drive_and_backslash (test_mmau_pro_mcq_prepare.PreparationTests.test_paths_reject_absolute_traversal_windows_drive_and_backslash) ... ok\ntest_preparation_and_verify_never_open_audio_contents (test_mmau_pro_mcq_prepare.PreparationTests.test_preparation_and_verify_never_open_audio_contents) ... ok\ntest_preserves_full_records_empty_duplicate_choices_and_nonunique_gold (test_mmau_pro_mcq_prepare.PreparationTests.test_preserves_full_records_empty_duplicate_choices_and_nonunique_gold) ... ok\ntest_real_parquet_selection_original_order_and_complete_exclusions (test_mmau_pro_mcq_prepare.PreparationTests.test_real_parquet_selection_original_order_and_complete_exclusions) ... ok\ntest_source_or_audio_size_change_is_rejected (test_mmau_pro_mcq_prepare.PreparationTests.test_source_or_audio_size_change_is_rejected) ... ok\ntest_verify_is_portable_to_another_mount_root (test_mmau_pro_mcq_prepare.PreparationTests.test_verify_is_portable_to_another_mount_root) ... ok\ntest_zero_audio_and_invalid_choices_fail_instead_of_being_filtered (test_mmau_pro_mcq_prepare.PreparationTests.test_zero_audio_and_invalid_choices_fail_instead_of_being_filtered) ... ok\ntest_zip_central_directory_and_extracted_sizes_without_decompression (test_mmau_pro_mcq_prepare.PreparationTests.test_zip_central_directory_and_extracted_sizes_without_decompression) ... ok\n\n----------------------------------------------------------------------\nRan 22 tests in 5.286s\n\nOK\n",
+    "stdout": ""
+  },
+  "checks": {
+    "python310_ast": true,
+    "tests_passed_zero_skips": true,
+    "tested_sources_stable": true,
+    "protected_17_sources_unchanged": true,
+    "copied_io_byte_identical": true,
+    "no_model_or_audio_stack_imported": true,
+    "sync_paths_exist": true,
+    "sync_paths_unique": true,
+    "sync_paths_not_ignored": true,
+    "git_diff_check": true
+  },
+  "errors": [],
+  "source_sha256_lf": {
+    "code/RSmol/mmau_pro_mcq_prepare/__init__.py": "47d81b0d291fa8ad9badb806f31b14d1a2fd776e33c1ac6713484147ea6c904f",
+    "code/RSmol/mmau_pro_mcq_prepare/__main__.py": "f70a950cc688f3920046c3ed84c714d58e9a253303be23dea3113f1eeedbea27",
+    "code/RSmol/mmau_pro_mcq_prepare/io_utils.py": "36a8409aebe0ba3f3b5c97f4da89d45293b3a8ebba2550bf1ab05b38772b11bf",
+    "code/RSmol/mmau_pro_mcq_prepare/manifest.py": "2ad76fdecf3074e4fe8a16c6005e840e08694d6c872e14b50abd3b77ab170356",
+    "code/RSmol/prepare_mmau_pro_mcq_manifest.py": "48d354b60e6f69b901929ec64be4e204f5a0e61f827686d8fdf8d2d23008b582",
+    "tests/test_mmau_pro_mcq_prepare.py": "a93b174e6b9fe4528197866c80b6b2a511d73babd0b417021f5c185c456f862e",
+    "validate_mmau_pro_mcq_prepare.py": "34d5417b0ee5fc3e0a96e9fd6b6723472df2e39498f10d0ff7a8b7f570c44e95"
+  },
+  "protected_local_raw_sha256": {
+    "code/RSmol/mizar_s3_data_prepare/io_utils.py": "36a8409aebe0ba3f3b5c97f4da89d45293b3a8ebba2550bf1ab05b38772b11bf",
+    "code/RSmol/samsone356m_stage2_compare_eval/arguments.py": "1ba643a34217bd97c6511e6e5f864d9538b44f33f00c9a50a5bac6398426b29c",
+    "code/RSmol/samsone356m_stage2_compare_eval/benchmark.py": "31934e28cb6f445e62638600d0ac3db0fefd1781b3b17d5989f850df14830cc3",
+    "code/RSmol/samsone356m_stage2_compare_eval/data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+    "code/RSmol/samsone356m_stage2_compare_eval/parent_sources.json": "030290a7939b4c69685148c5b35260be2db8007252ee32c83475817d785ae099",
+    "code/RSmol/samsone356m_stage2_compare_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+    "code/RSmol/samsone356m_stage2_compare_eval/README.md": "44ddc8758f1d6c54ee848d03b2cd3d28658f8e5a215cd1df9167ebe7353f95c0",
+    "code/RSmol/samsone356m_stage2_compare_eval/registry.py": "52ce71bdf854fd2729e6af0fabf3d057a31fdcf5ae1ea5b769f5fa252efb941e",
+    "code/RSmol/samsone356m_stage2_compare_eval/rm_before.json": "0dc31b1bfc37a8fd30785adcc487ea219c536a76cfd7aaab08093cf951ff42b9",
+    "code/RSmol/samsone356m_stage2_compare_eval/run.sh": "96a3d6a5f5fe2a99246a69c426c6709b832c7c5b6a830a8048cbfd63dee87862",
+    "code/RSmol/samsone356m_stage2_compare_eval/runtime.py": "7102e2b2b988b4457e1f14da000de919edcfaa8cab87ddc7803517fb6e0f601b",
+    "code/RSmol/samsone356m_stage2_compare_eval/score.py": "e593ed60a95c269d934c8c36da8edd9835c20ca5f4b481faf92444be02edab18",
+    "code/RSmol/samsone356m_stage2_compare_eval/submit.py": "0d566108aed182c8df451e72c98198f9ef495a8e69f0bd99d54b8ed0209e2c3e",
+    "code/RSmol/samsone356m_stage2_compare_eval/summarize.py": "7e66f3660185128817c350c3f38c15be9ead0edbd46c065d08b4830e3c9572eb",
+    "code/RSmol/samsone356m_stage2_compare_eval/sync_files.txt": "755247f82032c12954b35483f3f0ebdc43a1694a6b90af77bfc08e4fb9ed6e6a",
+    "code/RSmol/samsone356m_stage2_compare_eval/__init__.py": "50221306d068c63d18452b9ef2b169898f64ac92b166cc2498b8bce060916a49",
+    "code/RSmol/run_samsone356m_stage2_compare_eval_3090.sh": "95c690ec5039daa88b95ea2a6b78b8f56d9d7e213487ce07ac8fc00eb8b5d636"
+  },
+  "scope": {
+    "real": "PyArrow Parquet, filesystem/WAV stat, ZIP central directory, subprocess CLI, output locks/publication",
+    "synthetic": "5305-row full scan and all question/audio/ZIP fixtures; no production dataset",
+    "production_manifest_generated": false,
+    "production_audio_decode_verified": false,
+    "remote_executed": false,
+    "gpu_used": false,
+    "model_loaded": false,
+    "scoring_run": false
+  },
+  "sync_path_count": 13,
+  "seconds": 6.015
+}

@@ -13,6 +13,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import wave
+import zipfile
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -249,6 +250,42 @@ except SystemExit as e:
             self.assertIn('MCQ_MANIFEST_',json.loads(result.stdout.splitlines()[-1])['status'])
         result=subprocess.run([sys.executable,'-B',str(entry),'verify','--dataset-dir',str(self.root/'absent')],capture_output=True,text=True)
         self.assertEqual(result.returncode,2)
+
+    def archive(self):
+        path=self.root/'data.zip'
+        with zipfile.ZipFile(path,'w') as archive:
+            for audio in sorted((self.root/'data').rglob('*.wav')):
+                archive.write(audio,audio.relative_to(self.root).as_posix())
+        return path
+
+    def test_zip_central_directory_and_extracted_sizes_without_decompression(self):
+        archive=self.archive()
+        with patch.object(zipfile.ZipFile,'open',side_effect=AssertionError('no audio decompression')):
+            with redirect_stdout(io.StringIO()):
+                target.prepare(self.parquet,self.root,self.output,archive)
+                target.verify(self.parquet,self.root,self.output,archive)
+        self.assertIsNotNone(self.manifest()['source_zip'])
+        self.assertIn('archive_crc32',target.read_jsonl(self.output/'audio_inventory.jsonl')[0])
+        with self.assertRaisesRegex(ValueError,'ZIP source identity'):self.verify()
+
+    def test_partial_extracted_audio_is_rejected_against_zip_size(self):
+        archive=self.archive();(self.root/'data/one.wav').write_bytes(b'nonempty partial')
+        with self.assertRaisesRegex(ValueError,'invalid inputs'):
+            with redirect_stdout(io.StringIO()):target.prepare(self.parquet,self.root,self.output,archive)
+        self.assertFalse(self.output.exists())
+
+    def test_duplicate_zip_members_are_rejected(self):
+        archive=self.archive()
+        with zipfile.ZipFile(archive,'a') as z:
+            with self.assertWarns(UserWarning):z.writestr('data/one.wav',b'duplicate')
+        with self.assertRaisesRegex(ValueError,'duplicate ZIP'):target.zip_metadata(archive)
+
+    def test_cli_automatically_binds_existing_data_zip(self):
+        self.archive()
+        entry=ROOT/'code/RSmol/prepare_mmau_pro_mcq_manifest.py'
+        result=subprocess.run([sys.executable,'-B',str(entry),'prepare','--dataset-dir',str(self.root)],capture_output=True,text=True,encoding='utf-8')
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIsNotNone(self.manifest()['source_zip'])
 
 
 if __name__ == '__main__':

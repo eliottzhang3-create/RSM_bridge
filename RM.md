@@ -1,3 +1,15 @@
+## 2026-12-20：交付MMAU-Pro纯MCQ的CPU清单生成与音频解压命令
+
+用户要求先准备音频解压和纯MCQ评测manifest，再实现两份Stage2最终4264的生成/评分。本轮新增隔离code/RSmol/mmau_pro_mcq_prepare与入口prepare_mmau_pro_mcq_manifest.py；仅标准库+惰性PyArrow，无Torch/Transformers/tokenizer/scorer/音频解码或checkpoint读取，不提交GPU。仍Windows本地核心代码→用户GitHub→远程Linux数据与执行；不下载/安装、自动stage/commit/push、执行远程命令或使用子agent。原stage2_compare_eval及旧I/O共17文件原字节SHA保护不变，I/O帮助文件复制隔离。
+
+筛选沿官方closed-ended类别：category不为open/instruction following，choices非null且len>1。原Parquet物理序/原索引/ID/全部metadata和GT保留，所有选项槽含空/重复与多音频引用顺序保持；不按GT可映射性、模型输出或音频处理难度筛题。model_input只含原问题+有序a)..题选prompt及audio_paths，不含GT/transcription/kwargs；当前不tokenize/小写ASCII、不拼接/裁剪音频，多音频模型输入留后续生成阶段。未来MMAU/MMAR string_match迁移是明确非官方MMAU-Pro评分，不加载未准备的NV-Embed/Qwen，本轮无生成或评分实现。
+
+远程默认/hpc_stor03/sjtu_home/jinwei.zhang/data/MMAUpro/test.parquet；unzip -n data.zip到同一MMAUpro根，保留data/...原目录结构，不扁平化或重复套data。prepare默认输出manifests/mcq_textmatch_v1，manifest.jsonl/excluded.jsonl/audio_inventory.jsonl/errors.jsonl及manifest.json/prepare_report.json。原Parquet内容SHA、逐条source/record SHA、代码LF摘要、筛选策略/题序/统计/输出摘要seal封存；GT映射失败不排除，非法元数据/缺失非空文件等使整体失败，不发布缩小分母的清单。音频仅stat存在/regular/非空/大小，不读音频内容。存在data.zip时自动读中央目录，将入选完整相对路径/大小与ZIP比对并记录CRC元数据；不重算解压音频CRC/内容SHA，不保证同大小内容或可解码，ZIP身份是大小+中央目录摘要而非整包SHA。重复prepare验证后只读复用，verify重读源独立重建筛选和清单逐项核对；根路径可换挂载别名。锁/同级暂存/不覆盖原子发布，失败保留building/errors/failure_report，残留锁不自动接管。
+
+最终离线CPU22/22通过、0skip，验证入口6.015秒（主体5.286）；Python3.10 AST、受测源码稳定、17旧来源保护、独立I/O字节一致、13同步路径存在未忽略、git diff --check均PASS。真实PyArrow26 Parquet/行组、磁盘WAV仅stat、真实ZIP目录和CLI、5305行合成全量动态分母、多音频/11选项/空重复槽/未映射GT/源和清单变更拒绝/缺音频及非空部分解压拒绝/完成复用/换根通过；标准库-I -S preview无PyArrow/ML导入，实际验证无Torch/音频栈导入。沙箱阻止临时目录访问，经批准仅本地沙箱外离线验证，无联网安装。全部题目和媒体为临时夹具，尚无远程生产清单、真实MCQ题数、音频decode或模型准确率，不冒称实测。
+
+交付README/sync_files、tests/test_mmau_pro_mcq_prepare.py、validate_mmau_pro_mcq_prepare.py与audit_reports/mmau_pro_mcq_prepare_{validation,delivery}.json。用户本地按sync_files审阅并自行Git同步；远程RSLAM根git pull --ff-only、conda activate mellow_c8204d8，解压成功后运行python -B -u code/RSmol/prepare_mmau_pro_mcq_manifest.py prepare，再verify。完成需MCQ_MANIFEST_READY和MCQ_MANIFEST_VERIFIED；实际题数以远程prepare_report.statistics.selected_rows为准，回传报告和verify末行后再准备两模型生成/评分。此条前插，写入前重读RM并逐字节保留全部旧正文。
+
 ## 2026-12-20：交付Samsone356M激进版MeSH Stage2 schema456最终4264的MMAR/MMAU/ADQA隔离评测
 
 用户指定激进版Stage2最终checkpoint，确认“AVQA”仍指ADQA eval3000，先只读计划后明确授权新增适配、交付评测实现和提交命令。新增code/RSmol/samsone356m_mesh_aggressive_stage2_eval与run_samsone356m_mesh_aggressive_stage2_eval_3090.sh，复制现有stage2_compare_eval生成/reader/scorer/journal/预检提交框架并注册一个模型三项任务，单模型summary不再要求baseline或计算差值。298份旧来源LF归一化SHA保护未变。仍本地Windows核心代码→用户GitHub→远程Linux权重音频/GPU；无子agent、联网安装、自动stage/commit/push或实际vc提交。
