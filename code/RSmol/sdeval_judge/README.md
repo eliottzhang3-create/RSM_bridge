@@ -13,7 +13,7 @@
 
 运行时只AST提取原 `emotion_sys`、`emotion_user_input` 及 `find_number_in_brackets` 函数，不执行官方CLI、SDK导入或其API代码。保持模板原空白/英文全文/情绪 `info.title()`，输入仅原transcript、info和生成阶段固定导出的final reply；不发送音频、模型名、checkpoint路径、think或五条reference。不增加评分指令、JSON模式、max_tokens或max_completion_tokens。请求 `temperature=0`、`seed=1337`、非stream，与官方参数语义一致。评分用原官方解析函数，并加有限值/1–10范围校验；原函数的解析优先级/宽松括号和fallback保留，未另造解析规则。
 
-默认 `base_url=https://api.xi-ai.cn/v1`、请求模型 `gpt-4o`，强制核验返回model为用户连通测试得到的 `gpt-4o-2024-11-20`。这标识由中转站返回，不代表我们独立验证过上游身份；`seed`和temperature被接受也不保证跨时间输出完全一致。每次保存返回model、system_fingerprint、完整评分解释、request ID和usage。fingerprint变化会汇总披露，不自动选掉某一批分数。
+默认 `base_url=https://api.xi-ai.cn/v1`、请求模型 `gpt-4o`，强制核验返回model为用户连通测试得到的 `gpt-4o-2024-11-20`。 实际alias试评出现返回model交替为别名/日期标识；随后显式请求 `gpt-4o-2024-11-20` 的cot三条已全部PILOT_PASS。以下付费/汇总命令均显式传日期版本并使用独立日期版本输出根，避免混入旧alias试评；Python默认值保持不变以兼容已有绑定。这标识由中转站返回，不代表我们独立验证过上游身份；`seed`和temperature被接受也不保证跨时间输出完全一致。每次保存返回model、system_fingerprint、完整评分解释、request ID和usage。fingerprint变化会汇总披露，不自动选掉某一批分数。
 
 默认请求串行、间隔0.5秒、timeout60秒，每题每次执行最多3次传输尝试。408/409/425/429/部分5xx及网络故障有限指数退避，退避最多30秒，参考数字Retry-After；401/403/400等停止对应模型，不改参数重试。返回模型变化/内容非文本/拒答/finish_reason不是stop/无合法评分时保存原文并停止，不自动换模型、删题、补评分或为获得更好分数重抽。只有两模型各1289个有效分数才给全量平均值。
 
@@ -30,7 +30,7 @@ metadata读取 `data/SDeval/prepared/test_emo_audio_v1/provenance/test-emo.json`
 
 六个生成artifact必须齐全；核run_config/protocol/203或204最终3879恢复记录、progress/report PASS1289/0skip/完整source counts、预测/原始生成文件SHA、每条journal校验和与绑定、全部原序ID、固定answer解析等于预测，复算格式/stop/token统计。两个模型还核原输入waveform/features/prompt指纹、生成source及协议一致。生成文件损坏、未完成、缺题、重复ID或任意不一致均在付费请求前失败；不修复任何生成文件。根路径可通过参数换挂载别名，绑定内容而不是跨节点inode。
 
-默认judge输出根：`/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/sdeval_judge_gpt4o_step3879_v1`，其下仍按model/各自formal源run/step-3879/test-emo分目录。
+Python默认judge输出根（旧alias试评）：`/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/sdeval_judge_gpt4o_step3879_v1`，其下仍按model/各自formal源run/step-3879/test-emo分目录。下面显式日期版本命令使用独立根 `sdeval_judge_gpt4o_20241120_step3879_v1`，后续pilot/judge/summarize始终保持该参数。
 
 ## 第一步：本地同步
 
@@ -74,7 +74,10 @@ export SD_EVAL_API_KEY
 ## 第四步：试评，每模型三条，共六个基础请求
 
 ```bash
-python -B -u code/RSmol/judge_sdeval_test_emo.py pilot all
+python -B -u code/RSmol/judge_sdeval_test_emo.py pilot all \
+  --model gpt-4o-2024-11-20 \
+  --expected-response-model gpt-4o-2024-11-20 \
+  --output-root /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/sdeval_judge_gpt4o_20241120_step3879_v1
 ```
 
 自动选官方原序中每个source的第一条，即索引0/80/464，不按预测好坏或GT筛选。两模型用同三条ID，使用正式完全相同提示词与参数。每条打印 `JUDGE_RESULT`，两模型各应得到 `PILOT_PASS`、scored_rows3、sd_eval_score null（不能把试评分当完整SD-Eval结果）。返回模型不同会失败并保留原响应，先核中转站，不静默降低检查。
@@ -86,7 +89,10 @@ python -B -u code/RSmol/judge_sdeval_test_emo.py pilot all
 试评正常后执行：
 
 ```bash
-python -B -u code/RSmol/judge_sdeval_test_emo.py judge all
+python -B -u code/RSmol/judge_sdeval_test_emo.py judge all \
+  --model gpt-4o-2024-11-20 \
+  --expected-response-model gpt-4o-2024-11-20 \
+  --output-root /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/sdeval_judge_gpt4o_20241120_step3879_v1
 ```
 
 两个模型顺序评分，各保留完整1289分母，共2578个基础请求，包含已缓存的6次试评。传输重试会增加实际调用数和可能费用，单价以实验室中转站为准；usage记录可核消耗，本工具不猜价格。也支持将 `all` 换成 `cot` 或 `token_gate` 单独执行。同一目标有进程锁，不要并发重复跑同一target。
@@ -96,7 +102,10 @@ python -B -u code/RSmol/judge_sdeval_test_emo.py judge all
 全量完成后，纯本地CPU汇总两个模型：
 
 ```bash
-python -B -u code/RSmol/judge_sdeval_test_emo.py summarize all
+python -B -u code/RSmol/judge_sdeval_test_emo.py summarize all \
+  --model gpt-4o-2024-11-20 \
+  --expected-response-model gpt-4o-2024-11-20 \
+  --output-root /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/sdeval_judge_gpt4o_20241120_step3879_v1
 ```
 
 重新验证生成输入、评分配置、全部请求journal与原评分解析后，写 `comparison_summary.json` 和 `paired_scores.csv`，含cot/token_gate各均分及token_gate减cot的1–10评分点差；不是准确率百分比，不自动宣称统计显著或架构因果优势。
@@ -110,7 +119,10 @@ python -B -u code/RSmol/judge_sdeval_test_emo.py summarize all
 此前已失败/含糊的题，或无合法分数/版本变化/鉴权问题，不会在重复命令时默默重新抽分。检查 `request_journal.jsonl` 和中转站状态后，若明确需要新一次付费尝试：
 
 ```bash
-python -B -u code/RSmol/judge_sdeval_test_emo.py judge all --retry-failed
+python -B -u code/RSmol/judge_sdeval_test_emo.py judge all --retry-failed \
+  --model gpt-4o-2024-11-20 \
+  --expected-response-model gpt-4o-2024-11-20 \
+  --output-root /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/sdeval_judge_gpt4o_20241120_step3879_v1
 ```
 
 该参数只补未成功题，已成功分数保持；本次每题仍最多3次传输尝试。不得以该参数挑选更高分。无合法评分会停下保留原文，仍不能跳题或补0分。key改变无需新目录；endpoint、model或其他绑定参数改变需要新目录。

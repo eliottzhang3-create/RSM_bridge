@@ -1,3 +1,39 @@
+## 2026-12-20：交付发布权重直接S2的MeSH schema457最终4264独立MMAU-Pro MCQ评测
+
+用户先要求仅计划，确认后授权新增对/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_stage2_from_released_5slot_fp32_2epochs_gbs128_s1lr_v1/formal_20261220_183725605510456/formal/checkpoints/model--step-4264.ckpt的MMAU-Pro评测，推理评分与此前454/455一致。本轮新增code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval与run_samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval_3090.sh；复制隔离既有MMAU-Pro4592框架，接入既有schema457模型-only恢复。378份旧来源LF归一化SHA保护未变，旧训练/454-455 MMAU-Pro/457三项评测/manifest工具不修改。仍本地Windows核心代码→用户GitHub→远程Linux权重音频/CPU准入/GPU；无子agent、下载安装、自动Git暂存commitpush、远程访问或真实vc提交。
+
+精确注册schema457/MESH_STAGE2_FROM_RELEASED及上述route/run/final4264，不查latest。training_modules/checkpoint_contract/restore_state/construct四函数AST与既有457三项评测一致（仅私有运行属性名替换）；initialization核原发布356M bytes/SHA8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8，合同明确无旧Stage1/base_initialization组合。原recipe含S1-LR只用于来源校验，保持实际rows geometry/两轮/[2,0]/完成scheduler/context8192/合同自身摘要。发布仅构造和冻结参照，安装匹配训练decoder后strict覆盖目标全state，已学Projector/LM32/FinalNorm/六router weight-bias继承；全键shape-FP32-finite/冻结逐值checksum/绑定head/五具名库存/加载逐tensor核对，不重置router或读Stage1/训练库，不恢复optimizer/moments/scheduler/RNG/训练游标。457与454/455/456互拒。已存结果CPU读取进一步核direct初始化kind/发布identity及无旧Stage1字段，防混入其他路线。
+
+继续用户已远程MCQ_MANIFEST_READY/VERIFIED的data/MMAUpro/manifests/mcq_textmatch_v1；seal ac9712a064124e050dd13218c53bb86ce92e10b87fe196dde09a0ec021b0ea42，5305源/4592MCQ/713排除/5039唯一音频/0非法，4162单/413双/17三音频。原题序/源索引/GT/metadata/2至11空重复选项全部保留，不二次筛题。data.py/storage.py与原MMAU-Pro文本一致，原matcher/AST准入/calculate/run函数一致，protocol字典逐项相等。复用未改清单verify与5039音频encoded SHA/采样率声道帧数时长header审计；CPU约49GB读取，GPU重新准入及逐题消费前后内容核验，坏音频带ID/路径失败可续跑，不跳题；根相对完整路径+SHA支持hpc_stor03/cloudstorfs别名，不比basename/inode。
+
+原MMAU-Pro validate_prefix/greedy_full_prefix/reference_logits/full_prefix_reference/generate/audit_inputs/GPU环境绑定及验证八函数AST一致（仅私有属性名替换）。FP32/batch1/seed1234/eval-inference_mode/noAMP-TF32/greedy单beam/max100/EOS0/full-prefix逐token重算/noKV；五槽每forward重建，L1–13→共享L14–28两遍→L29–32→FinalNorm/head一次，32物理47逻辑，逐forward核六router和零cache。原native lowercase-ASCII/prune/精确 answer: /decode-strip/无CoT或强制字母保持，GT/transcription/kwargs不入模型。多段音频原序逐段SoundFileFP32→每声道16k sinc→平均mono→各段首30s/右补480000→Whisper50，encoder/projector每题一次批处理、LM batch1、原生SEP组合，prefix=1+51*N+prompt tokens，完整prefix+100≤8192，不截题选。首题/首双/首三音频3步独立五槽参考及开关hook全生成一致保持；长音频后段及spatial_audio325题声道信息未保留的限制明确。
+
+评分仍原MMAR string_match登记GitHub/HF SHA+AST，原生成字符串/GT/全choices直接入4592封装，空答计错、原始完整分母，不先抽字母/映射标签或因GT不可映射删题。MMAU-Pro MCQ transferred string-match为明确非官方NV-Embed/5305总分，不需未准备NV-Embed/Qwen/NLTK。各自scoring_report/predictions JSON-CSV保存总体、category/audio_count/原始length_type/choices_count、空答/max100；score仅标准库CPU重算已完成raw，无ML/Arrow/音频。summarize只核本457完整4592/合同run-step/记录摘要/单双三参考锚点/原生prompt准入/复算分数与报告，输出evaluation_summary.json/csv，不依赖前两模型或输出baseline差值。
+
+独立outputs/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval_fp32_step4264_v1/mesh/formal_20261220_183725605510456/step-4264/mmau_pro_mcq；log/submission独立code/RSmol/log/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/mesh，job前缀356m-rel-s2-pro-mesh。mesh或all均只本checkpoint一个独立pdgpu3090/1GPU8CPU32G/1node，原镜像/mellow_c8204d8/TF4.54.1；CPU数据/完整模型准入并释放后才一次vc，失败零vc，check-args仅标准库，preflight-only零提交。GPU保留容器CUDA隔离或采用明确GPU_DEVICE_ORDINAL，实际available且device_count1用cuda0，不猜宿主NVIDIA序号。锁/模型run-schema-route-checkpoint/manifest-catalog-prompt-scorer-source身份防混写；逐题fsync-checksum/partial尾备份/同身份只补缺/完成重提不重生成，中断只重提同mesh。
+
+最终一次完整本地离线CPU15/15、0skip，主体162.862秒/入口170.277秒，受测源码稳定/378旧来源/415同步路径存在未忽略/Python3.10 AST-Bash-README均PASS。实际457 producer小模型真实FP32更新并经原checkpoint validator后恢复全state/学得router/冻结tie库存/错schema-route-recipe-init-state拒绝；小MeSH47 eager-SDPA独立公式、真实不同采样率/多声道WAV/逐段crop-mono/原生多段SEP/EOS100/参数hook清理、完整34111 BPE/>500 prompt/8192边界；真实5305合成Parquet/5039微型WAV/完整4592明确生成夹具经真实reader/原matcher/journal/完成复用/禁ML CPU score和单模型summary、断尾续跑/旧run混写/五CPU绑定拒绝；单CPU模型释放先于单mock vc/失败零提交/标准库preview/真实Bash和GPU绑定通过。小encoder/features、生产发布构造、全题模型生成、CUDA和vc为明确夹具，未读生产权重/完整生产音频或实测CUDA显存吞吐及准确率，不将夹具分数当实测。沿已有离线依赖与测试启动器TorchAudio扩展适配，经批准仅本地沙箱外CPU，无安装或生产后端替换。
+
+交付README/sync_files/parent_sources、tests/test_samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval.py及validate同名入口、audit_reports/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval_{validation,delivery}.json。用户本地按sync_files审阅Git同步，远程RSLAM根git pull --ff-only；bash code/RSmol/run_samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval_3090.sh mesh --check-args后同入口mesh正式一次单卡vc，默认checkpoint已绑定。已有音频清单直接复用；本次PASS后bash code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/run.sh summarize，score另有独立CPU命令。此条前插，写入前重读最新RM并逐字节保留全部旧正文。
+
+## 2026-12-20：SD-Eval显式gpt-4o-2024-11-20的cot三来源真实试评通过
+
+用户按显式日期模型＋独立输出根sdeval_judge_gpt4o_20241120_step3879_v1执行pilot cot，INPUT_VERIFIED继续通过，三题row0/80/464（RAV/JL/MEAD首条）分别3/2/3分。请求和全部返回均gpt-4o-2024-11-20，status PILOT_PASS/scored_rows3/selected_unresolved空/error null，pilot_mean2.6666666666666665仅试评，sd_eval_score仍null，不能据此评价全量表现。API3次/1044总tokens（prompt589、completion455）；fp_201741bab3两份/fp_b56b4be0bc一份均记录，现逻辑不按fingerprint选分。评分binding 0c5f28fc4811d0086eebba7608cc89f22886dd062b096cbbf4779ab814c5bc0a；checkpoint/完整1289原输入指纹与此前相同。本地未读取远程artifact或调用付费API，仅用户回传证据。
+
+下一步同参数pilot all，cot三条缓存复用零新增，token_gate三来源新增3基础请求；两者PILOT_PASS后judge all复用6条，另补2572题，完成需各1289 SD_EVAL_JUDGE_PASS再summarize all。三个命令均显式--model gpt-4o-2024-11-20 --expected-response-model gpt-4o-2024-11-20 --output-root /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/sdeval_judge_gpt4o_20241120_step3879_v1；不回旧alias目录、不混用模型、不重复已成功题，token_gate唯一空回复保留评分分母。
+
+运行代码与默认值不改，防止破坏已付费cot试评的源码绑定。只更新judge README的付费/汇总命令为显式日期版本/独立输出根，注明已验证cot与旧alias差异；README不在运行source identity内，验证摘要保持不变。本地只执行标准库check-args预览，无网络/新API调用，无自动Git暂存提交。RM仅前插，重读并保存最新旧正文全部原字节。
+
+## 2026-12-20：SD-Eval首次真实试评因中转站返回model标识混用而暂停，下一步显式请求日期版本
+
+用户回传两模型INPUT_VERIFIED，全部1289原始记录/导出/metadata/摘要和同输入指纹通过。cot checkpoint bytes3983945932/SHA89135f08e10535b0e2ec7adee616b7b53ba676edf92e146c27b2969075f3e62b；token_gate bytes3983961412/SHAd62f67223c27ee5fa9965376a71fa7abda648f60c3ffbb29534158a3a2100441。两模型input_fingerprints_sha256同为7f35f44899257c48ed22c0c9c8053762752f10a9c8b5f6bfe1b9562aef75440a；cot空0、全部合法；token_gate空1且965预算耗尽，继续保留完整分母。
+
+真实pilot请求模型仍gpt-4o，额外期望响应gpt-4o-2024-11-20。cot row0返回日期标识并记3分，row80返回别名gpt-4o被版本检查拒绝，已2请求；token_gate row0/80记3/2分，row464返回gpt-4o被拒绝，已3请求。共5份HTTP响应，3份日期标识/2份别名；不是网络、鉴权或生成数据错误。cot usage741总tokens、token_gate1031，合计1772（价格不推测）。两报告均JUDGE_INCOMPLETE/全量score null，不能依据这几个样本判断两模型表现。原响应已在request_journal保留，不能为通过检查而删除/重写model字段。
+
+fp_201741bab3与fp_b56b4be0bc均出现；cot两份不同model标识甚至共享fp_201741bab3。fingerprint反映后端配置，本身不能证明模型版本相同或不同，也不能凭别名断言确已换模型。此前单次连通测试的日期返回不足以保证gpt-4o别名所有路由固定。官方默认alias无此额外严格日期检查；本路线为两模型可比性保留检查，尚未据此放宽或把两标识认作同一快照。
+
+核现有参数已经支持--model/--expected-response-model/--output-root，无需修改judge或生成实现。只做标准库--check-args预览，零API，计划先用pilot cot --model gpt-4o-2024-11-20 --expected-response-model gpt-4o-2024-11-20 --output-root /hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/sdeval_judge_gpt4o_20241120_step3879_v1，在独立目录试3样本；原alias试评目录与5份已付费响应保留，不混入新请求协议、不用--retry-failed。显式快照若不支持或仍只返回别名，需要中转站确认路由/标识策略后再决定，不默默放宽或全量重试。本地未访问密钥、付费API或远程文件，评分代码未改；仅记录用户回传与下一步验证，前插并保留最新RM全部旧字节。
+
 ## 2026-12-20：交付 MeSH 四槽/六槽各两阶段训练，Stage 2 显式接收匹配来源
 
 用户要求以原版五槽 MeSH 两阶段为母本，做记忆槽数量消融；只读计划后明确授权复制隔离实现，特别要求四套依次实施检查、Stage 2 初始化 checkpoint 可在提交时显式传入。本轮按四槽 Stage1→四槽 Stage2→六槽 Stage1→六槽 Stage2 顺序复制并验证。新增 code/RSmol/samsone356m_mesh_l14_28x2_4slot、_4slot_stage2、_6slot、_6slot_stage2 及四个对应 run_*_3090.sh。独立 schema458/459/460/461，stage=MESH_B4_STAGE1/MESH_B4_STAGE2/MESH_B6_STAGE1/MESH_B6_STAGE2；route 为各目录名加 _fp32_2epochs_gbs128_v1。402份既有来源原字节 SHA 保持，旧训练、baseline、aggressive、评测和共享实现未修改。仍为本地 Windows 核心代码→用户 GitHub→远程 Linux 权重/数据/GPU；无子agent、安装联网、自动 Git 暂存/commit/push 或真实 vc 提交。

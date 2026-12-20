@@ -1,0 +1,124 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "validation_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 15,
+      "skipped": 0,
+      "seconds": 170.277,
+      "failures": [],
+      "selected_tests": [
+        "test_samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval"
+      ],
+      "source_stable_during_tests": true,
+      "source_identity": "65b0b5bf3ea713f947a882278d443efe38051e2406f5e28aa6e34f9155034d35",
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/arguments.py": "3bb1a99a43cd517d992a5a96595dfc49fc9eab62af17b0011f5699987c2624db",
+        "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/benchmark.py": "62d882ab380d74900d1b2657877eeb20b72dc9647d57a30394354834cd3d09e0",
+        "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/data.py": "70297531fc367120a5fe0a0adbec4174d91bf35b8eab960e9c448d60a1a8c96b",
+        "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+        "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/registry.py": "1067bd548c4f378ac0be52977854f474f3f18ea0d7ad439655d9f73209f36b9b",
+        "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/runtime.py": "0d721219cf1b0529fa5212f25919f15b07513a6e844b890e8bd5a0d0dcf2e9bc",
+        "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/score.py": "9dc6bc83889ff8cf4703ff2158f34d02ef8fbea4b5c64bce45d28b7d624640b7",
+        "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/scoring.py": "dd6f31a21209d5127011a5663a0670f8175ceabff2c862c24f879e970ffd9ae5",
+        "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/storage.py": "1d132593ba7a948387956d8ce674cd81af0305559a0e302ff33833b77a8d22c5",
+        "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/submit.py": "110123592486b5f74bed529589fd148c90820b297550c285e3855909a80f4158",
+        "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/summarize.py": "0eec86bd682b46bf994da419ea0426ae2eba8752cf478d92f66604ccad9dbc7d",
+        "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/__init__.py": "0ab9075b8a62df45e296df0c9d948f6e877067159259e066a546163e0de76b55",
+        "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/run.sh": "6cf0a3646df6871cd7b26977fda54f1bc7c6a71057430e73b316b674e1bf8c10",
+        "code/RSmol/run_samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval_3090.sh": "1361a216ecb68f8e9d786260dd923e73d4b1384c73b8a442202789a82db0166e",
+        "tests/test_samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval.py": "bd31ab78b7ae54a2a74b78bbcac0ed68876d1a6079b6021e2567f53b089ef8f2",
+        "tests/validate_samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval.py": "a71e11bf2fa131a3ea1a65be13ed8da438818fc6958f7b9d1b8725cf59db05e5"
+      },
+      "protected_sources": {
+        "status": "PASS",
+        "files": 378
+      },
+      "missing_sync_files": [],
+      "ignored_sync_files": "",
+      "gate_results": {
+        "tests": true,
+        "zero_skips": true,
+        "sync_complete": true,
+        "git_ignore": true,
+        "stable": true,
+        "rm_preserved": true
+      },
+      "git_ignore_returncode": 1,
+      "git_ignore_stderr": "",
+      "rm_original_bytes_preserved": true,
+      "python310_ast": "PASS",
+      "bash_syntax": "PASS",
+      "readme_bash_blocks": 4,
+      "sync_paths": 415
+    }
+  ],
+  "production_executed": false,
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 15,
+    "skipped": 0,
+    "seconds": 170.277,
+    "failures": [],
+    "selected_tests": [
+      "test_samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval"
+    ],
+    "source_stable_during_tests": true,
+    "source_identity": "65b0b5bf3ea713f947a882278d443efe38051e2406f5e28aa6e34f9155034d35",
+    "source_raw_sha256": {
+      "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/arguments.py": "3bb1a99a43cd517d992a5a96595dfc49fc9eab62af17b0011f5699987c2624db",
+      "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/benchmark.py": "62d882ab380d74900d1b2657877eeb20b72dc9647d57a30394354834cd3d09e0",
+      "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/data.py": "70297531fc367120a5fe0a0adbec4174d91bf35b8eab960e9c448d60a1a8c96b",
+      "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+      "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/registry.py": "1067bd548c4f378ac0be52977854f474f3f18ea0d7ad439655d9f73209f36b9b",
+      "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/runtime.py": "0d721219cf1b0529fa5212f25919f15b07513a6e844b890e8bd5a0d0dcf2e9bc",
+      "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/score.py": "9dc6bc83889ff8cf4703ff2158f34d02ef8fbea4b5c64bce45d28b7d624640b7",
+      "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/scoring.py": "dd6f31a21209d5127011a5663a0670f8175ceabff2c862c24f879e970ffd9ae5",
+      "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/storage.py": "1d132593ba7a948387956d8ce674cd81af0305559a0e302ff33833b77a8d22c5",
+      "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/submit.py": "110123592486b5f74bed529589fd148c90820b297550c285e3855909a80f4158",
+      "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/summarize.py": "0eec86bd682b46bf994da419ea0426ae2eba8752cf478d92f66604ccad9dbc7d",
+      "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/__init__.py": "0ab9075b8a62df45e296df0c9d948f6e877067159259e066a546163e0de76b55",
+      "code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval/run.sh": "6cf0a3646df6871cd7b26977fda54f1bc7c6a71057430e73b316b674e1bf8c10",
+      "code/RSmol/run_samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval_3090.sh": "1361a216ecb68f8e9d786260dd923e73d4b1384c73b8a442202789a82db0166e",
+      "tests/test_samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval.py": "bd31ab78b7ae54a2a74b78bbcac0ed68876d1a6079b6021e2567f53b089ef8f2",
+      "tests/validate_samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval.py": "a71e11bf2fa131a3ea1a65be13ed8da438818fc6958f7b9d1b8725cf59db05e5"
+    },
+    "protected_sources": {
+      "status": "PASS",
+      "files": 378
+    },
+    "missing_sync_files": [],
+    "ignored_sync_files": "",
+    "gate_results": {
+      "tests": true,
+      "zero_skips": true,
+      "sync_complete": true,
+      "git_ignore": true,
+      "stable": true,
+      "rm_preserved": true
+    },
+    "git_ignore_returncode": 1,
+    "git_ignore_stderr": "",
+    "rm_original_bytes_preserved": true,
+    "python310_ast": "PASS",
+    "bash_syntax": "PASS",
+    "readme_bash_blocks": 4,
+    "sync_paths": 415
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0",
+    "pyarrow": "26.0.1"
+  },
+  "scope": "Small real schema457 MeSH47 and actual producer/validator payload after FP32 update with explicit final4264 metadata/released-constructor fixtures; real WAV/resampling/mono/per-clip30s/ordered multi-audio SEP/reference and full BPE; 5305 synthetic Parquet rows/5039 real tiny WAV files/complete4592 generation fixture, original MMAR matcher and durable journals; single CPU/vc interfaces are fixtures. No remote production weights/data/CUDA/real accuracy.",
+  "local_audio_extension": "native_torchaudio_extension_excluded_due_ABI; real pure_Torch_resample_and_SoundFile_used",
+  "production": {
+    "checkpoints": "REMOTE_ONLY_NOT_RUN",
+    "datasets": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "vc_submission": "NOT_RUN"
+  }
+}

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MODE="${1:-}"
+case "$MODE" in
+  benchmark|submit|score|summarize) MODULE="samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval.$MODE" ;;
+  *) echo 'Expected benchmark/submit/score/summarize' >&2; exit 2 ;;
+esac
+shift
+RSMOL_CONDA_BASE="${RSMOL_CONDA_BASE:-${MELLOW_CONDA_BASE:-/hpc_stor03/sjtu_home/jinwei.zhang/env/miniconda3}}"
+source "$RSMOL_CONDA_BASE/etc/profile.d/conda.sh"
+conda activate "${SAMSONE_CONDA_ENV:-mellow_c8204d8}"
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONIOENCODING=utf-8
+cd "$(dirname "$SCRIPT_DIR")"
+exec python -u -B -m "$MODULE" "$@"
