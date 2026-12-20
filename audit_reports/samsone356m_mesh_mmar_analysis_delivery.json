@@ -1,0 +1,28 @@
+{
+  "status": "READY_FOR_USER_SYNC",
+  "source_sha256": "44a36e633ddf2ae5b77f9260e55bbfc50f35062d5a55d4d4d4e32b02abec570a",
+  "tests": 16,
+  "skips": 0,
+  "protected_parent_files": 236,
+  "sync_paths": 257,
+  "sync_missing": [],
+  "sync_ignored": [],
+  "physical_gpu_jobs_all": 1,
+  "physical_gpus": 1,
+  "queue": "pdgpu-3090",
+  "conditions_total": 24,
+  "cpu_pipeline_fixture_rows": 10,
+  "real_local_metadata_tokenizer_rows": 1000,
+  "local_analysis_script_sha256": "ded0641368ea065882e5e1cf93d551a9a1cb66736f8598cb20b50a86b9d68698",
+  "scope": {
+    "production_checkpoint_loaded": false,
+    "full_production_audio_loaded": false,
+    "cuda_executed": false,
+    "vc_submitted": false,
+    "git_staged_committed_pushed": false
+  },
+  "mathematical_conditions": "baseline+mesh_full+mesh_early+3_write_strength+15_read_blocks+3_crossfit_static",
+  "local_workspace": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis",
+  "old_sources_modified": false,
+  "rm_modified": false
+}

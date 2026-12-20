@@ -1,0 +1,225 @@
+{
+  "runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "gates": {
+        "tests": true,
+        "zero_skips": true,
+        "source_stable": true,
+        "bash": true
+      },
+      "tests": 4,
+      "skips": 0,
+      "seconds": 4.586146199988434,
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "numpy": "2.5.5",
+        "soundfile": "0.14.0",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [],
+      "bash": [
+        {
+          "file": "run_samsone356m_mesh_mmar_analysis_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "run.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "protected_files": 236,
+      "source_sha256": "a242ed737e55dc314ca3827c1d55f0a9d9cceb76183be57ecfb7c5bcdb7e268c",
+      "scope": "Real tiny native32/MeSH47 and BPE/WAV fixtures; all production weights/audio/CUDA/vc are NOT_RUN",
+      "test_only_audio_extension_adaptation": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "gates": {
+        "tests": true,
+        "zero_skips": true,
+        "source_stable": true,
+        "bash": true
+      },
+      "tests": 12,
+      "skips": 0,
+      "seconds": 9.431024299992714,
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "numpy": "2.5.5",
+        "soundfile": "0.14.0",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [],
+      "bash": [
+        {
+          "file": "run_samsone356m_mesh_mmar_analysis_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "run.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "protected_files": 236,
+      "source_sha256": "883dcc7b885b49ab1724d2af9c9c14fa3647bde86ec4847bd1a8e452a48594e8",
+      "scope": "Real tiny native32/MeSH47 and BPE/WAV fixtures; all production weights/audio/CUDA/vc are NOT_RUN",
+      "test_only_audio_extension_adaptation": true
+    },
+    {
+      "status": "FAILED",
+      "gates": {
+        "tests": false,
+        "zero_skips": true,
+        "source_stable": true,
+        "bash": true
+      },
+      "tests": 2,
+      "skips": 0,
+      "seconds": 16.537151199998334,
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "numpy": "2.5.5",
+        "soundfile": "0.14.0",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [
+        {
+          "test": "test_real_two_pass_worker_resume_both_phases_completed_reuse_and_pack (test_samsone356m_mesh_mmar_analysis.CompletePipeline.test_real_two_pass_worker_resume_both_phases_completed_reuse_and_pack)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_implementation\\tests\\test_samsone356m_mesh_mmar_analysis.py\", line 356, in test_real_two_pass_worker_resume_both_phases_completed_reuse_and_pack\n    module.figures(output,summary,paired,routers,sources,'SYNTHETIC CPU FIXTURE: ')\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\analyze_results.py\", line 240, in figures\n    import matplotlib\nModuleNotFoundError: No module named 'matplotlib'\n"
+        }
+      ],
+      "bash": [
+        {
+          "file": "run_samsone356m_mesh_mmar_analysis_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "run.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "protected_files": 236,
+      "source_sha256": "b2cb43bade497f162197733fcf6e3fc247d163d65de6feef1e169d6ca3895632",
+      "scope": "Real tiny native32/MeSH47 and BPE/WAV fixtures; all production weights/audio/CUDA/vc are NOT_RUN",
+      "test_only_audio_extension_adaptation": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "gates": {
+        "tests": true,
+        "zero_skips": true,
+        "source_stable": true,
+        "bash": true
+      },
+      "tests": 2,
+      "skips": 0,
+      "seconds": 27.550085599999875,
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "numpy": "2.5.5",
+        "soundfile": "0.14.0",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [],
+      "bash": [
+        {
+          "file": "run_samsone356m_mesh_mmar_analysis_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "run.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "protected_files": 236,
+      "source_sha256": "b2cb43bade497f162197733fcf6e3fc247d163d65de6feef1e169d6ca3895632",
+      "scope": "Real tiny native32/MeSH47 and BPE/WAV fixtures; all production weights/audio/CUDA/vc are NOT_RUN",
+      "test_only_audio_extension_adaptation": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "gates": {
+        "tests": true,
+        "zero_skips": true,
+        "source_stable": true,
+        "bash": true
+      },
+      "tests": 16,
+      "skips": 0,
+      "seconds": 41.91875529999379,
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "numpy": "2.5.5",
+        "soundfile": "0.14.0",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [],
+      "bash": [
+        {
+          "file": "run_samsone356m_mesh_mmar_analysis_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "run.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "protected_files": 236,
+      "source_sha256": "44a36e633ddf2ae5b77f9260e55bbfc50f35062d5a55d4d4d4e32b02abec570a",
+      "scope": "Real tiny native32/MeSH47 and BPE/WAV fixtures; all production weights/audio/CUDA/vc are NOT_RUN",
+      "test_only_audio_extension_adaptation": true
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "gates": {
+      "tests": true,
+      "zero_skips": true,
+      "source_stable": true,
+      "bash": true
+    },
+    "tests": 16,
+    "skips": 0,
+    "seconds": 41.91875529999379,
+    "versions": {
+      "torch": "2.15.0+cpu",
+      "transformers": "4.54.1",
+      "numpy": "2.5.5",
+      "soundfile": "0.14.0",
+      "torchaudio": "2.9.0+cpu"
+    },
+    "failures": [],
+    "bash": [
+      {
+        "file": "run_samsone356m_mesh_mmar_analysis_3090.sh",
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "file": "run.sh",
+        "returncode": 0,
+        "stderr": ""
+      }
+    ],
+    "protected_files": 236,
+    "source_sha256": "44a36e633ddf2ae5b77f9260e55bbfc50f35062d5a55d4d4d4e32b02abec570a",
+    "scope": "Real tiny native32/MeSH47 and BPE/WAV fixtures; all production weights/audio/CUDA/vc are NOT_RUN",
+    "test_only_audio_extension_adaptation": true
+  }
+}
