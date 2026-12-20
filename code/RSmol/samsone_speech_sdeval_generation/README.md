@@ -75,7 +75,9 @@ bash code/RSmol/run_samsone_speech_sdeval_generation_3090.sh all
 bash code/RSmol/run_samsone_speech_sdeval_generation_3090.sh all --preflight-only
 ```
 
-节点开始时在导入Torch前检查 `CUDA_VISIBLE_DEVICES`，或使用调度器 `GPU_DEVICE_ORDINAL`，必须恰好一张卡。节点重新校验CPU封存的checkpoint/代码/资产/环境/数据身份，避免排队期间代码变化。运行期间不要更新这一checkout里的代码；需要继续其他开发请用独立checkout。
+节点开始时优先保留 `CUDA_VISIBLE_DEVICES`，缺失时可使用调度器 `GPU_DEVICE_ORDINAL`；这一步在导入Torch前完成。两者都没有时保留容器已有的GPU隔离，不要求调度器一定设置这两个变量，也不将宿主 `NVIDIA_VISIBLE_DEVICES` 编号复制为容器CUDA编号。随后在加载模型前检查真实 `torch.cuda.is_available()` 和 `device_count()==1`，使用容器内逻辑设备 `cuda:0`；零卡或多卡会带环境/设备数量诊断失败，不猜宿主卡号。日志先输出 `GPU_SELECTION`、通过后输出 `GPU_BINDING`，绑定信息写入 `model_audit.json`。节点重新校验CPU封存的checkpoint/代码/资产/环境/数据身份，避免排队期间代码变化。运行期间不要更新这一checkout里的代码；需要继续其他开发请用独立checkout。
+
+若旧版作业报 `expected exactly one scheduler allocated GPU in CUDA_VISIBLE_DEVICES or GPU_DEVICE_ORDINAL`，该错误发生在加载配置、模型和创建生成输出之前，无需重新转换音频或删除输出。同步本修复后，从上面的 `cot` / `token_gate`（或 `all`）提交入口重新提交，以生成绑定当前代码的新CPU配置；不要直接复用旧日志中的worker配置，否则会被源码身份校验拒绝。
 
 ## 输出与续跑
 

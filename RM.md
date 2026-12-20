@@ -1,3 +1,13 @@
+## 2026-12-20：修复SD-Eval两个生成作业因GPU环境变量前置检查失败
+
+用户提供两作业相同worker.bind_gpu RuntimeError，均在配置/模型加载和生成输出创建之前退出。旧实现错误地把CUDA_VISIBLE_DEVICES/GPU_DEVICE_ORDINAL存在且字符串只含一项作为GPU准入条件；报错本身不能证明CUDA实际不可用。仅修本隔离评测worker、相应测试/README/交付证据，既有100份训练、模型、音频准备与vendor来源原字节未变，不重新转换音频、不改两checkpoint、FP32/noKV/greedy/965预算或评分解析，不删除远程目录，无实际GPU/API/vc提交。
+
+新bind_gpu在Torch导入前保留显式CUDA_VISIBLE_DEVICES，缺失或空时可采用GPU_DEVICE_ORDINAL；两者都没有则原样保留容器GPU隔离。不把NVIDIA_VISIBLE_DEVICES宿主序号或UUID误拷为容器CUDA ordinal，也不凭空猜宿主卡。随后validate_gpu在加载配置和模型前以torch.cuda.is_available和device_count()==1核实际可见性，设容器逻辑cuda:0，零卡/多卡携带三项环境变量、实际数量和Torch CUDA build诊断失败。GPU_SELECTION/GPU_BINDING写启动日志，通过信息进入model_audit.json。
+
+最终完整本地CPU18/18通过、0skip，主体51.956秒/入口60.440秒、Python3.10 AST与git diff --check通过、生产源码测试期间稳定。新增无调度变量/仅NVIDIA宿主序号或UUID/显式CUDA UUID与列表/ordinal回退/导入Torch前仅标准库/实际单卡可见接受/零卡及多卡拒绝/worker先验证再进配置模型的回归覆盖，CUDA API为明确mock，不是生产GPU实测。原真实小native32/47数值、最终state恢复、965边界、全2578 worker夹具和续跑等继续通过。Windows Bash启动Win32 error5限制仍在，Shell本轮未改；既有SoundFile权限限制仍如前报。
+
+更新README与audit_reports/samsone_speech_sdeval_generation_{validation,delivery}.json。用户本地按原118路径sync_files审阅同步；远程git pull --ff-only后从run_samsone_speech_sdeval_generation_3090.sh cot/token_gate或all重新提交，自动新CPU预检生成匹配新代码身份的配置。旧worker配置绑定旧源码不可直接复用；本次失败未创建生成目录，不需删输出或重做音频。此条在写入前重读最新RM，仅前插并逐字节保留旧正文。
+
 ## 2026-12-20：交付Samsone356M跳过项目Stage1、发布权重直接S2的五槽MeSH，使用Stage1 LR
 
 用户确认计划后授权复制隔离原MeSH Stage2。新增code/RSmol/samsone356m_mesh_l14_28x2_stage2_from_released与run_samsone356m_mesh_l14_28x2_stage2_from_released_3090.sh；289份原Stage1/Stage2/既有eval和共享来源原字节保护未变。仍Windows本地核心代码→用户GitHub→远程Linux权重音频和GPU；无子agent、安装联网、自动stage/commit/push或实际vc提交。

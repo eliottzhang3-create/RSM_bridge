@@ -406,13 +406,64 @@ class Submission(Case):
             self.assertEqual(submit.main(['all']), 1)
         self.assertEqual(calls, ['failed_cpu', 'cpu', 'vc'])
 
-    def test_gpu_binding_before_torch_import_requires_single_allocated_device(self):
-        for env in [{}, {'CUDA_VISIBLE_DEVICES': ''}, {'CUDA_VISIBLE_DEVICES': '0,1'}]:
-            with patch.dict(os.environ, env, clear=True), self.assertRaises(RuntimeError): worker.bind_gpu()
+    def test_optional_gpu_environment_selection_before_torch_import(self):
+        for env in [{}, {'NVIDIA_VISIBLE_DEVICES': 'GPU-container-fixture'}, {'CUDA_VISIBLE_DEVICES': ''}]:
+            with patch.dict(os.environ, env, clear=True):
+                selection = worker.bind_gpu()
+                self.assertEqual(selection['selection_source'], 'container_runtime')
+                self.assertEqual(dict(os.environ), env)
+        for visible in ['3', 'GPU-uuid-fixture', '0,1']:
+            with patch.dict(os.environ, {'CUDA_VISIBLE_DEVICES': visible, 'GPU_DEVICE_ORDINAL': '7'}, clear=True):
+                self.assertEqual(worker.bind_gpu()['selection_source'], 'CUDA_VISIBLE_DEVICES')
+                self.assertEqual(os.environ['CUDA_VISIBLE_DEVICES'], visible)
         with patch.dict(os.environ, {'GPU_DEVICE_ORDINAL': '3'}, clear=True):
             worker.bind_gpu(); self.assertEqual(os.environ['CUDA_VISIBLE_DEVICES'], '3')
         with patch.dict(os.environ, {'CUDA_VISIBLE_DEVICES': '', 'GPU_DEVICE_ORDINAL': '3'}, clear=True):
             worker.bind_gpu(); self.assertEqual(os.environ['CUDA_VISIBLE_DEVICES'], '3')
+        script = "import sys; sys.path.insert(0,sys.argv[1]); from samsone_speech_sdeval_generation.worker import bind_gpu; bind_gpu(); assert 'torch' not in sys.modules"
+        result = subprocess.run([sys.executable, '-B', '-c', script, str(c.ROOT)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_container_single_cuda_device_allowed_without_scheduler_variables(self):
+        for env in [{}, {'NVIDIA_VISIBLE_DEVICES': '3'}, {'NVIDIA_VISIBLE_DEVICES': 'GPU-container-fixture'},
+                    {'CUDA_VISIBLE_DEVICES': '0,1'}]:
+            with patch.dict(os.environ, env, clear=True), \
+                 patch.object(torch.cuda, 'is_available', return_value=True), \
+                 patch.object(torch.cuda, 'device_count', return_value=1), \
+                 patch.object(torch.cuda, 'set_device') as selected, \
+                 patch.object(torch.cuda, 'get_device_name', return_value='explicit CUDA fixture'):
+                audit = worker.validate_gpu(worker.bind_gpu())
+                self.assertEqual(audit['status'], 'GPU_READY'); self.assertEqual(audit['device'], 'cuda:0')
+                selected.assert_called_once_with(0)
+                self.assertEqual(dict(os.environ), env)
+
+    def test_zero_or_multiple_cuda_devices_fail_before_model_or_config_load(self):
+        for available, count in [(False, 0), (True, 0), (True, 2), (True, 8)]:
+            with patch.dict(os.environ, {}, clear=True), \
+                 patch.object(torch.cuda, 'is_available', return_value=available), \
+                 patch.object(torch.cuda, 'device_count', return_value=count), \
+                 patch.object(torch.cuda, 'set_device') as selected, \
+                 patch.object(preflight, 'load') as config_load, patch.object(worker, 'run') as execute, \
+                 contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(RuntimeError, 'exactly one usable CUDA-visible device'):
+                    worker.main(['--config', str(self.folder/'not-loaded.json')])
+                selected.assert_not_called(); config_load.assert_not_called(); execute.assert_not_called()
+
+    def test_worker_startup_validates_container_gpu_before_loading_model(self):
+        checked = dict(explicit_preflight_fixture=True); args = object()
+        with patch.dict(os.environ, {'NVIDIA_VISIBLE_DEVICES': 'GPU-container-fixture'}, clear=True), \
+             patch.object(torch.cuda, 'is_available', return_value=True), \
+             patch.object(torch.cuda, 'device_count', return_value=1), \
+             patch.object(torch.cuda, 'set_device') as selected, \
+             patch.object(torch.cuda, 'get_device_name', return_value='explicit CUDA fixture'), \
+             patch.object(preflight, 'load', return_value=(args, checked)), \
+             patch.object(worker, 'run') as execute, contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertEqual(worker.main(['--config', str(self.folder/'fixture.json')]), 0)
+        selected.assert_called_once_with(0)
+        self.assertIn('GPU_BINDING', log.getvalue())
+        execute.assert_called_once()
+        self.assertEqual(execute.call_args.args, (args, checked))
+        self.assertEqual(execute.call_args.kwargs['gpu_binding']['cuda_device_count'], 1)
 
 
 if __name__ == '__main__':

@@ -42,7 +42,7 @@ def main():
         source_sha256=c.sha(before), versions=dict(python=sys.version, torch=str(torch.__version__), transformers=transformers.__version__),
         python310_ast='PASS', bash_syntax='PASS' if all(r['returncode'] == 0 for r in bash_checks) else 'BLOCKED_OR_FAILED_SEE_DETAILS',
         bash_checks=bash_checks,
-        scope='Real tiny native32 and token_gate47 FP32 CPU forward, actual four-block small Whisper inventory and producer payload after actual tensor updates; synthetic final3879 metadata and release constructor; real BPE;965-token budget using tensor-logit fixture; native combiner and first-sample controls with fixture audio/features; full2578 two-model worker runs, completed zero-generation resume,1289 tail recovery/export and vc interfaces explicit fixtures.',
+        scope='Real tiny native32 and token_gate47 FP32 CPU forward, actual four-block small Whisper inventory and producer payload after actual tensor updates; synthetic final3879 metadata and release constructor; real BPE;965-token budget using tensor-logit fixture; native combiner and first-sample controls with fixture audio/features; full2578 two-model worker runs, completed zero-generation resume,1289 tail recovery/export and vc interfaces explicit fixtures. GPU selection regression tests use mocked torch.cuda visibility/device APIs; no real CUDA execution.',
         production=dict(checkpoints='REMOTE_ONLY_NOT_RUN', full_audio='REMOTE_ONLY_NOT_RUN', soundfile='LOCAL_PERMISSION_DENIED_NOT_TESTED', cuda='NOT_RUN', vc='NOT_RUN', judge='NOT_RUN'))
     c.write_json(ROOT/'audit_reports/samsone_speech_sdeval_generation_validation.json', report)
     print(json.dumps(report), flush=True)

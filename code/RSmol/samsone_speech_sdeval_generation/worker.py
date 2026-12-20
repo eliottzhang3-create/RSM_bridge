@@ -1,4 +1,4 @@
-"""Scheduled single-GPU generation; bind the allocated device before importing Torch."""
+"""Single-GPU generation using explicit scheduler IDs or container CUDA isolation."""
 import argparse
 import json
 import os
@@ -9,15 +9,34 @@ from . import config as c
 
 
 def bind_gpu():
+    """Apply optional scheduler IDs before Torch; retain container isolation as-is."""
     visible = os.environ.get('CUDA_VISIBLE_DEVICES')
+    source = 'CUDA_VISIBLE_DEVICES'
     if visible is None or not visible.strip():
-        visible = os.environ.get('GPU_DEVICE_ORDINAL')
-    if visible is None or not visible.strip() or len(visible.split(',')) != 1 or visible == '-1':
-        raise RuntimeError('expected exactly one scheduler allocated GPU in CUDA_VISIBLE_DEVICES or GPU_DEVICE_ORDINAL')
-    os.environ['CUDA_VISIBLE_DEVICES'] = visible.strip()
+        ordinal = os.environ.get('GPU_DEVICE_ORDINAL')
+        if ordinal is not None and ordinal.strip():
+            os.environ['CUDA_VISIBLE_DEVICES'] = ordinal.strip()
+            source = 'GPU_DEVICE_ORDINAL'
+        else:
+            source = 'container_runtime'
+    # NVIDIA_VISIBLE_DEVICES can refer to host IDs. Never copy it to CUDA's
+    # container-local ordinal namespace or guess a host GPU index.
+    return dict(selection_source=source, environment={name: os.environ.get(name) for name in
+        ('CUDA_VISIBLE_DEVICES', 'GPU_DEVICE_ORDINAL', 'NVIDIA_VISIBLE_DEVICES')})
 
 
-def run(args, preflight, device='cuda:0'):
+def validate_gpu(selection):
+    """Validate actual CUDA visibility before model loading, not env string length."""
+    import torch
+    audit = dict(selection, cuda_available=torch.cuda.is_available(), cuda_device_count=torch.cuda.device_count(),
+                 torch_cuda_build=torch.version.cuda)
+    if not audit['cuda_available'] or audit['cuda_device_count'] != 1:
+        raise RuntimeError('single-GPU job requires exactly one usable CUDA-visible device; '+json.dumps(audit))
+    torch.cuda.set_device(0)
+    return dict(audit, status='GPU_READY', device='cuda:0', device_name=torch.cuda.get_device_name(0))
+
+
+def run(args, preflight, device='cuda:0', gpu_binding=None):
     from samsone_stage1.common import offline
     offline()
     from . import data, model, generation, storage
@@ -30,6 +49,8 @@ def run(args, preflight, device='cuda:0'):
                 raise ValueError('source differs from CPU preflight; rerun submission from one synced checkout')
             catalog, dataset = data.prepare(args)
             instance, audit = model.construct(args, device=device)
+            if gpu_binding is not None:
+                audit = dict(audit, gpu_binding=gpu_binding)
             actual = binding(args, dataset, audit)
             if actual != preflight['binding'] or generation.prompt_audit(instance) != preflight['prompt']:
                 raise ValueError('node model/data/assets/environment/protocol differs from CPU preflight')
@@ -81,10 +102,13 @@ def run(args, preflight, device='cuda:0'):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__); p.add_argument('--config', type=Path, required=True)
     a = p.parse_args(argv)
-    bind_gpu()
+    selection = bind_gpu()
+    print(json.dumps(dict(event='GPU_SELECTION', **selection)), flush=True)
+    gpu_binding = validate_gpu(selection)
+    print(json.dumps(dict(event='GPU_BINDING', **gpu_binding)), flush=True)
     from .preflight import load
     args, checked = load(a.config)
-    run(args, checked)
+    run(args, checked, gpu_binding=gpu_binding)
     return 0
 
 
