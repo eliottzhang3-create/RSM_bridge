@@ -21,6 +21,11 @@ BIASES = {
         'write_1': [0.,0.,0.,5.,-.6,-.8], 'read_final': [-.5,-.5,4.,1.5,-1.1,-1.3],
     },
 }
+B4_SAFER = {
+    'write_pre':[0.,5.5,0.,0.], 'read_pre':[0.,5.2,-3.,-3.],
+    'write_0':[0.,0.,5.5,0.], 'read_0':[0.,5.,1.5,-2.5],
+    'write_1':[0.,0.,0.,5.5], 'read_final':[-1.,-1.,4.2,1.2],
+}
 
 
 def write(path, text):
@@ -81,8 +86,11 @@ def build(slots, stage):
         if source.name=='contract.py':
             text=text.replace('five-slot',f'{slots}-slot').replace(f'SCHEMA = {454 if stage==2 else 451}',f'SCHEMA = {schema}')
             start=text.index('ROUTER_INIT_BIAS = {');end=text.index('\nPEAKS =',start)
-            bias='\n'.join(f'    {key!r}: {value!r},' for key,value in BIASES[slots].items())
-            text=text[:start]+f'MEMORY_SLOTS = {slots}\nROUTER_COUNT = 6\nADDED_ROUTER_PARAMETERS = ROUTER_COUNT * (960 + 1) * MEMORY_SLOTS\nSTAGE = {tag!r}\nROUTER_INIT_BIAS_B{slots} = {{\n{bias}\n}}\nROUTER_INIT_BIAS = ROUTER_INIT_BIAS_B{slots}\n'+text[end:]
+            safer=(slots,stage)==(4,1)
+            bias_name='ROUTER_INIT_BIAS_B4_SAFER' if safer else f'ROUTER_INIT_BIAS_B{slots}'
+            bias='\n'.join(f'    {key!r}: {value!r},' for key,value in (B4_SAFER if safer else BIASES[slots]).items())
+            alias='ROUTER_INIT_BIAS_B4 = ROUTER_INIT_BIAS_B4_SAFER\n' if safer else ''
+            text=text[:start]+f'MEMORY_SLOTS = {slots}\nROUTER_COUNT = 6\nADDED_ROUTER_PARAMETERS = ROUTER_COUNT * (960 + 1) * MEMORY_SLOTS\nSTAGE = {tag!r}\n{bias_name} = {{\n{bias}\n}}\n{alias}ROUTER_INIT_BIAS = {bias_name}\n'+text[end:]
             text=text.replace('memory_slots=5,router_count=6,added_parameters=28830',
                               'memory_slots=MEMORY_SLOTS,router_count=ROUTER_COUNT,added_parameters=ADDED_ROUTER_PARAMETERS')
             text=text.replace('[B,5,T,960]',f'[B,{slots},T,960]').replace('all five slots writable',f'all {slots} slots writable')
@@ -132,6 +140,8 @@ def build(slots, stage):
 
     shell=rename((CODE/('run_'+old+'_3090.sh')).read_text(encoding='utf-8'))
     shell=shell.replace('slots5 routers6 params28830',f'slots{slots} routers6 params{params}')
+    if (slots,stage)==(4,1):
+        shell=shell.replace('if [[ $CHECK == 1 ]]; then',"if [[ $CHECK == 1 ]]; then\n  printf 'router_init=ROUTER_INIT_BIAS_B4_SAFER\\n'")
     shell=shell.replace('s356-mesh-s2-',f's356-mesh-b{slots}-s2-') if stage==2 else shell.replace('s356-mesh-',f's356-mesh-b{slots}-s1-')
     if stage==2:
         shell=re.sub(r'^CHECKPOINT=.*$','CHECKPOINT=""',shell,flags=re.M)

@@ -17,7 +17,9 @@
 
 六个独立 `Linear(960,S,bias=True)`，四槽新增 23,064 参数，六槽新增 34,596 参数。所有槽均加性可写。Prelude 路由 query/value 为 Prelude 输出；循环路由 query 为对应 Core 输入，write value 为 Core 输出；第二次 write 后 read_final 进入 Coda。全部反传，无 detach、循环缩放、额外 norm、LoRA 或辅助 loss。路由日志记录 S 个概率、entropy 和有效 token 数，空 rank 占位不计入统计；优化器始终是五个具名参数组，与槽数无关。
 
-Stage 1 六个 router weight 全零，bias 逐字采用用户给定 `ROUTER_INIT_BIAS_B4` / `ROUTER_INIT_BIAS_B6`，见各包 contract.py。六槽 m4/m5 使用给定负偏置；未改成激进初始化。Softmax 百分比为展示近似值，训练以 bias 数值为准。
+Stage 1 六个 router weight 全零，四槽当前按用户后续要求使用 `ROUTER_INIT_BIAS_B4_SAFER`，六槽仍为原 `ROUTER_INIT_BIAS_B6`，见各包 contract.py。四槽 SAFER：三组 write 主槽 bias=5.5，read_pre=[0,5.2,-3,-3]、read_0=[0,5,1.5,-2.5]、read_final=[-1,-1,4.2,1.2]。六槽 m4/m5 使用给定负偏置；未改成激进初始化。Softmax 百分比为展示近似值，训练以 bias 数值为准。
+
+四槽 Stage 1 此次应从发布权重新建默认时间戳 run，不传旧 run 的 resume。四槽 Stage 2 的来源 recipe 校验直接引用当前 Stage 1 contract，接受新 SAFER 最终23086并拒绝旧 bias 配方；Stage 2 文件及其临时构造 bias 保持原样，随后全部被来源已训练 state 覆盖，不重新初始化已学 routers。其余三套实现的生产文件保持原字节。该初始化调整尚未证明能解决真实训练中的非有限梯度。
 
 Stage 2 校验同槽 Stage 1 的 schema、route、stage、完整 recipe（含初始 bias）、23086 / cursor[2,0] / 两轮、1477384 行 geometry、发布初始化 SHA、scheduler 元数据及 contract checksum；逐项校验完整 state 的键、shape、FP32 有限值、冻结 checksum/逐值参照、绑定 head 别名和五组具名库存，随后 strict 覆盖全部模型值。已学 Projector、LM32/final norm、六个 router 的 weight **及 bias** 完整继承，不重新初始化 router。错槽、旧五槽、错阶段、非最终来源和变更 recipe 均拒绝。加载完整 checkpoint 载荷但不构造来源 optimizer，不安装旧 moments/scheduler/RNG/游标，也不访问 Stage 1 训练数据；新 S2 从 step0、新 AdamW/日程/seed 开始。
 
@@ -105,3 +107,5 @@ git pull --ff-only
 离线验证入口 `tests/validate_samsone356m_mesh_slots.py --slots {4,6} --stage {1,2}`。覆盖独立 S 槽公式/梯度、全部层与 routers、生产960 meta形状、microbatch CE、真实封存数据/WAV、两进程 Gloo 空 rank、micro4/GA4 两轮及轮内/轮边界完整恢复、最长探针/staging/启动清理；另以 `--test test_samsone356m_mesh_slot_isolation` 检查四路线身份、全部 LR 步、缺省来源失败和4/5/6槽交叉拒绝。tiny encoder/features、合成最终23086完成元数据和 conda/vc 是明确测试夹具，未读取生产 checkpoint/全库真实音频，也未验证 CUDA/NCCL 显存、吞吐或收敛。旧离线环境 TorchAudio native 扩展兼容处理仅位于测试启动器；正式 Linux 音频后端保持原样。
 
 最终本地检查：四槽 S1/S2 分别 15/17 项，六槽 S1/S2 分别 15/17 项，交叉隔离 6 项，共 **70 项通过，0 skip**。逐路线证据为 `audit_reports/samsone356m_mesh_b{4,6}_stage{1,2}_validation.json`，交付静态复核为 `audit_reports/samsone356m_mesh_slots_delivery.json`。四槽 S1 首轮发现启动模块路径替换错误，修复后完整重跑通过；报告保留失败历史及后续成功记录。
+
+四槽 Stage 1 后续切换 SAFER 初始化后，重新完整运行四槽 S1 15 项、S2 17 项和交叉隔离 6 项，共 **38 项通过，0 skip**；包括新的精确 bias/零 weight、旧 bias 来源拒绝、已学 routers 逐值继承、完整两轮训练及恢复。六槽生产代码未变，交付检查保留其原32项成功记录并核当前代码身份相同。该结果为离线小模型验证，SAFER 的真实356M稳定性仍需远程重新训练确认。

@@ -19,6 +19,16 @@ EXPECTED={
         'write_0':[0.,0.,5.,0.,-.8,-.6], 'read_0':[0.,4.8,1.85,-2.,-2.8,-2.6],
         'write_1':[0.,0.,0.,5.,-.6,-.8], 'read_final':[-.5,-.5,4.,1.5,-1.1,-1.3]},
 }
+SAFER_B4 = {
+    'write_pre':[0.,5.5,0.,0.], 'read_pre':[0.,5.2,-3.,-3.],
+    'write_0':[0.,0.,5.5,0.], 'read_0':[0.,5.,1.5,-2.5],
+    'write_1':[0.,0.,0.,5.5], 'read_final':[-1.,-1.,4.2,1.2],
+}
+
+
+def expected_bias(slots,stage):
+    # Stage2's temporary constructor values are overwritten by trained state.
+    return SAFER_B4 if (slots,stage)==(4,1) else EXPECTED[slots]
 
 
 def modules(slots,stage):
@@ -41,7 +51,9 @@ class Tests(unittest.TestCase):
             for stage in (1,2):
                 c,_=modules(slots,stage)
                 ref=importlib.import_module(BASE+('_stage2' if stage==2 else '')+'.contract')
-                self.assertEqual(c.ROUTER_INIT_BIAS,EXPECTED[slots])
+                self.assertEqual(c.ROUTER_INIT_BIAS,expected_bias(slots,stage))
+                if (slots,stage)==(4,1):
+                    self.assertIs(c.ROUTER_INIT_BIAS,c.ROUTER_INIT_BIAS_B4_SAFER)
                 self.assertEqual(c.MEMORY_SLOTS,slots);self.assertEqual(c.ROUTER_COUNT,6)
                 self.assertEqual(c.ADDED_ROUTER_PARAMETERS,{4:23064,6:34596}[slots])
                 self.assertEqual(c.SCHEMA,{(4,1):458,(4,2):459,(6,1):460,(6,2):461}[slots,stage])
@@ -68,7 +80,7 @@ class Tests(unittest.TestCase):
             x=torch.randn(2,5,16);mask=torch.tensor([[1]*5,[1]*3+[0]*2])
             core(inputs_embeds=x,attention_mask=mask,use_cache=False)
             self.assertEqual(tuple(core.last_router_stats.shape),(6,slots+2))
-            for (name,bias),row in zip(EXPECTED[slots].items(),core.last_router_stats):
+            for (name,bias),row in zip(expected_bias(slots,1).items(),core.last_router_stats):
                 probabilities=torch.softmax(torch.tensor(bias,dtype=torch.float32),-1).double()
                 torch.testing.assert_close(row[:slots],probabilities*8,rtol=1e-6,atol=1e-7)
                 self.assertEqual(float(row[-1]),8.)
@@ -118,6 +130,9 @@ class Tests(unittest.TestCase):
                 lambda v:v['contract']['recipe']['router_bias_init']['read_final'].__setitem__(0,999.),
                 lambda v:v['contract']['recipe'].update(memory_slots=5),
                 lambda v:v['contract']['initialization'].update(sha256='0'*64)]
+            if slots==4:
+                # A valid-looking original B4 source must not impersonate SAFER.
+                mutations.append(lambda v:v['contract']['recipe'].update(router_bias_init=copy.deepcopy(EXPECTED[4])))
             for mutate in mutations:
                 bad=copy.deepcopy(saved[slots]);mutate(bad);bad['contract_sha256']=c.digest(bad['contract'])
                 path=self.folder/'wrong.ckpt';torch.save(bad,path)

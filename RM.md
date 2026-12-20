@@ -1,3 +1,15 @@
+## 2026-12-20：四槽 MeSH Stage1 原地切换用户指定 SAFER 初始化
+
+用户先回传原四槽Stage1前6次更新：前5步梯度L2约1.14–1.64，第6步93.27并正常clip至约1且完成更新，第7次在梯度审计、clip和optimizer之前因nonfinite norm退出。AUDIO_READ_SWITCH step5表示完成5次后切换，第6次首次local。各micro前向有限检查通过、平均router概率变化小，现有日志未区分梯度NaN/Inf与FP32范数计算溢出；本地CPU受控演示证明有限大元素也可算出FP32 Inf范数，但不是生产根因证明。未据此认定tmpfs或四槽架构为根因。
+
+用户随后明确要求暂时原地修改run_samsone356m_mesh_l14_28x2_4slot_3090.sh所用初始化为ROUTER_INIT_BIAS_B4_SAFER，再交付提交命令。已在四槽Stage1 contract.py设置write_pre=[0,5.5,0,0]、read_pre=[0,5.2,-3,-3]、write_0=[0,0,5.5,0]、read_0=[0,5,1.5,-2.5]、write_1=[0,0,0,5.5]、read_final=[-1,-1,4.2,1.2]；ROUTER_INIT_BIAS和兼容旧导出名ROUTER_INIT_BIAS_B4均指向SAFER字典。六router weight仍全零。--check-args增加router_init=ROUTER_INIT_BIAS_B4_SAFER，核Softmax主槽分别98.7888/99.3971/98.7888/96.3866/98.7888/94.2667%，以用户bias数值为准。
+
+仅Stage1实际初始化及预览标识改变，route/schema458/stage、发布356M来源SHA、32物理47逻辑/4槽6router23064参数、全部数据/2epochs/8GPU×micro4×GA4/FP32/micro均值CE/原三曲线学习率/采样/staging/clip/optimizer数学不变。默认新时间戳run，从原发布权重新训练，不传旧resume，不复用失败输出；旧bias及代码合同恢复拒绝。四槽Stage2来源loader已直接导入当前Stage1 RECIPE，因此自动接受新SAFER最终23086且拒绝旧bias recipe；Stage2自身临时构造bias及所有生产文件保持原字节，随后strict覆盖来源全部学习state，router weight/bias不重置。六槽两阶段、原五槽/baseline/aggressive及共享来源均未改。
+
+同步更新四槽README、总说明、一次性复制builder和独立预期测试。SAFER后完整离线四槽S1 15/15、S2 17/17、交叉6/6，共38项0skip通过；验证独立槽方程/全梯度/生产meta形状/labels-causality/microCE、两进程真实Gloo/33行两轮micro4GA4及轮内轮边界恢复、strict模型-only继承、源训练状态不加载、旧bias recipe及4/5/6槽跨阶段拒绝、预览/CPU失败零submit/一次8GPU mock submit与清理。测试使用既有.hrm依赖及已有测试启动器音频扩展适配；在已批准本地沙箱外离线运行，无安装联网或生产后端变更。402旧来源保护，当前代码身份与新成功记录绑定；六槽32项原成功证据代码身份保持，来源快照/同步清单及总delivery报告刷新。真实新SAFER权重、CUDA/NCCL及稳定性未运行，不宣称本次初始化已修复生产非有限梯度。
+
+用户本地按code/RSmol/samsone356m_mesh_slot_ablation/sync_files.txt审阅Git同步，远程RSLAM根git pull --ff-only，然后bash code/RSmol/run_samsone356m_mesh_l14_28x2_4slot_3090.sh --check-args，确认SAFER后同入口不带check正式提交；不加resume。未自动Git暂存commitpush或提交远程训练，无子agent。本条在写入前重读最新RM并保存其全部原字节。
+
 ## 2026-12-20：交付发布权重直接S2的MeSH schema457最终4264独立MMAU-Pro MCQ评测
 
 用户先要求仅计划，确认后授权新增对/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_stage2_from_released_5slot_fp32_2epochs_gbs128_s1lr_v1/formal_20261220_183725605510456/formal/checkpoints/model--step-4264.ckpt的MMAU-Pro评测，推理评分与此前454/455一致。本轮新增code/RSmol/samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval与run_samsone356m_mesh_stage2_from_released_mmau_pro_mcq_eval_3090.sh；复制隔离既有MMAU-Pro4592框架，接入既有schema457模型-only恢复。378份旧来源LF归一化SHA保护未变，旧训练/454-455 MMAU-Pro/457三项评测/manifest工具不修改。仍本地Windows核心代码→用户GitHub→远程Linux权重音频/CPU准入/GPU；无子agent、下载安装、自动Git暂存commitpush、远程访问或真实vc提交。

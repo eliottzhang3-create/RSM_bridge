@@ -23,15 +23,17 @@ MEMORY_SLOTS = 4
 ROUTER_COUNT = 6
 ADDED_ROUTER_PARAMETERS = ROUTER_COUNT * (960 + 1) * MEMORY_SLOTS
 STAGE = 'MESH_B4_STAGE1'
-ROUTER_INIT_BIAS_B4 = {
-    'write_pre': [0.0, 5.0, 0.0, 0.0],
-    'read_pre': [0.0, 4.8, -2.5, -2.5],
-    'write_0': [0.0, 0.0, 5.0, 0.0],
-    'read_0': [0.0, 4.8, 1.85, -2.0],
-    'write_1': [0.0, 0.0, 0.0, 5.0],
-    'read_final': [-0.5, -0.5, 4.0, 1.5],
+ROUTER_INIT_BIAS_B4_SAFER = {
+    'write_pre': [0.0, 5.5, 0.0, 0.0],
+    'read_pre': [0.0, 5.2, -3.0, -3.0],
+    'write_0': [0.0, 0.0, 5.5, 0.0],
+    'read_0': [0.0, 5.0, 1.5, -2.5],
+    'write_1': [0.0, 0.0, 0.0, 5.5],
+    'read_final': [-1.0, -1.0, 4.2, 1.2],
 }
-ROUTER_INIT_BIAS = ROUTER_INIT_BIAS_B4
+# Retain the existing exported name; fresh Stage1 uses only the SAFER values.
+ROUTER_INIT_BIAS_B4 = ROUTER_INIT_BIAS_B4_SAFER
+ROUTER_INIT_BIAS = ROUTER_INIT_BIAS_B4_SAFER
 
 PEAKS = {'projector_decay':3e-5,'projector_no_decay':3e-5,
          'lm_decay':5e-5,'lm_no_decay':5e-5,'router':1e-4}

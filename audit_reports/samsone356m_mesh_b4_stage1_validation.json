@@ -96,6 +96,52 @@
       "python310_ast": "PASS",
       "bash_syntax": "PASS",
       "readme_bash_blocks": 1
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "package": "samsone356m_mesh_l14_28x2_4slot",
+      "tests": 15,
+      "skipped": 0,
+      "seconds": 187.319,
+      "selected_tests": [
+        "test_samsone356m_mesh_b4_stage1"
+      ],
+      "failures": [],
+      "gate_results": {
+        "tests": true,
+        "zero_skips": true,
+        "protected_unchanged": true,
+        "source_stable": true,
+        "rm_preserved": true
+      },
+      "code_identity": "309581071a05a2f27a5dda2efa772a10411f2f33dc220e0f5d7a29e73a17be35",
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/checkpoint.py": "9826fd0a7b694664d4e5c8942b57281571a6565308a854c9123f4993c5cac44a",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/contract.py": "0e24b5d637cfd9053b5889dd7cf2e44f42351f391b85589a0c63ccbacef90b5f",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/data.py": "ae9aae43cd8413d5527ca70921859884a54d3d4905e023f8952e47a8ee66673d",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/initialization.py": "45c80ec61707e34904634faed249656a43f55b8a659710fbba1226a7880b8bf5",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/model.py": "307a1e77b59a9b180cbb754e23053f81bdfcd39a0e73477e36d61e248c7a6d19",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/native_preprocessing.py": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/native_text.py": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/optimization.py": "ae85430dab2198318afd3a8f7ede01159dcee8d0cbf1b4808085b70e30a4f472",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/preflight.py": "39a0c3416b1ab0ef24bd5473c42f85abf598f9c93021408bd372c9c75d69e572",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/recurrent.py": "63ab054af5404a0efb1e06f3f31228bc7c37afa7602bb84897aa0b7253689abc",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/smoke.py": "147f4ea5451d99eb5f943387948e82843337e34158a7daedbce1cc0e4e8ee06f",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/staging.py": "0f51a75581b1fa23319175d89bf4a3dd6f4732eca2d2fd4da1acf4c9fdafa47d",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/train.py": "dcacbd4d0132a8f955c7f1fb4da3f29fefb9518501b1588827bea3a9dfc9fce9",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/__init__.py": "c92e15586d1096509b8e61a648ad103549426f79fa3c7d8eec067062b60c0a84",
+        "tests/test_samsone356m_mesh_b4_stage1.py": "c4bb60c3cfe133e18a2a14d5bc8afd426061d9ebde08fae37dee523d5e1cabde",
+        "tests/samsone356m_mesh_b4_stage1_cpu_worker.py": "45a0bc872e664d9665bb1c3cc54b10db3077f4a64478f20a9fcbf9f3bd23240a",
+        "tests/validate_samsone356m_mesh_slots.py": "0bd266c3762fab424e4a4745fc1ee26328e8c56367fecb734c6cef75f7e1299c",
+        "code/RSmol/samsone356m_mesh_l14_28x2_4slot/run.sh": "57a0e3b9acc504f762d01fb5858fa19039544c0ddd19c273807fb97f595fcf37",
+        "code/RSmol/run_samsone356m_mesh_l14_28x2_4slot_3090.sh": "6da0fd96ab2f5d914adf68374a643d673d5672e0c641a5ef5dd1b6ceccc85072"
+      },
+      "protected_files": 402,
+      "protected_changed": [],
+      "rm_original_bytes_preserved": true,
+      "python310_ast": "PASS",
+      "bash_syntax": "PASS",
+      "readme_bash_blocks": 1
     }
   ],
   "latest": {
@@ -103,7 +149,7 @@
     "package": "samsone356m_mesh_l14_28x2_4slot",
     "tests": 15,
     "skipped": 0,
-    "seconds": 142.771,
+    "seconds": 187.319,
     "selected_tests": [
       "test_samsone356m_mesh_b4_stage1"
     ],
@@ -115,10 +161,10 @@
       "source_stable": true,
       "rm_preserved": true
     },
-    "code_identity": "d27af7682126f8fb8ac856ea1debdd679c670890f5a0a708f9395f69ac639af3",
+    "code_identity": "309581071a05a2f27a5dda2efa772a10411f2f33dc220e0f5d7a29e73a17be35",
     "source_raw_sha256": {
       "code/RSmol/samsone356m_mesh_l14_28x2_4slot/checkpoint.py": "9826fd0a7b694664d4e5c8942b57281571a6565308a854c9123f4993c5cac44a",
-      "code/RSmol/samsone356m_mesh_l14_28x2_4slot/contract.py": "535dd559ba1241e565353ec45d42816bb2d4ee0b4b117c0c8a9cfa9975689629",
+      "code/RSmol/samsone356m_mesh_l14_28x2_4slot/contract.py": "0e24b5d637cfd9053b5889dd7cf2e44f42351f391b85589a0c63ccbacef90b5f",
       "code/RSmol/samsone356m_mesh_l14_28x2_4slot/data.py": "ae9aae43cd8413d5527ca70921859884a54d3d4905e023f8952e47a8ee66673d",
       "code/RSmol/samsone356m_mesh_l14_28x2_4slot/initialization.py": "45c80ec61707e34904634faed249656a43f55b8a659710fbba1226a7880b8bf5",
       "code/RSmol/samsone356m_mesh_l14_28x2_4slot/model.py": "307a1e77b59a9b180cbb754e23053f81bdfcd39a0e73477e36d61e248c7a6d19",
@@ -131,11 +177,11 @@
       "code/RSmol/samsone356m_mesh_l14_28x2_4slot/staging.py": "0f51a75581b1fa23319175d89bf4a3dd6f4732eca2d2fd4da1acf4c9fdafa47d",
       "code/RSmol/samsone356m_mesh_l14_28x2_4slot/train.py": "dcacbd4d0132a8f955c7f1fb4da3f29fefb9518501b1588827bea3a9dfc9fce9",
       "code/RSmol/samsone356m_mesh_l14_28x2_4slot/__init__.py": "c92e15586d1096509b8e61a648ad103549426f79fa3c7d8eec067062b60c0a84",
-      "tests/test_samsone356m_mesh_b4_stage1.py": "f8d2a75069d39e0f3502fa5615f6b4088ee9acebddaf74346b7cfd48844f5a88",
+      "tests/test_samsone356m_mesh_b4_stage1.py": "c4bb60c3cfe133e18a2a14d5bc8afd426061d9ebde08fae37dee523d5e1cabde",
       "tests/samsone356m_mesh_b4_stage1_cpu_worker.py": "45a0bc872e664d9665bb1c3cc54b10db3077f4a64478f20a9fcbf9f3bd23240a",
       "tests/validate_samsone356m_mesh_slots.py": "0bd266c3762fab424e4a4745fc1ee26328e8c56367fecb734c6cef75f7e1299c",
       "code/RSmol/samsone356m_mesh_l14_28x2_4slot/run.sh": "57a0e3b9acc504f762d01fb5858fa19039544c0ddd19c273807fb97f595fcf37",
-      "code/RSmol/run_samsone356m_mesh_l14_28x2_4slot_3090.sh": "2cd484f7abf108a66e1e5fdc9c3066fd40060255f395a6c3588a85a6adef2fe1"
+      "code/RSmol/run_samsone356m_mesh_l14_28x2_4slot_3090.sh": "6da0fd96ab2f5d914adf68374a643d673d5672e0c641a5ef5dd1b6ceccc85072"
     },
     "protected_files": 402,
     "protected_changed": [],
@@ -237,39 +283,39 @@
     "router_bias_init": {
       "write_pre": [
         0.0,
-        5.0,
+        5.5,
         0.0,
         0.0
       ],
       "read_pre": [
         0.0,
-        4.8,
-        -2.5,
-        -2.5
+        5.2,
+        -3.0,
+        -3.0
       ],
       "write_0": [
         0.0,
         0.0,
-        5.0,
+        5.5,
         0.0
       ],
       "read_0": [
         0.0,
-        4.8,
-        1.85,
-        -2.0
+        5.0,
+        1.5,
+        -2.5
       ],
       "write_1": [
         0.0,
         0.0,
         0.0,
-        5.0
+        5.5
       ],
       "read_final": [
-        -0.5,
-        -0.5,
-        4.0,
-        1.5
+        -1.0,
+        -1.0,
+        4.2,
+        1.2
       ]
     },
     "memory": "per-forward [B,4,T,960]; slot0 raw multimodal embeddings before Prelude; remaining slots zero",

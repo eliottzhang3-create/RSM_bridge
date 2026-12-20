@@ -4,6 +4,10 @@
 
 复制自 `samsone356m_mesh_l14_28x2`；只改变记忆槽数量、用户指定初始 bias 和独立运行身份。
 
+当前 Stage 1 已按用户要求原地切换到 `ROUTER_INIT_BIAS_B4_SAFER`：write 三组主槽 bias=5.5，read_pre=[0,5.2,-3,-3]，read_0=[0,5,1.5,-2.5]，read_final=[-1,-1,4.2,1.2]。六组 router weight 仍全部为零。数据、学习率、2 epochs、8 GPU × micro4 × GA4 及训练数学保持。`--check-args` 会打印初始化名称。
+
+本次从原发布 356M 权重新建 run，使用默认新时间戳输出，不传旧 run 的 `--resume-checkpoint`。新的 bias/代码合同会拒绝旧四槽初始化的完整恢复。四槽 Stage 2 来源校验自动引用本 Stage 1 配方，未来传入本次 SAFER 训练最终23086；Stage 2 仍完整继承训练后的 router weight/bias，不重新初始化。SAFER 是方案名称，尚未确认能解决生产非有限梯度。
+
 提交命令（远程 RSLAM 仓库根目录）：
 
 ```bash

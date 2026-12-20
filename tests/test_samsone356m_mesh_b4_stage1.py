@@ -38,6 +38,7 @@ class Tests(unittest.TestCase):
         self.folder=Path(self.tmp.name);self.text=self.folder/'text';self.tokenizer=tokenizer_files(self.text)
 
     def test_install_preserves_all_values_parameter_objects_and_exact_router_initialization(self):
+        self.assertIs(contract.ROUTER_INIT_BIAS,contract.ROUTER_INIT_BIAS_B4_SAFER)
         native,instance,_=parent_bundle(self.text,wrap=False)
         before={n:p.detach().clone() for n,p in native.state_dict().items()}
         objects=dict(native.named_parameters());core=recurrent.install(native.text_model.model)
@@ -262,7 +263,7 @@ class Tests(unittest.TestCase):
         wrapper=self.folder/'entry.sh';wrapper.write_bytes((contract.ROOT/'run_samsone356m_mesh_l14_28x2_4slot_3090.sh').read_bytes())
         result=subprocess.run([bash,str(wrapper),'--check-args'],text=True,capture_output=True)
         self.assertEqual(result.returncode,0,result.stderr)
-        for value in ('physical32 logical47 slots4 routers6 params23064','GBS128 micro4 GA4','microbatch_mean_CE','samsone_356m_model_bf16.ckpt'):
+        for value in ('router_init=ROUTER_INIT_BIAS_B4_SAFER','physical32 logical47 slots4 routers6 params23064','GBS128 micro4 GA4','microbatch_mean_CE','samsone_356m_model_bf16.ckpt'):
             self.assertIn(value,result.stdout)
         conda=self.folder/'conda/etc/profile.d/conda.sh';conda.parent.mkdir(parents=True)
         conda.write_text('conda() { return 0; }\n',newline='\n')

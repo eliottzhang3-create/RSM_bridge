@@ -47,6 +47,7 @@ if [[ -n "$RESUME" && -z "$OUTPUT_ROOT" ]]; then
 fi
 OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone356m_mesh_l14_28x2_4slot_fp32_2epochs_gbs128_v1/formal_$RUN_TAG}
 if [[ $CHECK == 1 ]]; then
+  printf 'router_init=ROUTER_INIT_BIAS_B4_SAFER\n'
   printf 'queue=%s cpus=64 memory=%sG gpus=8 nodes=1\nrecipe=Samsone356M MeSH L14-28x2 physical32 logical47 slots4 routers6 params23064 FP32 dropout0 epochs2 GBS128 micro4 GA4 full_v4 updates23086 warmup1155 microbatch_mean_CE context8192 no_truncation clip1\n' "$QUEUE" "$MEMORY_GIB"
   printf 'data_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nsteps=2*ceil(1477384/128)=23086; tail8_each_epoch; LR peaks projector3e-5 LM5e-5 routers1e-4; all initial1e-6 final0.1peak\n' "$DATA_DIR" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
   exit 0
