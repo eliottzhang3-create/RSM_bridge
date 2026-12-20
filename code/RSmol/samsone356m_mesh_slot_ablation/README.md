@@ -103,3 +103,5 @@ git pull --ff-only
 ```
 
 离线验证入口 `tests/validate_samsone356m_mesh_slots.py --slots {4,6} --stage {1,2}`。覆盖独立 S 槽公式/梯度、全部层与 routers、生产960 meta形状、microbatch CE、真实封存数据/WAV、两进程 Gloo 空 rank、micro4/GA4 两轮及轮内/轮边界完整恢复、最长探针/staging/启动清理；另以 `--test test_samsone356m_mesh_slot_isolation` 检查四路线身份、全部 LR 步、缺省来源失败和4/5/6槽交叉拒绝。tiny encoder/features、合成最终23086完成元数据和 conda/vc 是明确测试夹具，未读取生产 checkpoint/全库真实音频，也未验证 CUDA/NCCL 显存、吞吐或收敛。旧离线环境 TorchAudio native 扩展兼容处理仅位于测试启动器；正式 Linux 音频后端保持原样。
+
+最终本地检查：四槽 S1/S2 分别 15/17 项，六槽 S1/S2 分别 15/17 项，交叉隔离 6 项，共 **70 项通过，0 skip**。逐路线证据为 `audit_reports/samsone356m_mesh_b{4,6}_stage{1,2}_validation.json`，交付静态复核为 `audit_reports/samsone356m_mesh_slots_delivery.json`。四槽 S1 首轮发现启动模块路径替换错误，修复后完整重跑通过；报告保留失败历史及后续成功记录。
