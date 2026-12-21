@@ -1,0 +1,22 @@
+{
+  "status": "PASS_LOCAL_CROSS",
+  "tests": 2,
+  "skipped": 0,
+  "seconds": 16.562,
+  "source_stable_during_tests": true,
+  "code_identities": {
+    "l10_24": "0f32636a5f8535655dce874fc2c9b0ac9e80072749d98967d032eeac075d8261",
+    "l10_28": "a811499fac1e37b1ad3fc3d4f068fd04742c939164b6b219d11f1915a6b7430b",
+    "l14_24": "20a78f79b8c11491c4f46c83f334f3a9ad751085cb1e282d5eee1594adf29d47",
+    "l14_28": "6652e3ba550e8245fc620765da604bb40f777e31fbae51b627c7d63d0e72728e"
+  },
+  "source_raw_sha256": {
+    "tests/validate_samsone356m_mesh_core_range_cross.py": "925f2589f85d052ba4ccec62ea357ffb634be9eee5ecd461ea44188747f4111b",
+    "tests/test_samsone356m_mesh_core_range.py": "80c229aef00a79adba6a1c394df4b7106ef30f414c6a874f49bc355621100db9",
+    "tests/validate_samsone356m_mesh_core_range.py": "ba2195033916094c4ac46d5fb4213c4a35da07ebad471bcf40804c71de96fe15"
+  },
+  "failures": [],
+  "scope": "Four routes including unchanged original457, real tiny32 tensors/forward/Adam/full checkpoint validation; CPU fixtures only.",
+  "cuda_nccl": "NOT_RUN",
+  "remote_vc": "NOT_SUBMITTED"
+}
