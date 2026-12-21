@@ -108,3 +108,5 @@ python -B tests/check_samsone356m_mesh_final_read_output_delivery.py
 结果见`audit_reports/samsone356m_mesh_final_read_output_validation.json`和delivery.json。
 测试使用真实小宽32层LM/完整tokenizer/真实WAV/封存S2/双进程Gloo；生产规模发布构造、tiny encoder/features、Stage1最终23086元数据和conda/vc为明确夹具。
 本地检查不证明生产权重/全库音频、CUDA/NCCL、显存吞吐或收敛通过；未提交远程作业或自动Git提交。
+
+最终当前版本离线CPU/Gloo **22/22通过、0跳过**，完整入口229.912秒；受测源码稳定，399份旧来源保护通过。真实Gloo两轮训练/空rank尾批/轮内轮边界模型和六组Adam/RNG恢复、零U初始等价/非零独立方程与全梯度/eager-SDPA、全部4264位置LR及read_final三张量分组通过。首轮meta库存检查无法比较无数值meta张量，修正为meta只核结构/对象、真实CPU仍逐值核验后完整重跑通过。交付另核431同步路径、Bash/README与实际纯参数预览。未读取远程生产权重或执行CUDA/NCCL/真实vc。
