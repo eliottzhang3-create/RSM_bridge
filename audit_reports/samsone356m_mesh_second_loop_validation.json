@@ -1,0 +1,168 @@
+{
+  "runs": [
+    {
+      "status": "FAILED",
+      "tests": 8,
+      "skips": 0,
+      "seconds": 6.802976400009356,
+      "protected_files": 368,
+      "source_stable": true,
+      "source_sha256": "dccea37fa760de7a23e085c481a37a83af499bdde98365f98255608127473344",
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [
+        {
+          "test": "test_real1000_BPE_all_cyclic_orders_no_GT_leak_and_balanced_positions (test_samsone356m_mesh_second_loop.Inputs.test_real1000_BPE_all_cyclic_orders_no_GT_leak_and_balanced_positions)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\tests\\test_samsone356m_mesh_second_loop.py\", line 113, in test_real1000_BPE_all_cyclic_orders_no_GT_leak_and_balanced_positions\n    d=data.describe(obj,view);self.assertEqual(set(data.groups(d)),set(config.REGIONS))\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\samsone356m_mesh_second_loop\\data.py\", line 21, in describe\n    d['intervention_regions']=groups(d)\n                              ~~~~~~^^^\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\samsone356m_mesh_second_loop\\data.py\", line 16, in groups\n    raise ValueError('five nonempty disjoint exhaustive regions required')\nValueError: five nonempty disjoint exhaustive regions required\n"
+        },
+        {
+          "test": "test_real_wav_frontend_native_prefix_parity_and_silence_mask (test_samsone356m_mesh_second_loop.Inputs.test_real_wav_frontend_native_prefix_parity_and_silence_mask)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\tests\\test_samsone356m_mesh_second_loop.py\", line 131, in test_real_wav_frontend_native_prefix_parity_and_silence_mask\n    d=data.describe(obj,row)\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\samsone356m_mesh_second_loop\\data.py\", line 21, in describe\n    d['intervention_regions']=groups(d)\n                              ~~~~~~^^^\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\samsone356m_mesh_second_loop\\data.py\", line 16, in groups\n    raise ValueError('five nonempty disjoint exhaustive regions required')\nValueError: five nonempty disjoint exhaustive regions required\n"
+        }
+      ],
+      "bash": [
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\samsone356m_mesh_second_loop\\run.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\run_samsone356m_mesh_second_loop_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "deployed": false,
+      "scope": "Real tiny 32-layer/47-call models, actual BPE/WAV, fixture inputs and mock vc. Production checkpoints/audio corpus/CUDA/vc NOT_RUN.",
+      "test_only_torchaudio_native_extension_adaptation": true
+    },
+    {
+      "status": "FAILED",
+      "tests": 8,
+      "skips": 0,
+      "seconds": 6.721410199999809,
+      "protected_files": 368,
+      "source_stable": true,
+      "source_sha256": "017483fffa050b061e2905a46b475311c114755cead8e88ae3cb4b6e86f0bf97",
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [
+        {
+          "test": "test_real1000_BPE_all_cyclic_orders_no_GT_leak_and_balanced_positions (test_samsone356m_mesh_second_loop.Inputs.test_real1000_BPE_all_cyclic_orders_no_GT_leak_and_balanced_positions)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\tests\\test_samsone356m_mesh_second_loop.py\", line 113, in test_real1000_BPE_all_cyclic_orders_no_GT_leak_and_balanced_positions\n    d=data.describe(obj,view);self.assertEqual(set(data.groups(d)),set(config.REGIONS))\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\samsone356m_mesh_second_loop\\data.py\", line 24, in describe\n    d=original.describe(instance,row)\n  File \"C:\\Xlance\\GZ_bridge\\Recursive_SALM\\RSM_bridge\\code\\RSmol\\samsone356m_mesh_mmar_analysis\\data.py\", line 94, in describe\n    raise ValueError('native fixed-order prompt builder differs')\nValueError: native fixed-order prompt builder differs\n"
+        }
+      ],
+      "bash": [
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\samsone356m_mesh_second_loop\\run.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\run_samsone356m_mesh_second_loop_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "deployed": false,
+      "scope": "Real tiny 32-layer/47-call models, actual BPE/WAV, fixture inputs and mock vc. Production checkpoints/audio corpus/CUDA/vc NOT_RUN.",
+      "test_only_torchaudio_native_extension_adaptation": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 10,
+      "skips": 0,
+      "seconds": 19.647933999993256,
+      "protected_files": 368,
+      "source_stable": true,
+      "source_sha256": "6edbeca73ebd0d4cc0430a8aecb95ee252d49884919a7800897811a849b970f5",
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [],
+      "bash": [
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\samsone356m_mesh_second_loop\\run.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\run_samsone356m_mesh_second_loop_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "deployed": false,
+      "scope": "Real tiny 32-layer/47-call models, actual BPE/WAV, fixture inputs and mock vc. Production checkpoints/audio corpus/CUDA/vc NOT_RUN.",
+      "test_only_torchaudio_native_extension_adaptation": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 16,
+      "skips": 0,
+      "seconds": 20.687481799992383,
+      "protected_files": 368,
+      "source_stable": true,
+      "source_sha256": "bfe8f9d6634255472dc5ba8c34ee9faf465b8da5a50492c74eac8ecd8233a7f9",
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [],
+      "bash": [
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\samsone356m_mesh_second_loop\\run.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\run_samsone356m_mesh_second_loop_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "deployed": false,
+      "scope": "Real tiny 32-layer/47-call models, actual BPE/WAV, fixture inputs and mock vc. Production checkpoints/audio corpus/CUDA/vc NOT_RUN.",
+      "test_only_torchaudio_native_extension_adaptation": true
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 16,
+    "skips": 0,
+    "seconds": 20.687481799992383,
+    "protected_files": 368,
+    "source_stable": true,
+    "source_sha256": "bfe8f9d6634255472dc5ba8c34ee9faf465b8da5a50492c74eac8ecd8233a7f9",
+    "versions": {
+      "torch": "2.15.0+cpu",
+      "transformers": "4.54.1",
+      "torchaudio": "2.9.0+cpu"
+    },
+    "failures": [],
+    "bash": [
+      {
+        "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\samsone356m_mesh_second_loop\\run.sh",
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_second_loop_impl\\code\\RSmol\\run_samsone356m_mesh_second_loop_3090.sh",
+        "returncode": 0,
+        "stderr": ""
+      }
+    ],
+    "deployed": false,
+    "scope": "Real tiny 32-layer/47-call models, actual BPE/WAV, fixture inputs and mock vc. Production checkpoints/audio corpus/CUDA/vc NOT_RUN.",
+    "test_only_torchaudio_native_extension_adaptation": true
+  }
+}

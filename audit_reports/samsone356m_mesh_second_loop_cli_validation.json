@@ -1,0 +1,32 @@
+{
+  "status": "PASS_STDLIB_PREVIEW",
+  "results": [
+    {
+      "target": "all",
+      "stdlib_only": true,
+      "physical_gpus": 1,
+      "variants": [
+        "s1s2",
+        "s2only"
+      ]
+    },
+    {
+      "target": "s1s2",
+      "stdlib_only": true,
+      "physical_gpus": 1,
+      "variants": [
+        "s1s2"
+      ]
+    },
+    {
+      "target": "s2only",
+      "stdlib_only": true,
+      "physical_gpus": 1,
+      "variants": [
+        "s2only"
+      ]
+    }
+  ],
+  "real_submission": false,
+  "deployed": false
+}

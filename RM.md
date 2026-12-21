@@ -1,3 +1,19 @@
+## 2026-12-21：交付两份MeSH最终4264的MMAR第二轮机制实验（正确音频／静音）
+
+用户确认计划后，改匹配错误音频为静音，授权落代码、单卡3090计算节点提交及后续回传本地分析。新增code/RSmol/samsone356m_mesh_second_loop与run_samsone356m_mesh_second_loop_3090.sh，原训练/官方评测/第一轮分析不改。严格分发旧schema454/S1→S2（formal_20261218_235533710792184）和schema457/发布直接S2（formal_20261220_183725605510456），各自原route最终model--step-4264.ckpt。完整继承已学Projector/LM32/FinalNorm/六router，原model-only来源/冻结/tie/库存合同保持，无optimizer/RNG/Stage1文件恢复。两路线初始化与S2 LR同时不同，跨模型不归因为单一Stage1因素。
+
+每模型MMAR1000原顺序，原始输入10条件=Full/Early、Audio/Question/Options/Answer/SEP五区域移除第二轮更新、第二轮15层所有头Options→Audio/Answer→Audio/Answer→Options三种独立注意力敲除。箭头为Query读取Key/Value；只改第二轮，原因果mask叠加负无穷、重新softmax，第一轮/Coda/残差保持。第一轮28层分支点共用，正常第二轮一次，区域条件只重算完整4层Coda，三个attention条件各重算15+4；write1/read_final仍用正常第二轮入口Query。区域以Full/Early张量逐位置选择避免差分舍入；Answer显式包含原base_regions标成separator的最后readout空格，无GT输入。SEP为两特殊SEP及剩余独立文本分隔，mixed拒绝。
+
+正确音频与处理后波形置零的静音各Full/Early，保留原有效时长/padding mask，经真实Whisper/本模型Projector，不清零embedding。所有前端CPU单线程与旧CPU缓存对齐，LM/干预单3090 FP32/batch1/noAMP-TF32/noKV/无截断。完整K次循环置换均重分词、空重复槽和内容身份保留，只做Full/Early；3653原/置换视图、2653新增置换，每模型17306决策，共34612。正确项排名/熵/NLL/Brier/翻转/校准用保存logits，非官方自由生成分数。
+
+旧454默认只读复用outputs/RSmol/samsone356m_mesh_mmar_analysis_step4264_fp32_v1/mesh_v2的匹配PASS CPU prefix，严格核旧source/protocol/checkpoint/catalog/prompt/assets、逐行checksum及音频/数组SHA；不跨模型用Projector输出。目录/单题payload缺失则同CPU前端重编码，损坏/身份不符失败，可--prior-root或--no-prefix-reuse。旧traces只有全序列统计及readout部分向量，不足以产生新干预，不重跑旧λ/15读槽/静态化。新逐题内存共享、不新增大缓存；回传紧凑questions/progress/输入/置换token/区域摘要/静音指纹/诊断与SHA manifest，不含权重、音频、prefix_cache、traces或完整attention矩阵。
+
+all入口两个独立CPU模型依次完整加载、核原始和所有置换prompt后释放，才一次vc pdgpu-3090/1GPU8CPU32G/1node/原镜像mellow_c8204d8；节点按s1s2→s2only串行。单模型失败释放后继续另一，整体非零；支持两单项替代入口，--check-args标准库零资产/零提交，--preflight-only仅CPU。保留容器CUDA隔离，实际一可见卡才cuda0。新输出outputs/RSmol/samsone356m_mesh_second_loop_mmar_step4264_fp32_v1/<variant>/<各自formal run>/step-4264。身份锁/逐题fsync-checksum/partial先备份/完整坏行拒绝/同设备环境恢复只补未完成题，完成重提不推理。数值仅诊断，结构finite仍检查；native/显式因果mask空操作/端点与增量恒等式对照，PASS为完整执行，argmax差异标需复核。
+
+本地16项离线CPU验收全通过、0skip，368既有来源LF SHA保持；两schema实际producer完整模型恢复、eager/SDPA真实小32层、独立Full/Early、敲除真实概率只在第二轮15层归零、Coda/第一轮保持、1000全题3653 BPE/GT盲、真实多声道多采样率WAV/native prefix及静音mask、缓存缺失/损坏/跨模型拒绝、三题真实worker中断续跑/完成不推理/紧凑打包、单3090与CPU释放顺序通过。已有.hrm环境，沙箱拒读依赖后获准仅本地离线CPU；TorchAudio扩展适配只在测试启动器，无安装、子agent、自动Git提交推送、生产权重/全音频/CUDA/vc执行。GPU显存吞吐准确率待远程实测，不以夹具当生产分数。
+
+README、sync_files、parent_sources/rm_before、tests/test与validate同名入口及audit_reports/samsone356m_mesh_second_loop_validation.json交付。用户审阅清单Git同步后，远程RSLAM根bash code/RSmol/run_samsone356m_mesh_second_loop_3090.sh all（可先--check-args），完成后bash code/RSmol/samsone356m_mesh_second_loop/run.sh pack all。只回传根下samsone356m_mesh_second_loop_all_results.tar.gz至C:/Xlance/assets/InnerAnalysis/SamsoneMESHanalysis，随后本地统计和HTML。写入本条时读取最新RM并完整保留原字节。
+
 ## 2026-12-21：交付schema466三循环六槽与schema468纯双循环的八项独立评测
 
 用户指定两份最终4264分别做MMAU test-mini、MMAR、MMAU-Pro MCQ、ADQA，先只读调研计划再授权隔离实施。本轮新增code/RSmol/samsone356m_direct_s2_loop_variants_eval及run_samsone356m_direct_s2_loop_variants_eval_3090.sh，复制既有direct_s2_ablation_eval，先schema466独立3/3验收、再schema468独立3/3，当前完整16/16、0skip通过。535份已有训练/评测/数据工具来源LF归一化SHA保持，旧十二项评测不修改。本地Windows核心代码→用户GitHub→远程Linux权重数据/CPU/GPU执行；无子agent、下载安装、自动Git暂存commitpush、远程访问或真实vc提交。
