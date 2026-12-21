@@ -1,0 +1,132 @@
+{
+  "status": "IMPLEMENTATION_READY",
+  "validation_status": "PASS_LOCAL_CPU",
+  "tests": 16,
+  "skipped": 0,
+  "validation_seconds": 540.909,
+  "validation_report_sha256": "cc1785c2afa7f03306dff09969d19670118cc453cdf7eec08b4ef7df97266968",
+  "source_identity": "a934676f8d792a40182b589b97bfcee52963dce0378b092ff9991f525cd00d2f",
+  "protected_sources": {
+    "status": "PASS",
+    "files": 535
+  },
+  "sync_paths": 583,
+  "python310_ast": "PASS",
+  "bash_syntax": "PASS",
+  "readme_bash_blocks": 5,
+  "exact_protocol_checks": {
+    "mmau": true,
+    "mmar": true,
+    "mmau_pro_mcq": true,
+    "adqa": true
+  },
+  "manifest_seal_sha256": "ac9712a064124e050dd13218c53bb86ce92e10b87fe196dde09a0ec021b0ea42",
+  "tasks": 8,
+  "formal_result_total": 19184,
+  "models": {
+    "mesh_l3_b6": {
+      "schema": 466,
+      "stage": "MESH_L3_B6_DIRECT_S2",
+      "loops": 3,
+      "memory_slots": 6,
+      "router_count": 8,
+      "logical_layers": 62,
+      "added_parameters": 46128,
+      "source_run": "formal_20261221_012143721659172",
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released_fp32_2epochs_gbs128_s1lr_v1/formal_20261221_012143721659172/formal/checkpoints/model--step-4264.ckpt",
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_direct_s2_loop_variants_eval_fp32_step4264_v1/mesh_l3_b6/formal_20261221_012143721659172/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_direct_s2_loop_variants_eval_fp32_step4264_v1/mesh_l3_b6/formal_20261221_012143721659172/step-4264/mmar",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_direct_s2_loop_variants_eval_fp32_step4264_v1/mesh_l3_b6/formal_20261221_012143721659172/step-4264/mmau_pro_mcq",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_direct_s2_loop_variants_eval_fp32_step4264_v1/mesh_l3_b6/formal_20261221_012143721659172/step-4264/adqa"
+      },
+      "formal_result_count": 9592,
+      "submit": "bash code/RSmol/run_samsone356m_direct_s2_loop_variants_eval_3090.sh mesh_l3_b6"
+    },
+    "loop_l2": {
+      "schema": 468,
+      "stage": "LOOP_STAGE2_FROM_RELEASED",
+      "loops": 2,
+      "memory_slots": 0,
+      "router_count": 0,
+      "logical_layers": 47,
+      "added_parameters": 0,
+      "source_run": "formal_20261221_012713803341438",
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_loop_l14_28x2_stage2_from_released_fp32_2epochs_gbs128_s1lr_v1/formal_20261221_012713803341438/formal/checkpoints/model--step-4264.ckpt",
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_direct_s2_loop_variants_eval_fp32_step4264_v1/loop_l2/formal_20261221_012713803341438/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_direct_s2_loop_variants_eval_fp32_step4264_v1/loop_l2/formal_20261221_012713803341438/step-4264/mmar",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_direct_s2_loop_variants_eval_fp32_step4264_v1/loop_l2/formal_20261221_012713803341438/step-4264/mmau_pro_mcq",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_direct_s2_loop_variants_eval_fp32_step4264_v1/loop_l2/formal_20261221_012713803341438/step-4264/adqa"
+      },
+      "formal_result_count": 9592,
+      "submit": "bash code/RSmol/run_samsone356m_direct_s2_loop_variants_eval_3090.sh loop_l2"
+    }
+  },
+  "submission_commands": {
+    "mesh_l3_b6-mmau": "bash code/RSmol/run_samsone356m_direct_s2_loop_variants_eval_3090.sh mesh_l3_b6-mmau",
+    "mesh_l3_b6-mmar": "bash code/RSmol/run_samsone356m_direct_s2_loop_variants_eval_3090.sh mesh_l3_b6-mmar",
+    "mesh_l3_b6-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_direct_s2_loop_variants_eval_3090.sh mesh_l3_b6-mmau_pro_mcq",
+    "mesh_l3_b6-adqa": "bash code/RSmol/run_samsone356m_direct_s2_loop_variants_eval_3090.sh mesh_l3_b6-adqa",
+    "loop_l2-mmau": "bash code/RSmol/run_samsone356m_direct_s2_loop_variants_eval_3090.sh loop_l2-mmau",
+    "loop_l2-mmar": "bash code/RSmol/run_samsone356m_direct_s2_loop_variants_eval_3090.sh loop_l2-mmar",
+    "loop_l2-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_direct_s2_loop_variants_eval_3090.sh loop_l2-mmau_pro_mcq",
+    "loop_l2-adqa": "bash code/RSmol/run_samsone356m_direct_s2_loop_variants_eval_3090.sh loop_l2-adqa"
+  },
+  "sequential_adaptation_evidence": [
+    {
+      "tests": 3,
+      "status": "PASS_LOCAL_CPU",
+      "selected_tests": [
+        "test_samsone356m_direct_s2_loop_variants_eval.MeshL3B6Restore"
+      ],
+      "source_identity": "a934676f8d792a40182b589b97bfcee52963dce0378b092ff9991f525cd00d2f"
+    },
+    {
+      "tests": 3,
+      "status": "PASS_LOCAL_CPU",
+      "selected_tests": [
+        "test_samsone356m_direct_s2_loop_variants_eval.LoopL2Restore"
+      ],
+      "source_identity": "a934676f8d792a40182b589b97bfcee52963dce0378b092ff9991f525cd00d2f"
+    }
+  ],
+  "rm_update": {
+    "original_bytes": 1682249,
+    "original_sha256": "47596b5eeb778844c8c2f022fe1272ffcfb16d2b45cd914592205345f57fc4e0",
+    "current_bytes": 1690733,
+    "original_suffix_preserved": true
+  },
+  "production_executed": false,
+  "gpu_executed": false,
+  "remote_submitted": false,
+  "git_stage_commit_push_executed": false,
+  "local_limitations": "Exact466/468 actual producer/validator small32-layer payloads after FP32 updates with synthetic final4264 metadata and released constructor; independent3-loop6-slot and pure2-loop47-layer references, real WAV/resample/mono/per-clip30s/multi-audio SEP, production-meta inventory; full19184 eight-task generation fixtures through real readers/original cached scorers/journals. Production checkpoints/audio/CUDA/accuracy and vc submission NOT_RUN.",
+  "new_artifact_sha256_lf": {
+    "audit_reports/samsone356m_direct_s2_loop_variants_eval_validation.json": "cc1785c2afa7f03306dff09969d19670118cc453cdf7eec08b4ef7df97266968",
+    "code/RSmol/run_samsone356m_direct_s2_loop_variants_eval_3090.sh": "94804f373a08ce9778fb21a4d848156002d34fba2e965a66100a78a53a11785b",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/__init__.py": "e3d0ebad955802b87e68c70955ac9d295653435dced848fadbaa7d3ab6b5c202",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/arguments.py": "1c378ce004be1c356b52155f7491cf8073de83930dd839ee816eae1a4bf4425c",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/benchmark.py": "488588d0303fc32b3211a654b53dcccd94b0918f6707d868f01b9a985ba244ea",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/data.py": "710c37fa80a0a846b37e9fa7581b9608cfb22cdb84443e085979a94932354b73",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/legacy_data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/parent_sources.json": "bfbc8187b6b8b72fb25b5c262659241d8e02c5f83ed8e03117d3a85d6a2411df",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/pro_data.py": "8af32d129dec56d2f6fe77f92a68fb7a0e2ca446b4e7d4c58e9128668f51eccc",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/pro_scoring.py": "b2cc74c39fe1f3f061a40625cff50c764a449a61671bf8b73cd83ee0fcb9a0be",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/README.md": "19dfa371d213f9c557f62b48b16f821dbc78e10198d340740c11adb1592f2c2c",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/registry.py": "91e1b3e7dec7c6438eddb95053d3c73a83f8e0df0774d464514557881c90dba7",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/rm_before.json": "8ae148bd73ff4f077c76b2e9eafcd4b495f37488a5ea5e6ac9283c313c63cd1e",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/run.sh": "e82ea03c3575ce37c6be0937f58ebab284c4f78a61318bab6f3f17fc8b4d7fba",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/runtime.py": "201589ee870c74153a49b9d682f0c53a845d7db243a7faaf216c0ad795903134",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/score.py": "1cc247fa1278efa5234973ecc5f3cbc7626d34f6bbfb684ece5feaac65a39691",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/scoring.py": "c5c4233f3f4a6341fc92c334a45c9c9bf94890aac4726ba08d8b28348efcb55a",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/storage.py": "3ebf6f1e3c1b8777a3c37d58d4712840a6c801beabf64a058befce1336a89275",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/submit.py": "599bb9adc45133a8c21c3bd7ab17af3f0f6ca2ba6587eb19f37e568ea1a6abf4",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/summarize.py": "d77fa7041e8247fdea23569e5e4019747bc17389bbe77cc4f2a504e0519f671a",
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/sync_files.txt": "3edf7982969cfd23b03ca18aca36d985b293af0744ef5883d6d65db5d7de6f22",
+    "tests/check_samsone356m_direct_s2_loop_variants_delivery.py": "3db7b35680e5ea26c5c50641f2a55bf2d53a3efe082dca598f1f8386626c0140",
+    "tests/test_samsone356m_direct_s2_loop_variants_eval.py": "c3170e308f432df84a280dfcf894138dbf96bf76cb62d93fa73ea0672948de0c",
+    "tests/validate_samsone356m_direct_s2_loop_variants_eval.py": "da5425bbfbc6b156ff7ef5e943557efa28c6116826cb52ac8363dfecfc153580"
+  }
+}
