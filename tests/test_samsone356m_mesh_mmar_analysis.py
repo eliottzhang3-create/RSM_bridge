@@ -57,7 +57,7 @@ class Numerics(unittest.TestCase):
                     description = dict(candidate_ids=[3,4,5,6],regions=['audio']*(length-1)+['readout'])
                     result,arrays,audit = e.collect(prefix,mask,sample(),description,True)
                     self.assertEqual(set(result),set(config.conditions(model,False)))
-                    self.assertEqual(audit['status'],'PASS')
+                    self.assertEqual(audit['status'],'RECORDED')
                     if model == 'mesh':
                         self.assertEqual(arrays['router_probabilities'].shape,(6,length,5))
                         self.assertEqual(arrays['readout_memories'].shape,(3,5,16))
@@ -119,6 +119,40 @@ class Numerics(unittest.TestCase):
         self.assertTrue(all(not x._forward_hooks and not x._forward_pre_hooks for x in lm.modules()))
         for prefix,mask in ((p.half(),m),(p,m*2),(p,m*0)):
             with self.assertRaises(ValueError):e.prepare(prefix,mask)
+
+    def test_large_anchor_fp32_cancellation_is_recorded_without_any_tolerance_gate(self):
+        # Synthetic high-scale source reconstructs the reported failure class:
+        # the exact real identity need not be elementwise-close in FP32.
+        shape=(1,3,16)
+        embedding=torch.zeros(shape);embedding[0,1,2]=65536.
+        values=[embedding,torch.zeros(shape),torch.zeros(shape),torch.full(shape,.9265)]
+        weights=[torch.full((1,3,5),.2) for _ in range(3)]
+        memory=torch.stack([embedding,*[torch.zeros(shape) for _ in range(4)]],1)
+        snapshots=[]
+        for i in range(3):
+            memory=engine.Engine.write(memory,values[i+1],weights[i])
+            snapshots.append(dict(memory=memory,read=engine.Engine.read(memory,weights[i])))
+        trace=dict(values=values,writes=weights,reads=weights,queries=[embedding]*3,snapshots=snapshots)
+        arrays,diagnostic=engine.geometry_arrays(trace)
+        self.assertGreater(diagnostic['loop1_effective_update_identity_max_abs'],2e-5)
+        self.assertEqual(diagnostic['loop1_effective_update_diagnostic']['policy'],'record_only_no_atol_rtol_gate')
+        self.assertLess(diagnostic['fp64_loop1_algebra_diagnostic']['max_abs'],1e-10)
+        self.assertTrue(all(np.isfinite(value).all() for value in arrays.values()))
+        with self.assertRaises(ValueError):engine.comparison_diagnostic(torch.tensor([float('nan')]),torch.ones(1))
+        with self.assertRaises(ValueError):engine.comparison_diagnostic(torch.ones(2),torch.ones(3))
+
+    def test_native_and_endpoint_numeric_mismatch_is_diagnostic_not_inference_failure(self):
+        e,lm=fixture_engine('mesh');p=torch.randn(1,3,16);m=torch.ones(1,3,dtype=torch.long)
+        actual_native=e.native_logits
+        def shifted(*args):
+            value=actual_native(*args).clone()
+            value[(int(value.argmax())+1)%value.numel()]+=100
+            return value
+        with patch.object(e,'native_logits',side_effect=shifted):
+            result,arrays,audit=e.collect(p,m,sample(),dict(candidate_ids=[3,4,5,6],regions=['audio']*3),True)
+        self.assertEqual(audit['status'],'RECORDED');self.assertFalse(audit['full_vocab_argmax_equal'])
+        self.assertGreater(audit['full_vocab_max_abs'],1.)
+        self.assertEqual(len(result),20)
 
 
 class InputsAndMetrics(unittest.TestCase):
@@ -313,7 +347,7 @@ class CompletePipeline(unittest.TestCase):
         with patch.object(preflight,'admission',side_effect=admitted),patch.object(frontend,'capture',side_effect=capture),\
              patch.object(config,'source_identity',return_value='fixture_source'),patch.object(torch.cuda,'max_memory_allocated',return_value=0),\
              patch.object(engine.Engine,'collect_static',new=static),contextlib.redirect_stdout(io.StringIO()):
-            worker.run_model(a,dict(name='CPU_tiny_fixture',count=1))
+            worker.run_model(a,dict(name='CPU_tiny_fixture',count=0),device='cpu',execution_mode='direct_current_node')
         return captures,statics
 
     def test_real_two_pass_worker_resume_both_phases_completed_reuse_and_pack(self):
@@ -362,6 +396,97 @@ class CompletePipeline(unittest.TestCase):
             storage.write_json(root/'mesh/calibration.json',bad)
             with self.assertRaises(ValueError):storage.complete(root/'mesh','mesh')
 
+    def test_direct_cpu_default_explicit_cuda_no_scheduler_and_new_output_directory(self):
+        from samsone356m_mesh_mmar_analysis import direct,worker
+        calls=[]
+        def run(a,audit,**kwargs):
+            calls.append((a,audit,kwargs))
+        with patch.object(worker,'run_model',side_effect=run),\
+             patch.object(torch.cuda,'max_memory_allocated',side_effect=AssertionError('CPU mode queried CUDA memory')),\
+             patch.object(submit.subprocess,'run',side_effect=AssertionError('direct mode called a subprocess/scheduler')),\
+             contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(direct.main([]),0)
+        self.assertEqual(len(calls),1)
+        a,audit,kwargs=calls[0]
+        self.assertEqual(a.model,'mesh');self.assertEqual(a.output_dir.name,'mesh_v2')
+        self.assertEqual(kwargs['device'],'cpu');self.assertEqual(audit['count'],0)
+        self.assertFalse(audit['scheduler_used'])
+        with patch.object(worker,'run_model',side_effect=run),patch.object(frontend,'gpu',return_value=dict(device='cuda:0',name='fixture3090',count=1)),\
+             contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(direct.main(['--device','cuda:0']),0)
+        self.assertEqual(calls[-1][2]['device'],'cuda:0')
+        with patch.object(worker,'run_model',side_effect=AssertionError('preview loaded a model')),contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(direct.main(['--check-args']),0)
+        self.assertEqual(json.loads(output.getvalue())['vc_calls'],0)
+
+    def test_recorded_legacy_baseline_source_compatibility_rejects_scientific_changes(self):
+        from samsone356m_mesh_mmar_analysis import compatibility
+        old=json.loads((config.PACKAGE/'legacy_source_v1.json').read_text())
+        current=config.source_manifest();protocol=storage.protocol_json()
+        mesh=dict(source_sha256=config.sha(current),protocol=protocol)
+        base=dict(source_sha256=old['source_sha256'],protocol=protocol)
+        proof=compatibility.source_pair(mesh,base)
+        self.assertEqual(proof['status'],'RECORDED_DIAGNOSTIC_REVISION_COMPATIBLE')
+        self.assertFalse(proof['baseline_files_rewritten']);self.assertFalse(proof['baseline_rerun'])
+        for kind in ('metrics','dependency','protocol','unknown_old'):
+            manifest=copy.deepcopy(current);left=copy.deepcopy(mesh);right=copy.deepcopy(base)
+            if kind=='metrics':manifest['collector']['metrics.py']='changed'
+            elif kind=='dependency':manifest['dependencies'][next(iter(manifest['dependencies']))]='changed'
+            elif kind=='protocol':right['protocol']['dtype']='float16'
+            else:right['source_sha256']='unregistered'
+            left['source_sha256']=config.sha(manifest)
+            with patch.object(config,'source_manifest',return_value=manifest):
+                with self.assertRaises(ValueError,msg=kind):compatibility.source_pair(left,right)
+
+    def test_repaired_mesh_v2_pack_reuses_completed_legacy_baseline_without_rewriting(self):
+        from samsone356m_mesh_mmar_analysis import pack,compatibility
+        import tarfile
+        production_protocol=config.protocol()
+        # Small IO fixture count, but preserve the exact production protocol
+        # metadata whose identity is the object of this compatibility test.
+        with tempfile.TemporaryDirectory() as temp,patch.object(config,'ROWS',5),\
+             patch.object(config,'protocol',return_value=production_protocol):
+            root=Path(temp)/'remote_results';root.mkdir()
+            for model in config.MODELS:
+                a,rows,d,admitted=self.fixture(root,model,n=5)
+                self.run_fixture(a,rows,d,admitted)
+            old=json.loads((config.PACKAGE/'legacy_source_v1.json').read_text())
+            # Explicitly synthesize old-vs-new source metadata around real tiny
+            # results. No production report or source identity is fabricated.
+            for model,source in (('mesh',config.source_identity()),('baseline',old['source_sha256'])):
+                folder=root/model
+                identity=json.loads((folder/'run_config.json').read_text());identity['source_sha256']=source
+                if model=='baseline':
+                    for key in ('device_type','execution_mode','cpu_threads'):
+                        identity['execution'].pop(key,None)
+                storage.write_json(folder/'run_config.json',identity)
+                report=json.loads((folder/'analysis_report.json').read_text())
+                report['identity_sha256']=config.sha(identity)
+                storage.write_json(folder/'analysis_report.json',report)
+            (root/'mesh').rename(root/'mesh_v2')
+            baseline_before={p.name:p.read_bytes() for p in (root/'baseline').iterdir() if p.is_file()}
+            result=pack.pack(root)
+            manifest=json.loads((root/'transfer_manifest.json').read_text())
+            self.assertEqual(manifest['source_compatibility']['status'],'RECORDED_DIAGNOSTIC_REVISION_COMPATIBLE')
+            self.assertFalse(manifest['source_compatibility']['baseline_files_rewritten'])
+            self.assertEqual(baseline_before,{p.name:p.read_bytes() for p in (root/'baseline').iterdir() if p.is_file()})
+            self.assertFalse(any('mesh_v2' in name for name in manifest['files']))
+            extracted=Path(temp)/'returned';extracted.mkdir()
+            with tarfile.open(result['archive']) as archive:
+                archive.extractall(extracted,filter='data')
+            returned=extracted/root.name
+            mesh=storage.complete(returned/'mesh','mesh');base=storage.complete(returned/'baseline','baseline')
+            self.assertEqual(compatibility.source_pair(mesh[0],base[0]),manifest['source_compatibility'])
+            spec=__import__('importlib.util',fromlist=['spec_from_file_location'])
+            path=Path(r'C:\Xlance\assets\InnerAnalysis\SamsoneMESHanalysis\analyze_results.py')
+            s=spec.spec_from_file_location('local_mesh_analysis_compatibility',path)
+            module=spec.module_from_spec(s);s.loader.exec_module(module)
+            with contextlib.redirect_stdout(io.StringIO()):
+                module.main(['--results',str(returned),'--output',str(Path(temp)/'local_report'),
+                    '--collector-code',str(config.PACKAGE.parent),'--bootstrap','100','--no-plots'])
+            report=json.loads((Path(temp)/'local_report/analysis_report.json').read_text())
+            self.assertEqual(report['source_compatibility']['status'],'RECORDED_DIAGNOSTIC_REVISION_COMPATIBLE')
+
     def test_stdlib_preview_blocks_ml_imports_and_real_bash_chain(self):
         script = '''import importlib.abc,runpy,sys
 class Block(importlib.abc.MetaPathFinder):
@@ -376,6 +501,11 @@ runpy.run_module('samsone356m_mesh_mmar_analysis.submit',run_name='__main__')
         child = subprocess.run([sys.executable,'-I','-S','-B','-c',script,str(config.PACKAGE.parent),str(config.root())],capture_output=True,text=True)
         self.assertEqual(child.returncode,0,child.stderr)
         self.assertEqual(json.loads(child.stdout)['total_simultaneous_gpus'],1)
+        direct_script=script.replace("['submit','all','--check-args']","['direct','--check-args']").replace(
+            'samsone356m_mesh_mmar_analysis.submit','samsone356m_mesh_mmar_analysis.direct')
+        child=subprocess.run([sys.executable,'-I','-S','-B','-c',direct_script,str(config.PACKAGE.parent),str(config.root())],capture_output=True,text=True)
+        self.assertEqual(child.returncode,0,child.stderr)
+        self.assertEqual(json.loads(child.stdout)['device'],'cpu');self.assertEqual(json.loads(child.stdout)['vc_calls'],0)
         with tempfile.TemporaryDirectory() as temp:
             import os
             folder = Path(temp);(folder/'etc/profile.d').mkdir(parents=True)

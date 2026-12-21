@@ -96,10 +96,13 @@ code/RSmol/samsone356m_mesh_l14_28x2_stage2/upstream_assets.json
 code/RSmol/samsone356m_mesh_mmar_analysis/README.md
 code/RSmol/samsone356m_mesh_mmar_analysis/__init__.py
 code/RSmol/samsone356m_mesh_mmar_analysis/calibration.py
+code/RSmol/samsone356m_mesh_mmar_analysis/compatibility.py
 code/RSmol/samsone356m_mesh_mmar_analysis/config.py
 code/RSmol/samsone356m_mesh_mmar_analysis/data.py
+code/RSmol/samsone356m_mesh_mmar_analysis/direct.py
 code/RSmol/samsone356m_mesh_mmar_analysis/engine.py
 code/RSmol/samsone356m_mesh_mmar_analysis/frontend.py
+code/RSmol/samsone356m_mesh_mmar_analysis/legacy_source_v1.json
 code/RSmol/samsone356m_mesh_mmar_analysis/metrics.py
 code/RSmol/samsone356m_mesh_mmar_analysis/pack.py
 code/RSmol/samsone356m_mesh_mmar_analysis/parent_sources.json

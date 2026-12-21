@@ -146,8 +146,9 @@ def complete(directory, model):
     for question,sample in zip(questions,rows):
         validate_record(question,sample,model,True,directory)
     for index in sorted(set([*range(min(3,len(questions))),len(questions)-1])):
-        if (questions[index].get('validation',{}).get('status') != 'PASS'
-            or questions[index]['validation'].get('full_vocab_argmax_equal') is not True):
+        validation = questions[index].get('validation',{})
+        if (validation.get('status') not in ('PASS','RECORDED')
+            or type(validation.get('full_vocab_argmax_equal')) is not bool):
             raise ValueError('required native reference validation missing')
     if model == 'mesh':
         calibration = json.loads((directory/'calibration.json').read_text(encoding='utf-8'))

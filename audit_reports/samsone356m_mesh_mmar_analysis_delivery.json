@@ -1,19 +1,25 @@
 {
   "status": "READY_FOR_USER_SYNC",
-  "source_sha256": "44a36e633ddf2ae5b77f9260e55bbfc50f35062d5a55d4d4d4e32b02abec570a",
-  "tests": 16,
+  "source_sha256": "c33aa0b5df14f5874c5db5baef2332d636283e446b49e3a3dad30e5f5f1748dd",
+  "tests": 21,
   "skips": 0,
   "protected_parent_files": 236,
-  "sync_paths": 257,
+  "sync_paths": 260,
   "sync_missing": [],
   "sync_ignored": [],
   "physical_gpu_jobs_all": 1,
   "physical_gpus": 1,
   "queue": "pdgpu-3090",
   "conditions_total": 24,
+  "current_mesh_entry": "run.sh direct",
+  "direct_default_device": "cpu",
+  "direct_scheduler_calls": 0,
+  "current_mesh_directory": "mesh_v2",
+  "baseline_reuse": "read_only_registered_v1_compatibility",
+  "numerical_comparison_policy": "record_diagnostics_no_atol_rtol_gate",
   "cpu_pipeline_fixture_rows": 10,
   "real_local_metadata_tokenizer_rows": 1000,
-  "local_analysis_script_sha256": "ded0641368ea065882e5e1cf93d551a9a1cb66736f8598cb20b50a86b9d68698",
+  "local_analysis_script_sha256": "b9841c8cf46213f2e9a05844eca6f8ab5a2ecad913d4e7b86cb0f201e51d7ded",
   "scope": {
     "production_checkpoint_loaded": false,
     "full_production_audio_loaded": false,
@@ -24,5 +30,6 @@
   "mathematical_conditions": "baseline+mesh_full+mesh_early+3_write_strength+15_read_blocks+3_crossfit_static",
   "local_workspace": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis",
   "old_sources_modified": false,
-  "rm_modified": false
+  "rm_modified": false,
+  "revision": "mesh_numeric_diagnostics_and_direct_current_node_v2"
 }

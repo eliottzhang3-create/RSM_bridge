@@ -10,12 +10,13 @@ from samsone_stage1 import common
 from . import config, storage
 
 
-def run_model(a, gpu_audit):
+def run_model(a, gpu_audit, device='cuda:0', execution_mode='scheduled_single_gpu'):
     from . import preflight, frontend, engine, calibration
     import numpy as np
     import torch
     started = time.monotonic()
-    instance,rows,descriptions,admitted = preflight.admission(a,device='cuda:0')
+    instance,rows,descriptions,admitted = preflight.admission(a,device=device)
+    device_type = torch.device(device).type
     bindings = admitted['bindings']
     identity = dict(schema=1,model=a.model,checkpoint_spec=config.MODELS[a.model],
         checkpoint_sha256=bindings['checkpoint'],checkpoint_bytes=admitted['model']['checkpoint_bytes'],
@@ -23,6 +24,7 @@ def run_model(a, gpu_audit):
         assets_sha256=bindings['assets'],source_sha256=bindings['source'],protocol=storage.protocol_json(),
         execution=dict(torch=str(torch.__version__),transformers=__import__('transformers').__version__,
             python=platform.python_version(),device_name=gpu_audit['name'],torch_cuda=torch.version.cuda,
+            device_type=device_type,execution_mode=execution_mode,cpu_threads=torch.get_num_threads(),
             dtype='float32',tf32=False,amp=False,use_cache=False))
     root = a.output_dir
     with storage.output_lock(root):
@@ -99,11 +101,16 @@ def run_model(a, gpu_audit):
                 raise ValueError('parameters/persistent or nonpersistent buffers changed during analysis')
             if config.source_identity() != bindings['source'] or config.file_sha(a.metadata_json) != admitted['dataset_audit']['metadata_sha256']:
                 raise ValueError('source or metadata changed during GPU job')
+            reference_rows = [row['validation'] for row in final.rows if row.get('validation',{}).get('status') in ('PASS','RECORDED')]
+            reference_mismatches = sum(not row['full_vocab_argmax_equal'] for row in reference_rows)
             report.update(status='PASS',phase='complete',rows_completed=len(final.rows),
                 natural_rows=len(observations.rows),model_state_unchanged=True,
                 questions_sha256=config.file_sha(root/'questions.jsonl'),seconds=time.monotonic()-started,
                 audio_encodings=len(observations.rows),calibration_sha256=config.sha(profile) if profile else None,
-                max_cuda_allocated_bytes=torch.cuda.max_memory_allocated(0),
+                max_cuda_allocated_bytes=torch.cuda.max_memory_allocated(0) if device_type == 'cuda' else None,
+                numerical_policy='diagnostic_only_no_tolerance_gate',native_reference_rows=len(reference_rows),
+                native_reference_argmax_mismatches=reference_mismatches,
+                numerical_review_required=bool(reference_mismatches),
                 inference_scope='all1000_native_prompt_first_answer_letter; no_free_generation_or_official_score')
             common.write_json(report_path,report)
             storage.complete(root,a.model)

@@ -7,6 +7,7 @@ from pathlib import Path
 PACKAGE = Path(__file__).resolve().parent
 REMOTE = Path('/hpc_stor03/sjtu_home/jinwei.zhang')
 NAMESPACE = 'samsone356m_mesh_mmar_analysis_step4264_fp32_v1'
+MESH_DIRECTORY = 'mesh_v2'
 ROWS = 1000
 MODELS = {
     'mesh': dict(route='samsone356m_mesh_l14_28x2_stage2_5slot_fp32_2epochs_gbs128_v1',
@@ -77,7 +78,7 @@ def parents(verify=True):
     return files
 
 
-def source_identity():
+def source_manifest():
     sources = {p.name: hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
         for p in sorted(PACKAGE.iterdir()) if p.suffix in ('.py', '.json', '.sh')}
     launcher = root()/'run_samsone356m_mesh_mmar_analysis_3090.sh'
@@ -87,10 +88,14 @@ def source_identity():
     sources['launcher'] = hashlib.sha256(launcher.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
     actual = {n:hashlib.sha256((root().parent.parent/n).read_bytes().replace(b'\r\n', b'\n')).hexdigest()
         for n in parents(False)}
-    return sha(dict(collector=sources, dependencies=actual))
+    return dict(collector=sources, dependencies=actual)
 
 
-def parser(submission=False):
+def source_identity():
+    return sha(source_manifest())
+
+
+def parser(submission=False, fixed_model=None):
     from samsone_stage1 import common
     p = common.parser(__doc__)
     p.set_defaults(checkpoint=None, text_model_dir=str(root()/'samsone356m_eval/assets/smollm2-360m'))
@@ -98,7 +103,8 @@ def parser(submission=False):
         p.add_argument('target', choices=('all', *MODELS))
         p.add_argument('--preflight-only', action='store_true')
     else:
-        p.add_argument('--model', choices=tuple(MODELS), required=True)
+        p.add_argument('--model', choices=(fixed_model,) if fixed_model else tuple(MODELS),
+                       default=fixed_model, required=fixed_model is None)
     p.add_argument('--initial-checkpoint', type=Path, default=REMOTE/'models/Samsone/samsone_356m_model_bf16.ckpt')
     p.add_argument('--dataset-dir', type=Path, default=REMOTE/'data/MMAR')
     p.add_argument('--metadata-json', type=Path)
@@ -118,7 +124,7 @@ def resolve(a):
     for key, value in vars(a).items():
         if isinstance(value, Path):
             setattr(a, key, value.expanduser().absolute())
-    a.output_dir = a.output_root/a.model
+    a.output_dir = a.output_root/(MESH_DIRECTORY if a.model == 'mesh' else 'baseline')
     a.dtype, a.benchmark = 'float32', 'mmar'
     for path in (a.dataset_dir, a.audio_root, a.checkpoint.parent, a.initial_checkpoint.parent, root()):
         if (a.output_root == path or a.output_root.is_relative_to(path) or path.is_relative_to(a.output_root)):

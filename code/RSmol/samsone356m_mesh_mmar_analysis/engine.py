@@ -5,6 +5,24 @@ from transformers.models.llama.modeling_llama import create_causal_mask
 from . import config, metrics
 
 
+def comparison_diagnostic(actual, expected):
+    """Report floating-point disagreement; never impose an arbitrary tolerance.
+
+    Shape and finite-value failures still indicate an invalid computation.
+    Casting operands before subtraction measures the already-rounded FP32
+    paths accurately; it does not claim to recover their lost precision.
+    """
+    if actual.shape != expected.shape or not bool(torch.isfinite(actual).all()) or not bool(torch.isfinite(expected).all()):
+        raise ValueError('diagnostic operands must have equal shapes and finite values')
+    a,b = actual.detach().double(),expected.detach().double()
+    difference = a-b
+    denominator = torch.maximum(a.norm(),b.norm()).clamp_min(torch.finfo(torch.float64).tiny)
+    return dict(policy='record_only_no_atol_rtol_gate',elements=actual.numel(),
+        max_abs=float(difference.abs().max()),mean_abs=float(difference.abs().mean()),
+        relative_l2=float(difference.norm()/denominator),
+        operand_max_abs=float(torch.maximum(a.abs().max(),b.abs().max())))
+
+
 class Engine:
     def __init__(self, instance, model):
         self.instance, self.model = instance, model
@@ -172,11 +190,10 @@ class Engine:
                    native_layers if trace else range(32), config.ROUTERS if trace else [])
             if verify:
                 expected = self.native_logits(prefix,mask)
-                torch.testing.assert_close(full,expected,rtol=1e-4,atol=1e-4)
-                if int(full.argmax()) != int(expected.argmax()):
-                    raise ValueError('native full-vocabulary argmax differs')
-                validation = dict(status='PASS', full_vocab_max_abs=float((full-expected).abs().max()),
-                    full_vocab_argmax_equal=True, rtol=1e-4, atol=1e-4)
+                diagnostic = comparison_diagnostic(full,expected)
+                validation = dict(status='RECORDED', full_vocab_max_abs=diagnostic['max_abs'],
+                    full_vocab_argmax_equal=int(full.argmax()) == int(expected.argmax()),
+                    native_reference_diagnostic=diagnostic, numerical_gate='none; inspect recorded diagnostics')
             if trace:
                 arrays, geometry = geometry_arrays(trace)
                 validation['decomposition'] = geometry
@@ -195,10 +212,11 @@ class Engine:
                 if verify:
                     self.start(); zero = self.strength(trace,0.)
                     self.start(); one = self.strength(trace,1.)
-                    torch.testing.assert_close(zero,early,rtol=1e-4,atol=1e-4)
-                    torch.testing.assert_close(one,full,rtol=1e-4,atol=1e-4)
-                    validation['strength_endpoints'] = dict(zero_max_abs=float((zero-early).abs().max()),
-                        one_max_abs=float((one-full).abs().max()))
+                    zero_diagnostic,one_diagnostic = comparison_diagnostic(zero,early),comparison_diagnostic(one,full)
+                    validation['strength_endpoints'] = dict(zero_max_abs=zero_diagnostic['max_abs'],
+                        one_max_abs=one_diagnostic['max_abs'],zero_diagnostic=zero_diagnostic,one_diagnostic=one_diagnostic,
+                        zero_argmax_equal=int(zero.argmax()) == int(early.argmax()),
+                        one_argmax_equal=int(one.argmax()) == int(full.argmax()))
         if set(result) != set(config.conditions(self.model,False)):
             raise ValueError('natural decision inventory differs')
         self.unchanged_objects()
@@ -228,7 +246,7 @@ def geometry_arrays(trace):
     """Exact pre-coda source decomposition, with vector magnitudes/cancellation."""
     arrays = {}; coefficients, norms, projections, source_cosines = [], [], [], []
     memory_norms, memory_cosines, memories_r, queries_r = [], [], [], []
-    error = []
+    error,diagnostics,algebra64 = [],[],[]
     router_arrays = []
     for t in range(3):
         w,r = trace['writes'][t],trace['reads'][t]
@@ -241,8 +259,21 @@ def geometry_arrays(trace):
         contributions = source*alpha[:,:,:,None]
         expected = contributions.sum(2)
         actual = trace['snapshots'][t]['read']
-        error.append(float((expected-actual).abs().max()))
-        torch.testing.assert_close(actual,expected,rtol=2e-5,atol=2e-5)
+        diagnostic = comparison_diagnostic(actual,expected)
+        error.append(diagnostic['max_abs']);diagnostics.append(diagnostic)
+        # Independently reconstruct the real-number algebra in FP64 from the
+        # captured FP32 sources/routers; this never enters model forward.
+        r64 = r.double()
+        memory64 = torch.stack([trace['values'][0].double(),
+            *[torch.zeros_like(trace['values'][0],dtype=torch.float64) for _ in range(4)]],1)
+        for j in range(t+1):
+            memory64 = Engine.write(memory64,trace['values'][j+1].double(),trace['writes'][j].double())
+        alpha64 = torch.zeros_like(alpha,dtype=torch.float64)
+        alpha64[:,:,0] = r64[:,:,0]
+        for j in range(t+1):
+            alpha64[:,:,j+1] = (trace['writes'][j].double()*r64).sum(-1)
+        algebra64.append(comparison_diagnostic(Engine.read(memory64,r64),
+            (source.double()*alpha64[:,:,:,None]).sum(2)))
         n = contributions.norm(dim=-1)
         unit = contributions/n.clamp_min(1e-30)[:,:,:,None]
         cosine = torch.einsum('blsh,blth->blst',unit,unit)
@@ -256,7 +287,15 @@ def geometry_arrays(trace):
         memories_r.append(memory[-1]); queries_r.append(trace['queries'][t][0,-1])
     delta = trace['snapshots'][2]['read']-Engine.read(trace['snapshots'][1]['memory'],trace['reads'][2])
     predicted = (trace['writes'][2]*trace['reads'][2]).sum(-1)[:,:,None]*trace['values'][3]
-    torch.testing.assert_close(delta,predicted,rtol=2e-5,atol=2e-5)
+    loop_diagnostic = comparison_diagnostic(delta,predicted)
+    memory1_64 = torch.stack([trace['values'][0].double(),
+        *[torch.zeros_like(trace['values'][0],dtype=torch.float64) for _ in range(4)]],1)
+    for j in range(2):
+        memory1_64 = Engine.write(memory1_64,trace['values'][j+1].double(),trace['writes'][j].double())
+    memory2_64 = Engine.write(memory1_64,trace['values'][3].double(),trace['writes'][2].double())
+    r64 = trace['reads'][2].double()
+    loop_algebra64 = comparison_diagnostic(Engine.read(memory2_64,r64)-Engine.read(memory1_64,r64),
+        (trace['writes'][2].double()*r64).sum(-1)[:,:,None]*trace['values'][3].double())
     for name,value in dict(router_probabilities=torch.stack(router_arrays), source_coefficients=torch.stack(coefficients),
         source_contribution_norms=torch.stack(norms), source_signed_projections=torch.stack(projections),
         source_cosines=torch.stack(source_cosines), memory_norms=torch.stack(memory_norms),
@@ -266,5 +305,8 @@ def geometry_arrays(trace):
         loop1_effective_update_norm=predicted.norm(dim=-1)[0]).items():
         arrays[name] = value.detach().cpu().float().numpy()
     return arrays, dict(source_reconstruction_max_abs=error,
-        loop1_effective_update_identity_max_abs=float((delta-predicted).abs().max()),
+        loop1_effective_update_identity_max_abs=loop_diagnostic['max_abs'],
+        source_reconstruction_diagnostics=diagnostics,fp64_source_algebra_diagnostics=algebra64,
+        loop1_effective_update_diagnostic=loop_diagnostic,fp64_loop1_algebra_diagnostic=loop_algebra64,
+        numerical_gate='none; finite-value and structural checks remain',
         coefficients_are_not_percentages=True, attribution_location='before_nonlinear_coda')

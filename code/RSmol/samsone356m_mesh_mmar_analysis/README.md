@@ -1,5 +1,55 @@
 # Samsone356M Stage2：MMAR 五槽与第二轮贡献实验
 
+## MeSH 数值诊断修复与登录节点直接运行（当前用法）
+
+用户确认Baseline已经PASS/1000题；MeSH旧运行在首题的第二轮增量恒等式FP32断言退出。
+旧检查对两个FP32读取状态的差分使用固定2e-5门槛，可能被消减/舍入残差触发。
+现已取消所有浮点容差硬门槛：来源重构、增量恒等式、native logits和lambda端点均只记录差异；
+额外用捕获来源做FP64代数重构，不改变模型FP32前向或已有实验定义。
+形状、finite、层/router/FinalNorm轨迹、checkpoint身份、绑定权重、完整覆盖和模型状态不变仍检查。
+如果native参考argmax不同，记录`numerical_review_required=true`供本地复核，运行完成PASS只表示完整执行。
+FP32恒等式残差不等于模型logits误差。
+
+按用户要求，MeSH新增`direct`，不调用vc、torchrun或调度器，直接在当前登录节点进程执行：
+
+```bash
+cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
+git pull --ff-only
+bash code/RSmol/samsone356m_mesh_mmar_analysis/run.sh direct --check-args
+bash code/RSmol/samsone356m_mesh_mmar_analysis/run.sh direct
+```
+
+默认明确使用CPU、一个计算线程；完整1000题/23种MeSH条件不变，CPU耗时尚无生产实测。
+如当前节点实际有一张CUDA卡，可显式选择（不自动申请卡）：
+
+```bash
+bash code/RSmol/samsone356m_mesh_mmar_analysis/run.sh direct --device cuda:0
+```
+
+CPU模式不要求CUDA、也不查询CUDA峰值；显式CUDA模式要求实际可见一张卡，使用逻辑cuda:0。
+不会因设备不可用、OOM或数值差异自动更换设备/精度/题集。
+两种设备是替代用法，不要同时运行；中断后使用原设备和相同参数重提direct恢复。
+
+默认输出根不变，但修复后MeSH写入`mesh_v2/`，保留旧失败`mesh/`和已完成`baseline/`所有原始文件。
+不要重跑all或baseline。完成后原CPU打包命令直接可用：
+
+```bash
+bash code/RSmol/samsone356m_mesh_mmar_analysis/run.sh pack
+```
+
+打包优先读取`mesh_v2/`，Baseline保持只读。`legacy_source_v1.json`记录旧源码身份
+`44a36e633ddf2ae5b77f9260e55bbfc50f35062d5a55d4d4d4e32b02abec570a`；
+只允许本次诊断/入口修订，236份依赖、数据前端、tokenizer、指标及七个Baseline数学前向方法均须保持。
+未知旧版本或科学计算变更不能借此复用；不会伪造或重写Baseline的source SHA。
+回传包仍规范为`mesh/`与`baseline/`，包含新旧源码兼容证据和两模型执行环境（CPU/GPU差异如实记录）。
+当前工作区的`analyze_results.py`已支持该只读兼容复用，旧Baseline无需GPU/CPU重推。
+
+修复后完整本地CPU回归21/21通过、0skip，包含高尺度FP32消减、native数值不一致仅记录、
+CPU默认/显式CUDA零调度入口，以及旧Baseline文件不变的打包解压和本地分析回归。
+这些是小模型/夹具验证，未代跑登录节点生产MeSH，也未读取远程Baseline结果。
+
+以下保留原实验配置和可选单3090提交入口说明；本次重跑按本节direct命令执行。
+
 Windows 本地维护代码，经用户 GitHub 同步；生产权重、MMAR 音频和 CUDA 位于远程 Linux。
 本包只采集推理结果和内部张量，不在远程生成科学统计/图表。统计、配对 bootstrap、分组、案例和绘图由
 `C:\Xlance\assets\InnerAnalysis\SamsoneMESHanalysis\analyze_results.py` 在当前工作区完成。
@@ -92,7 +142,7 @@ bash code/RSmol/run_samsone356m_mesh_mmar_analysis_3090.sh all
 
 `--check-args`只用标准库、不读资产、不写输出、不调用vc；CPU-only可用同入口`all --preflight-only`。
 无需单独smoke作业。实际作业内的首三题、最后一题和每次续跑首个新题核自然Full与原生完整词表logits/argmax，
-rtol/atol1e-4。每个条件核真实层调用、router轨迹、完整coda、一次FinalNorm；失败停止本模型，保留已完成记录。
+差异和argmax一致性仅记录，不设浮点容差门槛。每个条件核真实层调用、router轨迹、完整coda、一次FinalNorm；结构失败停止本模型，保留已完成记录。
 生产3090显存/速度未在本地实测；不会自动降精度、截断或缩小题集。
 
 默认输出根：
