@@ -24,7 +24,9 @@ def protect():
     if (INDEX/'parent_sources.json').exists():return
     paths=set()
     for name in (VARIANTS['baseline']['source'],VARIANTS['mesh']['source'],'samsone356m_mesh_stage2_from_released_eval'):
-        paths.update(ROOT/line for line in (CODE/name/'sync_files.txt').read_text(encoding='utf-8').splitlines()
+        manifest=CODE/name/'sync_files.txt'
+        if not manifest.exists():manifest=CODE/'samsone356m_direct_s2_ablation/sync_files.txt'
+        paths.update(ROOT/line for line in manifest.read_text(encoding='utf-8').splitlines()
                      if (ROOT/line).is_file() and line!='RM.md')
         paths.update(p for p in (CODE/name).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
     for filename in ('test_samsone356m_mesh_direct_s2.py','samsone356m_mesh_direct_s2_cpu_worker.py',
