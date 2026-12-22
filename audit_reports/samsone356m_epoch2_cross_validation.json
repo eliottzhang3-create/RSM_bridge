@@ -1,0 +1,22 @@
+{
+  "status": "PASS_LOCAL_CROSS",
+  "tests": 4,
+  "skipped": 0,
+  "seconds": 24.914,
+  "source_stable_during_tests": true,
+  "source_raw_sha256": {
+    "tests/validate_samsone356m_epoch2_cross.py": "0bbb56ff54c5c436ea2c653e7109fce1e7b1f2f44465a68ca37ff778924e0ef0",
+    "tests/test_samsone356m_epoch2_ablation.py": "0bbc59a04ae1070bcce83e6f18de12cf7f641c2d2ade7256c8a0909793496677",
+    "tests/build_samsone356m_epoch2_ablation.py": "6ccbfe5c54f13b32e47580b5bc1f36967b6b3c12c4bb14b26a344c3f54324d0b"
+  },
+  "code_identities": {
+    "t1": "cf2168c2e9d8c3a009992e0637da42760cd57baabfa031a9487a4a8ca69ab3d6",
+    "t2": "6d219729371643418ca4b5769577d6d72fb7bcf3d8a241a5dcd67956b4795941",
+    "t3": "b9215a7748ddd6139427b08710352814ce6c6f41a46c86322c1b430358795510",
+    "t4": "f9d10115e66a2c7049fd6cf9b46fb54021ee4b54066288e302ee191f71e322d1"
+  },
+  "failures": [],
+  "scope": "Paired seeds/order; identical T1/T2 epoch views and permutation audit; original T3/T4 views; same-architecture initial states/loss/gradients and parent forward; learned full-checkpoint cross-experiment/policy rejection; private tmpfs admission. Tiny CPU fixtures only.",
+  "cuda_nccl": "NOT_RUN",
+  "remote_vc": "NOT_SUBMITTED"
+}

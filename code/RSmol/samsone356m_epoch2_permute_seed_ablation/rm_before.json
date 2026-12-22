@@ -1,0 +1,12 @@
+{
+  "initial_observation": {
+    "bytes": 1741730,
+    "sha256": "609cf66e068268b9704fdb3d5bd2dca15ea333e0bb4a0d9a5aef43c32e81b3da"
+  },
+  "before_prepend": {
+    "bytes": 1741730,
+    "sha256": "609cf66e068268b9704fdb3d5bd2dca15ea333e0bb4a0d9a5aef43c32e81b3da"
+  },
+  "entry_bytes": 9222,
+  "entry_sha256": "6434c34b759ccfe49cd104f47f062ae36cd3414c1cb3ef7100739a8a0fe38b9f"
+}
