@@ -30,9 +30,30 @@ def main():
     protected=arguments.verify_parents()
     evidence_path=ROOT/'audit_reports'/f'{NAME}_validation.json'
     evidence=json.loads(evidence_path.read_text(encoding='utf-8'));latest=evidence['latest']
-    assert latest['status']=='PASS_LOCAL_CPU' and latest['tests']==23 and latest['skipped']==0,latest
-    assert latest['selected_tests']==[f'test_{NAME}'] and latest['source_identity']==arguments.source_identity()
+    full=next(v for v in reversed(evidence['validation_runs']) if v['selected_tests']==[f'test_{NAME}'])
+    assert full['status']=='PASS_LOCAL_CPU' and full['tests']==23 and full['skipped']==0,full
+    assert latest['status']=='PASS_LOCAL_CPU' and latest['skipped']==0 and latest['source_identity']==arguments.source_identity()
     assert all(sha(ROOT/n)==value for n,value in latest['source_raw_sha256'].items())
+    formatting=None
+    if latest['selected_tests']!=[f'test_{NAME}']:
+        assert latest['tests']==1 and latest['selected_tests']==[f'test_{NAME}.Architecture.test_protocols_reader_and_scorer_semantics_equal_existing_four_tasks']
+        previous,current=full['source_raw_sha256'],latest['source_raw_sha256']
+        assert previous.keys()==current.keys()
+        changed=[n for n in previous if previous[n]!=current[n]]
+        expected=f'code/RSmol/{NAME}/pro_scoring.py'
+        assert changed==[expected],changed
+        data=(ROOT/expected).read_bytes()
+        # Reconstruct the EXACT fully tested bytes. No behavior or other byte
+        # changed: one final LF was removed to satisfy new-file diff checks.
+        assert hashlib.sha256(data+b'\n').hexdigest()==previous[expected]
+        assert ast.dump(ast.parse(data))==ast.dump(ast.parse(data+b'\n'))
+        old_identity={p.relative_to(ROOT).as_posix():sha(p,True) for p in arguments.source_files()}
+        old_identity[expected]=previous[expected]
+        assert registry.common.sha(old_identity)==full['source_identity']
+        formatting=dict(path=expected,change='removed exactly one terminal blank line',
+            full_test_source_identity=full['source_identity'],current_source_identity=latest['source_identity'],
+            old_bytes_reconstructed_and_sha_verified=True,entire_module_ast_equal=True,
+            original_reader_scorer_protocol_recheck_tests=latest['tests'])
     names=['T1Restore','T2Restore','T3Restore','T4Restore']
     sequential=[v for v in evidence['validation_runs'] if len(v['selected_tests'])==1 and v['selected_tests'][0].split('.')[-1] in names]
     assert [v['selected_tests'][0].split('.')[-1] for v in sequential]==names
@@ -89,7 +110,8 @@ def main():
     commands={key:f'bash code/RSmol/run_{NAME}_3090.sh {key}' for key in registry.TARGETS}
     assert all(v in readme for v in commands.values())
     report=dict(status='IMPLEMENTATION_READY',validation_status=latest['status'],tests=23,skipped=0,
-        validation_seconds=latest['seconds'],validation_report_sha256=sha(evidence_path),source_identity=arguments.source_identity(),
+        validation_seconds=full['seconds'],validation_report_sha256=sha(evidence_path),source_identity=arguments.source_identity(),
+        full_test_source_identity=full['source_identity'],format_only_finalization=formatting,
         protected_sources=protected,sync_paths=len(sync),python310_ast='PASS',bash_syntax='PASS',readme_bash_blocks=len(blocks),
         exact_protocol_checks=protocols,manifest_seal_sha256=registry.EXPECTED_SEAL,tasks=16,formal_result_total=4*sum(registry.ROWS.values()),
         models=models,submission_commands=commands,model_group_commands={m:f'bash code/RSmol/run_{NAME}_3090.sh {m}' for m in registry.MODELS},

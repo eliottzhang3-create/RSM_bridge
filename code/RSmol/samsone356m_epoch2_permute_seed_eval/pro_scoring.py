@@ -93,4 +93,3 @@ def run(directory, catalog, rows):
     (directory/'predictions_textmatch.csv').write_text(buffer.getvalue(),encoding='utf-8',newline='')
     common.write_json(directory/'scoring_report.json', result)
     return result
-
