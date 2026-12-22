@@ -1,3 +1,17 @@
+## 2026-12-22：交付独立CPU-only S2升级清单，ADQA随机1000替换AVQA1000
+
+用户确认既定计划并授权落代码及执行命令，明确原data/Mizar/s2_samsone_paths_filtered_v2只读，新输出隔离为data/Mizar/s2_samsone_adqa1000_replace_avqa_v3。新增code/RSmol/samsone_s2_adqa_upgrade、prepare_samsone_s2_adqa_upgrade.py及可选同名.sh；仅Python3.10+标准库CPU/登录节点运行，无ML/音频库、权重、GPU/vc或安装依赖。本地Windows代码→用户审阅sync_files后GitHub→远程Linux生产metadata/音频/最终manifest流程保持；未自动Git暂存commitpush、访问远程或提交生产作业。55份原准备/原MeSH训练/ADQA评测来源逐字节保护未变。
+
+以已封存v2为唯一母本，原verifier check_audio=False核seal/完整metadata产物和路径覆盖，不重建原S2、不补回历史排除、不重新stat/open/hash/decode旧音频。StrongAC及未替换AVQA逐字段/原位置/原映射保持，只在随机选中1000 AVQA行位置填入随机1000 ADQA，其他行不重排，总题数不变；历史272824对应StrongAC246315、AVQA25509、ADQA1000，实际从seal推导。固定seed1234，SHA256(seed,独立流名,原稳定ID)排序无放回，流为avqa_remove/adqa_add，分别按原行号排序配对。保存完整候选池、标签统计、1000替换对照/原AVQA记录、ADQA原始1000选中与2000未选完整划分，不删除任何原音频。
+
+AVQA question_relation先读每题封存evidence，原data/AVQA/train_r1aqa_line.json存在时按整数原ID核选项顺序/gold并交叉核标签。标签体系存在时仅Both视听依赖入替换池，Sound保持，缺失/未知不冒充Both；完全无可用标签体系才全保留AVQA随机替换。Both不足1000/标签矛盾/未知非音频标签/重复原ID或选项gold冲突明确失败，不静默扩大或补抽。只从完整ADQA eval.jsonl3000随机抽1000，不限定四选题，保留2至5槽/空槽/重复/Unicode/额外metadata。新增独立ADQA schema不伪造旧32k音频hash，目标原槽字母加原answer正文；记录全部等价gold槽，精确匹配最前槽优先，否则casefold空白匹配最前槽作为生成标签代表。音频原dataset-relative路径，仅选中题stat普通非空/bytes/mtime、根内路径准入；不读音频内容/头、不解码/时长审计/重采样/裁剪/复制，报告NOT_CHECKED。选中题坏路径直接失败，不替换补抽。
+
+独立format/代码输入和父seal绑定、进程锁、同级building/no-replace原子发布，发布前独立逐行重建随机结果/完整train-selection-TSV-map-audit/组成及1000-2000划分，再复核父母本和输入源码未变。输出与源目录及源音频目录重叠拒绝，已有未知/损坏/不同身份产物不覆盖。完成同命令只读REUSED，--verify-only为VERIFIED，--check-args标准库零资产预览。失败保留building/failure，修复后新构建；锁强杀遗留人工确认，不自动抢锁。原v2及训练/评测文件不改；新版后续需另行隔离训练loader/可变选项/ChoiceCE适配，不能只换旧训练路径。使用新版训练后的ADQA全套仅参考，明确1000入训及2000未选，不冒称其它训练全集音频去重。
+
+最终完整离线CPU21/21、0skip，主体121.712秒/入口124.611秒，源码稳定；真实旧producer/validator合成封存S2、完整3000/1000替换及原目录bytes/mtime保持、Both/无标签/部分标签/冲突/不足、可变槽及多gold、原音频禁止open/stat、新非空坏音频不解码、损坏与重封伪造检出、同身份只读复用/断发布重试/输入变化/路径及锁拒绝通过。独立Python -I -S CLI禁ML/audio导入及音频open/调度子进程仍prepare/verify通过。真实本地ADQA3000仅metadata/完整原题转换审计通过，2/3/4/5槽为44/5/2944/7，1空槽，未读音频或tokenize，不冒充远程源一致性。首次沙箱新临时目录拒绝后获准沙箱外离线测试；首轮路径保护误拒同目录metadata兄弟输出，修正精确metadata文件及封存音频目录保护后完整21项通过，再最终报告同版本21项通过。Git Bash沙箱signal pipe失败，获准沙箱外语法通过。Python3.10 AST/Bash/README/34同步路径未忽略及55来源保护均通过；无生产权重/完整生产音频/CUDA/NCCL/准确率或远程新清单实跑。
+
+交付本包README/sync_files/parent_sources、tests/test_samsone_s2_adqa_upgrade.py与validate同名入口、audit_reports/samsone_s2_adqa_upgrade_{validation,delivery}.json。用户按新sync_files审阅Git同步，远程RSLAM根git pull --ff-only后python -B -u code/RSmol/prepare_samsone_s2_adqa_upgrade.py --check-args，再同入口无参数生成；默认全部路径已绑定，可用--verify-only独立核验。成功S2_ADQA_UPGRADE_READY/REUSED/VERIFIED，回传新dataset_report和末行后才登记真实远程完成。本条写入前重读最新RM，只前插并逐字节保留所有旧正文。
+
 ## 2026-12-22：交付六checkpoint的24项MMAU/MMAR/ADQA/MMAU-Pro MCQ独立评测
 
 用户指定六份最终4264分别做四任务，先只读调研计划，后授权逐一实施且强调不要混淆。本轮新增code/RSmol/samsone356m_stage2_six_variants_eval及run_samsone356m_stage2_six_variants_eval_3090.sh，复制隔离此前direct_s2_loop_variants_eval，按用户顺序473→474→469→481→482→483逐个注册和实际恢复/错误合同-state拒绝/eager-SDPA参考，各3/3通过才进入下一版。随后联合12/12通过，当前完整31/31、0skip通过；700份原训练/评测/数据工具来源normalized-LF SHA保持，751同步路径存在未忽略，旧八项/十二项评测均不改。Windows本地核心代码→用户GitHub→远程Linux权重音频/CPU/GPU；无子agent、安装下载联网、自动Git暂存commitpush、远程访问或真实vc提交。

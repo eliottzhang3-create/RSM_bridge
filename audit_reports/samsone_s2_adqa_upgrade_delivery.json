@@ -1,0 +1,53 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "source_identity_sha256": "84162567c38e8045c66ddf68ca8237c6780fd60045e814d39bb64f749dfb13f1",
+  "tests": {
+    "tests_run": 21,
+    "skipped": 0,
+    "test_seconds": 121.91984039999807,
+    "report": "audit_reports/samsone_s2_adqa_upgrade_validation.json"
+  },
+  "delivery": {
+    "protected_original_files": 55,
+    "sync_paths": 34,
+    "python310_ast_files": 22,
+    "bash_syntax": "PASS",
+    "readme_bash_blocks": 3,
+    "sync_missing": [],
+    "sync_ignored": [],
+    "new_source_whitespace": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "real_local_adqa_metadata": {
+    "status": "PASS_LOCAL_METADATA_ONLY",
+    "rows": 3000,
+    "sha256": "ca7a2dc2eed6eeb7c5de5d59d23e6612252e590b06170531e3befbf25f410ad3",
+    "original_slot_histogram": {
+      "4": 2944,
+      "2": 44,
+      "3": 5,
+      "5": 7
+    },
+    "multiple_gold_rows": 4,
+    "empty_slot_rows": 1,
+    "audio_opened": false,
+    "audio_stat_run": false,
+    "remote_source_equivalence": "NOT_CHECKED",
+    "tokenization": "NOT_RUN"
+  },
+  "production_execution": "NOT_RUN_REMOTE_ONLY",
+  "audio_content_read": false,
+  "audio_decode": "NOT_RUN_BY_DESIGN",
+  "original_v2": "READ_ONLY_UNCHANGED_BY_IMPLEMENTATION",
+  "existing_source_files_unchanged": 55,
+  "new_default_output": "/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_adqa1000_replace_avqa_v3",
+  "training_code_changed": false,
+  "git_stage_commit_push": "NOT_RUN",
+  "rm_update": {
+    "previous_bytes": 1729240,
+    "previous_sha256": "f0036a03477e678e2040beeb00f2dcf2523c1bb80d4573d0834fc2ce953e7ba2",
+    "prefix_bytes": 4975,
+    "prefix_sha256": "ae41ab08da8dec137b598198a0d0d0d5c96a1f5319f762ca8bc82519399cb3d9",
+    "previous_history_preserved_byte_for_byte": true
+  }
+}
