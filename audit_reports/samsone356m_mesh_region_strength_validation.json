@@ -1,0 +1,94 @@
+{
+  "runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 10,
+      "skips": 0,
+      "seconds": 111.21181439999782,
+      "protected_files": 766,
+      "source_stable": true,
+      "source_sha256": "8aac8d8a56c6e3038079f5e1d2545e123adb5b439ee95a6bb6b5d1f5a5a6361c",
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [],
+      "bash": [
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_region_strength_impl\\code\\RSmol\\samsone356m_mesh_region_strength\\run.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_region_strength_impl\\code\\RSmol\\run_samsone356m_mesh_region_strength_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "deployed": false,
+      "scope": "Real tiny 32-layer/43-or47-call models, actual BPE/WAV, fixture inputs and mock vc. Production checkpoints/audio corpus/CUDA/vc NOT_RUN.",
+      "test_only_torchaudio_native_extension_adaptation": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 17,
+      "skips": 0,
+      "seconds": 78.06554290000349,
+      "protected_files": 766,
+      "source_stable": true,
+      "source_sha256": "be735fe6beafe82470e9826429d8b34b485d531c7145f3c335524060de86419f",
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [],
+      "bash": [
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_region_strength_impl\\code\\RSmol\\samsone356m_mesh_region_strength\\run.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_region_strength_impl\\code\\RSmol\\run_samsone356m_mesh_region_strength_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "deployed": false,
+      "scope": "Real tiny 32-layer/43-or47-call models, actual BPE/WAV, fixture inputs and mock vc. Production checkpoints/audio corpus/CUDA/vc NOT_RUN.",
+      "test_only_torchaudio_native_extension_adaptation": true
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 17,
+    "skips": 0,
+    "seconds": 78.06554290000349,
+    "protected_files": 766,
+    "source_stable": true,
+    "source_sha256": "be735fe6beafe82470e9826429d8b34b485d531c7145f3c335524060de86419f",
+    "versions": {
+      "torch": "2.15.0+cpu",
+      "transformers": "4.54.1",
+      "torchaudio": "2.9.0+cpu"
+    },
+    "failures": [],
+    "bash": [
+      {
+        "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_region_strength_impl\\code\\RSmol\\samsone356m_mesh_region_strength\\run.sh",
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_region_strength_impl\\code\\RSmol\\run_samsone356m_mesh_region_strength_3090.sh",
+        "returncode": 0,
+        "stderr": ""
+      }
+    ],
+    "deployed": false,
+    "scope": "Real tiny 32-layer/43-or47-call models, actual BPE/WAV, fixture inputs and mock vc. Production checkpoints/audio corpus/CUDA/vc NOT_RUN.",
+    "test_only_torchaudio_native_extension_adaptation": true
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "status": "PASS_STDLIB_AND_BASH",
+  "targets": [
+    {
+      "target": "all",
+      "jobs": 6,
+      "stdlib_only": true
+    },
+    {
+      "target": "l1424",
+      "jobs": 3,
+      "stdlib_only": true
+    },
+    {
+      "target": "l1428",
+      "jobs": 3,
+      "stdlib_only": true
+    },
+    {
+      "target": "l1424_correct",
+      "jobs": 1,
+      "stdlib_only": true
+    },
+    {
+      "target": "l1424_silence",
+      "jobs": 1,
+      "stdlib_only": true
+    },
+    {
+      "target": "l1424_donor",
+      "jobs": 1,
+      "stdlib_only": true
+    },
+    {
+      "target": "l1428_correct",
+      "jobs": 1,
+      "stdlib_only": true
+    },
+    {
+      "target": "l1428_silence",
+      "jobs": 1,
+      "stdlib_only": true
+    },
+    {
+      "target": "l1428_donor",
+      "jobs": 1,
+      "stdlib_only": true
+    }
+  ],
+  "real_bash_wrapper": true,
+  "mocked_conda_only": true,
+  "ml_imports_forbidden": true,
+  "real_submission": false,
+  "deployed": false
+}

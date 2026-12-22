@@ -1,0 +1,401 @@
+{
+  "status": "PASS_LOCAL_CPU",
+  "validation_runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "skipped": 0,
+      "seconds": 9.609,
+      "failures": [],
+      "selected_tests": [
+        "test_samsone356m_epoch2_permute_seed_eval.T1Restore"
+      ],
+      "source_stable_during_tests": true,
+      "source_identity": "f9a64a691cec2624815afd3ad3d203bb98c3a1981aa88bb72af54b8d4606c0bb",
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/arguments.py": "1fcb9c75633db2517f08a156f37545ff273b8a6014d409cd6c526b6e07a8b747",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/benchmark.py": "a5ad4d0ae08fad1aab7efee2d38ac077ca6fc0f3347e0a869007c30c72cdf4a9",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/data.py": "710c37fa80a0a846b37e9fa7581b9608cfb22cdb84443e085979a94932354b73",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/legacy_data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_data.py": "8af32d129dec56d2f6fe77f92a68fb7a0e2ca446b4e7d4c58e9128668f51eccc",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_scoring.py": "b2cc74c39fe1f3f061a40625cff50c764a449a61671bf8b73cd83ee0fcb9a0be",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/registry.py": "c34ab31ed0b3551043920dad5d41887bb4bf29b2042f7eb6602a8b80788e8212",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/runtime.py": "c86c4c47f2ccd6ea6d8e6b4dfbc14a92e4062a43b91b1d12227a80bda8c6f347",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/score.py": "1cc247fa1278efa5234973ecc5f3cbc7626d34f6bbfb684ece5feaac65a39691",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/scoring.py": "c1bee401f1edce295a5b5fc00c6d5ca88cc5767ee9ccc1fc54e1750451fd6b27",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/storage.py": "3ebf6f1e3c1b8777a3c37d58d4712840a6c801beabf64a058befce1336a89275",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/submit.py": "dc97f66c9f1dd9e1d070ce60d44580590ff74c3bb7a777c7454bef8b60879e31",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/summarize.py": "1fa908ec8a135d7d0ded013277cdbf8962ed60976dfcc5bf10498e0d896b667b",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/__init__.py": "ce279b8ffcc553f9cae62c30203e3f83ac8aab1f32e4d4b97d2953d1bf781271",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/run.sh": "6c8a5b040ea0c3f82fba43421d5a431554344fb661ab63430eec5cc8df0e743f",
+        "code/RSmol/run_samsone356m_epoch2_permute_seed_eval_3090.sh": "0dc20c870f898a14c7c7dac239a283d6b9031003bf0bf2443e64b097287aeb62",
+        "tests/test_samsone356m_epoch2_permute_seed_eval.py": "a9827a8ed7b731361588a9bdb085a385963e4f96c9109199e30cb7b8fd209301",
+        "tests/validate_samsone356m_epoch2_permute_seed_eval.py": "e13830348fe9dc7e1cafd2379a5816fa23f637aa421e17d8944070c7c50bdd9e"
+      },
+      "protected_sources": {
+        "status": "PASS",
+        "files": 816
+      },
+      "missing_sync_files": [],
+      "ignored_sync_files": "",
+      "gate_results": {
+        "tests": true,
+        "zero_skips": true,
+        "sync_complete": true,
+        "git_ignore": true,
+        "stable": true,
+        "rm_preserved": true
+      },
+      "git_ignore_returncode": 1,
+      "git_ignore_stderr": "",
+      "rm_original_bytes_preserved": true,
+      "python310_ast": "PASS",
+      "bash_syntax": "PASS",
+      "readme_bash_blocks": 0,
+      "sync_paths": 869
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "skipped": 0,
+      "seconds": 10.33,
+      "failures": [],
+      "selected_tests": [
+        "test_samsone356m_epoch2_permute_seed_eval.T2Restore"
+      ],
+      "source_stable_during_tests": true,
+      "source_identity": "5dd1fb800c384cfb1f77d246d4a2cbe789e46780a3dc8169385bed5d3266da3f",
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/arguments.py": "1fcb9c75633db2517f08a156f37545ff273b8a6014d409cd6c526b6e07a8b747",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/benchmark.py": "a5ad4d0ae08fad1aab7efee2d38ac077ca6fc0f3347e0a869007c30c72cdf4a9",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/data.py": "710c37fa80a0a846b37e9fa7581b9608cfb22cdb84443e085979a94932354b73",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/legacy_data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_data.py": "8af32d129dec56d2f6fe77f92a68fb7a0e2ca446b4e7d4c58e9128668f51eccc",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_scoring.py": "b2cc74c39fe1f3f061a40625cff50c764a449a61671bf8b73cd83ee0fcb9a0be",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/registry.py": "0526db3992c9281890d935219969497c2ca9cd07fbbbc5519da9936d2de8545d",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/runtime.py": "c86c4c47f2ccd6ea6d8e6b4dfbc14a92e4062a43b91b1d12227a80bda8c6f347",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/score.py": "1cc247fa1278efa5234973ecc5f3cbc7626d34f6bbfb684ece5feaac65a39691",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/scoring.py": "c1bee401f1edce295a5b5fc00c6d5ca88cc5767ee9ccc1fc54e1750451fd6b27",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/storage.py": "3ebf6f1e3c1b8777a3c37d58d4712840a6c801beabf64a058befce1336a89275",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/submit.py": "dc97f66c9f1dd9e1d070ce60d44580590ff74c3bb7a777c7454bef8b60879e31",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/summarize.py": "1fa908ec8a135d7d0ded013277cdbf8962ed60976dfcc5bf10498e0d896b667b",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/__init__.py": "ce279b8ffcc553f9cae62c30203e3f83ac8aab1f32e4d4b97d2953d1bf781271",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/run.sh": "6c8a5b040ea0c3f82fba43421d5a431554344fb661ab63430eec5cc8df0e743f",
+        "code/RSmol/run_samsone356m_epoch2_permute_seed_eval_3090.sh": "0dc20c870f898a14c7c7dac239a283d6b9031003bf0bf2443e64b097287aeb62",
+        "tests/test_samsone356m_epoch2_permute_seed_eval.py": "a9827a8ed7b731361588a9bdb085a385963e4f96c9109199e30cb7b8fd209301",
+        "tests/validate_samsone356m_epoch2_permute_seed_eval.py": "e13830348fe9dc7e1cafd2379a5816fa23f637aa421e17d8944070c7c50bdd9e"
+      },
+      "protected_sources": {
+        "status": "PASS",
+        "files": 816
+      },
+      "missing_sync_files": [],
+      "ignored_sync_files": "",
+      "gate_results": {
+        "tests": true,
+        "zero_skips": true,
+        "sync_complete": true,
+        "git_ignore": true,
+        "stable": true,
+        "rm_preserved": true
+      },
+      "git_ignore_returncode": 1,
+      "git_ignore_stderr": "",
+      "rm_original_bytes_preserved": true,
+      "python310_ast": "PASS",
+      "bash_syntax": "PASS",
+      "readme_bash_blocks": 0,
+      "sync_paths": 869
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "skipped": 0,
+      "seconds": 10.739,
+      "failures": [],
+      "selected_tests": [
+        "test_samsone356m_epoch2_permute_seed_eval.T3Restore"
+      ],
+      "source_stable_during_tests": true,
+      "source_identity": "f97d0c57e7cedbf8184a3ca11dce8747f7b233a5456c424f1f5694b91d50c51f",
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/arguments.py": "1fcb9c75633db2517f08a156f37545ff273b8a6014d409cd6c526b6e07a8b747",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/benchmark.py": "a5ad4d0ae08fad1aab7efee2d38ac077ca6fc0f3347e0a869007c30c72cdf4a9",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/data.py": "710c37fa80a0a846b37e9fa7581b9608cfb22cdb84443e085979a94932354b73",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/legacy_data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_data.py": "8af32d129dec56d2f6fe77f92a68fb7a0e2ca446b4e7d4c58e9128668f51eccc",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_scoring.py": "b2cc74c39fe1f3f061a40625cff50c764a449a61671bf8b73cd83ee0fcb9a0be",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/registry.py": "0755e6dbf90ec62b92f0a0b54e081b46dd65cb858788b3cc22d22820667af3ce",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/runtime.py": "c86c4c47f2ccd6ea6d8e6b4dfbc14a92e4062a43b91b1d12227a80bda8c6f347",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/score.py": "1cc247fa1278efa5234973ecc5f3cbc7626d34f6bbfb684ece5feaac65a39691",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/scoring.py": "c1bee401f1edce295a5b5fc00c6d5ca88cc5767ee9ccc1fc54e1750451fd6b27",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/storage.py": "3ebf6f1e3c1b8777a3c37d58d4712840a6c801beabf64a058befce1336a89275",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/submit.py": "dc97f66c9f1dd9e1d070ce60d44580590ff74c3bb7a777c7454bef8b60879e31",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/summarize.py": "1fa908ec8a135d7d0ded013277cdbf8962ed60976dfcc5bf10498e0d896b667b",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/__init__.py": "ce279b8ffcc553f9cae62c30203e3f83ac8aab1f32e4d4b97d2953d1bf781271",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/run.sh": "6c8a5b040ea0c3f82fba43421d5a431554344fb661ab63430eec5cc8df0e743f",
+        "code/RSmol/run_samsone356m_epoch2_permute_seed_eval_3090.sh": "0dc20c870f898a14c7c7dac239a283d6b9031003bf0bf2443e64b097287aeb62",
+        "tests/test_samsone356m_epoch2_permute_seed_eval.py": "a9827a8ed7b731361588a9bdb085a385963e4f96c9109199e30cb7b8fd209301",
+        "tests/validate_samsone356m_epoch2_permute_seed_eval.py": "e13830348fe9dc7e1cafd2379a5816fa23f637aa421e17d8944070c7c50bdd9e"
+      },
+      "protected_sources": {
+        "status": "PASS",
+        "files": 816
+      },
+      "missing_sync_files": [],
+      "ignored_sync_files": "",
+      "gate_results": {
+        "tests": true,
+        "zero_skips": true,
+        "sync_complete": true,
+        "git_ignore": true,
+        "stable": true,
+        "rm_preserved": true
+      },
+      "git_ignore_returncode": 1,
+      "git_ignore_stderr": "",
+      "rm_original_bytes_preserved": true,
+      "python310_ast": "PASS",
+      "bash_syntax": "PASS",
+      "readme_bash_blocks": 0,
+      "sync_paths": 869
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "skipped": 0,
+      "seconds": 9.191,
+      "failures": [],
+      "selected_tests": [
+        "test_samsone356m_epoch2_permute_seed_eval.T4Restore"
+      ],
+      "source_stable_during_tests": true,
+      "source_identity": "e0a1339ef07df313c5e7878226bd5237d9e81c4ac79a1d37658ea38498a8d491",
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/arguments.py": "1fcb9c75633db2517f08a156f37545ff273b8a6014d409cd6c526b6e07a8b747",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/benchmark.py": "a5ad4d0ae08fad1aab7efee2d38ac077ca6fc0f3347e0a869007c30c72cdf4a9",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/data.py": "710c37fa80a0a846b37e9fa7581b9608cfb22cdb84443e085979a94932354b73",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/legacy_data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_data.py": "8af32d129dec56d2f6fe77f92a68fb7a0e2ca446b4e7d4c58e9128668f51eccc",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_scoring.py": "b2cc74c39fe1f3f061a40625cff50c764a449a61671bf8b73cd83ee0fcb9a0be",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/registry.py": "5719f4c10e26481b32c972a1a42f835fb1c1931a49cabd7744b0452e53f1e85c",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/runtime.py": "c86c4c47f2ccd6ea6d8e6b4dfbc14a92e4062a43b91b1d12227a80bda8c6f347",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/score.py": "1cc247fa1278efa5234973ecc5f3cbc7626d34f6bbfb684ece5feaac65a39691",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/scoring.py": "c1bee401f1edce295a5b5fc00c6d5ca88cc5767ee9ccc1fc54e1750451fd6b27",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/storage.py": "3ebf6f1e3c1b8777a3c37d58d4712840a6c801beabf64a058befce1336a89275",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/submit.py": "dc97f66c9f1dd9e1d070ce60d44580590ff74c3bb7a777c7454bef8b60879e31",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/summarize.py": "1fa908ec8a135d7d0ded013277cdbf8962ed60976dfcc5bf10498e0d896b667b",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/__init__.py": "ce279b8ffcc553f9cae62c30203e3f83ac8aab1f32e4d4b97d2953d1bf781271",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/run.sh": "6c8a5b040ea0c3f82fba43421d5a431554344fb661ab63430eec5cc8df0e743f",
+        "code/RSmol/run_samsone356m_epoch2_permute_seed_eval_3090.sh": "0dc20c870f898a14c7c7dac239a283d6b9031003bf0bf2443e64b097287aeb62",
+        "tests/test_samsone356m_epoch2_permute_seed_eval.py": "a9827a8ed7b731361588a9bdb085a385963e4f96c9109199e30cb7b8fd209301",
+        "tests/validate_samsone356m_epoch2_permute_seed_eval.py": "e13830348fe9dc7e1cafd2379a5816fa23f637aa421e17d8944070c7c50bdd9e"
+      },
+      "protected_sources": {
+        "status": "PASS",
+        "files": 816
+      },
+      "missing_sync_files": [],
+      "ignored_sync_files": "",
+      "gate_results": {
+        "tests": true,
+        "zero_skips": true,
+        "sync_complete": true,
+        "git_ignore": true,
+        "stable": true,
+        "rm_preserved": true
+      },
+      "git_ignore_returncode": 1,
+      "git_ignore_stderr": "",
+      "rm_original_bytes_preserved": true,
+      "python310_ast": "PASS",
+      "bash_syntax": "PASS",
+      "readme_bash_blocks": 0,
+      "sync_paths": 869
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 10,
+      "skipped": 0,
+      "seconds": 103.367,
+      "failures": [],
+      "selected_tests": [
+        "test_samsone356m_epoch2_permute_seed_eval.Architecture",
+        "test_samsone356m_epoch2_permute_seed_eval.Entries",
+        "test_samsone356m_epoch2_permute_seed_eval.Workflow.test_interruption_partial_tail_cross_model_and_five_bindings"
+      ],
+      "source_stable_during_tests": true,
+      "source_identity": "df2acbf487db578b7fa28d55e5cf51e4c2b2430d5026681ec948ccb0868c5617",
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/arguments.py": "95782fa318d252e4a70fe1de0b730e5895dfdab3fe8534eabf9a1819a46602b6",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/benchmark.py": "a5ad4d0ae08fad1aab7efee2d38ac077ca6fc0f3347e0a869007c30c72cdf4a9",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/data.py": "710c37fa80a0a846b37e9fa7581b9608cfb22cdb84443e085979a94932354b73",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/legacy_data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_data.py": "8af32d129dec56d2f6fe77f92a68fb7a0e2ca446b4e7d4c58e9128668f51eccc",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_scoring.py": "b2cc74c39fe1f3f061a40625cff50c764a449a61671bf8b73cd83ee0fcb9a0be",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/registry.py": "5719f4c10e26481b32c972a1a42f835fb1c1931a49cabd7744b0452e53f1e85c",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/runtime.py": "cf9006f28df9c7a60453819e0e9d925fe6f90cef5999b4703a521ddc36383756",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/score.py": "1cc247fa1278efa5234973ecc5f3cbc7626d34f6bbfb684ece5feaac65a39691",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/scoring.py": "c1bee401f1edce295a5b5fc00c6d5ca88cc5767ee9ccc1fc54e1750451fd6b27",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/storage.py": "3ebf6f1e3c1b8777a3c37d58d4712840a6c801beabf64a058befce1336a89275",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/submit.py": "f7746c4f63abbc89f752a7374ce339dc1152018d6626759ef5f7f33a1a5804fa",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/summarize.py": "4aabb7ba701ad9fb7477426f7b0b3269ec44acba45fc9bbe55285eeb8cc871f4",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/__init__.py": "f80fc8c709f9ca5c12dee3c26ab7a1c16948ff9f5e54e14844437cb6e335d060",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/run.sh": "6c8a5b040ea0c3f82fba43421d5a431554344fb661ab63430eec5cc8df0e743f",
+        "code/RSmol/run_samsone356m_epoch2_permute_seed_eval_3090.sh": "0dc20c870f898a14c7c7dac239a283d6b9031003bf0bf2443e64b097287aeb62",
+        "tests/test_samsone356m_epoch2_permute_seed_eval.py": "7fb131d612163017b5af1db7b1eef4e42e552635a2111e906ed054df4d4ab0d8",
+        "tests/validate_samsone356m_epoch2_permute_seed_eval.py": "e13830348fe9dc7e1cafd2379a5816fa23f637aa421e17d8944070c7c50bdd9e"
+      },
+      "protected_sources": {
+        "status": "PASS",
+        "files": 816
+      },
+      "missing_sync_files": [],
+      "ignored_sync_files": "",
+      "gate_results": {
+        "tests": true,
+        "zero_skips": true,
+        "sync_complete": true,
+        "git_ignore": true,
+        "stable": true,
+        "rm_preserved": true
+      },
+      "git_ignore_returncode": 1,
+      "git_ignore_stderr": "",
+      "rm_original_bytes_preserved": true,
+      "python310_ast": "PASS",
+      "bash_syntax": "PASS",
+      "readme_bash_blocks": 0,
+      "sync_paths": 869
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 23,
+      "skipped": 0,
+      "seconds": 831.044,
+      "failures": [],
+      "selected_tests": [
+        "test_samsone356m_epoch2_permute_seed_eval"
+      ],
+      "source_stable_during_tests": true,
+      "source_identity": "df2acbf487db578b7fa28d55e5cf51e4c2b2430d5026681ec948ccb0868c5617",
+      "source_raw_sha256": {
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/arguments.py": "95782fa318d252e4a70fe1de0b730e5895dfdab3fe8534eabf9a1819a46602b6",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/benchmark.py": "a5ad4d0ae08fad1aab7efee2d38ac077ca6fc0f3347e0a869007c30c72cdf4a9",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/data.py": "710c37fa80a0a846b37e9fa7581b9608cfb22cdb84443e085979a94932354b73",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/legacy_data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_data.py": "8af32d129dec56d2f6fe77f92a68fb7a0e2ca446b4e7d4c58e9128668f51eccc",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_scoring.py": "b2cc74c39fe1f3f061a40625cff50c764a449a61671bf8b73cd83ee0fcb9a0be",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/registry.py": "5719f4c10e26481b32c972a1a42f835fb1c1931a49cabd7744b0452e53f1e85c",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/runtime.py": "cf9006f28df9c7a60453819e0e9d925fe6f90cef5999b4703a521ddc36383756",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/score.py": "1cc247fa1278efa5234973ecc5f3cbc7626d34f6bbfb684ece5feaac65a39691",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/scoring.py": "c1bee401f1edce295a5b5fc00c6d5ca88cc5767ee9ccc1fc54e1750451fd6b27",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/storage.py": "3ebf6f1e3c1b8777a3c37d58d4712840a6c801beabf64a058befce1336a89275",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/submit.py": "f7746c4f63abbc89f752a7374ce339dc1152018d6626759ef5f7f33a1a5804fa",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/summarize.py": "4aabb7ba701ad9fb7477426f7b0b3269ec44acba45fc9bbe55285eeb8cc871f4",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/__init__.py": "f80fc8c709f9ca5c12dee3c26ab7a1c16948ff9f5e54e14844437cb6e335d060",
+        "code/RSmol/samsone356m_epoch2_permute_seed_eval/run.sh": "6c8a5b040ea0c3f82fba43421d5a431554344fb661ab63430eec5cc8df0e743f",
+        "code/RSmol/run_samsone356m_epoch2_permute_seed_eval_3090.sh": "0dc20c870f898a14c7c7dac239a283d6b9031003bf0bf2443e64b097287aeb62",
+        "tests/test_samsone356m_epoch2_permute_seed_eval.py": "25cf13fcb59da987cf4cd349fd82d7e6c795c62e1eeac1c3fd898d7b63a32e5c",
+        "tests/validate_samsone356m_epoch2_permute_seed_eval.py": "e13830348fe9dc7e1cafd2379a5816fa23f637aa421e17d8944070c7c50bdd9e"
+      },
+      "protected_sources": {
+        "status": "PASS",
+        "files": 816
+      },
+      "missing_sync_files": [],
+      "ignored_sync_files": "",
+      "gate_results": {
+        "tests": true,
+        "zero_skips": true,
+        "sync_complete": true,
+        "git_ignore": true,
+        "stable": true,
+        "rm_preserved": true
+      },
+      "git_ignore_returncode": 1,
+      "git_ignore_stderr": "",
+      "rm_original_bytes_preserved": true,
+      "python310_ast": "PASS",
+      "bash_syntax": "PASS",
+      "readme_bash_blocks": 4,
+      "sync_paths": 869
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 23,
+    "skipped": 0,
+    "seconds": 831.044,
+    "failures": [],
+    "selected_tests": [
+      "test_samsone356m_epoch2_permute_seed_eval"
+    ],
+    "source_stable_during_tests": true,
+    "source_identity": "df2acbf487db578b7fa28d55e5cf51e4c2b2430d5026681ec948ccb0868c5617",
+    "source_raw_sha256": {
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/arguments.py": "95782fa318d252e4a70fe1de0b730e5895dfdab3fe8534eabf9a1819a46602b6",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/benchmark.py": "a5ad4d0ae08fad1aab7efee2d38ac077ca6fc0f3347e0a869007c30c72cdf4a9",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/data.py": "710c37fa80a0a846b37e9fa7581b9608cfb22cdb84443e085979a94932354b73",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/legacy_data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_data.py": "8af32d129dec56d2f6fe77f92a68fb7a0e2ca446b4e7d4c58e9128668f51eccc",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/pro_scoring.py": "b2cc74c39fe1f3f061a40625cff50c764a449a61671bf8b73cd83ee0fcb9a0be",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/registry.py": "5719f4c10e26481b32c972a1a42f835fb1c1931a49cabd7744b0452e53f1e85c",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/runtime.py": "cf9006f28df9c7a60453819e0e9d925fe6f90cef5999b4703a521ddc36383756",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/score.py": "1cc247fa1278efa5234973ecc5f3cbc7626d34f6bbfb684ece5feaac65a39691",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/scoring.py": "c1bee401f1edce295a5b5fc00c6d5ca88cc5767ee9ccc1fc54e1750451fd6b27",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/storage.py": "3ebf6f1e3c1b8777a3c37d58d4712840a6c801beabf64a058befce1336a89275",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/submit.py": "f7746c4f63abbc89f752a7374ce339dc1152018d6626759ef5f7f33a1a5804fa",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/summarize.py": "4aabb7ba701ad9fb7477426f7b0b3269ec44acba45fc9bbe55285eeb8cc871f4",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/__init__.py": "f80fc8c709f9ca5c12dee3c26ab7a1c16948ff9f5e54e14844437cb6e335d060",
+      "code/RSmol/samsone356m_epoch2_permute_seed_eval/run.sh": "6c8a5b040ea0c3f82fba43421d5a431554344fb661ab63430eec5cc8df0e743f",
+      "code/RSmol/run_samsone356m_epoch2_permute_seed_eval_3090.sh": "0dc20c870f898a14c7c7dac239a283d6b9031003bf0bf2443e64b097287aeb62",
+      "tests/test_samsone356m_epoch2_permute_seed_eval.py": "25cf13fcb59da987cf4cd349fd82d7e6c795c62e1eeac1c3fd898d7b63a32e5c",
+      "tests/validate_samsone356m_epoch2_permute_seed_eval.py": "e13830348fe9dc7e1cafd2379a5816fa23f637aa421e17d8944070c7c50bdd9e"
+    },
+    "protected_sources": {
+      "status": "PASS",
+      "files": 816
+    },
+    "missing_sync_files": [],
+    "ignored_sync_files": "",
+    "gate_results": {
+      "tests": true,
+      "zero_skips": true,
+      "sync_complete": true,
+      "git_ignore": true,
+      "stable": true,
+      "rm_preserved": true
+    },
+    "git_ignore_returncode": 1,
+    "git_ignore_stderr": "",
+    "rm_original_bytes_preserved": true,
+    "python310_ast": "PASS",
+    "bash_syntax": "PASS",
+    "readme_bash_blocks": 4,
+    "sync_paths": 869
+  },
+  "versions": {
+    "python": "3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "torchaudio": "2.9.0+cpu",
+    "soundfile": "0.14.0",
+    "pyarrow": "26.0.1"
+  },
+  "scope": "Exact491/492/493/494 actual producer/validator small32-layer payloads after FP32 updates with synthetic final4264 metadata and released constructor; independent native32 and L14-24 five-slot references; training seed/view identity versus fixed evaluation1234/original order, real WAV/resample/mono/per-clip30s/multi-audio SEP, production-meta inventory; full38368 16-task generation fixtures through real readers/original cached scorers/journals. Production checkpoints/audio/CUDA/accuracy and vc submission NOT_RUN.",
+  "local_audio_extension": "native_torchaudio_extension_excluded_due_ABI; real pure_Torch_resample_and_SoundFile_used",
+  "production": {
+    "checkpoints": "REMOTE_ONLY_NOT_RUN",
+    "datasets": "REMOTE_ONLY_NOT_RUN",
+    "cuda": "NOT_RUN",
+    "vc_submission": "NOT_RUN"
+  }
+}
