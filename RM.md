@@ -1,3 +1,23 @@
+## 2026-12-23：交付schema498选项正文末token的RMSNorm声学Query隔离训练
+
+用户要求从run_samsone356m_mesh_l14_28x2_acoustic_qnorm_3090.sh复制隔离，只将每个选项全部tokens的声学Query改为正文最后一个有效token；已明确确认检索结果仅注入该正文末token的第二遍Core入口。授权实施后新增samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm及同名run_*_3090.sh，schema498/stage MESH_L14_28_ACOUSTIC_BODYLAST_QNORM_DIRECT_S2/experiment_id ACOUSTIC_BODYLAST_QNORM。旧496逐token版本不改，697份已有来源normalized-LF SHA保持。本地Windows核心代码→用户GitHub→远程Linux权重/数据/GPU流程保持，无子agent、安装联网、自动Git暂存commitpush、远程访问或真实vc提交。
+
+令U1为第一遍Core直接输出、X2为原MeSH Write/Read后第二遍入口，q_i=Linear960→128(RMSNorm(U1[p_i]))，K/V仍由同一次冻结Whisper的masked Pool10→150声学位置生成，4heads×32及sqrt32 softmax不变；仅delta[p_i]=O(E_i)，第二遍Core输入为原X2+delta，其他位置delta严格零。不广播到该选项前面的token，不改Audio/Question/SEP/answer cue/Answer/padding，保持因果；write_1/read_final仍用未注入原X2生成router权重，write value为注入后Core2输出。RMSNorm gamma全1/eps1e-5/FP32、QKV Xavier、O全零/无bias、345024新增声学参数保持。
+
+p_i严格取原生归一化后选项正文最后一个非空白字符所在的完整BPE token，句末标点属于正文；纯标签、尾空白、分隔符和答案不选。保留原option_ids，新增body_token_ids/body_end_positions，由结构化question/choices与存储input的字符归属，经历原小写/空白/ASCII/重复符号规则，再对完整prompt原tokenizer offsets映射；不搜索a)猜边界、不分段重分词、不读gold，重复正文和嵌套标记保持槽身份。若正文归一化为空，末位置-1，该选项无Query/注入；保留题目和原CE，不回退标签或gold。全空题也通过声学零连接保留完整梯度张量。索引按两epoch记录Query总数/空正文数/无Query行数及每题Query数量直方图，旧index按policy拒绝；无需重建或改写原manifest。
+
+原32物理47逻辑、L1–13→共享L14–28两遍→L29–32→一次FinalNorm/head、R2M5/六router28830与bias保持。acoustic/frontend/recurrent/model/optimization/train/checkpoint/initialization/epoch_views/native_text/native_preprocessing/smoke十二文件及assets与496逐字节相同，实际数学变化仅数据选择mask。一次冻结Whisper输出1500×384，原Pool30→50-token Projector路径、masked150有效长度/末bin均值/多段原顺序保持，不增加LM序列或memory/gate/额外loss。O零时与496初始全state、logits/loss及共有参数裁剪前梯度逐值一致；O梯度/后续训练轨迹不要求相同。
+
+仍默认完整发布/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt，SHA8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8；strict继承BF16值至FP32后fresh router/声学，新Adam/schedule/RNG/step0，只训原data/Mizar/s2_samsone_paths_filtered_v2两轮。seed1234/GBS128=8GPU×micro4×GA4、T2原序+uniform24第二epoch排列含恒等/gold逆映射/完整答案EOS、动态2ceil(N/128)/历史4264总步及214warmup保持。七具名AdamW组、LR起1e-6/峰Projector3e-5-LM5e-5-router1e-4-acoustic2e-4/末峰10%、WD矩阵.01-gamma0、5%warmup-cosine/clip1均与496逐点一致。FP32/dropout0/noAMP-TF32-Scaler/noKV/无激活checkpoint、冻结Whisper/pooler-SEP-tiedembed保持。
+
+独立route samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm_5slot_fp32_2epochs_gbs128_s1lr_v1，独立output/log/index_cache/job及/dev/shm/samsone356m_acoustic_bodylast_qnorm_s2_<token>。原CPU无全库音频扫描、shared-first raw staging/optimizer边界统一切换/owner-token及清理、实际micro4GA4最长两视图smoke还原保持。完整checkpoint绑定498/正文末位置策略与数据代码环境，保存已学gamma/QKVO/六router/七组Adam-nextLR/游标及各rank RNG，仅本route原outer最新完整未完成快照fullresume。496虽然参数形状相同仍禁止交叉恢复；恢复不重置O/gamma或重抽第二轮排列。首次不传旧checkpoint或resume，默认8GPU64CPU256G/pdgpu-3090、先CPU准入后一次vc。现有旧evaluator未登记498及该定位策略，本轮仅训练交付。
+
+当前完整离线CPU/Gloo26/26、0skip，主体156.208秒/入口156.854秒，源码稳定/697旧来源未变。新增独立末字符-BPE对齐/重复正文/尾空白-标点/Unicode空正文/不读gold、两epoch每题4个Query且同位置注入/原X2 router入口、全空题保留CE和零梯度、零O对496逐值一致及同shape旧合同断点拒绝；继承完整独立RMSNorm-四头检索/MeSH方程和全梯度/eager-SDPA、未来因果、单编码native50/masked150/部分bin-多段隔离、七组LR/初始化、真实双Gloo33条两轮micro4GA4含空rank尾及轮内step1/轮边界step2完整model-Adam-RNG恢复等。先行两项定向通过；首轮26项仅Gloo参考夹具在epoch2重建input后未同步choices而失败，修正夹具元数据再完整26项通过，生产代码未为此改变。测试报告保留历史失败及当前通过，不覆盖证据。
+
+测试使用真实tiny32/tokenizer/WAV/封存S2，raw1500 encoder/features、发布构造、conda/vc为明确夹具；另有真实Whisper Tiny架构+native feature extractor但随机权重的50/150测试。沙箱拒读SoundFile后经批准仅本地沙箱外离线CPU验证，TorchAudio可选扩展适配仅测试启动器。未读生产发布权重/全库真实音频，未执行CUDA/NCCL/真实vc，不冒称GPU显存吞吐收敛准确率PASS。
+
+交付训练包README及独立delivery README/parent_sources/rm_before/sync_files，tests/build_test_validate_check_samsone356m_acoustic_bodylast_qnorm对应入口与独立CPUworker，audit_reports/samsone356m_acoustic_bodylast_qnorm_{validation,delivery}.json。用户审阅sync_files后自行Git同步；远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm_3090.sh --check-args，再同入口正式提交一次。交付检查核唯一schema498/共有recipe与全部LR、核心及旧来源保持、Python3.10 AST/Bash/README/带空格真实预览/私有命名空间、当前完整测试源码hash/身份与同步清单。写入前重读最新RM，仅前插并完整保留全部旧字节。
+
 ## 2026-12-23：交付schema496 L14–28两循环、RMSNorm Query逐选项token声学检索训练
 
 用户先提出复用Whisper Tiny最后层1500×384：原Pool30→50×384→原Projector路径保持，新增Pool10→150×384声学K/V，第一遍Core直接输出的全部选项token作为独立Query，经Cross Attention残差注入第二遍Core的候选入口。开头L24–28与配置L14–28不一致，用户明确确认L14–28两遍；随后要求Query投影前加RMSNorm，确认标准可学习gamma全1/eps1e-5、其余原计划，最后授权复制隔离实现及训练/提交命令。新增code/RSmol/samsone356m_mesh_l14_28x2_acoustic_qnorm及run_samsone356m_mesh_l14_28x2_acoustic_qnorm_3090.sh，从schema495的L14–28+第二epoch重排母本复制，旧训练/eval/vendor不改。schema496/stage MESH_L14_28_ACOUSTIC_QNORM_DIRECT_S2/experiment_id ACOUSTIC_QNORM，route samsone356m_mesh_l14_28x2_acoustic_qnorm_5slot_fp32_2epochs_gbs128_s1lr_v1。已有666来源normalized-LF SHA保护保持；无子agent、安装下载联网、自动Git暂存commitpush、远程访问或真实vc提交。本地Windows核心代码→用户GitHub→远程Linux权重/数据/GPU流程保持。
