@@ -1,3 +1,25 @@
+## 2026-12-22：交付schema484发布初始化MeSH直训S2-v3 ADQA1000，全部音频含ADQA统一staging
+
+用户真实回传S2_ADQA_UPGRADE_VERIFIED：新data/Mizar/s2_samsone_adqa1000_replace_avqa_v3已在远程准备并完整核验，rows272824；保留AVQA26509中Both26373/Sound134/unknown2，固定seed1234仅从Both替换1000加入ADQA，组成StrongAC246315/AVQA25509/ADQA1000。实际输出resolve为/mnt/cloudstorfs/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_adqa1000_replace_avqa_v3，兼容原/hpc_stor03挂载别名；audio_content_read=false/decode_status=NOT_CHECKED，数据准备PASS不表示音频可解码或GPU训练完成。本地未读取该远程产物。
+
+随后用户要求参考run_samsone356m_mesh_stage2_from_released_eval_3090.sh，先只读计划后授权复制隔离、仅换新manifest训练，强调包括ADQA全部正常staging。已核该eval固定schema457训练对象，训练复制母本samsone356m_mesh_l14_28x2_stage2_from_released。新增code/RSmol/samsone356m_mesh_l14_28x2_stage2_from_released_adqa1000与run_samsone356m_mesh_l14_28x2_stage2_from_released_adqa1000_3090.sh，schema484/stage MESH_DIRECT_S2_ADQA1000/route samsone356m_mesh_l14_28x2_stage2_from_released_adqa1000_5slot_fp32_2epochs_gbs128_s1lr_v1。原训练/评测/v2及v3 producer/vendor等101文件原字节SHA保护未变，无子agent、安装下载联网、自动Git暂存commitpush、远程访问或真实vc提交。Windows本地核心代码→用户GitHub→远程Linux生产权重/数据/GPU边界保持。
+
+model/recurrent/initialization/optimization/checkpoint/train/native_text/native_preprocessing八核心文件与schema457母本逐字节一致。默认原发布models/Samsone/samsone_356m_model_bf16.ckpt，SHA8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8前后核验、strict完整继承BF16来源至FP32，再fresh原始五槽六router零W/原bias；不读项目Stage1或旧最终4264，不恢复来源optimizer/scheduler/RNG。L1-13→共享L14-28两遍→L29-32→一次FinalNorm/head，32物理47逻辑/960/FF2560/15:5GQA/34111绑定词表/新增28830保持，无U/ChoiceCE/额外norm或辅助loss。FP32/dropout0/noAMP-TF32-Scaler/noKV-noactivation checkpoint；冻结Whisper/pooler eval、SEP及绑定embed-head，Projector/LM32/FinalNorm/routers训练。
+
+只新增v3只读校验器dataset_contract，验证已封存format/policy/seal/全部metadata SHA、1000替换、3000原ADQA的1000/2000划分、固定seed抽样证明、StrongAC位置摘要、train-selection-TSV-map-audit完整覆盖和组成；不再次执行准备/抽样写入，不重新打开v2、ADQA原eval或AVQA原标注，不stat/open/decode音频。producer代码及原input身份只溯源，不误拿新训练源码比较旧producer身份。新增adqa_direct来源view，其余audiomcq_mcq/avqa_direct保持；直接使用保存input/answer，2至5原槽/空重复槽不重排，不重新选gold代表槽。沿母本native小写ASCII规范化、精确answer cue/34111-prune/SEP-audio50-SEP/完整答案单EOS0及mask，8192/no500-no1024/禁截断。原Unicode metadata不改，模型文本处理不另创规则。
+
+配方2epochs/seed1234/8GPU×micro4×GA4=GBS128、原无放回randperm和不补不丢尾，272824→2132/轮、总4264、warmup214、尾56/每rank7=micro4+3实际GA2、545648曝光。原micro有效答案EOS token均值→实际micro/活跃rank均值CE；原5组AdamW(.9,.999)/eps1e-8/foreach-fusedFalse、矩阵WD.01/norm-bias-routerWD0、GA/DDP后一次clip1。全部共有参数4264次LR逐点一致：起1e-6，峰Projector3e-5/LM5e-5/router1e-4，末峰10%，5%linearwarmup+cosine跨两轮连续。
+
+v3最终所有来源（含ADQA）map/audit统一生成完整索引和去重staging库存。rank0后台复制原始bytes至独立/dev/shm/samsone356m_mesh_adqa1000_s2_<token>，共享盘先行训练，全部来源复制完整才optimizer边界全rank统一切local，两轮共一份。保留母本源前后bytes/mtime/同节点完整stat稳定、目标size检查与raw+32GiB余量/tmpfs-cgroup预算，不冒称增加音频内容SHA；退出先停止/reap producer与解码线程再owner-token清理，只删私有副本。真实SoundFile逐声道16k→mono→首30秒/右补480000→Whisper保持，坏音频失败不跳样本或改batch精度。各来源labels/SEP/EOS/47层/因果探针包含ADQA，最长actualmicro4/GA4两临时更新覆盖Adam moments后精确还原模型/RNG、正式step0保持。
+
+新output/log/index_cache/job/tmpfs独立，完整checkpoint含模型/已学router、5组具名Adam moments-nextLR/游标/各rankPython-NumPy-CPU-CUDA RNG与v3数据-代码-初始化-环境合同。只本schema484/route原outer最新完整未完成快照fullresume，拒旧457等路线，恢复不resetrouter；metrics超快照先备份回退。保存214/1000/2000/2132/3000/4000/4264（依actualN动态），保留三个关键和最近两普通。最终完整两轮/545648覆盖、4264、冻结保持、model--step-4264完整逐值重读及training_report PASS/TRAINING_PASS才完成。
+
+最终完整离线CPU/Gloo23/23、0skip，主体136.785秒/入口141.991秒，源码稳定、101旧来源不变、477同步路径存在未忽略/Python3.10 AST/Bash/README命令通过。真实旧/v3 producer和完整ADQA3000/1000替换合同在移除原输入后仍只读验收；小宽原生32/完整tokenizer和真实小WAV、多槽native标签与旧样本tokens-mask一致、实际BF16完整载荷strict初始化/原Parameter/tie/冻结/新optimizer、独立五槽公式及全部梯度/960meta库存、全部4264 LR/两轮采样对齐。两真实Gloo进程micro4GA4/33行显式缩小ADQA fixture，两轮含单真实样本空rank尾批，轮内和轮边界恢复前完整model/Adam/RNG精确相等，续训FP32容差一致；实际Stager raw复制/三来源share-local音频特征逐值一致，生产trainer日志明确出现local并包含ADQA来源探针。Bash CPU失败零提交/成功一次8GPU64CPU256G/异常cleanup通过，conda/vc为明确接口夹具。音频encoder/features、生产发布构造、小训练cohort为明确夹具，未读取生产权重/全库真实音频或验证CUDA/NCCL8卡显存吞吐收敛准确率。
+
+初次沙箱拒读既有TorchAudio依赖后获准仅本地沙箱外离线验收；测试启动器仅排除ABI不兼容TorchAudio native扩展，保留真实pure-Torch重采样/SoundFile，生产不改。最初定向数据行为通过后因README尚未落盘交付检查失败；首次完整23行为已全过，但验证器在写自身报告前将其判缺文件，已修正并补强ADQA来源探针与实际local切换断言，最终当前版本23项和所有交付门槛全通过。完整历史在validation_runs保留；此失败不是生产训练故障。
+
+交付新包README/parent_sources/sync_files、tests/test_samsone356m_mesh_adqa1000.py、samsone356m_mesh_adqa1000_fixture.py/cpu_worker.py、validate同名入口及audit_reports/samsone356m_mesh_adqa1000_{validation,delivery}.json。用户按新sync_files审阅GitHub同步，远程RSLAM根git pull --ff-only后bash code/RSmol/run_samsone356m_mesh_l14_28x2_stage2_from_released_adqa1000_3090.sh --check-args，再同入口正式CPU准入后一次8卡vc；可--preflight-only仅CPU。默认新v3/发布初始化均已指定，不需重准备manifest，首次不传旧checkpoint/resume。已有schema457 evaluator不自动接受新484，后续单独适配；ADQA全3000只参考并标明1000已入训。本条写入前重读最新RM，仅前插并保留全部旧历史原字节。
+
 ## 2026-12-22：交付独立CPU-only S2升级清单，ADQA随机1000替换AVQA1000
 
 用户确认既定计划并授权落代码及执行命令，明确原data/Mizar/s2_samsone_paths_filtered_v2只读，新输出隔离为data/Mizar/s2_samsone_adqa1000_replace_avqa_v3。新增code/RSmol/samsone_s2_adqa_upgrade、prepare_samsone_s2_adqa_upgrade.py及可选同名.sh；仅Python3.10+标准库CPU/登录节点运行，无ML/音频库、权重、GPU/vc或安装依赖。本地Windows代码→用户审阅sync_files后GitHub→远程Linux生产metadata/音频/最终manifest流程保持；未自动Git暂存commitpush、访问远程或提交生产作业。55份原准备/原MeSH训练/ADQA评测来源逐字节保护未变。

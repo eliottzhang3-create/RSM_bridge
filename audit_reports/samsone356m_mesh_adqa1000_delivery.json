@@ -1,0 +1,44 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "schema": 484,
+  "route": "samsone356m_mesh_l14_28x2_stage2_from_released_adqa1000_5slot_fp32_2epochs_gbs128_s1lr_v1",
+  "code_identity": "62df7de42e2e8296cfcb7ddcfa73dfbc5b8bd6ac509b8f37b109843e684289ca",
+  "tests": 23,
+  "skipped": 0,
+  "validation_report": "audit_reports\\samsone356m_mesh_adqa1000_validation.json",
+  "test_seconds": 136.785,
+  "behavior_and_delivery_seconds": 141.991,
+  "protected_original_sources": 101,
+  "protected_changed": [],
+  "sync_paths": 477,
+  "unchanged_core": [
+    "model.py",
+    "recurrent.py",
+    "initialization.py",
+    "optimization.py",
+    "checkpoint.py",
+    "train.py",
+    "native_text.py",
+    "native_preprocessing.py"
+  ],
+  "dataset": {
+    "format": "samsone_s2_adqa1000_replace_avqa_v3",
+    "default": "/hpc_stor03/sjtu_home/jinwei.zhang/data/Mizar/s2_samsone_adqa1000_replace_avqa_v3",
+    "source": "User remote S2_ADQA_UPGRADE_VERIFIED rows272824; local production artifacts not accessed"
+  },
+  "staging": "All used StrongAC/AVQA/ADQA raw files; shared-first, complete-only all-rank optimizer-boundary switch, private owner-token cleanup",
+  "production": {
+    "checkpoint": "REMOTE_ONLY_NOT_RUN",
+    "audio_library": "REMOTE_ONLY_NOT_RUN",
+    "cuda_nccl": "NOT_RUN",
+    "vc_submission": "NOT_RUN"
+  },
+  "git_stage_commit_push": "NOT_RUN",
+  "rm": {
+    "previous_bytes": 1734215,
+    "previous_sha256": "cbcedad7e885e6fe5acdbc58d7240c3b7530180b2a450f3270586d7c769599bf",
+    "prefix_bytes": 7515,
+    "prefix_sha256": "ee731105e83a6a50e81dbacfc562ea1cde7435da713fc17156d849ba494b2788",
+    "old_history_preserved_byte_for_byte": true
+  }
+}
