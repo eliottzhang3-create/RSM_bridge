@@ -1,0 +1,350 @@
+{
+  "status": "IMPLEMENTATION_READY",
+  "validation_status": "PASS_LOCAL_CPU",
+  "tests": 31,
+  "skipped": 0,
+  "validation_seconds": 1447.847,
+  "validation_report_sha256": "3b2c8bee1414c5a8dbef9185fbfcc7153f6428092137dcb2befaabffd7774d81",
+  "source_identity": "9093557b9236a4e6ec493e037b086c62e1cfe2693803434908f4439d71827414",
+  "protected_sources": {
+    "status": "PASS",
+    "files": 700
+  },
+  "sync_paths": 751,
+  "python310_ast": "PASS",
+  "bash_syntax": "PASS",
+  "readme_bash_blocks": 4,
+  "exact_protocol_checks": {
+    "mmau": true,
+    "mmar": true,
+    "mmau_pro_mcq": true,
+    "adqa": true
+  },
+  "manifest_seal_sha256": "ac9712a064124e050dd13218c53bb86ce92e10b87fe196dde09a0ec021b0ea42",
+  "tasks": 24,
+  "formal_result_total": 57552,
+  "models": {
+    "nonloop_choice_ce01": {
+      "schema": 473,
+      "stage": "NONLOOP_DIRECT_S2_CHOICE_CE01",
+      "initialization_kind": "published_model_only_skip_project_stage1",
+      "choice_weight": 0.1,
+      "core_indices_0based": null,
+      "logical_layers": 32,
+      "memory_slots": 0,
+      "router_count": 0,
+      "added_parameters": 0,
+      "output_projection": false,
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_nonloop_stage2_from_released_choice_ce01_fp32_2epochs_gbs128_s1lr_v1/formal_20261222_010729996066253/formal/checkpoints/model--step-4264.ckpt",
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/nonloop_choice_ce01/formal_20261222_010729996066253/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/nonloop_choice_ce01/formal_20261222_010729996066253/step-4264/mmar",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/nonloop_choice_ce01/formal_20261222_010729996066253/step-4264/mmau_pro_mcq",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/nonloop_choice_ce01/formal_20261222_010729996066253/step-4264/adqa"
+      },
+      "formal_result_count": 9592
+    },
+    "mesh_choice_ce01": {
+      "schema": 474,
+      "stage": "MESH_R2M5_DIRECT_S2_CHOICE_CE01",
+      "initialization_kind": "published_model_only_skip_project_stage1",
+      "choice_weight": 0.1,
+      "core_indices_0based": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "logical_layers": 47,
+      "memory_slots": 5,
+      "router_count": 6,
+      "added_parameters": 28830,
+      "output_projection": false,
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_stage2_from_released_choice_ce01_fp32_2epochs_gbs128_s1lr_v1/formal_20261222_010738292447688/formal/checkpoints/model--step-4264.ckpt",
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_choice_ce01/formal_20261222_010738292447688/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_choice_ce01/formal_20261222_010738292447688/step-4264/mmar",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_choice_ce01/formal_20261222_010738292447688/step-4264/mmau_pro_mcq",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_choice_ce01/formal_20261222_010738292447688/step-4264/adqa"
+      },
+      "formal_result_count": 9592
+    },
+    "mesh_final_read_output": {
+      "schema": 469,
+      "stage": "MESH_FINAL_READ_OUTPUT_STAGE2",
+      "initialization_kind": "completed_stage1_model_only_then_stage2",
+      "choice_weight": 0.0,
+      "core_indices_0based": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "logical_layers": 47,
+      "memory_slots": 5,
+      "router_count": 6,
+      "added_parameters": 33630,
+      "output_projection": true,
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_final_read_output_stage2_5slot_fp32_2epochs_gbs128_rf6e5_v1/formal_20261222_000928247176230/formal/checkpoints/model--step-4264.ckpt",
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_final_read_output/formal_20261222_000928247176230/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_final_read_output/formal_20261222_000928247176230/step-4264/mmar",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_final_read_output/formal_20261222_000928247176230/step-4264/mmau_pro_mcq",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_final_read_output/formal_20261222_000928247176230/step-4264/adqa"
+      },
+      "formal_result_count": 9592
+    },
+    "mesh_l10_24": {
+      "schema": 481,
+      "stage": "MESH_L10_24_DIRECT_S2",
+      "initialization_kind": "published_model_only_skip_project_stage1",
+      "choice_weight": 0.0,
+      "core_indices_0based": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "logical_layers": 47,
+      "memory_slots": 5,
+      "router_count": 6,
+      "added_parameters": 28830,
+      "output_projection": false,
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l10_24x2_stage2_from_released_5slot_fp32_2epochs_gbs128_s1lr_v1/formal_20261222_010854588024350/formal/checkpoints/model--step-4264.ckpt",
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_l10_24/formal_20261222_010854588024350/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_l10_24/formal_20261222_010854588024350/step-4264/mmar",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_l10_24/formal_20261222_010854588024350/step-4264/mmau_pro_mcq",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_l10_24/formal_20261222_010854588024350/step-4264/adqa"
+      },
+      "formal_result_count": 9592
+    },
+    "mesh_l10_28": {
+      "schema": 482,
+      "stage": "MESH_L10_28_DIRECT_S2",
+      "initialization_kind": "published_model_only_skip_project_stage1",
+      "choice_weight": 0.0,
+      "core_indices_0based": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "logical_layers": 51,
+      "memory_slots": 5,
+      "router_count": 6,
+      "added_parameters": 28830,
+      "output_projection": false,
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l10_28x2_stage2_from_released_5slot_fp32_2epochs_gbs128_s1lr_v1/formal_20261222_010902163003239/formal/checkpoints/model--step-4264.ckpt",
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_l10_28/formal_20261222_010902163003239/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_l10_28/formal_20261222_010902163003239/step-4264/mmar",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_l10_28/formal_20261222_010902163003239/step-4264/mmau_pro_mcq",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_l10_28/formal_20261222_010902163003239/step-4264/adqa"
+      },
+      "formal_result_count": 9592
+    },
+    "mesh_l14_24": {
+      "schema": 483,
+      "stage": "MESH_L14_24_DIRECT_S2",
+      "initialization_kind": "published_model_only_skip_project_stage1",
+      "choice_weight": 0.0,
+      "core_indices_0based": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "logical_layers": 43,
+      "memory_slots": 5,
+      "router_count": 6,
+      "added_parameters": 28830,
+      "output_projection": false,
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_24x2_stage2_from_released_5slot_fp32_2epochs_gbs128_s1lr_v1/formal_20261222_010910036951267/formal/checkpoints/model--step-4264.ckpt",
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_l14_24/formal_20261222_010910036951267/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_l14_24/formal_20261222_010910036951267/step-4264/mmar",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_l14_24/formal_20261222_010910036951267/step-4264/mmau_pro_mcq",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_stage2_six_variants_eval_fp32_step4264_v1/mesh_l14_24/formal_20261222_010910036951267/step-4264/adqa"
+      },
+      "formal_result_count": 9592
+    }
+  },
+  "submission_commands": {
+    "nonloop_choice_ce01-mmau": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh nonloop_choice_ce01-mmau",
+    "nonloop_choice_ce01-mmar": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh nonloop_choice_ce01-mmar",
+    "nonloop_choice_ce01-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh nonloop_choice_ce01-mmau_pro_mcq",
+    "nonloop_choice_ce01-adqa": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh nonloop_choice_ce01-adqa",
+    "mesh_choice_ce01-mmau": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_choice_ce01-mmau",
+    "mesh_choice_ce01-mmar": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_choice_ce01-mmar",
+    "mesh_choice_ce01-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_choice_ce01-mmau_pro_mcq",
+    "mesh_choice_ce01-adqa": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_choice_ce01-adqa",
+    "mesh_final_read_output-mmau": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_final_read_output-mmau",
+    "mesh_final_read_output-mmar": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_final_read_output-mmar",
+    "mesh_final_read_output-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_final_read_output-mmau_pro_mcq",
+    "mesh_final_read_output-adqa": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_final_read_output-adqa",
+    "mesh_l10_24-mmau": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l10_24-mmau",
+    "mesh_l10_24-mmar": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l10_24-mmar",
+    "mesh_l10_24-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l10_24-mmau_pro_mcq",
+    "mesh_l10_24-adqa": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l10_24-adqa",
+    "mesh_l10_28-mmau": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l10_28-mmau",
+    "mesh_l10_28-mmar": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l10_28-mmar",
+    "mesh_l10_28-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l10_28-mmau_pro_mcq",
+    "mesh_l10_28-adqa": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l10_28-adqa",
+    "mesh_l14_24-mmau": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l14_24-mmau",
+    "mesh_l14_24-mmar": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l14_24-mmar",
+    "mesh_l14_24-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l14_24-mmau_pro_mcq",
+    "mesh_l14_24-adqa": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l14_24-adqa"
+  },
+  "model_group_commands": {
+    "nonloop_choice_ce01": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh nonloop_choice_ce01",
+    "mesh_choice_ce01": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_choice_ce01",
+    "mesh_final_read_output": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_final_read_output",
+    "mesh_l10_24": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l10_24",
+    "mesh_l10_28": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l10_28",
+    "mesh_l14_24": "bash code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh mesh_l14_24"
+  },
+  "sequential_adaptation_evidence": [
+    {
+      "tests": 3,
+      "status": "PASS_LOCAL_CPU",
+      "selected_tests": [
+        "test_samsone356m_stage2_six_variants_eval.NonloopChoiceRestore"
+      ],
+      "source_identity": "01134996b6b58b2bc2767d219daa57c0f9fbed227ca7f3b3963b73e26441b07c"
+    },
+    {
+      "tests": 3,
+      "status": "PASS_LOCAL_CPU",
+      "selected_tests": [
+        "test_samsone356m_stage2_six_variants_eval.MeshChoiceRestore"
+      ],
+      "source_identity": "e69a605380b974e1dbdde5ab409964236f49e5c43e62ee11fe9475ef5326e71f"
+    },
+    {
+      "tests": 3,
+      "status": "PASS_LOCAL_CPU",
+      "selected_tests": [
+        "test_samsone356m_stage2_six_variants_eval.FinalReadRestore"
+      ],
+      "source_identity": "3c6fbde9b2c6cee6adda6d8f2751ea9eb56eab2b82e76ed0573dee2acfc3393f"
+    },
+    {
+      "tests": 3,
+      "status": "PASS_LOCAL_CPU",
+      "selected_tests": [
+        "test_samsone356m_stage2_six_variants_eval.L10L24Restore"
+      ],
+      "source_identity": "1f1dfe39b971afd1675a23343604720c4bb1ede2a8609f1f65a5263fd505639d"
+    },
+    {
+      "tests": 3,
+      "status": "PASS_LOCAL_CPU",
+      "selected_tests": [
+        "test_samsone356m_stage2_six_variants_eval.L10L28Restore"
+      ],
+      "source_identity": "3f788ecb4c6060ef5dbdb31940d4efeaf53c66c160a42f748e9e3b4f8081a852"
+    },
+    {
+      "tests": 3,
+      "status": "PASS_LOCAL_CPU",
+      "selected_tests": [
+        "test_samsone356m_stage2_six_variants_eval.L14L24Restore"
+      ],
+      "source_identity": "bd0f008705df8a6cdac97cd98812158b01961dc950e7fe03b96cd96cc7bf3ffb"
+    }
+  ],
+  "rm_update": {
+    "original_bytes": 1718310,
+    "original_sha256": "213cde92f5fe911e70a9e0e53d92c8b56488aaf07b2cd09a77241b882e6d2e02",
+    "current_bytes": 1729240,
+    "original_suffix_preserved": true
+  },
+  "production_executed": false,
+  "gpu_executed": false,
+  "remote_submitted": false,
+  "git_stage_commit_push_executed": false,
+  "local_limitations": "Exact473/474/469/481/482/483 actual producer/validator small32-layer payloads after FP32 updates with synthetic final4264 metadata and released constructor; independent native32, five-slot registered Core ranges and output-conditioned final read references, real WAV/resample/mono/per-clip30s/multi-audio SEP, production-meta inventory; full57552 24-task generation fixtures through real readers/original cached scorers/journals. Production checkpoints/audio/CUDA/accuracy and vc submission NOT_RUN.",
+  "new_artifact_sha256_lf": {
+    "audit_reports/samsone356m_stage2_six_variants_eval_validation.json": "3b2c8bee1414c5a8dbef9185fbfcc7153f6428092137dcb2befaabffd7774d81",
+    "code/RSmol/run_samsone356m_stage2_six_variants_eval_3090.sh": "55d47ede576000e4713a393ae11217f365947fe94bb287b85af7df9cefc51c07",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/__init__.py": "ce279b8ffcc553f9cae62c30203e3f83ac8aab1f32e4d4b97d2953d1bf781271",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/arguments.py": "1a4f71a58465be99112d5520452ab130161d0821a39f8844ebe675a7165dab51",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/benchmark.py": "488588d0303fc32b3211a654b53dcccd94b0918f6707d868f01b9a985ba244ea",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/data.py": "710c37fa80a0a846b37e9fa7581b9608cfb22cdb84443e085979a94932354b73",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/legacy_data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/parent_sources.json": "19f679a8e198e871fada585ab07b28471b78430457f5090cfe8b47b0829bf28a",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/pro_data.py": "8af32d129dec56d2f6fe77f92a68fb7a0e2ca446b4e7d4c58e9128668f51eccc",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/pro_scoring.py": "b2cc74c39fe1f3f061a40625cff50c764a449a61671bf8b73cd83ee0fcb9a0be",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/README.md": "eccf8257cf2af5060141c00af6edd4f31d9635180e971a7b9bb22435cef4ce19",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/registry.py": "c50650bd22ae069968f12c11dabf703c388ce30899773f9ea8bff1fc04d1caec",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/rm_before.json": "c0a5850abc43481ce820c42a2b12345f6c364aa0fbfdad08808479b446f89edf",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/run.sh": "9d6d02a8345cd3c4b7b9ad48118a763a5064fe70b59a29792715e8186a99571b",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/runtime.py": "e442382a65f21757b54f55a6b25a2bf81782a15ee13b64b0249e323cf920c0a5",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/score.py": "1cc247fa1278efa5234973ecc5f3cbc7626d34f6bbfb684ece5feaac65a39691",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/scoring.py": "925c158130812b1f3f61bd67ca75f3feaffc8e34fe9aaae86fb8e3b3bc3b642f",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/storage.py": "3ebf6f1e3c1b8777a3c37d58d4712840a6c801beabf64a058befce1336a89275",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/submit.py": "1aad0a563e472f58bf5da24a4a10f5d15af439f5deb4764bc5b281caefcb2839",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/summarize.py": "1fa908ec8a135d7d0ded013277cdbf8962ed60976dfcc5bf10498e0d896b667b",
+    "code/RSmol/samsone356m_stage2_six_variants_eval/sync_files.txt": "e40709c42af18fffb6fea4476f4f43633f25ce27fa43e107f0ce15f9a1bc850f",
+    "tests/check_samsone356m_stage2_six_variants_eval_delivery.py": "4a454afadd06724bdb0e232bd90eff9a2fd4a45c3d41a1e48693aeffbad3ebb5",
+    "tests/test_samsone356m_stage2_six_variants_eval.py": "2ca2337ee4727b947d2dd1d6c791795a690ecd1cdf932b8d004e6e7cd1f2bc5c",
+    "tests/validate_samsone356m_stage2_six_variants_eval.py": "c154bd9b13d5dc45939c6f563266fb93ea1cf71bc8cc3cc4e0cb9e029f75e6c0"
+  }
+}
