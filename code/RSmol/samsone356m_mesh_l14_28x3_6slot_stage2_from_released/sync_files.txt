@@ -11,6 +11,9 @@ audit_reports/samsone356m_mesh_direct_s2_validation.json
 audit_reports/samsone356m_mesh_direct_variants_delivery.json
 audit_reports/samsone356m_mesh_direct_variants_sources_before_cross.json
 audit_reports/samsone356m_mesh_l3_b6_delivery.json
+audit_reports/samsone356m_mesh_l3_b6_epoch2_before.json
+audit_reports/samsone356m_mesh_l3_b6_epoch2_delivery.json
+audit_reports/samsone356m_mesh_l3_b6_epoch2_validation.json
 audit_reports/samsone356m_mesh_l3_b6_sources_before_cross.json
 audit_reports/samsone356m_mesh_l3_b6_stage1_validation.json
 audit_reports/samsone356m_mesh_l3_b6_stage2_validation.json
@@ -56,6 +59,11 @@ code/RSmol/run_samsone_s2_l11_25x3_concat_gate_3090.sh
 code/RSmol/run_samsone_spri_nonloop_baseline_3090.sh
 code/RSmol/run_samsone_spri_stage1_3090.sh
 code/RSmol/run_samsone_stage1_4090.sh
+code/RSmol/samsone356m_direct_s2_loop_variants_eval/README.md
+code/RSmol/samsone356m_direct_s2_loop_variants_eval/arguments.py
+code/RSmol/samsone356m_direct_s2_loop_variants_eval/authorized_training_upgrade.json
+code/RSmol/samsone356m_direct_s2_loop_variants_eval/runtime.py
+code/RSmol/samsone356m_direct_s2_loop_variants_eval/sync_files.txt
 code/RSmol/samsone356m_eval/README.md
 code/RSmol/samsone356m_eval/__init__.py
 code/RSmol/samsone356m_eval/arguments.py
@@ -345,7 +353,9 @@ code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/assets/smollm2-3
 code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/assets/smollm2-360m/tokenizer_config.json
 code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/checkpoint.py
 code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/contract.py
+code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/contract_466.py
 code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/data.py
+code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/epoch_views.py
 code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/initialization.py
 code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/model.py
 code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/native_preprocessing.py
@@ -666,6 +676,7 @@ tests/samsone_ac_avqa_training_fixture.py
 tests/samsone_spri_nonloop_cpu_worker.py
 tests/samsone_spri_nonloop_gradient_reference.py
 tests/test_mizar_s3_data_prepare.py
+tests/test_samsone356m_direct_s2_loop_variants_eval.py
 tests/test_samsone356m_eval.py
 tests/test_samsone356m_mesh.py
 tests/test_samsone356m_mesh_b4_stage1.py
@@ -697,6 +708,7 @@ tests/validate_samsone356m_mesh.py
 tests/validate_samsone356m_mesh_direct_s2.py
 tests/validate_samsone356m_mesh_direct_variants.py
 tests/validate_samsone356m_mesh_l3_b6.py
+tests/validate_samsone356m_mesh_l3_b6_epoch2.py
 tests/validate_samsone356m_mesh_slots.py
 tests/validate_samsone356m_mesh_stage2.py
 tests/validate_samsone356m_s2_full_finetune.py

@@ -8,7 +8,7 @@ TEXT_DIR="$SCRIPT_DIR/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/asset
 WHISPER_DIR="$SCRIPT_DIR/samsone_stage1/assets/whisper-tiny"
 OUTPUT_ROOT=""
 RESUME=""
-CACHE_ROOT="$BASE/outputs/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released_fp32_2epochs_gbs128_s1lr_v1/index_cache"
+CACHE_ROOT="$BASE/outputs/RSmol/samsone356m_mesh_l14_28x3_6slot_epoch2_permute_fp32_2epochs_gbs128_s1lr_v1/index_cache"
 STAGE_WORKERS=4
 LOADER_WORKERS=4
 QUEUE=pdgpu-3090
@@ -45,8 +45,9 @@ RUN_TAG=$(date +%Y%m%d_%H%M%S%N)
 if [[ -n "$RESUME" && -z "$OUTPUT_ROOT" ]]; then
   OUTPUT_ROOT=$(dirname "$(dirname "$(dirname "$RESUME")")")
 fi
-OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released_fp32_2epochs_gbs128_s1lr_v1/formal_$RUN_TAG}
+OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone356m_mesh_l14_28x3_6slot_epoch2_permute_fp32_2epochs_gbs128_s1lr_v1/formal_$RUN_TAG}
 if [[ $CHECK == 1 ]]; then
+  printf 'experiment=MESH_L3_B6_EPOCH2_PERMUTE schema=497 seed=1234 text_epochs=original,uniform24\n'
   printf 'runtime=samsone356m_mesh_l14_28x3_6slot_stage2_from_released\nrouter_init=ROUTER_INIT_BIAS_L3_B6\n'
   printf 'queue=%s cpus=64 memory=%sG gpus=8 nodes=1\nrecipe=Samsone356M MeSH direct_S2 released_init fresh_original_routers skip_project_stage1 L14-28x3 physical32 logical62 slots6 routers8 params46128 FP32 dropout0 epochs2 GBS128 micro4 GA4 sealed_S2 updates2*ceil(N/128) warmupceil5pct microbatch_mean_CE context8192 no_truncation clip1\n' "$QUEUE" "$MEMORY_GIB"
   printf 'data_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nsteps=2*ceil(S2_rows/128); keep_tail; LR peaks projector3e-5 LM5e-5 routers1e-4; all initial1e-6 final0.1peak\n' "$DATA_DIR" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
@@ -58,8 +59,8 @@ conda activate mellow_c8204d8
 export PYTHONPATH="$SCRIPT_DIR${PYTHONPATH:+:$PYTHONPATH}"
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONDONTWRITEBYTECODE=1
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-mkdir -p "$SCRIPT_DIR/log/samsone356m_mesh_l14_28x3_6slot_stage2_from_released"
-CONFIG="$SCRIPT_DIR/log/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/$RUN_TAG.admission.json"
+mkdir -p "$SCRIPT_DIR/log/samsone356m_mesh_l14_28x3_6slot_stage2_from_released_epoch2_permute"
+CONFIG="$SCRIPT_DIR/log/samsone356m_mesh_l14_28x3_6slot_stage2_from_released_epoch2_permute/$RUN_TAG.admission.json"
 ARGS=(--data-dir "$DATA_DIR" --checkpoint "$CHECKPOINT" --text-model-dir "$TEXT_DIR" --whisper-dir "$WHISPER_DIR"
       --output-root "$OUTPUT_ROOT" --index-cache-root "$CACHE_ROOT" --config-output "$CONFIG"
       --stage-workers "$STAGE_WORKERS" --loader-workers "$LOADER_WORKERS"
@@ -71,8 +72,8 @@ if [[ $PREFLIGHT == 1 ]]; then
   exit 0
 fi
 printf -v CONFIG_ARG '%q' "$CONFIG"
-LOG="$SCRIPT_DIR/log/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/$RUN_TAG.JOB.log"
+LOG="$SCRIPT_DIR/log/samsone356m_mesh_l14_28x3_6slot_stage2_from_released_epoch2_permute/$RUN_TAG.JOB.log"
 vc submit -p "$QUEUE" -i docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1 \
-  -c 64 -m "${MEMORY_GIB}G" -g 8 -n 1 -j "s356-dir-l3_b6-$RUN_TAG" -d "$SCRIPT_DIR" \
+  -c 64 -m "${MEMORY_GIB}G" -g 8 -n 1 -j "s356-l3b6-e2p-$RUN_TAG" -d "$SCRIPT_DIR" \
   JOB=1:1 "$LOG" --cmd "bash samsone356m_mesh_l14_28x3_6slot_stage2_from_released/run.sh $CONFIG_ARG"
 printf 'Submitted once.\noutput=%s/formal\nconfig=%s\nlog=%s\n' "$OUTPUT_ROOT" "$CONFIG" "$LOG"

@@ -1,3 +1,5 @@
+> 2026-12-22兼容更新：原三循环训练入口已原地升级为schema497第二epoch选项重排；本评测仍只接受原schema466/468。schema466的完整旧recipe从训练包contract_466.py原字节快照读取，parent_sources.json保留，授权变更的旧/新SHA记录在authorized_training_upgrade.json，其余严格校验保持。新497不由本入口评测。评测source身份已更新，运行中旧作业应完成后再同步；旧raw仍按原source绑定规则处理，不能改写旧配置强行混用。
+
 # Samsone356M 三循环六槽 MeSH / 纯双循环：八项独立评测
 
 本地 Windows 只改核心代码，由用户经 GitHub 同步到远程 Linux RSLAM；权重、数据、CPU预检及GPU执行都在远程。本包复制隔离既有 `samsone356m_direct_s2_ablation_eval`，保留四项 reader、scorer 和推理协议，旧训练、评测及MMAU-Pro清单工具保持原样。不会自动安装、下载、Git提交或提交真实远程作业。

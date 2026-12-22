@@ -1,0 +1,46 @@
+{
+  "reason": "User-authorized in-place three-loop upgrade to epoch2 option permutations; schema466 model/recipe remain fixed",
+  "files": {
+    "code/RSmol/run_samsone356m_mesh_l14_28x3_6slot_3090.sh": {
+      "previous_sha256": "f55695ac0b60b6e4d5948da34de6af874dc0ae493a4451dcd2c77fd12bc77225",
+      "current_sha256": "78306ad65a568e59db18441d0594b34512f2949c8bb3731b7e933cb90cfca65c"
+    },
+    "code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/README.md": {
+      "previous_sha256": "c25f977e2800986840483af1f4ba251046f91ff2473d4d8162dfe16f8b5fb6d9",
+      "current_sha256": "28831cd03493a72fa63359c2f4cb3dd757d4ca2fd982e3506f7f77a8bdd4c0e9"
+    },
+    "code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/contract.py": {
+      "previous_sha256": "be27e94aa11e7fa043704f3e820f4f7a0ad06d0d24b5f7aa9fd434caa2da4e7a",
+      "current_sha256": "16a969df8dafa9925fbe7170ab6ff44f8470533d9ebea684c03cb60df694bda3"
+    },
+    "code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/data.py": {
+      "previous_sha256": "aa40e6fc81eca667cc36f659bc8be8adc36aeb811efed809a169cb1ad2591970",
+      "current_sha256": "3e57e1015163c753e26dd95e5a50051cce8e750760f6777e14c631c4257549e4"
+    },
+    "code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/preflight.py": {
+      "previous_sha256": "1c767e7f5eaa434f3b619b65e981742a8266fade6200c22b8e9e9dc396625174",
+      "current_sha256": "ef6daeeb1f52ae87dae3bc6c6b311abb8332045ec57672c703afc7d291d8b0d7"
+    },
+    "code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/run.sh": {
+      "previous_sha256": "f3caaf43309d2f7b26e67030106bc398f0acf4b48f2f179d6a39adb4722f7f20",
+      "current_sha256": "6cce97a096ce4c75e28ad8b654088c3a447ccd37e1ff7ee1321eb6686646d032"
+    },
+    "code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/smoke.py": {
+      "previous_sha256": "2296b4f3ff154fc58d865a93b088f8e64090dc158b714395c92fd3f515e1e573",
+      "current_sha256": "98cf88200c6c6b6b2f0cc5e162f7264927a5ed3bfe5670b635be86d3c199be05"
+    },
+    "code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/staging.py": {
+      "previous_sha256": "83bd0cd0044434199a8fa749930f23c94bdda99e5a5b3b03edb88216119674da",
+      "current_sha256": "65263708e231c1b58bc869efe1795c3f7ff229144b06b178bb1f3d354337317b"
+    },
+    "code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/sync_files.txt": {
+      "previous_sha256": "03c4e7d736184ead2f9cf4360c9057b06617ec4614ca5a70e59d7bfd3f856436",
+      "current_sha256": "252a4e6e30f8c63abb73c5b06bc35ce24cc3ea8972cc066f51132ad55ae0479b"
+    },
+    "code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/train.py": {
+      "previous_sha256": "2edd44527331a5541a4942d5691e5cab09a9098f1951aa870a103cf87379be0f",
+      "current_sha256": "7f6d3f0bf0796e182ae16837788f9194ca2236dc001198995feecea65b455e64"
+    }
+  },
+  "contract_466_raw_sha256": "be27e94aa11e7fa043704f3e820f4f7a0ad06d0d24b5f7aa9fd434caa2da4e7a"
+}

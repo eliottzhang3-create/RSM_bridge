@@ -37,13 +37,13 @@ def prepare(args):
     offline()
     if min(args.stage_workers,args.loader_workers,args.job_memory_gib)<=0:raise ValueError('positive workers/memory required')
     validate_assets(args)
-    print('[356M-MeSH-L3_B6-Direct-S2] sealed S2 metadata/text admission; no audio stat or decode',flush=True)
+    print('[356M-MeSH-L3_B6-Epoch2-Permute] sealed S2 metadata/text admission; no audio stat or decode',flush=True)
     index_dir=build_index(args.data_dir,args.text_model_dir,args.index_cache_root)
     index=verify_index(index_dir)
     budget=index['staging']
     needed=budget['known_audio_bytes']+32*1024**3
     if needed>args.job_memory_gib*1024**3:raise ValueError('known raw audio plus32GiB reserve exceeds requested host memory')
-    print('[356M-MeSH-L3_B6-Direct-S2] strict published initialization; fresh configured routers; skip project Stage1; Stage1 learning rates',flush=True)
+    print('[356M-MeSH-L3_B6-Epoch2-Permute] strict published initialization; fresh configured routers; skip project Stage1; Stage1 learning rates',flush=True)
     model,instance,audit=build(args,torch.device('cpu'))
     init=identity(args.checkpoint)
     if init!=audit['published_identity']:raise ValueError('published source changed during initialization')

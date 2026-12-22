@@ -1,0 +1,33 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "schema": 497,
+  "stage": "MESH_L3_B6_EPOCH2_PERMUTE_DIRECT_S2",
+  "route": "samsone356m_mesh_l14_28x3_6slot_epoch2_permute_fp32_2epochs_gbs128_s1lr_v1",
+  "code_identity": "4d3f4b61a2d13ecd42cddffa245e701ead774bbe22e50ea7bf54cc2138c815bb",
+  "tests": 28,
+  "skipped": 0,
+  "behavior_seconds": 158.895,
+  "validation_seconds": 164.993,
+  "protected_files": 104,
+  "protected_changed": [],
+  "sync_paths": 717,
+  "existing_public_entry": "code/RSmol/run_samsone356m_mesh_l14_28x3_6slot_3090.sh",
+  "existing_package": "code\\RSmol\\samsone356m_mesh_l14_28x3_6slot_stage2_from_released",
+  "new_isolated_training_package": false,
+  "reference_data_train_smoke_epoch_views_exact": true,
+  "legacy466_contract_raw_preserved": true,
+  "old466_eval_recipe_compatibility": "PASS",
+  "production_weights": "NOT_READ",
+  "production_audio": "NOT_READ",
+  "cuda_nccl": "NOT_RUN",
+  "vc_submission": "NOT_RUN",
+  "git_stage_commit_push": "NOT_RUN",
+  "validation_report": "audit_reports/samsone356m_mesh_l3_b6_epoch2_validation.json",
+  "rm": {
+    "previous_bytes": 1789459,
+    "previous_sha256": "a5bcc9c6c88af4715695fe44557871e9948fa581a389a8bdb9308f58bc14e13b",
+    "prefix_bytes": 7019,
+    "prefix_sha256": "714d66e62589051c7b9a74c11afa9c082f4792423fe13dbbdcd08a076f558a0f",
+    "old_history_preserved_byte_for_byte": true
+  }
+}

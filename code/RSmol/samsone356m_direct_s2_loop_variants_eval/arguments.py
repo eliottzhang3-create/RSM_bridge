@@ -88,6 +88,8 @@ def source_files():
     paths={common.ROOT.parent.parent/n for n in files}
     paths.update(registry.PACKAGE.glob('*.py'))
     paths.update((registry.PACKAGE/'run.sh',registry.PACKAGE/'parent_sources.json',common.ROOT/'run_samsone356m_direct_s2_loop_variants_eval_3090.sh'))
+    paths.update((registry.PACKAGE/'authorized_training_upgrade.json',
+        common.ROOT/'samsone356m_mesh_l14_28x3_6slot_stage2_from_released/contract_466.py'))
     return sorted(paths)
 
 
@@ -98,6 +100,14 @@ def source_identity():
 def verify_parents():
     files=json.loads((registry.PACKAGE/'parent_sources.json').read_text(encoding='utf-8'))['files']
     root=common.ROOT.parent.parent
-    changed=[name for name,want in files.items() if not (root/name).is_file() or hashlib.sha256((root/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=want]
+    update_record=json.loads((registry.PACKAGE/'authorized_training_upgrade.json').read_text(encoding='utf-8'))
+    updates=update_record['files']
+    legacy=common.ROOT/'samsone356m_mesh_l14_28x3_6slot_stage2_from_released/contract_466.py'
+    if hashlib.sha256(legacy.read_bytes()).hexdigest()!=update_record['contract_466_raw_sha256']:
+        raise ValueError('historical schema466 contract snapshot changed')
+    if any(name not in files or value['previous_sha256']!=files[name] for name,value in updates.items()):
+        raise ValueError('authorized source-update history differs from original snapshot')
+    expected={name:updates[name]['current_sha256'] if name in updates else want for name,want in files.items()}
+    changed=[name for name,want in expected.items() if not (root/name).is_file() or hashlib.sha256((root/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=want]
     if changed:raise ValueError('protected old source changed: '+repr(changed))
     return dict(status='PASS',files=len(files))

@@ -11,7 +11,10 @@ from . import registry
 
 def training_modules(model):
     package = registry.MODELS[model]['package']
-    return importlib.import_module(package+'.contract'), importlib.import_module(package+'.model')
+    # The public three-loop training package was upgraded in place.
+    # Keep the exact schema466 recipe for these registered historical checkpoints.
+    module = '.contract_466' if registry.MODELS[model]['schema'] == 466 else '.contract'
+    return importlib.import_module(package+module), importlib.import_module(package+'.model')
 
 
 def checkpoint_contract(saved, model):

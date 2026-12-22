@@ -23,6 +23,25 @@ from torch.nn.parallel import DistributedDataParallel
 from test_samsone356m_mesh_direct_s2_l3_b6 import tiny_bundle
 from samsone356m_mesh_l14_28x3_6slot_stage2_from_released import train,optimization,contract,checkpoint
 from samsone_spri_nonloop_gradient_reference import batch
+from contextlib import ExitStack
+from types import SimpleNamespace
+from samsone356m_mesh_l14_28x3_6slot_stage2_from_released import data,staging,epoch_views
+
+def observed_dataset(config,original):
+    from mizar_s3_data_prepare.io_utils import iter_rows
+    rows=list(iter_rows(Path(config['data_dir'])/'train.json'))
+    class Observed(original):
+        def __getitem__(self,index):
+            actual,features=super().__getitem__(index)
+            row=rows[index]
+            if self.epoch==1:
+                mapping=epoch_views.permutation(row['sample_key'],self.records.seal['binding']['dataset_seal'])
+                gold=mapping.index(row['gold_option_index'])
+                row=dict(row,input=row['question']+' '+' '.join(f'{c}) {row["choices"][i]}' for c,i in zip('abcd',mapping)),answer='abcd'[gold]+row['answer'][1:])
+            expected=data.encode_record(row,data.text_dataset(self.instance.model.text_model.tokenizer))
+            for field in ('pre','post','response'):assert actual[field]==expected[field],(self.epoch,index,field)
+            return actual,features
+    return Observed
 
 def reference(config):
     rank=dist.get_rank();device=torch.device('cpu')
@@ -75,6 +94,11 @@ if __name__=='__main__':
     options=dist.ProcessGroupGloo._Options()
     options._devices=[dist.ProcessGroupGloo.create_device(hostname='127.0.0.1')]
     dist.init_process_group('gloo',pg_options=options)
+    stack=ExitStack()
+    if config.get('test_stage_root'):
+        stack.enter_context(patch.object(staging,'validate_root',lambda p:Path(p)))
+        stack.enter_context(patch.object(staging,'remaining_memory',return_value=None))
+        stack.enter_context(patch.object(staging.shutil,'disk_usage',return_value=SimpleNamespace(free=2**50)))
     try:
         if len(sys.argv)>2 and sys.argv[2]=='reference':reference(config)
         else:
@@ -89,11 +113,13 @@ if __name__=='__main__':
                 return original_ddp(instance,*a,**kw)
             def check_rng(value,device):
                 original_rng(value,device);equal(value,checkpoint.rng_state(device))
-            with patch.object(train,'build_optimizer',side_effect=capture_opt),patch.object(train,'DistributedDataParallel',side_effect=check_ddp),patch.object(checkpoint,'restore_rng',side_effect=check_rng):
+            with patch.object(train,'AudioDataset',observed_dataset(config,train.AudioDataset)),patch.object(train,'build_optimizer',side_effect=capture_opt),patch.object(train,'DistributedDataParallel',side_effect=check_ddp),patch.object(checkpoint,'restore_rng',side_effect=check_rng):
                 bundle=tiny_bundle(config['text_model_dir'])
                 if config.get('test_published_checkpoint'):
                     from test_samsone356m_mesh_direct_s2_l3_b6 import build_fixture_bundle
                     bundle=build_fixture_bundle(config['text_model_dir'],config['test_published_checkpoint'])
                 train.execute(config,torch.device('cpu'),model_bundle=bundle,
-                    stop_after=int(sys.argv[2]) if len(sys.argv)>2 else None)
-    finally:dist.destroy_process_group()
+                    stop_after=int(sys.argv[2]) if len(sys.argv)>2 else None,
+                    stage_root=config.get('test_stage_root'),stage_token=config.get('test_stage_token'))
+    finally:
+        stack.close();dist.destroy_process_group()

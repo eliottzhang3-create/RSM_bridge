@@ -12,6 +12,7 @@ from mizar_s3_data_prepare.io_utils import canonical, digest, iter_rows, publish
 from samsone_s2_data_prepare.schema import FORMAT
 from samsone_s2_data_prepare.prepare import resolve_audio, verify_dataset as verify_s2
 from .contract import PACKAGE, code_identity, load_sealed, seal_json
+from .epoch_views import POLICY, permute_record, select_view
 from .native_preprocessing import (TextPreprocessorPipeline, ToLowerCase, RemoveExcessiveWhitespace,
                                    RemoveNonLatin, RemoveRepeatedSpecialChars)
 
@@ -76,8 +77,10 @@ def verify_index(root, binding=None):
     if (seal.get("status") != "PASS" or seal.get("binding", {}).get("training_data_format") != FORMAT
             or (binding is not None and seal["binding"] != binding)):
         raise ValueError("index belongs to different data/tokenizer/code")
-    if set(seal["files"]) != {"records.jsonl", "offsets.u64"}:
+    if set(seal["files"]) != {"records.jsonl", "offsets.u64", "permutation_plan.jsonl"}:
         raise ValueError("wrong index inventory")
+    if seal["binding"].get("text_view_policy") != POLICY or seal.get("text_view_policy") != POLICY:
+        raise ValueError("wrong epoch text policy")
     for name, entry in seal["files"].items():
         path = root / name
         if path.stat().st_size != entry["bytes"] or sha256_file(path) != entry["sha256"]:
@@ -94,7 +97,7 @@ def build_index(data_dir, text_dir, cache_root):
     tokenizer = native_tokenizer(text_dir)
     text_files = {p.name: file_sha(p) for p in sorted(Path(text_dir).glob("*.json"))}
     binding = {"training_data_format": FORMAT, "dataset_seal": data["seal_sha256"], "dataset_dir": str(data_dir),
-               "tokenizer_files": text_files, "context_limit":context_limit(text_dir), "code": code_identity()}
+               "tokenizer_files": text_files, "context_limit":context_limit(text_dir), "code": code_identity(), "text_view_policy": POLICY}
     cache = Path(cache_root).resolve()
     cache.mkdir(parents=True, exist_ok=True)
     target = cache / digest(binding)
@@ -111,10 +114,20 @@ def build_index(data_dir, text_dir, cache_root):
         paths = json.loads((data_dir / "audio_path_map.json").read_text(encoding="utf-8"))
         text = text_dataset(tokenizer)
         count, maximum, sources, probes = 0, 0, {}, {}
-        longest_row=0
-        with (stage / "records.jsonl").open("wb") as records, (stage / "offsets.u64").open("wb") as offsets:
+        longest_row=0; longest_epoch=0
+        view_max=[0,0]; view_longest=[0,0]
+        permutation_counts={}; original_gold=[0]*4; new_gold=[0]*4; changed=0
+        with (stage / "records.jsonl").open("wb") as records, (stage / "offsets.u64").open("wb") as offsets, (stage / "permutation_plan.jsonl").open("wb") as plans:
             for row in iter_rows(data_dir / "train.json"):
                 item = encode_record(row, text)
+                derived, plan = permute_record(row, data["seal_sha256"])
+                item["epoch2"] = encode_record(derived, text)
+                plan["row_index"]=count
+                plans.write((canonical(plan)+"\n").encode("utf-8"))
+                order="".join(map(str,plan["new_to_old"]))
+                permutation_counts[order]=permutation_counts.get(order,0)+1
+                original_gold[plan["original_gold"]]+=1;new_gold[plan["new_gold"]]+=1
+                changed+=plan["new_to_old"]!=[0,1,2,3]
                 path = str(resolve_audio(row, paths))
                 item.update(row_index=count, path=path, stat=stamps[path],
                             source_stage="s2", view="audiomcq_mcq" if row["source"] == "audiomcq" else "avqa_direct")
@@ -122,14 +135,17 @@ def build_index(data_dir, text_dir, cache_root):
                 records.write((canonical(item) + "\n").encode("utf-8"))
                 sources[row["source_dataset"]] = sources.get(row["source_dataset"], 0) + 1
                 probes.setdefault(row["source_dataset"] + ":s2:" + item["view"], count)
-                if 52+len(item['post'])>maximum:
-                    maximum,longest_row=52+len(item['post']),count
+                for epoch,view in enumerate((item,item["epoch2"])):
+                    length=52+len(view["post"])
+                    if length>view_max[epoch]:view_max[epoch]=length;view_longest[epoch]=count
+                    if length>maximum:maximum,longest_row,longest_epoch=length,count,epoch
                 count += 1
                 if count % 10000 == 0:
                     print(f"[samsone-ft] indexed {count:,}/{data['rows']:,}; no audio decoding", flush=True)
             offsets.write(struct.pack("<Q", records.tell()))
             sync(records)
             sync(offsets)
+            sync(plans)
         if count != data["rows"]:
             raise ValueError("index did not cover the sealed S2 rows")
         if verify_dataset(data_dir)["seal_sha256"] != data["seal_sha256"] or code_identity() != binding["code"]:
@@ -137,11 +153,14 @@ def build_index(data_dir, text_dir, cache_root):
         if {p.name: file_sha(p) for p in sorted(Path(text_dir).glob("*.json"))} != text_files:
             raise ValueError("tokenizer assets changed while indexing")
         seal_json(stage / "index.json", {"status": "PASS", "binding": binding, "rows": count,
-            "max_sequence_tokens": maximum, "longest_row":longest_row, "source_counts": sources, "probe_rows": probes,
+            "max_sequence_tokens": maximum, "longest_row":longest_row, "longest_epoch":longest_epoch,
+            "text_view_policy":POLICY,"epoch_max_sequence_tokens":view_max,"epoch_longest_rows":view_longest,
+            "permutation_audit":dict(changed_rows=changed,identity_rows=count-changed,permutation_counts=permutation_counts,
+                original_gold_counts=original_gold,epoch2_gold_counts=new_gold), "source_counts": sources, "probe_rows": probes,
             "staging":{"unique_audio_files":len(stamps),"known_audio_bytes":sum(s['bytes'] for s in stamps.values()),
                        "unknown_size_files":0,"total_audio_bytes":sum(s['bytes'] for s in stamps.values())},
             "decode_status": "NOT_CHECKED", "files": {name: {"bytes": (stage / name).stat().st_size,
-            "sha256": sha256_file(stage / name)} for name in ("records.jsonl", "offsets.u64")}})
+            "sha256": sha256_file(stage / name)} for name in ("records.jsonl", "offsets.u64", "permutation_plan.jsonl")}})
         verify_index(stage, binding)
         publish(stage, target)
         return target
@@ -175,12 +194,17 @@ class AudioDataset:
     def __init__(self, records, instance, stage_root=None):
         self.records, self.instance = records, instance
         self.stage_root, self.local = Path(stage_root) if stage_root else None, False
+        self.epoch=0
+
+    def set_epoch(self, epoch):
+        if type(epoch) is not int or epoch not in (0,1):raise ValueError("invalid training epoch")
+        self.epoch=epoch
 
     def __getitem__(self, index):
         import torch
         from samsone_stage1.audio import load_audio
         from .staging import local_name
-        item = self.records[index]
+        item = select_view(self.records[index],self.epoch)
         path = self.stage_root / local_name(item["path"]) if self.local else Path(item["path"])
         try:
             wave = load_audio(path, sample_rate=16000)

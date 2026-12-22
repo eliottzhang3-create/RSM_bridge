@@ -145,11 +145,13 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
             if rank == 0:
                 model.eval()
                 try:
-                    for source, index in records.seal["probe_rows"].items():
+                    for source, index in [(f"epoch{e+1}:"+s,i) for e in range(2) for s,i in records.seal["probe_rows"].items()]:
+                        dataset.set_epoch(int(source[5])-1)
                         batch = move(collate([dataset[index]], tokenizer), device)
                         result[source] = source_probe(model, batch)
                         print(json.dumps({"event": "SOURCE_PROBE_PASS", "source": source, **result[source]}), flush=True)
                 finally:
+                    dataset.set_epoch(0)
                     model.train()
             return result
         audits = collective("source probes", probes)
@@ -183,6 +185,9 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
         epoch, offset = cursor(step, g)
         consumed = 0
         for current_epoch in range(epoch, EPOCHS):
+            dataset.set_epoch(current_epoch)
+            if rank==0:print(json.dumps({"event":"TEXT_EPOCH_VIEW","epoch":current_epoch+1,
+                "policy":RECIPE["text_view_policy"],"index_seal":records.seal["seal_sha256"]}),flush=True)
             order = epoch_order(g["rows"], current_epoch)
             seen = []
             start_update = offset if current_epoch == epoch else 0
@@ -219,7 +224,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                 seen.extend(actual)
                 consumed += len(actual)
                 record = {"step": step, "epoch": current_epoch + 1, "epoch_update": update + 1,
-                          "total_steps": g["total_steps"], "loss": loss, "lr_used": used_lr,
+                          "total_steps": g["total_steps"], "loss": loss,"text_epoch":current_epoch+1, "lr_used": used_lr,
                           "lr_next": lrs_at(step, g), "gradient_l2": gradients["l2"],
                           "gradient_after_clip_l2": gradients["after_clip_l2"], "routing": routing,
                           "effective_global_batch": min(g["global_batch_size"], g["rows"]-update*g["global_batch_size"]),
@@ -279,7 +284,8 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                     "geometry": g, "optimizer_steps": step, "checkpoint": str(path), "checkpoint_reload": "PASS",
                     "epochs": EPOCHS, "complete_all_epochs_coverage": True, "dataset_rows": g["rows"],
                     "total_training_rows": EPOCHS*g["rows"], "frozen_sha256": initial_frozen,
-                    "precision": "float32", "contract_sha256": digest(contract)})
+                    "precision": "float32", "contract_sha256": digest(contract),
+                    "text_view_policy":RECIPE["text_view_policy"],"permutation_audit":records.seal["permutation_audit"]})
         collective("final checkpoint reload", final)
         if rank == 0:
             print(json.dumps({"event": "TRAINING_PASS", "report": str(run / "training_report.json")}), flush=True)

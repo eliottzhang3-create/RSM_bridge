@@ -289,7 +289,9 @@ class Tests(unittest.TestCase):
     def test_longest_probe_exact_model_rng_restore_and_fresh_formal_moments(self):
         wrapped,instance,_=tiny_bundle(self.text);g=contract.geometry(100,1,1,4)
         class Dataset:
-            records=SimpleNamespace(seal={'longest_row':0})
+            records=SimpleNamespace(seal={'longest_row':0,'longest_epoch':1})
+            epoch=0
+            def set_epoch(self,value):self.epoch=value
             def __getitem__(self,i):
                 return {'pre':[],'post':[10,20,0],'response':[0,1,1]}, {'input_features':torch.ones(1,50,384)*.2}
         before={n:p.clone() for n,p in wrapped.state_dict().items()};rng=torch.get_rng_state().clone()
@@ -300,6 +302,8 @@ class Tests(unittest.TestCase):
         self.assertFalse(optimization.build_optimizer(wrapped,g).state)
 
     def launch(self,config,stop=None,mode=None):
+        config=dict(config)
+        if mode!='reference':config.update(test_stage_root=str(self.folder/f'stage-{time.time_ns()}'),test_stage_token='cpu-owner')
         path=self.folder/'config.json';path.write_text(json.dumps(config))
         with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
         env={**os.environ,'PYTHONPATH':os.pathsep.join(sys.path),'USE_LIBUV':'0','MASTER_ADDR':'127.0.0.1',
@@ -336,7 +340,11 @@ class Tests(unittest.TestCase):
             output_root=str(self.folder/'full'),resume_checkpoint=None,resume_step=0,loader_workers=2,stage_workers=2,
             test_published_checkpoint=str(source_path))
         self.launch(config)
-        final=torch.load(Path(config['output_root'])/'formal/checkpoints/model--step-4.ckpt',weights_only=True)
+        run=Path(config['output_root'])/'formal'
+        journal=[json.loads(line) for line in (run/'metrics.jsonl').read_text().splitlines()]
+        self.assertEqual([r['text_epoch'] for r in journal],[1,1,2,2])
+        self.assertTrue(any(r['audio_read_mode']=='local' for r in journal))
+        final=torch.load(run/'checkpoints/model--step-4.ckpt',weights_only=True)
         for stop in (1,2):
             split=dict(config,output_root=str(self.folder/f'split{stop}'));self.launch(split,stop)
             saved=Path(split['output_root'])/f'formal/checkpoints/model--step-{stop}.ckpt'
@@ -423,14 +431,18 @@ class Tests(unittest.TestCase):
             order=train.epoch_order(g['rows'],epoch);self.assertEqual(order,s2train.epoch_order(g['rows'],epoch))
             for update in range(g['steps_per_epoch']):
                 for rank in range(8):self.assertEqual(train.update_indices(order,update,rank,g),s2train.update_indices(order,update,rank,g))
-        for name in ('data.py','recurrent.py','optimization.py','smoke.py','initialization.py','native_text.py','native_preprocessing.py'):
-            expected=(s2.PACKAGE/name).read_bytes()
-            if name=='smoke.py':expected=expected.replace(b'longest full retained v4 sequence',b'longest full sealed S2 sequence')
-            self.assertEqual((contract.PACKAGE/name).read_bytes(),expected,name)
+        from samsone356m_mesh_l14_28x3_6slot_stage2_from_released import contract_466
+        from samsone356m_mesh_l14_28x2_epoch2_permute import data as reference_data
+        for name in ('recurrent.py','optimization.py','initialization.py','native_text.py','native_preprocessing.py'):
+            self.assertEqual((contract.PACKAGE/name).read_bytes(),(s2.PACKAGE/name).read_bytes(),name)
+        self.assertEqual({k:v for k,v in contract.RECIPE.items() if k not in ('route','text_view_policy','experiment_id')},
+                         {k:v for k,v in contract_466.RECIPE.items() if k!='route'})
         f=fixture(self.folder,9)
         left=data.Records(data.build_index(f.output,self.text,self.folder/'new-index'))
-        right=s2data.Records(s2data.build_index(f.output,self.text,self.folder/'old-index'))
-        try:self.assertEqual([left[i] for i in range(9)],[right[i] for i in range(9)])
+        right=reference_data.Records(reference_data.build_index(f.output,self.text,self.folder/'reference-index'))
+        try:
+            self.assertEqual([left[i] for i in range(9)],[right[i] for i in range(9)])
+            self.assertEqual((left.root/'permutation_plan.jsonl').read_bytes(),(right.root/'permutation_plan.jsonl').read_bytes())
         finally:left.close();right.close()
 
     def test_checkpoint_cross_route_and_learned_router_resume(self):
@@ -439,7 +451,7 @@ class Tests(unittest.TestCase):
         local_update(wrapped,[batch([10,20,0])],[True],opt);optimization.set_lrs(opt,1,g)
         c={'recipe':contract.RECIPE,'geometry':g}
         saved=checkpoint.payload(wrapped,opt,c,1,[checkpoint.rng_state(torch.device('cpu'))],model.frozen_digest(wrapped))
-        for schema,stage in ((451,'MESH'),(454,'MESH_STAGE2'),(456,'MESH_AGGRESSIVE_STAGE2')):
+        for schema,stage in ((466,'MESH_L3_B6_DIRECT_S2'),(495,'MESH_L14_28_EPOCH2_PERMUTE_DIRECT_S2'),(451,'MESH'),(454,'MESH_STAGE2'),(456,'MESH_AGGRESSIVE_STAGE2')):
             bad=copy.deepcopy(saved);bad.update(schema_version=schema,stage=stage)
             with self.assertRaises(ValueError):checkpoint.validate(bad,wrapped,opt,c)
         with self.assertRaises(ValueError):parent.validate(saved,wrapped,opt,c)
@@ -449,3 +461,113 @@ class Tests(unittest.TestCase):
             self.assertTrue(torch.equal(r.weight,wrapped.audio_lm.text_model.model.model.routers[name].weight))
             self.assertTrue(bool(r.weight.ne(0).any()))
         self.assertTrue(torch.equal(restored(batch([10,20,0])),wrapped(batch([10,20,0]))))
+
+    def test_epoch2_uniform24_rng_threads_duplicate_slots_and_exact_reference(self):
+        import random
+        from concurrent.futures import ThreadPoolExecutor
+        from itertools import permutations
+        from samsone356m_mesh_l14_28x3_6slot_stage2_from_released import epoch_views as views
+        from samsone356m_mesh_l14_28x2_epoch2_permute import epoch_views as reference
+        self.assertEqual(views.POLICY,reference.POLICY)
+        self.assertEqual({views.permutation(str(i),'seal') for i in range(2048)},set(permutations(range(4))))
+        py=random.getstate();rng=torch.get_rng_state().clone()
+        keys=list(map(str,range(100)))
+        expected=[reference.permutation(k,'seal') for k in keys]
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            actual=list(pool.map(lambda k:views.permutation(k,'seal'),keys))
+        self.assertEqual(expected,actual);self.assertEqual(py,random.getstate());self.assertTrue(torch.equal(rng,torch.get_rng_state()))
+        f=fixture(self.folder,9)
+        from mizar_s3_data_prepare.io_utils import iter_rows
+        row=next(iter_rows(f.output/'train.json'));row['choices']=['same']*4
+        row.update(gold_option_index=2,gold_letter='c',gold_choice='same',answer='c) same',
+                   input=row['question']+' a) same b) same c) same d) same')
+        for i in range(32):
+            row['sample_key']=str(i);value,plan=views.permute_record(row,'seal')
+            self.assertEqual(plan['new_to_old'][value['gold_option_index']],2)
+            self.assertEqual(value['answer'],'abcd'[value['gold_option_index']]+') same')
+            self.assertEqual((value,plan),reference.permute_record(row,'seal'))
+
+    def test_two_view_index_exact_reference_source_unchanged_audio_not_doubled(self):
+        from samsone356m_mesh_l14_28x2_epoch2_permute import data as ref
+        from samsone356m_mesh_l14_28x3_6slot_stage2_from_released import epoch_views
+        from mizar_s3_data_prepare.io_utils import iter_rows
+        f=fixture(self.folder,33)
+        before={p.name:p.read_bytes() for p in f.output.iterdir() if p.is_file()}
+        left=data.Records(data.build_index(f.output,self.text,self.folder/'ours'));self.addCleanup(left.close)
+        right=ref.Records(ref.build_index(f.output,self.text,self.folder/'reference'));self.addCleanup(right.close)
+        dataset=data.AudioDataset(left,tiny_bundle(self.text)[1]);rows=list(iter_rows(f.output/'train.json'))
+        for i,row in enumerate(rows):
+            self.assertEqual(left[i],right[i])
+            for epoch in (0,1):
+                dataset.set_epoch(epoch);actual,features=dataset[i]
+                derived=row if epoch==0 else epoch_views.permute_record(row,left.seal['binding']['dataset_seal'])[0]
+                encoded=data.encode_record(derived,data.text_dataset(self.tokenizer))
+                for k in ('pre','post','response','metadata_sha256'):self.assertEqual(actual[k],encoded[k])
+                self.assertEqual(actual['path'],left[i]['path'])
+        for key in ('permutation_audit','longest_row','longest_epoch','epoch_longest_rows','epoch_max_sequence_tokens','staging'):
+            self.assertEqual(left.seal[key],right.seal[key],key)
+        self.assertEqual((left.root/'permutation_plan.jsonl').read_bytes(),(right.root/'permutation_plan.jsonl').read_bytes())
+        self.assertEqual(before,{p.name:p.read_bytes() for p in f.output.iterdir() if p.is_file()})
+
+    def test_wrong_epoch_policy_and_broken_permutation_plan_are_rejected(self):
+        f=fixture(self.folder,9);index=data.build_index(f.output,self.text,self.folder/'cache')
+        records=data.Records(index);self.addCleanup(records.close)
+        dataset=data.AudioDataset(records,tiny_bundle(self.text)[1])
+        for invalid in (-1,2,True):
+            with self.assertRaises(ValueError):dataset.set_epoch(invalid)
+        seal=json.loads((index/'index.json').read_text())
+        bad=copy.deepcopy(seal);bad['binding']['text_view_policy']['permutation_seed']=999
+        contract.seal_json(index/'index.json',{k:v for k,v in bad.items() if k!='seal_sha256'})
+        with self.assertRaises(ValueError):data.verify_index(index)
+        (index/'index.json').write_text(json.dumps(seal))
+        with (index/'permutation_plan.jsonl').open('ab') as out:out.write(b'changed')
+        with self.assertRaises(ValueError):data.verify_index(index)
+
+    def test_legacy466_recipe_and_checkpoint_contract_stay_strict(self):
+        from samsone356m_mesh_l14_28x3_6slot_stage2_from_released import contract_466 as legacy
+        from samsone356m_direct_s2_loop_variants_eval import runtime,arguments
+        self.assertIs(runtime.training_modules('mesh_l3_b6')[0],legacy)
+        self.assertNotEqual(contract.RECIPE,legacy.RECIPE)
+        g=legacy.geometry(272824)
+        c=dict(recipe=copy.deepcopy(legacy.RECIPE),geometry=g,context_limit=8192,
+               initialization=dict(bytes=123,sha256=legacy.PUBLISHED_SHA256))
+        saved=dict(schema_version=466,route=legacy.ROUTE,stage=legacy.STAGE,total_step=4264,
+                   cursor=[2,0],epochs=2,precision='float32',autocast=False,grad_scaler=None,
+                   scheduler=dict(completed_updates=4264,next_lrs=legacy.lrs_at(4264,g)),contract=c,contract_sha256=legacy.digest(c))
+        self.assertEqual(runtime.checkpoint_contract(saved,'mesh_l3_b6')['schema_version'],466)
+        new=copy.deepcopy(saved);new.update(schema_version=contract.SCHEMA,route=contract.ROUTE,stage=contract.STAGE)
+        new['contract']['recipe']=contract.RECIPE;new['contract_sha256']=contract.digest(new['contract'])
+        with self.assertRaises(ValueError):runtime.checkpoint_contract(new,'mesh_l3_b6')
+        self.assertEqual(arguments.verify_parents()['status'],'PASS')
+        self.assertNotEqual(arguments.source_identity(),None)
+
+    def test_schema466_full_resume_and_policy_spoofing_rejected(self):
+        from samsone356m_mesh_l14_28x3_6slot_stage2_from_released import contract_466 as legacy
+        wrapped,_,_=tiny_bundle(self.text);g=contract.geometry(100,1,1,2);opt=optimization.build_optimizer(wrapped,g)
+        local_update(wrapped,[batch([10,20,0])],[True],opt);optimization.set_lrs(opt,1,g)
+        c=dict(recipe=copy.deepcopy(contract.RECIPE),geometry=g)
+        saved=checkpoint.payload(wrapped,opt,c,1,[checkpoint.rng_state(torch.device('cpu'))],model.frozen_digest(wrapped))
+        old=copy.deepcopy(saved);old.update(schema_version=466,route=legacy.ROUTE,stage=legacy.STAGE)
+        old['contract']['recipe']=legacy.RECIPE;old['contract_sha256']=contract.digest(old['contract'])
+        with self.assertRaises(ValueError):checkpoint.validate(old,wrapped,opt,c)
+        old.update(schema_version=contract.SCHEMA,route=contract.ROUTE,stage=contract.STAGE)
+        with self.assertRaises(ValueError):checkpoint.validate(old,wrapped,opt,c)
+        altered=copy.deepcopy(saved);altered['contract']['recipe']['text_view_policy']['permutation_seed']=5678
+        altered['contract_sha256']=contract.digest(altered['contract'])
+        with self.assertRaises(ValueError):checkpoint.validate(altered,wrapped,opt,c)
+
+    def test_unchanged_three_loop_core_files_and_private_stage_prefix(self):
+        import hashlib
+        before=json.loads((ROOT/'audit_reports/samsone356m_mesh_l3_b6_epoch2_before.json').read_text())
+        for name in ('model.py','recurrent.py','optimization.py','initialization.py','checkpoint.py','native_text.py','native_preprocessing.py'):
+            path=contract.PACKAGE/name
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),before['protected'][path.relative_to(ROOT).as_posix()])
+        self.assertEqual(hashlib.sha256((contract.PACKAGE/'contract_466.py').read_bytes()).hexdigest(),before['old_contract_sha256'])
+        self.assertEqual((contract.SCHEMA,len(contract.TRACE),contract.MEMORY_SLOTS,contract.ROUTER_COUNT,contract.ADDED_ROUTER_PARAMETERS),(497,62,6,8,46128))
+        from pathlib import PurePosixPath
+        class SafePath(PurePosixPath):
+            def is_symlink(self):return False
+            def resolve(self):return self
+        with patch.object(staging,'Path',SafePath):
+            staging.validate_root('/dev/shm/samsone356m_mesh_l3_b6_epoch2_s2_owner')
+            with self.assertRaises(ValueError):staging.validate_root('/dev/shm/samsone356m_mesh_direct_s2_l3_b6_owner')

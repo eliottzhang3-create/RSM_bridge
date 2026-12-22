@@ -58,8 +58,10 @@ def payload(key,initial=None):
     c=dict(recipe=copy.deepcopy(contract.RECIPE),geometry=g,context_limit=8192,
         initialization=initial or dict(bytes=123,sha256=registry.PUBLISHED_SHA256),
         code='explicit_tiny_final4264_metadata_fixture',dataset_seal='training_S2_recorded_only')
-    saved=cp.payload(wrapped,opt,c,registry.STEP,[cp.rng_state(torch.device('cpu')) for _ in range(8)],model.frozen_digest(wrapped))
-    assert cp.validate(saved,wrapped,opt,c,allow_complete=True)==registry.STEP
+    spec=registry.MODELS[key]
+    with patch.multiple(cp,SCHEMA=spec['schema'],ROUTE=spec['route'],STAGE=spec['stage']):
+        saved=cp.payload(wrapped,opt,c,registry.STEP,[cp.rng_state(torch.device('cpu')) for _ in range(8)],model.frozen_digest(wrapped))
+        assert cp.validate(saved,wrapped,opt,c,allow_complete=True)==registry.STEP
     saved['state_dict']={n:v.detach().clone() for n,v in saved['state_dict'].items()}
     return obj,saved
 

@@ -8,9 +8,9 @@ from samsone_s2_data_prepare.schema import FORMAT
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = Path(__file__).resolve().parent
 BASE = '/hpc_stor03/sjtu_home/jinwei.zhang'
-ROUTE = 'samsone356m_mesh_l14_28x3_6slot_stage2_from_released_fp32_2epochs_gbs128_s1lr_v1'
-SCHEMA = 466
-STAGE = 'MESH_L3_B6_DIRECT_S2'
+ROUTE = 'samsone356m_mesh_l14_28x3_6slot_epoch2_permute_fp32_2epochs_gbs128_s1lr_v1'
+SCHEMA = 497
+STAGE = 'MESH_L3_B6_EPOCH2_PERMUTE_DIRECT_S2'
 ENTRYPOINT = 'run_samsone356m_mesh_l14_28x3_6slot_3090.sh'
 DEFAULT_CHECKPOINT = BASE+'/models/Samsone/samsone_356m_model_bf16.ckpt'
 DEFAULT_DATA = BASE+'/data/Mizar/s2_samsone_paths_filtered_v2'
@@ -38,7 +38,9 @@ ROUTER_INIT_BIAS = ROUTER_INIT_BIAS_L3_B6
 PEAKS = {'projector_decay':3e-5,'projector_no_decay':3e-5,
          'lm_decay':5e-5,'lm_no_decay':5e-5,'router':1e-4}
 DECAYS = {'projector_decay':.01,'projector_no_decay':0.,'lm_decay':.01,'lm_no_decay':0.,'router':0.}
-RECIPE = dict(route=ROUTE, training_data_format=FORMAT, epochs=EPOCHS, seed=SEED,
+from .epoch_views import POLICY
+
+RECIPE = dict(text_view_policy=POLICY,experiment_id='MESH_L3_B6_EPOCH2_PERMUTE',route=ROUTE, training_data_format=FORMAT, epochs=EPOCHS, seed=SEED,
     world_size=WORLD_SIZE,microbatch=MICRO_BATCH,accumulation=ACCUMULATION,
     dtype='float32',autocast=False,tf32=False,grad_scaler=False,dropout=0.,
     gradient_clipping=1.,use_cache=False,gradient_checkpointing=False,
