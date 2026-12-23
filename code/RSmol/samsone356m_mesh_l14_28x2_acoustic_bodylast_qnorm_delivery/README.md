@@ -30,4 +30,5 @@ bash code/RSmol/run_samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm_3090.sh
 完整继承FP32模型/六routers/QKVO/gamma，不重新归零O或重置gamma；以后只可恢复这次新run的完整快照。
 `audit_reports/samsone356m_acoustic_bodylast_reinit214_before.json`记录本次授权前27个文件和原producer代码/recipe，`source_contract_498.json`保存原source合同；原697来源保护摘要不改。
 `--check-args`只预览，不提交；正式命令执行一次即可。
+已修正远程CPU准入的`inherited values changed`：先从step214载入并校验原生tensor，再安装MeSH，最后完整加载已学routers/声学参数。原严格校验和训练配方不变；本次失败发生在CPU准入、尚未vc提交。同步修复后重跑上述入口即可，不使用resume，不重建原manifest；源码身份更新会自动新建私有index。
 本地检查为离线CPU/Gloo和明确微型夹具，生产资产、GPU显存吞吐及效果留待远程验证。现有evaluator需另行适配498。

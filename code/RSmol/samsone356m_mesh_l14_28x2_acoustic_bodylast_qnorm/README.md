@@ -53,6 +53,7 @@ O=0 时初始 logits/loss 和共有参数裁剪前梯度与496逐值相同；O �
 ```
 
 先通过原配置构建完整32层/MeSH/声学架构，再严格加载完整FP32模型，包括LM、Projector、六routers、声学Q/K/V/O及gamma、Whisper/SEP/tied embedding等全部参数和buffer，逐tensor核值；保留共享Parameter与冻结策略。
+构造过程修正：vendor以`no_init_weights()`建立原生模型，未赋值存储可能含NaN。先验证并strict载入checkpoint中的原生全部tensor，逐值核验后再安装MeSH，最后strict覆盖含已学routers/声学模块的完整模型。原`install`中的继承值/Parameter对象检查保持；不会比较或使用未赋值占位内容，也不会接受source的NaN/Inf。
 `source_contract_498.json`固定原producer的schema498/step214/完整旧recipe/代码身份/发布来源SHA，拒绝496、错正文末策略、缺key/错shape-dtype/NaN/tied冲突/冻结摘要异常。
 源checkpoint加载前后核bytes/SHA，CPU准入后GPU再次核源身份；源dataset seal必须与当前原S2一致。源码改变后的新code identity不冒充原producer。
 源训练状态不恢复：新建空Adam、schedule从step0重新warmup/cosine、seed1234和新数据游标。新第一轮从原序第一题完整开始，新第二轮再按原策略重排。
@@ -116,6 +117,7 @@ python -B tests/check_samsone356m_acoustic_bodylast_qnorm_delivery.py
 
 检查正文末字符与原BPE独立对齐、重复/标点/Unicode空正文/gold无关、两轮同位置稀疏注入/原X2 router入口/未来因果；继承独立RMSNorm/四头检索/完整MeSH方程及全梯度、native50/masked150/多段隔离、零O对495和496的一致性、七组完整LR、真实双Gloo33行两轮训练及轮内/轮边界model-Adam-RNG恢复。
 新增step214模型继承检查覆盖完整tensor、非零routers/O及非1gamma、不重置RNG、空Adam及从1e-6重新起步，错误source/数据/shape/alias/frozen/race拒绝；双Gloo从继承模型重新两轮及新run完整恢复。
+远程`inherited values changed`回归使用真实vendor HuggingFaceLM无预训练构造、完整tokenizer/34111剪枝及确定性NaN占位：先复现旧安装校验失败，再验证修正后安装前原生参数已逐值等于source、全模型最终严格继承且Parameter/tie/RNG保持；损坏source提前拒绝。保持原生层到MeSH的严格检查，不用equal_nan或跳过校验。
 使用真实tiny32/tokenizer/WAV/封存数据夹具；step214头部及不同于初值的模型tensor是明确构造夹具，未实际预训练214步，源optimizer/RNG刻意不可用以证明没有恢复。raw1500 encoder/features、构造器与conda/vc为明确夹具。另有真实Whisper Tiny结构+native feature extractor测试，使用随机权重。
 报告：`audit_reports/samsone356m_acoustic_bodylast_qnorm_{validation,delivery}.json`；保护697份旧来源，检查源码身份稳定。
 未读远程生产权重/完整真实音频，未执行CUDA/NCCL或真实vc；显存、吞吐、收敛与准确率待远程实测。

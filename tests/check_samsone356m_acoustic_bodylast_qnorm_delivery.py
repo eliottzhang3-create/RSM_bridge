@@ -74,6 +74,14 @@ def main():
     for name,value in prior['files'].items():
         if name not in allowed:assert hashlib.sha256((ROOT/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==value,name
     checks['only_authorized_initialization_changes_original498_math_data_train_unchanged']='PASS'
+    fix=json.loads((ROOT/'audit_reports/samsone356m_acoustic_bodylast_reinit214_noinit_before.json').read_text(encoding='utf-8'))
+    fix_allowed={f'code/RSmol/{PACKAGE.name}/{n}' for n in ('initialization.py','README.md')}
+    for name,value in fix['files'].items():
+        if name not in fix_allowed:assert hashlib.sha256((ROOT/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==value,name
+    loader=(PACKAGE/'initialization.py').read_text(encoding='utf-8')
+    assert loader.index('validate_tensors(native)')<loader.index('core=install(model.text_model.model)')
+    assert loader.index("model.load_state_dict({n.removeprefix('audio_lm.'):state[n] for n in native}")<loader.index('core=install(model.text_model.model)')
+    checks['noinit_fix_only_loader_native_tensors_before_unchanged_mesh_install']='PASS'
     bash='C:/Program Files/Git/bin/bash.exe' if os.name=='nt' else 'bash'
     paths=[*PACKAGE.rglob('*'),*DELIVERY.glob('*'),WRAPPER,*ROOT.glob('tests/*samsone356m_acoustic_bodylast_qnorm*.py')]
     sources={}
@@ -106,6 +114,7 @@ def main():
     assert report['status']=='PASS_LOCAL_CPU' and not report['skipped'] and not report['selected_tests']
     assert report['source_stable_during_tests'] and not report['protected_changed']
     assert not report['unexpected_reinit_changes']
+    assert not report['unexpected_noinit_fix_changes']
     for name,value in report['source_raw_sha256'].items():assert sha(ROOT/name)==value,('changed after tests',name)
     assert report['code_identity']==c.code_identity()
     checks['complete_cpu_suite_current_source_identity']='PASS'
@@ -119,7 +128,8 @@ def main():
     assert ignored.returncode==1,(ignored.stdout,ignored.stderr)
     checks['sync_inventory_complete_and_not_ignored']='PASS'
     metadata=json.loads((DELIVERY/'rm_before.json').read_text(encoding='utf-8'))
-    if 'reinit214' in metadata:metadata=metadata['reinit214']
+    if 'noinit_fix' in metadata:metadata=metadata['noinit_fix']
+    elif 'reinit214' in metadata:metadata=metadata['reinit214']
     before=metadata['before_prepend'];size=before['bytes'];entry=metadata['entry_bytes'];raw=(ROOT/'RM.md').read_bytes()
     assert hashlib.sha256(raw[-size:]).hexdigest()==before['sha256'],'RM history changed'
     assert hashlib.sha256(raw[-size-entry:-size]).hexdigest()==metadata['entry_sha256'],'RM entry changed'

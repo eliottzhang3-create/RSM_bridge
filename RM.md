@@ -1,3 +1,15 @@
+## 2026-12-23：修正498 step214模型初始化的no_init占位NaN校验失败
+
+用户提供远程CPU准入失败：完成272824条文本index后，initialization.load_model_checkpoint先调用recurrent.install，安装检查torch.equal(state[n],v)报inherited values changed。只读核查发现vendor HuggingFaceLM(load_pretrained_weights=False)通过no_init_weights创建原生LM，参数存储尚未赋值，可含NaN；torch.equal对含NaN的同一tensor也返回False。上一版初始化先安装MeSH再加载完整source，将未赋值占位内容误当继承值检查；已有tiny构造夹具是已初始化Llama，遗漏此生产构造顺序场景。用户授权分析修正，本次只改同498包initialization.py的加载顺序，不修改recurrent/共享vendor或训练超参数。
+
+现在先校原498/step214/旧recipe-code/发布祖先及源geometry-FP32等身份，再验证完整native子库存shape/dtype/finite和tied别名；strict载入checkpoint中全部native模型tensor并逐值核验，之后才运行原封不动的MeSH安装及Parameter/继承值检查；最后验证完整额外router/声学库存、冻结摘要，strict加载包含已学六router、QKVO及gamma的完整模型并逐值核验。审计native_model_loaded_before_mesh_install=True。未用equal_nan、不放宽或删除任何继承校验；源NaN/Inf仍拒绝。未改变checkpoint路径、schema498/route/stage/recipe、source_contract_498旧producer身份、完整模型继承与新optimizer-schedule-RNG-cursor/step0两epoch语义；O/gamma不重置，原S2/重排/GBS128/FP32/全部LR保持。
+
+新增两项回归：实际vendor HuggingFaceLM无预训练构造（32层tiny宽度、完整tokenizer/34111剪枝）加确定性NaN占位，先直接复现原install同报错，再断言修正loader调用install前所有native tensor有限且逐值等于source，最终完整tensor/原Parameter对象/tie/RNG保持；另一项注入source NaN，要求安装前提前拒绝。先在未修复代码上两项均失败，修复后四项定向（另含完整继承/坏源身份与race）通过，随后当前完整离线CPU/Gloo29/29、0skip，入口254.33秒，源码测试稳定、697旧保护来源均未变。原两轮fresh训练/双Gloo空rank尾/轮内轮边界model-Adam-RNG恢复、正文末定位/同位置注入/因果/原X2 routers、独立MeSH-声学方程全梯度/native50-masked150/七组LR等均回归通过。
+
+audit_reports/samsone356m_acoustic_bodylast_reinit214_noinit_before.json保存修复前27个生产文件normalized-LF SHA，检查仅initialization.py及README变化；原before与source_contract快照不回写。更新test/validate/check_delivery和README，sync_files739路径包含该新快照。完整生产构造的GPU/真实远程step214权重仍未本地读取；新测试真实执行vendor无预训练LM构造，但width16/tiny音频及source214头部为明确夹具，不声称生产CUDA/NCCL/显存吞吐或收敛准确率已验证。沙箱拒读SoundFile后获准仅本地沙箱外离线验证，无安装联网、子agent、自动Git暂存commitpush、远程操作或真实vc提交。
+
+用户本次失败发生在CPU准入、在vc提交前。按delivery/sync_files审阅GitHub同步后，远程RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm_3090.sh即可重新准入并提交；可先--check-args或--preflight-only。默认仍指定原step214完整模型、新formal时间戳目录，首次不传resume。无需重建原manifest；源码身份更新自动建立新的私有index，不绕过原身份检查。写入前重读最新RM，只前插且完整保留全部旧历史及同期评测交付记录原字节。
+
 ## 2026-12-23：交付schema495/497/496三checkpoint的十二项四任务评测
 
 用户先要求只读调研与计划，确认后授权逐一实现。新增code/RSmol/samsone356m_mesh_permute_acoustic_eval及run_samsone356m_mesh_permute_acoustic_eval_3090.sh，复制隔离epoch2_permute_seed_eval；按495→497→496逐版严格恢复/错合同-state拒绝/eager-SDPA独立参考各3项先通过，再联合完整验收。旧训练、评测、数据工具及Pro清单保持；884现有来源normalized-LF SHA保护，947同步路径完整未忽略。本地Windows核心代码→用户GitHub→远程Linux资产/CPU准入/单3090执行流程保持，无子agent、安装下载联网、自动Git暂存commitpush、远程访问或真实vc提交。

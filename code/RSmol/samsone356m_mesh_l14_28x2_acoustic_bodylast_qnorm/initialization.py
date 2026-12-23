@@ -31,18 +31,31 @@ def load_model_checkpoint(model, checkpoint):
             or saved.get('scheduler')!={'completed_updates':step,'next_lrs':lrs_at(step,g)}
             or binding.get('context_limit')!=8192):
         raise ValueError('source step214 geometry/cursor/FP32/schedule metadata differs')
-    core=install(model.text_model.model)
-    expected={'audio_lm.'+n:v for n,v in model.state_dict().items()}
     state=saved.get('state_dict',{})
-    if not isinstance(state,dict) or set(state)!=set(expected):raise ValueError('initialization model state inventory differs')
-    for name,value in state.items():
-        original=expected[name]
-        if (not torch.is_tensor(value) or value.shape!=original.shape or value.dtype!=original.dtype
-                or not bool(torch.isfinite(value).all())):
-            raise ValueError('invalid initialization tensor/shape/FP32: '+name)
+    native={'audio_lm.'+n:v for n,v in model.state_dict().items()}
+    if not isinstance(state,dict) or not set(native).issubset(state):
+        raise ValueError('initialization native model state inventory differs')
+    def validate_tensors(expected):
+        for name,original in expected.items():
+            value=state[name]
+            if (not torch.is_tensor(value) or value.shape!=original.shape or value.dtype!=original.dtype
+                    or not bool(torch.isfinite(value).all())):
+                raise ValueError('invalid initialization tensor/shape/FP32: '+name)
+    validate_tensors(native)
     aliases=['audio_lm.text_model.'+n for n in
         ('model.model.embed_tokens.weight','model.lm_head.weight','embedding_layer.weight')]
     if not all(torch.equal(state[aliases[0]],state[n]) for n in aliases):raise ValueError('source tied embedding aliases disagree')
+    # The vendor constructs native layers with no_init_weights(). Their empty
+    # storage may contain NaNs, for which torch.equal(x,x) is False. Materialize
+    # the validated native checkpoint tensors before install's strict inherited
+    # value check; retain that check unchanged. Learned extras are loaded below.
+    model.load_state_dict({n.removeprefix('audio_lm.'):state[n] for n in native},strict=True)
+    for name,value in model.state_dict().items():
+        if not torch.equal(value,state['audio_lm.'+name]):raise ValueError('loaded native initialization differs: '+name)
+    core=install(model.text_model.model)
+    expected={'audio_lm.'+n:v for n,v in model.state_dict().items()}
+    if set(state)!=set(expected):raise ValueError('initialization model state inventory differs')
+    validate_tensors({n:v for n,v in expected.items() if n not in native})
     frozen=digest({n:tensor_fingerprint(v) for n,v in state.items() if not trainable_name(n)})
     if frozen!=saved.get('frozen_sha256'):raise ValueError('source frozen tensor fingerprint differs')
     model.load_state_dict({n.removeprefix('audio_lm.'):v for n,v in state.items()},strict=True)
@@ -60,6 +73,7 @@ def load_model_checkpoint(model, checkpoint):
         mesh_added_parameters=sum(p.numel() for p in core.routers.parameters()),
         acoustic_added_parameters=sum(p.numel() for p in core.acoustic.parameters()),
         strict_load=True,loaded_values_exact=True,all_model_tensors_inherited=True,
+        native_model_loaded_before_mesh_install=True,
         fresh_original_routers_initialized=False,learned_routers_inherited=True,
         learned_acoustic_inherited=True,output_projection_rezeroed=False,query_norm_reset=False,
         optimizer_created=False,optimizer_loaded=False,scheduler_loaded=False,rng_loaded=False,data_cursor_loaded=False)

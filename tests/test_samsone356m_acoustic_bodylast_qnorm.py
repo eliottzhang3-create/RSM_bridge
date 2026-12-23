@@ -302,3 +302,52 @@ class Tests(base.Tests):
         wrong['contract_sha256']=contract.digest(wrong['contract']);torch.save(wrong,path)
         with patch.object(init,'construct',side_effect=constructor):
             with self.assertRaisesRegex(ValueError,'different sealed'):preflight.prepare(args)
+
+    def test_real_vendor_noinit_lm_nan_placeholders_loaded_before_strict_mesh_install(self):
+        import shutil
+        from samsone.models.text.lm import HuggingFaceLM
+        path=self.folder/'step214.ckpt';state=source_fixture(self.text,path)
+        native,_,_=native_bundle(self.text)
+        config=copy.deepcopy(native.text_model.model.config);config.vocab_size=49152
+        text=self.folder/'noinit-text';shutil.copytree(self.text,text);config.save_pretrained(text)
+        # Execute the actual vendored no-pretrained/no_init_weights constructor,
+        # including full tokenizer and34111 pruning; only hidden width is tiny.
+        native.text_model=HuggingFaceLM(str(text),prune_tokens_map_path=str(base.common.PACKAGE/'prune_map.json'),
+            load_pretrained_weights=False)
+        parameters=dict(native.named_parameters())
+        with torch.no_grad():
+            # Deterministic allocator contents: no_init_weights may leave these
+            # values in production. Their values must never be used as weights.
+            for p in native.parameters():p.fill_(float('nan'))
+        tensor=native.text_model.model.model.layers[0].self_attn.q_proj.weight
+        self.assertFalse(torch.equal(tensor,tensor))
+        with self.assertRaisesRegex(ValueError,'inherited values changed'):
+            recurrent.install(native.text_model.model)
+        init=importlib.import_module(NAME+'.initialization');original=recurrent.install;captured=[]
+        def checked_install(lm):
+            self.assertTrue(all(bool(torch.isfinite(v).all()) for v in lm.model.state_dict().values()))
+            for name,value in lm.model.state_dict().items():
+                self.assertTrue(torch.equal(value,state['audio_lm.text_model.model.model.'+name]),name)
+            captured.append(True)
+            return original(lm)
+        rng=torch.get_rng_state().clone()
+        with patch.object(recurrent,'install',side_effect=checked_install):
+            audit=init.load_model_checkpoint(native,path)
+        self.assertEqual(captured,[True]);self.assertTrue(torch.equal(rng,torch.get_rng_state()))
+        self.assertTrue(audit['native_model_loaded_before_mesh_install'])
+        for name,value in native.state_dict().items():
+            self.assertTrue(bool(torch.isfinite(value).all()),name)
+            self.assertTrue(torch.equal(value,state['audio_lm.'+name]),name)
+        current=dict(native.named_parameters())
+        for name,p in parameters.items():self.assertIs(p,current[name],name)
+        self.assertIs(native.text_model.embedding_layer.weight,native.text_model.model.lm_head.weight)
+
+    def test_nonfinite_source_rejected_before_mesh_install(self):
+        path=self.folder/'step214.ckpt';source_fixture(self.text,path)
+        saved=torch.load(path,weights_only=True)
+        saved['state_dict']['audio_lm.text_model.model.model.layers.0.self_attn.q_proj.weight'].view(-1)[0]=float('nan')
+        torch.save(saved,path);native,_,_=native_bundle(self.text)
+        init=importlib.import_module(NAME+'.initialization')
+        with patch.object(recurrent,'install',side_effect=AssertionError('bad source must fail first')):
+            with self.assertRaisesRegex(ValueError,'invalid initialization tensor'):
+                init.load_model_checkpoint(native,path)

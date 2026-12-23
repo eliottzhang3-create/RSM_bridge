@@ -14,5 +14,13 @@
     },
     "entry_bytes": 5449,
     "entry_sha256": "899769cc3f08494a2f7bce686864f05f0f0f4780a5d6e35d16c05613ebe16bc2"
+  },
+  "noinit_fix": {
+    "before_prepend": {
+      "bytes": 1827991,
+      "sha256": "0c9ddd25a0feb771940d2679f6a24d1ee6634c68c8724e89bd4c0f10c8a4b7ab"
+    },
+    "entry_bytes": 3701,
+    "entry_sha256": "25c520b04b70a31a695f162ac2c646a3cded3677094c304318ecc704d3877dc2"
   }
 }
