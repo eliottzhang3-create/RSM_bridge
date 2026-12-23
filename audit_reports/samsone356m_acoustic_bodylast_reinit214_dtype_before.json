@@ -1,0 +1,32 @@
+{
+  "description": "Before FP32 target normalization for BF16 config construction",
+  "files": {
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/__init__.py": "f09f35abaf73e29302dcf10aeef85fff691dc351d7c3c1da057137030b78a3e0",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/acoustic.py": "5dff19904da176431b527b7aac82b064145bba4d61f43cf1ff53ad9da8edd916",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/assets/smollm2-360m/config.json": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/assets/smollm2-360m/tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/assets/smollm2-360m/tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/checkpoint.py": "0347afff41f8fe2dd0a8a88ed4da15b77565b29165ce62e92c35b2f4f265ba7f",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/contract.py": "48760754202b9d389a6a71a30783a57226d11c1e78772bdbd155d14cb274c5a8",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/data.py": "b8cf1108d105f11c3f8ea5b90286daa9243d067f7f10d0af4830bd8d799c2734",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/epoch_views.py": "2ff496997763cb6a805c69ccaa767ccf52409501b33c05fc2023bcbe36c732e9",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/frontend.py": "ff43855ad315797c1f80f0955bc9a266393bd37bb4b200a67b88542d077f8631",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/initialization.py": "87345ea5d3f63c597a88389e1d1d957fe8ec6817f8c1b428f2f744342d568308",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/model.py": "cdc88e661408ea87f842482af64e1580f4cedc8db1e4aff1d5178ad3b9315544",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/native_preprocessing.py": "c747070e0d7ce3a98b3c045385954b2307b597ff2ac82ecb6c47f60e43210829",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/native_sources.json": "03bea49e121df5f4e45aa5a37f2f0df3dcfe24772369ce5b3b61c31ab2507326",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/native_template.json": "e8da82b22f472459debb4437d5f6cac2eb347e193f24778122eb3a51c0b17e70",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/native_text.py": "ad0a0c7d3a8201daef6dd8d1680d64cf1b7d66f131115bbcfb53a57f48a233b0",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/optimization.py": "69425911823c530926a54c15bc0c029677aaf58c7866c07d25e0b209ca303009",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/option_spans.py": "ba63c8330f63297bda017b585296a8e5202cebb7acdfb814787f442550d659a1",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/preflight.py": "d7cb20797808f7984779142d3a7a56b3560d384a2946dd23f1abf6aac5d434d8",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/README.md": "ecd2352f882787f7f30388a1593ba8c2ec199a7ea88e9cc437bd0e0e37ea6fd3",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/recurrent.py": "c9761827b78422fdd87c67215de92afabf237da2181838986b7f6ddba1d99794",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/run.sh": "dd9537a88171be7d4cb9877b56e158df67af3ff46d1fb284e55128da2a1303e5",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/smoke.py": "98cf88200c6c6b6b2f0cc5e162f7264927a5ed3bfe5670b635be86d3c199be05",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/source_contract_498.json": "ede56a551505f7b2e3bfdbdc9da8d098a4e836b166bed4c05c14fe2ce0e84295",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/staging.py": "bf88adc52f2b5916881b9a528104896def6d8879f316c058b28ef9abf75a504d",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/train.py": "7f6d3f0bf0796e182ae16837788f9194ca2236dc001198995feecea65b455e64",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm/upstream_assets.json": "cd3d88acca96142381ced4a78ea1ce4b482babcd8c288178b735f59b339d2999"
+  }
+}

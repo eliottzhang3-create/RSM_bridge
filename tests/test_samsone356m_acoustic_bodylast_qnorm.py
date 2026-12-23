@@ -27,9 +27,10 @@ constructor=base.constructor
 build_fixture_bundle=base.build_fixture_bundle
 
 
-def source_fixture(text,path,dataset_dir=None):
+def source_fixture(text,path,dataset_dir=None,native_model=None):
     """Explicit learned-value + step214 metadata fixture, not a 214-step run."""
-    native,_,_=native_bundle(text);recurrent.install(native.text_model.model)
+    native=native_model if native_model is not None else native_bundle(text)[0]
+    recurrent.install(native.text_model.model)
     wrapped=model.TrainingModel(native)
     with torch.no_grad():
         for name,p in wrapped.named_parameters():
@@ -308,7 +309,7 @@ class Tests(base.Tests):
         from samsone.models.text.lm import HuggingFaceLM
         path=self.folder/'step214.ckpt';state=source_fixture(self.text,path)
         native,_,_=native_bundle(self.text)
-        config=copy.deepcopy(native.text_model.model.config);config.vocab_size=49152
+        config=copy.deepcopy(native.text_model.model.config);config.vocab_size=49152;config.torch_dtype=torch.bfloat16
         text=self.folder/'noinit-text';shutil.copytree(self.text,text);config.save_pretrained(text)
         # Execute the actual vendored no-pretrained/no_init_weights constructor,
         # including full tokenizer and34111 pruning; only hidden width is tiny.
@@ -351,3 +352,65 @@ class Tests(base.Tests):
         with patch.object(recurrent,'install',side_effect=AssertionError('bad source must fail first')):
             with self.assertRaisesRegex(ValueError,'invalid initialization tensor'):
                 init.load_model_checkpoint(native,path)
+
+    def test_real_construct_preflight_bf16_config_fp32_source_full_whisper_and_native_forward(self):
+        import shutil
+        from types import SimpleNamespace
+        from transformers import WhisperConfig,WhisperModel
+        from samsone.models.text import lm as native_lm
+        from samsone.models import projectors
+        from samsone.models.audio.encoders import WhisperAudioEncoder,AudioEncoderWithPooling
+        from samsone.models.audio.poolers import FixedLengthAudioEmbeddingsPooler
+        f=base.fixture(self.folder/'fixture',9);source,_,_=native_bundle(self.text)
+        whisper=WhisperAudioEncoder.__new__(WhisperAudioEncoder);torch.nn.Module.__init__(whisper)
+        whisper.encoder=WhisperModel(WhisperConfig.from_pretrained(base.common.WHISPER_CONFIG_DIR,local_files_only=True)).encoder
+        source.audio_encoder=AudioEncoderWithPooling(whisper,FixedLengthAudioEmbeddingsPooler())
+        config=copy.deepcopy(source.text_model.model.config);config.vocab_size=49152;config.torch_dtype=torch.bfloat16
+        text=self.folder/'tiny-bf16-text';shutil.copytree(self.text,text);config.save_pretrained(text)
+        path=self.folder/'step214.ckpt';state=source_fixture(self.text,path,native_model=source)
+        # Execute real prepare -> build -> construct -> vendor factories ->
+        # loader -> FP32 policy -> native feature extractor. Only LM width and
+        # projector output width shrink; WhisperTiny/tokenizer/config assets,
+        # source validation and every initialization operation remain real.
+        real_lm=native_lm.HuggingFaceLM;real_projector=projectors.NonLinearProjector;real_build=model.build
+        observed=[];built=[]
+        def make_lm(_path,*args,**kwargs):
+            value=real_lm(str(text),*args,**kwargs)
+            dtype=value.model.model.embed_tokens.weight.dtype;observed.append(str(dtype))
+            self.assertEqual(dtype,torch.bfloat16)
+            print('REAL_CONSTRUCT_DTYPE',json.dumps(dict(target=str(dtype),source=str(state['audio_lm.text_model.model.model.embed_tokens.weight'].dtype))),flush=True)
+            return value
+        def capture(*args,**kwargs):
+            value=real_build(*args,**kwargs);built.append(value);return value
+        args=SimpleNamespace(data_dir=f.output,checkpoint=path,text_model_dir=str(self.text),whisper_dir=str(base.common.WHISPER_CONFIG_DIR),
+            output_root=self.folder/'new-run',index_cache_root=self.folder/'cache',config_output=self.folder/'admission.json',resume_checkpoint=None,
+            job_memory_gib=256,stage_workers=2,loader_workers=2)
+        with patch.object(native_lm,'HuggingFaceLM',side_effect=make_lm),patch.object(projectors,'NonLinearProjector',side_effect=lambda inp,out,**kw:real_projector(inp,16,**kw)),patch.object(model,'build',side_effect=capture):
+            admission=preflight.prepare(args)
+        self.assertEqual(observed,['torch.bfloat16']);self.assertEqual(len(built),1)
+        wrapped,instance,audit=built[0]
+        for name,value in wrapped.state_dict().items():self.assertTrue(torch.equal(value,state[name]),name)
+        self.assertEqual(admission['resume_step'],0);self.assertIsNone(admission['resume_checkpoint'])
+        self.assertTrue(audit['native_model_loaded_before_mesh_install'])
+        self.assertTrue(audit['native_target_float32_before_load'])
+        self.assertIn('torch.bfloat16',audit['construction_dtypes'])
+        self.assertTrue(all(p.dtype==torch.float32 for p in wrapped.parameters()))
+        opt=optimization.build_optimizer(wrapped,contract.geometry(272824))
+        self.assertFalse(opt.state);self.assertTrue(all(g['lr']==1e-6 for g in opt.param_groups))
+        records=data.Records(admission['index_dir']);self.addCleanup(records.close)
+        dataset=data.AudioDataset(records,instance);batch=data.collate([dataset[0]],self.tokenizer)
+        with torch.no_grad():loss=wrapped(batch)
+        self.assertTrue(bool(torch.isfinite(loss)))
+        self.assertEqual(wrapped.audio_lm.text_model.model.model.last_layer_trace,contract.TRACE)
+
+    def test_source_embedding_errors_distinguish_shape_dtype_and_nonfinite(self):
+        path=self.folder/'step214.ckpt';source_fixture(self.text,path)
+        original=torch.load(path,weights_only=True);name='audio_lm.text_model.model.model.embed_tokens.weight'
+        init=importlib.import_module(NAME+'.initialization')
+        for reason,change in (('shape',lambda v:v[:1]),('dtype',lambda v:v.bfloat16()),
+                ('nonfinite',lambda v:torch.full_like(v,float('nan')))):
+            bad=copy.deepcopy(original);bad['state_dict'][name]=change(bad['state_dict'][name]);torch.save(bad,path)
+            native,_,_=native_bundle(self.text)
+            with self.assertRaisesRegex(ValueError,'invalid initialization tensor '+reason) as error:
+                init.load_model_checkpoint(native,path)
+            if reason=='dtype':self.assertIn('source=torch.bfloat16 expected=torch.float32',str(error.exception))

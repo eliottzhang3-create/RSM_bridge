@@ -82,6 +82,11 @@ def main():
     assert loader.index('validate_tensors(native)')<loader.index('core=install(model.text_model.model)')
     assert loader.index("model.load_state_dict({n.removeprefix('audio_lm.'):state[n] for n in native}")<loader.index('core=install(model.text_model.model)')
     checks['noinit_fix_only_loader_native_tensors_before_unchanged_mesh_install']='PASS'
+    dtype_before=json.loads((ROOT/'audit_reports/samsone356m_acoustic_bodylast_reinit214_dtype_before.json').read_text(encoding='utf-8'))
+    for name,value in dtype_before['files'].items():
+        if name not in fix_allowed:assert hashlib.sha256((ROOT/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==value,name
+    assert loader.index('model.float()')<loader.index("native={'audio_lm.'+n:v")<loader.index('validate_tensors(native)')
+    checks['bf16_config_target_normalized_to_fp32_before_source_validation']='PASS'
     bash='C:/Program Files/Git/bin/bash.exe' if os.name=='nt' else 'bash'
     paths=[*PACKAGE.rglob('*'),*DELIVERY.glob('*'),WRAPPER,*ROOT.glob('tests/*samsone356m_acoustic_bodylast_qnorm*.py')]
     sources={}
@@ -115,6 +120,7 @@ def main():
     assert report['source_stable_during_tests'] and not report['protected_changed']
     assert not report['unexpected_reinit_changes']
     assert not report['unexpected_noinit_fix_changes']
+    assert not report['unexpected_dtype_fix_changes']
     for name,value in report['source_raw_sha256'].items():assert sha(ROOT/name)==value,('changed after tests',name)
     assert report['code_identity']==c.code_identity()
     checks['complete_cpu_suite_current_source_identity']='PASS'
@@ -128,7 +134,8 @@ def main():
     assert ignored.returncode==1,(ignored.stdout,ignored.stderr)
     checks['sync_inventory_complete_and_not_ignored']='PASS'
     metadata=json.loads((DELIVERY/'rm_before.json').read_text(encoding='utf-8'))
-    if 'noinit_fix' in metadata:metadata=metadata['noinit_fix']
+    if 'dtype_fix' in metadata:metadata=metadata['dtype_fix']
+    elif 'noinit_fix' in metadata:metadata=metadata['noinit_fix']
     elif 'reinit214' in metadata:metadata=metadata['reinit214']
     before=metadata['before_prepend'];size=before['bytes'];entry=metadata['entry_bytes'];raw=(ROOT/'RM.md').read_bytes()
     assert hashlib.sha256(raw[-size:]).hexdigest()==before['sha256'],'RM history changed'

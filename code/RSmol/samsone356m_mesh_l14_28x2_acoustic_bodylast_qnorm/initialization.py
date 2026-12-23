@@ -32,15 +32,23 @@ def load_model_checkpoint(model, checkpoint):
             or binding.get('context_limit')!=8192):
         raise ValueError('source step214 geometry/cursor/FP32/schedule metadata differs')
     state=saved.get('state_dict',{})
+    # Config-only HF construction honors config.torch_dtype (BF16 in the
+    # released LM config). Normalize destination storage BEFORE validating or
+    # copying the FP32 training checkpoint, without rounding source values.
+    construction_dtypes=sorted({str(v.dtype) for v in model.state_dict().values()})
+    model.float()
     native={'audio_lm.'+n:v for n,v in model.state_dict().items()}
     if not isinstance(state,dict) or not set(native).issubset(state):
         raise ValueError('initialization native model state inventory differs')
     def validate_tensors(expected):
         for name,original in expected.items():
             value=state[name]
-            if (not torch.is_tensor(value) or value.shape!=original.shape or value.dtype!=original.dtype
-                    or not bool(torch.isfinite(value).all())):
-                raise ValueError('invalid initialization tensor/shape/FP32: '+name)
+            if not torch.is_tensor(value):raise ValueError('invalid initialization tensor type: '+name)
+            if value.shape!=original.shape:
+                raise ValueError(f'invalid initialization tensor shape: {name}; source={tuple(value.shape)} target={tuple(original.shape)}')
+            if value.dtype!=original.dtype:
+                raise ValueError(f'invalid initialization tensor dtype: {name}; source={value.dtype} expected={original.dtype}')
+            if not bool(torch.isfinite(value).all()):raise ValueError('invalid initialization tensor nonfinite values: '+name)
     validate_tensors(native)
     aliases=['audio_lm.text_model.'+n for n in
         ('model.model.embed_tokens.weight','model.lm_head.weight','embedding_layer.weight')]
@@ -74,6 +82,7 @@ def load_model_checkpoint(model, checkpoint):
         acoustic_added_parameters=sum(p.numel() for p in core.acoustic.parameters()),
         strict_load=True,loaded_values_exact=True,all_model_tensors_inherited=True,
         native_model_loaded_before_mesh_install=True,
+        construction_dtypes=construction_dtypes,native_target_float32_before_load=True,
         fresh_original_routers_initialized=False,learned_routers_inherited=True,
         learned_acoustic_inherited=True,output_projection_rezeroed=False,query_norm_reset=False,
         optimizer_created=False,optimizer_loaded=False,scheduler_loaded=False,rng_loaded=False,data_cursor_loaded=False)

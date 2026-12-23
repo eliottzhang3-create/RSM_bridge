@@ -22,5 +22,13 @@
     },
     "entry_bytes": 3701,
     "entry_sha256": "25c520b04b70a31a695f162ac2c646a3cded3677094c304318ecc704d3877dc2"
+  },
+  "dtype_fix": {
+    "before_prepend": {
+      "bytes": 1831692,
+      "sha256": "75ef051d79369c40d920b51cb1de98accdcbad5bc8b730296167794035eea3b3"
+    },
+    "entry_bytes": 3696,
+    "entry_sha256": "c78e4dce34ec86c92434a00e950236e042699cc80d293886b1a22356585ebe0d"
   }
 }

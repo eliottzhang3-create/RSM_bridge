@@ -1,3 +1,15 @@
+## 2026-12-23：修正498发布配置BF16目标与step214 FP32源校验顺序
+
+用户再次提供远程CPU准入失败，initialization.validate_tensors(native)对audio_lm.text_model.model.model.embed_tokens.weight报invalid initialization tensor/shape/FP32，质疑仅换初始化却连续失败。已直接本地复现同一路径/同名参数错误并确认target=torch.bfloat16/source=torch.float32：原发布config.json声明torch_dtype=bfloat16，Transformers4.54.1的AutoModelForCausalLM.from_config沿此类型构造，vendor prune保持embedding dtype；旧loader在转换目标FP32之前要求source.dtype==target.dtype，误拒绝正确FP32训练checkpoint。上次测试把tiny构造config保存为FP32，遗漏发布BF16配置，此处明确记录测试覆盖缺口。
+
+生产修复仅同498包initialization.py：先记录construction_dtypes，再model.float()，然后获取native state、校源库存/shape/dtype/finite/alias并strict加载，安装原MeSH，最后严格覆盖完整已学模型。目标在任何source复制之前已为FP32，避免先舍入BF16再转回；source仍要求FP32，坏source BF16/shape/NaN不放行。错误拆为type、shape（含source/target尺寸）、dtype（含source/expected）、nonfinite四类。审计native_target_float32_before_load=True；原source_contract_498/来源路径、schema/route/stage/recipe、全部已学router/QKVO/gamma、FP32策略及新Adam-schedule-RNG-cursor/step0完整两epoch均保持。recurrent/共享vendor/数据定位/训练数学和超参数未改。
+
+新增完整链测试真实执行preflight.prepare→model.build→initialization.construct→vendor BF16无预训练LM+实际WhisperTiny构造→FP32完整源加载→原生Whisper feature extractor→真实音频forward。仅LM宽度及Projector输出宽度缩16；完整tokenizer/34111剪枝、原生产config资产验证、Whisper四层384宽及所有加载检查不替换。源step214头部与学得不同初值的tensor为明确随机夹具，不声称生产checkpoint或214步预训练实测。修复前整链同名embedding失败，修复后CPU READY_FOR_GPU、完整模型tensor逐值等于FP32 source（包括非BF16可表示值）、参数全FP32/原tie、空Adam与首LR1e-6及实际forward有限均通过。此前NaN占位回归也改为BF16构造；另测试source embedding的shape/BF16/NaN分别给明确错误。三项定向先过，最终完整本地离线CPU/Gloo31/31、0skip，入口177.862秒，源码稳定、697旧来源未变，双Gloo两轮fresh与轮内轮边界恢复及全部既有架构/数据/声学/LR回归通过。
+
+audit_reports/samsone356m_acoustic_bodylast_reinit214_dtype_before.json保存本次修复前27生产文件normalized-LF SHA，检查仅initialization.py及README改变；旧source/before快照不回写。更新同名test/validate/check_delivery、包和delivery README，sync_files740路径含新快照，现验证报告保留修复前失败及修复后通过。无子agent、安装联网、自动Git暂存commitpush、远程资产访问或真实vc提交；沙箱拒读已有SoundFile后获准仅沙箱外本地离线CPU验证。真实远程checkpoint/全库音频/CUDA-NCCL/3090显存吞吐收敛准确率未实测，不以本地PASS当GPU PASS。
+
+远程本次仍失败于CPU准入、未到vc。用户按delivery/sync_files经GitHub同步后，RSLAM根git pull --ff-only，再bash code/RSmol/run_samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm_3090.sh即可；默认原step214初始化、新formal目录、重训两epoch，不传resume，其他不变。原manifest无需重建，代码身份更新自动建立新私有index。写入前重读最新RM，仅前插且逐字节保留全部旧历史。
+
 ## 2026-12-23：修正498 step214模型初始化的no_init占位NaN校验失败
 
 用户提供远程CPU准入失败：完成272824条文本index后，initialization.load_model_checkpoint先调用recurrent.install，安装检查torch.equal(state[n],v)报inherited values changed。只读核查发现vendor HuggingFaceLM(load_pretrained_weights=False)通过no_init_weights创建原生LM，参数存储尚未赋值，可含NaN；torch.equal对含NaN的同一tensor也返回False。上一版初始化先安装MeSH再加载完整source，将未赋值占位内容误当继承值检查；已有tiny构造夹具是已初始化Llama，遗漏此生产构造顺序场景。用户授权分析修正，本次只改同498包initialization.py的加载顺序，不修改recurrent/共享vendor或训练超参数。
