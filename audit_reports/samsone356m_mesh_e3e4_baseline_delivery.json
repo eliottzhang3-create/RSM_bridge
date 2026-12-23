@@ -1,0 +1,26 @@
+{
+  "status": "PASS_DELIVERY",
+  "schema": 503,
+  "route": "samsone356m_mesh_l14_28x2_e3e4_baseline_5slot_fp32_2epochs_gbs128_v1",
+  "code_identity": "47ab7a1ef19883af9e34c379c44910a4d9967bdae8db4c1839bff85f3e56801c",
+  "tests": 18,
+  "skipped": 0,
+  "protected_files": 729,
+  "protected_changed": [],
+  "identical_parent_files": [
+    "epoch_views.py",
+    "train.py",
+    "checkpoint.py",
+    "smoke.py",
+    "native_text.py",
+    "native_preprocessing.py",
+    "native_template.json",
+    "source_contract_495.json"
+  ],
+  "validation_sha256": "3352d4e843735c3fea2933c7471887c914004fe922516604210c62c5c85df0f7",
+  "rm_history_preserved": true,
+  "remote_submission": "NOT_PERFORMED",
+  "production_checkpoint": "NOT_READ",
+  "production_audio": "NOT_READ",
+  "cuda_nccl": "NOT_RUN"
+}
