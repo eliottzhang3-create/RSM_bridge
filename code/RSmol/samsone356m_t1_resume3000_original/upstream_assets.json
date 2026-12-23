@@ -1,0 +1,27 @@
+{
+  "upstream": "https://github.com/SamsungLabs/samsone",
+  "model_spec": "Samsone356M: HuggingFaceTB/SmolLM2-360M, output_embedding_dim=960",
+  "config_source": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M/raw/main/config.json",
+  "config_policy": "Exact published config values; JSON formatting normalized. No model weights.",
+  "tokenizer_source": "https://huggingface.co/api/models/HuggingFaceTB/SmolLM2-360M/tree/main",
+  "tokenizer_git_blob_ids": {
+    "tokenizer.json": "f922b1797f0c88e71addc8393787831f2477a4bd",
+    "tokenizer_config.json": "d45192775d58298087a1fedf5967fe5b63b091ab"
+  },
+  "tokenizer_policy": "Existing official SmolLM2 tokenizer reference cache; both raw Git blob IDs match the official 360M inventory read during planning.",
+  "config_local_crosscheck": "C:/Xlance/assets/someone/samsone-main/configs/Samsone356M.yaml and scripts/export/smollm2_config356M.json",
+  "files": {
+    "assets/smollm2-360m/config.json": {
+      "bytes": 681,
+      "sha256": "c3eff543ac72ef5d06fdb64596ea4f5f7c232f069fdcef8e1e169558cafee58e"
+    },
+    "assets/smollm2-360m/tokenizer.json": {
+      "bytes": 2104556,
+      "sha256": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+    },
+    "assets/smollm2-360m/tokenizer_config.json": {
+      "bytes": 3658,
+      "sha256": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424"
+    }
+  }
+}

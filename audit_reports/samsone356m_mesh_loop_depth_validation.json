@@ -1,0 +1,158 @@
+{
+  "runs": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 7,
+      "skips": 0,
+      "seconds": 12.981240599998273,
+      "source_stable": true,
+      "source_sha256": "e728970c8d976c15fd5838cd4a884c6838e9d540f1740a5a61b39065a6b94633",
+      "protected_files": 827,
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [],
+      "shells": [
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\code\\RSmol\\samsone356m_mesh_loop_depth\\run.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\code\\RSmol\\run_samsone356m_mesh_loop_depth_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "scope": "Actual tiny32 FP32 R2/R3, BPE/WAV, real historical A decisions, mock submissions/producer metadata; production checkpoints/full audio/CUDA/vc NOT_RUN",
+      "test_only_audio_extension_adaptation": true
+    },
+    {
+      "status": "FAILED",
+      "tests": 21,
+      "skips": 0,
+      "seconds": 113.91541970000253,
+      "source_stable": true,
+      "source_sha256": "057e3b8ef98d50876b3846f84231ab416a06153e7742d2a4b6a187b67e8e9325",
+      "protected_files": 827,
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [
+        {
+          "test": "test_actual_worker_interrupt_resume_completed_and_pack_all_nine_tasks (test_samsone356m_mesh_loop_depth.Entries.test_actual_worker_interrupt_resume_completed_and_pack_all_nine_tasks)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\tests\\test_samsone356m_mesh_loop_depth.py\", line 169, in test_actual_worker_interrupt_resume_completed_and_pack_all_nine_tasks\n    with patch.object(preflight,'admission',side_effect=admit),contextlib.redirect_stdout(io.StringIO()):worker.run(a,dict(name='CPU fixture'),'cpu')\n                                                                                                         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\code\\RSmol\\samsone356m_mesh_loop_depth\\worker.py\", line 64, in run\n    common.write_json(path,report);storage.complete(directory,a.task,keep_questions=False)\n                                   ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\code\\RSmol\\samsone356m_mesh_loop_depth\\storage.py\", line 68, in complete\n    report.get('status')!='PASS'or report.get('identity_sha256')!=config.sha(cfg)or report.get('questions_sha256')!=config.file_sha(directory/'questions.jsonl')or report.get('model_state_unchanged')is not True or len(rows)!=config.ROWS):raise ValueError('incomplete/changed output identity')\n                                                                                                                                                                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: incomplete/changed output identity\n"
+        },
+        {
+          "test": "test_real_A457_results_CPU_import_and_source_provenance (test_samsone356m_mesh_loop_depth.Inputs.test_real_A457_results_CPU_import_and_source_provenance)",
+          "traceback": "Traceback (most recent call last):\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\tests\\test_samsone356m_mesh_loop_depth.py\", line 125, in test_real_A457_results_CPU_import_and_source_provenance\n    before={p.name:config.file_sha(p)for p in(a.output_root/'reference').iterdir()if p.is_file()};reference.prepare(a);self.assertEqual(before,{p.name:config.file_sha(p)for p in(a.output_root/'reference').iterdir()if p.is_file()})\n                                                                                                  ~~~~~~~~~~~~~~~~~^^^\n  File \"C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\code\\RSmol\\samsone356m_mesh_loop_depth\\reference.py\", line 23, in prepare\n    old=a.reference_root/'l1428_'+audio/oldconfig.MODELS['l1428']['run']/'step-4264'\n                                  ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nTypeError: unsupported operand type(s) for /: 'str' and 'str'\n"
+        }
+      ],
+      "shells": [
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\code\\RSmol\\samsone356m_mesh_loop_depth\\run.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\code\\RSmol\\run_samsone356m_mesh_loop_depth_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "scope": "Actual tiny32 FP32 R2/R3, BPE/WAV, real historical A decisions, mock submissions/producer metadata; production checkpoints/full audio/CUDA/vc NOT_RUN",
+      "test_only_audio_extension_adaptation": true
+    },
+    {
+      "status": "FAILED",
+      "tests": 3,
+      "skips": 0,
+      "seconds": 113.0165395999793,
+      "source_stable": false,
+      "source_sha256": "3d5f99315ee01a89fd67a98fb660eac678e09dbfcf40f9ce170075ed8da04fee",
+      "protected_files": 827,
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [],
+      "shells": [
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\code\\RSmol\\samsone356m_mesh_loop_depth\\run.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\code\\RSmol\\run_samsone356m_mesh_loop_depth_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "scope": "Actual tiny32 FP32 R2/R3, BPE/WAV, real historical A decisions, mock submissions/producer metadata; production checkpoints/full audio/CUDA/vc NOT_RUN",
+      "test_only_audio_extension_adaptation": true
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 23,
+      "skips": 0,
+      "seconds": 190.3815146999841,
+      "source_stable": true,
+      "source_sha256": "5a07626effac63a2bae09a05d6d61daa69a7af22a0bf52b176e8b675b48d7814",
+      "protected_files": 827,
+      "versions": {
+        "torch": "2.15.0+cpu",
+        "transformers": "4.54.1",
+        "torchaudio": "2.9.0+cpu"
+      },
+      "failures": [],
+      "shells": [
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\code\\RSmol\\samsone356m_mesh_loop_depth\\run.sh",
+          "returncode": 0,
+          "stderr": ""
+        },
+        {
+          "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\code\\RSmol\\run_samsone356m_mesh_loop_depth_3090.sh",
+          "returncode": 0,
+          "stderr": ""
+        }
+      ],
+      "scope": "Actual tiny32 FP32 R2/R3, BPE/WAV, real historical A decisions, mock submissions/producer metadata; production checkpoints/full audio/CUDA/vc NOT_RUN",
+      "test_only_audio_extension_adaptation": true
+    }
+  ],
+  "latest": {
+    "status": "PASS_LOCAL_CPU",
+    "tests": 23,
+    "skips": 0,
+    "seconds": 190.3815146999841,
+    "source_stable": true,
+    "source_sha256": "5a07626effac63a2bae09a05d6d61daa69a7af22a0bf52b176e8b675b48d7814",
+    "protected_files": 827,
+    "versions": {
+      "torch": "2.15.0+cpu",
+      "transformers": "4.54.1",
+      "torchaudio": "2.9.0+cpu"
+    },
+    "failures": [],
+    "shells": [
+      {
+        "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\code\\RSmol\\samsone356m_mesh_loop_depth\\run.sh",
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "file": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\_loop_depth_impl\\code\\RSmol\\run_samsone356m_mesh_loop_depth_3090.sh",
+        "returncode": 0,
+        "stderr": ""
+      }
+    ],
+    "scope": "Actual tiny32 FP32 R2/R3, BPE/WAV, real historical A decisions, mock submissions/producer metadata; production checkpoints/full audio/CUDA/vc NOT_RUN",
+    "test_only_audio_extension_adaptation": true
+  }
+}

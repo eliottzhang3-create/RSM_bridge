@@ -1,0 +1,66 @@
+{
+  "status": "PASS_DELIVERY",
+  "source_sha256": "5a07626effac63a2bae09a05d6d61daa69a7af22a0bf52b176e8b675b48d7814",
+  "protected_files": 827,
+  "sync_files": 851,
+  "python310_AST": 14,
+  "LF_shells": true,
+  "CLI": {
+    "all": {
+      "jobs": 9,
+      "zero_assets_no_ML": true
+    },
+    "r2_permute": {
+      "jobs": 3,
+      "zero_assets_no_ML": true
+    },
+    "r3_permute": {
+      "jobs": 3,
+      "zero_assets_no_ML": true
+    },
+    "r3_original": {
+      "jobs": 3,
+      "zero_assets_no_ML": true
+    },
+    "r2_permute_correct": {
+      "jobs": 1,
+      "zero_assets_no_ML": true
+    },
+    "r2_permute_silence": {
+      "jobs": 1,
+      "zero_assets_no_ML": true
+    },
+    "r2_permute_donor": {
+      "jobs": 1,
+      "zero_assets_no_ML": true
+    },
+    "r3_permute_correct": {
+      "jobs": 1,
+      "zero_assets_no_ML": true
+    },
+    "r3_permute_silence": {
+      "jobs": 1,
+      "zero_assets_no_ML": true
+    },
+    "r3_permute_donor": {
+      "jobs": 1,
+      "zero_assets_no_ML": true
+    },
+    "r3_original_correct": {
+      "jobs": 1,
+      "zero_assets_no_ML": true
+    },
+    "r3_original_silence": {
+      "jobs": 1,
+      "zero_assets_no_ML": true
+    },
+    "r3_original_donor": {
+      "jobs": 1,
+      "zero_assets_no_ML": true
+    }
+  },
+  "real_bash_conda_fixture_preview": true,
+  "RM_history_preserved": true,
+  "CPU_tests": 23,
+  "remote_GPU": "NOT_RUN"
+}

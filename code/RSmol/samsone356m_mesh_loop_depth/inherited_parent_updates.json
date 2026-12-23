@@ -1,0 +1,29 @@
+{
+  "reason": "Existing authorized schema497 upgrade predates this experiment; preserve old snapshots, bind this NEW package to current source.",
+  "files": {
+    "code/RSmol/run_samsone356m_mesh_l14_28x3_6slot_3090.sh": {
+      "inherited_historical_snapshot": "f55695ac0b60b6e4d5948da34de6af874dc0ae493a4451dcd2c77fd12bc77225",
+      "current_at_new_experiment_start": "78306ad65a568e59db18441d0594b34512f2949c8bb3731b7e933cb90cfca65c"
+    },
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/README.md": {
+      "inherited_historical_snapshot": "19dfa371d213f9c557f62b48b16f821dbc78e10198d340740c11adb1592f2c2c",
+      "current_at_new_experiment_start": "c1f12ceff00405d23aa3f6b77ad7de1ee35d9fcdfa61030c8551b5f03de9a1d3"
+    },
+    "code/RSmol/samsone356m_direct_s2_loop_variants_eval/sync_files.txt": {
+      "inherited_historical_snapshot": "3edf7982969cfd23b03ca18aca36d985b293af0744ef5883d6d65db5d7de6f22",
+      "current_at_new_experiment_start": "f89cf1cd88f86d0ef5e43093912b4bcac2fee941b940cffe440ce66d858fb083"
+    },
+    "code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/README.md": {
+      "inherited_historical_snapshot": "c25f977e2800986840483af1f4ba251046f91ff2473d4d8162dfe16f8b5fb6d9",
+      "current_at_new_experiment_start": "28831cd03493a72fa63359c2f4cb3dd757d4ca2fd982e3506f7f77a8bdd4c0e9"
+    },
+    "code/RSmol/samsone356m_mesh_l14_28x3_6slot_stage2_from_released/sync_files.txt": {
+      "inherited_historical_snapshot": "03c4e7d736184ead2f9cf4360c9057b06617ec4614ca5a70e59d7bfd3f856436",
+      "current_at_new_experiment_start": "252a4e6e30f8c63abb73c5b06bc35ce24cc3ea8972cc066f51132ad55ae0479b"
+    },
+    "tests/test_samsone356m_direct_s2_loop_variants_eval.py": {
+      "inherited_historical_snapshot": "c3170e308f432df84a280dfcf894138dbf96bf76cb62d93fa73ea0672948de0c",
+      "current_at_new_experiment_start": "029a5f26414e8cbbb01624d4385259308bed271685847b67a1ca882ace8b677e"
+    }
+  }
+}

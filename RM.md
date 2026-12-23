@@ -1,3 +1,23 @@
+## 2026-12-23：交付495/497/466的MMAR循环深度、三出口及定向机制分析
+
+用户确认以新三循环六槽497最终4264为核心，按A457旧R2M5原序、B495新R2M5重排、C497新R3M6重排、D466旧R3M6原序的计划实施；B精确路径已由用户补充，仍为五槽而非六槽。新增隔离code/RSmol/samsone356m_mesh_loop_depth与run_samsone356m_mesh_loop_depth_3090.sh，不改现有训练、评测、vendor或历史分析源码。Windows本地核心代码→用户GitHub→远程Linux权重/数据/GPU，单卡3090计算节点wrapper执行，未远程访问、自动Git暂存commitpush或真实vc提交。
+
+B/C严格复用当前495/497 model-only恢复，D走显式contract_466历史合同；三份分别绑定formal_20261223_002652361309614、formal_20261223_011442273728086、formal_20261221_012143721659172，step4264/发布权重直接S2/seed1234/FP32/无额外CA。继承完整已学Projector、32层、FinalNorm、5或6槽及6或8Router，不重置，不恢复optimizer/scheduler/RNG。新包parent_sources绑定827份当前既有依赖；初始继承旧区域强度快照有6处已授权497升级差异，单独登记inherited_parent_updates.json，新包记录当前值，旧快照原样不改。
+
+每题正常主干只算一次，R2 E1=Read(M1,Rf(X2))、E2=Read(M2,Rf(X2))；R3 E1=Read(M1,Rf(X2))、E2=Read(M2,Rf(X3))、E3=Read(M3,Rf(X3))。真实L29–32、一次FinalNorm/head，全序列无KV；E1不读取X3，E2不使用Core3输出。逻辑出口32/47/62次Block，正常多出口采集实际R2 51/R3 70次，验证/P1额外计算另计。逐token核末轮增量恒等式；R3 E2−E1拆新增U2写入与旧Memory重新加权两项，保存范数/夹角/对总增量投影，不伪称行为贡献百分比。
+
+P0对B/C/D各做三音频×每题K循环排列，原1000题/995唯一GT/3653视图、913来源组五折及canonical donor双射保持，共87672正常决策。P1仅B/C正确音频原序：第二轮OA2/AO2，C同时保存受损E2/E3；C另OA3/OA23/AO3；最后一轮Options/Answer/Audio/SEP1/SEP2区域更新分别撤销后只跑Coda；C移除U2直接Final项、X3入口项、两者联合，入口分支保留M2重算Core3/write2/read_final，联合减项使用受损Final Read权重。P1新增22000，新推理共109672。A从原region_strength l1428三音频已PASS完整输出CPU导入early/full 21918决策，逐项保留旧行checksum/来源run-config/checkpoint/source证明，不重推A，共131590可分析决策。
+
+新增候选归属由结构化题选字符经原native归一化和完整BPE offsets定位，不读GT/转录、不按正文搜索，空/重复正文保留原槽；主区域SEP1/Audio/SEP2/Question/Options/Answer/format，附正文/标签/每候选/readout子集。保存读写均值/方差/熵/argmax槽占比，来源系数与加权/raw向量范数均值方差、各出口增量/真实L29 RMSNorm几何、X2/X3及候选正文末/readout/SEP逐位置路由。近零分母缺失，不传完整hidden/attention/prefix_cache。旧CPU前端缓存只读按身份命中，Whisper可共享，Projector权重摘要隔离，新cache锁写新根目录。
+
+CPU先核A完整来源和catalog/prompt/BPE，再每模型独立subprocess准入全部视图并退出，才提交9个pdgpu-3090/1GPU8CPU32G/1node/原镜像mellow_c8204d8任务；all9、每模型3、各单项1，check-args标准库零资产零vc，preflight-only完整CPU零提交。GPU保留容器隔离且只许一张实际可见卡；FP32/batch1/eval/无AMP-TF32-KV/no截断，CPU音频单线程。模型准入失败隔离，vc失败继续其他且整体非零。独立输出身份锁、逐题fsync/checksum、断尾备份、坏完整行拒绝、同身份续跑、完成重提不前向。每任务8文件，A参照7文件，pack流式逐任务及跨A/B/C/D实际wave/mask/features/encoder核验，80文件紧凑归档，不传权重音频cache。
+
+本地完整离线CPU23/23、0skip，最终190.38秒、源码稳定，生产身份5a07626effac63a2bae09a05d6d61daa69a7af22a0bf52b176e8b675b48d7814。真实tiny32两/三循环eager-SDPA原生Full与独立提前出口、分轮阻断独立列表槽方程、精确区域移除与全状态恢复、U2直接/入口/联合及受损reader、来源重构/旧记忆重加权、因果SEP不变性；三严格producer模型恢复与错误合同tensor拒绝；真实1000题3653 BPE/GT盲/长于500与超限拒绝/空重复归属；真实WAV只读缓存和Projector隔离；本地真实A21918导入和重复核验/损坏拒绝；九任务三题真实worker夹具中断/断尾/续跑/完成不推理/流式pack通过。早期两项失败分别为A再次导入路径括号错误和小夹具未替换canonical计划，已修正并完整重测；历史失败保留validation runs。浮点仅record-only误差，无任意atol/rtol大状态硬门槛；实际层/Router/Norm/shape/finite/身份仍严格，候选或词表argmax差异标numerical_review_required。
+
+交付额外通过13组禁ML零资产预览、真实Bash/conda夹具入口、9/3/1资源、Python3.10 AST、LF Shell、851同步路径和旧RM完整历史保持。沙箱阻读既有typing_extensions后获准只在沙箱外跑本地离线CPU；TorchAudio可选原生扩展适配仅验证启动器，生产后端不改。未读生产checkpoint/全库真实音频，未测CUDA显存吞吐或准确率，不以本地CPU夹具当GPU PASS。
+
+README/sync_files、tests/test/validate/check同名入口与audit_reports/samsone356m_mesh_loop_depth_{validation,delivery}.json已交付。用户按sync清单GitHub同步，远程RSLAM根bash code/RSmol/run_samsone356m_mesh_loop_depth_3090.sh all（或r3_permute/r2_permute/r3_original分批，勿重复all）；旧A结果根若不同用--reference-root覆盖。默认outputs/RSmol/samsone356m_mesh_loop_depth_step4264_fp32_v1/<task>/<精确formal>/step-4264。全部PASS后bash code/RSmol/samsone356m_mesh_loop_depth/run.sh pack all，回传根下samsone356m_mesh_loop_depth_all_results.tar.gz至C:/Xlance/assets/InnerAnalysis/SamsoneMESHanalysis。本地后续统一来源隔离校准/共同正常温度KO交互/温度重拟合/来源与donor连接bootstrap及详细HTML。写入前重读最新RM，只前插并完整保留全部旧字节。
+
 ## 2026-12-23：修正498发布配置BF16目标与step214 FP32源校验顺序
 
 用户再次提供远程CPU准入失败，initialization.validate_tensors(native)对audio_lm.text_model.model.model.embed_tokens.weight报invalid initialization tensor/shape/FP32，质疑仅换初始化却连续失败。已直接本地复现同一路径/同名参数错误并确认target=torch.bfloat16/source=torch.float32：原发布config.json声明torch_dtype=bfloat16，Transformers4.54.1的AutoModelForCausalLM.from_config沿此类型构造，vendor prune保持embedding dtype；旧loader在转换目标FP32之前要求source.dtype==target.dtype，误拒绝正确FP32训练checkpoint。上次测试把tiny构造config保存为FP32，遗漏发布BF16配置，此处明确记录测试覆盖缺口。
