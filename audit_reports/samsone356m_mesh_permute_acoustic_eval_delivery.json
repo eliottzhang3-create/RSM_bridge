@@ -1,0 +1,243 @@
+{
+  "status": "IMPLEMENTATION_READY",
+  "validation_status": "PASS_LOCAL_CPU",
+  "tests": 26,
+  "skipped": 0,
+  "validation_seconds": 1104.636,
+  "validation_report_sha256": "1df0d5059f75030785941ac4aa6159fc5eb4b2887ece47820cea1ac3ac5eac48",
+  "source_identity": "3c7136deb6fce9bf040bba84f5da5b414a5ee69eea7a91557624e98ef4921992",
+  "protected_sources": {
+    "status": "PASS",
+    "files": 884
+  },
+  "sync_paths": 947,
+  "python310_ast": "PASS",
+  "bash_syntax": "PASS",
+  "readme_bash_blocks": 5,
+  "exact_protocol_checks": {
+    "mmau": true,
+    "mmar": true,
+    "mmau_pro_mcq": true,
+    "adqa": true
+  },
+  "models": {
+    "mesh_l2_permute": {
+      "schema": 495,
+      "stage": "MESH_L14_28_EPOCH2_PERMUTE_DIRECT_S2",
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_epoch2_permute_5slot_fp32_2epochs_gbs128_s1lr_v1/formal_20261223_002652361309614/formal/checkpoints/model--step-4264.ckpt",
+      "logical_layers": 47,
+      "memory_slots": 5,
+      "router_count": 6,
+      "added_parameters": 28830,
+      "acoustic_parameters": 0,
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l2_permute/formal_20261223_002652361309614/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l2_permute/formal_20261223_002652361309614/step-4264/mmar",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l2_permute/formal_20261223_002652361309614/step-4264/mmau_pro_mcq",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l2_permute/formal_20261223_002652361309614/step-4264/adqa"
+      },
+      "experiment_id": "MESH_L14_28_EPOCH2_PERMUTE",
+      "training_seed": 1234,
+      "training_text_view_policy": {
+        "version": "s2_epoch2_uniform24_v1",
+        "permutation_seed": 1234,
+        "epoch1": "original",
+        "epoch2": "uniform_all24_including_identity",
+        "key": "dataset_seal+sample_key+epoch2+permutation_seed",
+        "gold": "inverse original slot index; preserve original answer body",
+        "rng": "SHA256 rejection sampling; no global/rank/worker RNG"
+      },
+      "evaluation_seed": 1234,
+      "evaluation_option_order": "original_benchmark_order",
+      "acoustic_policy": null,
+      "evaluation_query_policy": null
+    },
+    "mesh_l3_b6_permute": {
+      "schema": 497,
+      "stage": "MESH_L3_B6_EPOCH2_PERMUTE_DIRECT_S2",
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x3_6slot_epoch2_permute_fp32_2epochs_gbs128_s1lr_v1/formal_20261223_011442273728086/formal/checkpoints/model--step-4264.ckpt",
+      "logical_layers": 62,
+      "memory_slots": 6,
+      "router_count": 8,
+      "added_parameters": 46128,
+      "acoustic_parameters": 0,
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l3_b6_permute/formal_20261223_011442273728086/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l3_b6_permute/formal_20261223_011442273728086/step-4264/mmar",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l3_b6_permute/formal_20261223_011442273728086/step-4264/mmau_pro_mcq",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l3_b6_permute/formal_20261223_011442273728086/step-4264/adqa"
+      },
+      "experiment_id": "MESH_L3_B6_EPOCH2_PERMUTE",
+      "training_seed": 1234,
+      "training_text_view_policy": {
+        "version": "s2_epoch2_uniform24_v1",
+        "permutation_seed": 1234,
+        "epoch1": "original",
+        "epoch2": "uniform_all24_including_identity",
+        "key": "dataset_seal+sample_key+epoch2+permutation_seed",
+        "gold": "inverse original slot index; preserve original answer body",
+        "rng": "SHA256 rejection sampling; no global/rank/worker RNG"
+      },
+      "evaluation_seed": 1234,
+      "evaluation_option_order": "original_benchmark_order",
+      "acoustic_policy": null,
+      "evaluation_query_policy": null
+    },
+    "acoustic_qnorm": {
+      "schema": 496,
+      "stage": "MESH_L14_28_ACOUSTIC_QNORM_DIRECT_S2",
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_qnorm_5slot_fp32_2epochs_gbs128_s1lr_v1/formal_20261223_011430653749092/formal/checkpoints/model--step-4264.ckpt",
+      "logical_layers": 47,
+      "memory_slots": 5,
+      "router_count": 6,
+      "added_parameters": 373854,
+      "acoustic_parameters": 345024,
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/acoustic_qnorm/formal_20261223_011430653749092/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/acoustic_qnorm/formal_20261223_011430653749092/step-4264/mmar",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/acoustic_qnorm/formal_20261223_011430653749092/step-4264/mmau_pro_mcq",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/acoustic_qnorm/formal_20261223_011430653749092/step-4264/adqa"
+      },
+      "experiment_id": "ACOUSTIC_QNORM",
+      "training_seed": 1234,
+      "training_text_view_policy": {
+        "version": "s2_epoch2_uniform24_v1",
+        "permutation_seed": 1234,
+        "epoch1": "original",
+        "epoch2": "uniform_all24_including_identity",
+        "key": "dataset_seal+sample_key+epoch2+permutation_seed",
+        "gold": "inverse original slot index; preserve original answer body",
+        "rng": "SHA256 rejection sampling; no global/rank/worker RNG"
+      },
+      "evaluation_seed": 1234,
+      "evaluation_option_order": "original_benchmark_order",
+      "acoustic_policy": {
+        "version": "option_token_acoustic_qnorm_v1",
+        "heads": 4,
+        "head_dim": 32,
+        "audio_width": 384,
+        "query": "first Core direct output at every option-label/body token; learned RMSNorm hidden-axis eps1e-5",
+        "kv": "one frozen Whisper final1500; masked mean pool10 ->150 per segment; ordered segments",
+        "injection": "post-read0 original X2 plus delta at option positions -> Core2",
+        "second_router_query": "unmodified original X2 for write1/read_final; no detach",
+        "mask": "ceil(valid_samples/320) encoder frames; masked partial-bin mean; exclude empty bins",
+        "original_audio": "native pool30 ->50; original all-valid native mask unchanged",
+        "norm_init": "ones",
+        "qkv_init": "xavier_uniform",
+        "output_init": "zeros",
+        "bias": false,
+        "parameters": 345024,
+        "extra_position_encoding": false,
+        "gate": false,
+        "dropout": 0.0
+      },
+      "evaluation_query_policy": "original_prompt_label_body_native_bpe_v1"
+    }
+  },
+  "sequential_adaptation": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "selected_tests": [
+        "test_samsone356m_mesh_permute_acoustic_eval.L2Restore"
+      ],
+      "source_identity": "e030ad7a501314b3bd9ff760bd2d68f37e1d5f02236a46a5404790b276e2ab32"
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "selected_tests": [
+        "test_samsone356m_mesh_permute_acoustic_eval.L3Restore"
+      ],
+      "source_identity": "e030ad7a501314b3bd9ff760bd2d68f37e1d5f02236a46a5404790b276e2ab32"
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "selected_tests": [
+        "test_samsone356m_mesh_permute_acoustic_eval.AcousticRestore"
+      ],
+      "source_identity": "3395d79532685a99ac5d0144a90dde077085ce44be5976d510f208cd99e18589"
+    }
+  ],
+  "manifest_seal_sha256": "ac9712a064124e050dd13218c53bb86ce92e10b87fe196dde09a0ec021b0ea42",
+  "tasks": 12,
+  "formal_result_total": 28776,
+  "outputs": {
+    "mesh_l2_permute-mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l2_permute/formal_20261223_002652361309614/step-4264/mmau",
+    "mesh_l2_permute-mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l2_permute/formal_20261223_002652361309614/step-4264/mmar",
+    "mesh_l2_permute-mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l2_permute/formal_20261223_002652361309614/step-4264/mmau_pro_mcq",
+    "mesh_l2_permute-adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l2_permute/formal_20261223_002652361309614/step-4264/adqa",
+    "mesh_l3_b6_permute-mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l3_b6_permute/formal_20261223_011442273728086/step-4264/mmau",
+    "mesh_l3_b6_permute-mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l3_b6_permute/formal_20261223_011442273728086/step-4264/mmar",
+    "mesh_l3_b6_permute-mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l3_b6_permute/formal_20261223_011442273728086/step-4264/mmau_pro_mcq",
+    "mesh_l3_b6_permute-adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/mesh_l3_b6_permute/formal_20261223_011442273728086/step-4264/adqa",
+    "acoustic_qnorm-mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/acoustic_qnorm/formal_20261223_011430653749092/step-4264/mmau",
+    "acoustic_qnorm-mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/acoustic_qnorm/formal_20261223_011430653749092/step-4264/mmar",
+    "acoustic_qnorm-mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/acoustic_qnorm/formal_20261223_011430653749092/step-4264/mmau_pro_mcq",
+    "acoustic_qnorm-adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_permute_acoustic_eval_fp32_step4264_v1/acoustic_qnorm/formal_20261223_011430653749092/step-4264/adqa"
+  },
+  "submission_commands": {
+    "mesh_l2_permute-mmau": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh mesh_l2_permute-mmau",
+    "mesh_l2_permute-mmar": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh mesh_l2_permute-mmar",
+    "mesh_l2_permute-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh mesh_l2_permute-mmau_pro_mcq",
+    "mesh_l2_permute-adqa": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh mesh_l2_permute-adqa",
+    "mesh_l3_b6_permute-mmau": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh mesh_l3_b6_permute-mmau",
+    "mesh_l3_b6_permute-mmar": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh mesh_l3_b6_permute-mmar",
+    "mesh_l3_b6_permute-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh mesh_l3_b6_permute-mmau_pro_mcq",
+    "mesh_l3_b6_permute-adqa": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh mesh_l3_b6_permute-adqa",
+    "acoustic_qnorm-mmau": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh acoustic_qnorm-mmau",
+    "acoustic_qnorm-mmar": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh acoustic_qnorm-mmar",
+    "acoustic_qnorm-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh acoustic_qnorm-mmau_pro_mcq",
+    "acoustic_qnorm-adqa": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh acoustic_qnorm-adqa"
+  },
+  "model_group_commands": {
+    "mesh_l2_permute": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh mesh_l2_permute",
+    "mesh_l3_b6_permute": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh mesh_l3_b6_permute",
+    "acoustic_qnorm": "bash code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh acoustic_qnorm"
+  },
+  "adqa": {
+    "generated_total_per_model": 3000,
+    "scope": "full_original3000; trained_original_S2_v2_without_ADQA1000"
+  },
+  "rm_update": {
+    "original_bytes": 1813755,
+    "original_sha256": "af4a2f95bd8c7f583a79b6062541b27ae7eb5bed630eba9639ae9663ba97589c",
+    "current_bytes": 1827991,
+    "original_suffix_preserved": true
+  },
+  "production_executed": false,
+  "gpu_executed": false,
+  "remote_submitted": false,
+  "git_stage_commit_push_executed": false,
+  "local_limitations": "Schema495/497/496 actual producer tiny32-layer FP32 updated state with explicit synthetic final4264 metadata; strict model-only restore; independent 47/62-layer and learned RMSNorm acoustic references; real native audio and full28776 twelve-task reader/scorer/journal fixtures. Production weights/full audio/CUDA/accuracy/vc NOT_RUN.",
+  "new_artifact_sha256": {
+    "audit_reports/samsone356m_mesh_permute_acoustic_eval_validation.json": "1df0d5059f75030785941ac4aa6159fc5eb4b2887ece47820cea1ac3ac5eac48",
+    "code/RSmol/run_samsone356m_mesh_permute_acoustic_eval_3090.sh": "0b0dc1da8d1e0c4ca85ebc956ab4b75f76b51649f8ea1edfe18425bc50fb12a3",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/__init__.py": "07451aa0892fe30add5f189603046bd2949bebaa67a861227a317c37e32a445f",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/acoustic.py": "ba682f90ba800461ea98acbc44e34de72f63d9842af6f31f3a91ecbc470d18ec",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/arguments.py": "2532b40ef443c57d6260b6b66f2ee8967e325f2f860ae9dca255b58e81de165b",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/benchmark.py": "aa7c88ac3be60a5c8d1de159c75fdcf395c4ee75725c195e8aa1e3a963e73433",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/data.py": "710c37fa80a0a846b37e9fa7581b9608cfb22cdb84443e085979a94932354b73",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/legacy_data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/parent_sources.json": "681d1310fc670bebc7bc04044054d28f507c43b9f3b417277c5bd894c2b6cb4a",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/pro_data.py": "8af32d129dec56d2f6fe77f92a68fb7a0e2ca446b4e7d4c58e9128668f51eccc",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/pro_scoring.py": "5c1589957548b6ec13325d1fe1d59a335670f2e1c2c99b30a70a5e6b4a81b5e6",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/query.py": "b23bc5d5dac968f985da0d0374a69d6f366efbe6483ca74a778327f8d4dd2eda",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/README.md": "f8e3b0e47138daad08a46d17d0cc6e911592cfc42c2b9a3d65b8bd806753a151",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/registry.py": "a790d7dbeef8671f70c09e1706592bc4bc416c7e3266892dde698b3ceba353ba",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/rm_before.json": "79b05880afda33cc96d088f3fb02623cc72a1e9c16f5b1fbc83dbf97b15d7af1",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/run.sh": "2cb4e07fe778a4449977b044a1ffaadecbbb49bbad7f1024a16c9f1ca9107395",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/runtime.py": "26046ac41f63ba4f6ad854d0b7894e1959456ba849b6bbe44f51c1eb4e14001e",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/score.py": "1cc247fa1278efa5234973ecc5f3cbc7626d34f6bbfb684ece5feaac65a39691",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/scoring.py": "27a0be72b791f2e1d3a1df48af8f86efa51252ec539c47785acc23097f8411d5",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/storage.py": "69bdd221dac467a06596b424313c4c9515644c16410bb9f28519e94a747e0d1e",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/submit.py": "2b822d05a2a35754a2cc0f917d5e544cc89e39ab48dfa01b912eb03040ff4f08",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/summarize.py": "7d934798b2f201ab3c48626d5e07b97117b3ee402ca5f9ca94a25c3599eabcf6",
+    "code/RSmol/samsone356m_mesh_permute_acoustic_eval/sync_files.txt": "d26c439fce8616d58877397e689b290abf7d044c45629cc7ce4cfe3ff1f27865",
+    "tests/check_samsone356m_mesh_permute_acoustic_eval_delivery.py": "be6a29aedef2ba62baaaf8c27c45a66053a241a454dbcbbcee8378546d71a492",
+    "tests/test_samsone356m_mesh_permute_acoustic_eval.py": "87c580204b6cbf159213f4d97e18aed855d1758b6bf847996d5962605865688b",
+    "tests/validate_samsone356m_mesh_permute_acoustic_eval.py": "6a34288f74e9625bb5cae974ffe27ca5b59e66f6548ddf291dbef076bfdb2f7a"
+  }
+}

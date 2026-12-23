@@ -4,6 +4,8 @@
 本版 schema498 / `MESH_L14_28_ACOUSTIC_BODYLAST_QNORM_DIRECT_S2` / experiment_id `ACOUSTIC_BODYLAST_QNORM`。
 唯一计算策略变化：每个选项只用正文最后一个有效 token 生成一个 Query，检索结果仅注入同一个位置。
 
+当前入口已按用户要求原地改为：**从指定原498的step-214完整模型初始化，重新完整训练两个epoch**。架构、数据策略和全部训练超参数保持。
+
 ## Query 与注入位置
 
 令 U1 为第一遍 Core 的直接输出（尚未经过该轮 MeSH Write/Read），X2 为原 MeSH Read 后的第二遍入口：
@@ -40,14 +42,21 @@ read_final query = original_X2
 新增声学位置不拼进 LM 上下文；真实长度 mask、末尾部分 bin 均值、独立音频段有效范围和原段顺序均复用母本。原生50路径及其 mask不变。
 Whisper 自身上下文化仍可能受尾部 padding 影响；检索 mask 仅排除无效位置。当前 S2 为单录音，前端支持多段；不增加时间或分段位置编码。
 
-4 heads×32，RMSNorm 在 hidden 轴用 FP32、eps1e-5、可学习 gamma 全1；Q/K/V Xavier，O 全零，均无 bias/dropout。
+4 heads×32，RMSNorm 在 hidden 轴用 FP32、eps1e-5，均无 bias/dropout。首次发布初始化时gamma全1、Q/K/V Xavier、O全零；当前运行完整继承step-214已学习的gamma/QKVO，不重新初始化。
 新增参数仍为345024（含 gamma960），加六 router28830后相对发布累计373854；没有增加 memory slot、gate 或额外 loss。
 O=0 时初始 logits/loss 和共有参数裁剪前梯度与496逐值相同；O 的梯度因 Query 范围改变而可能不同，后续训练轨迹相应不同。
 
-默认从完整发布权重初始化：
-`/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt`，
-SHA256 `8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8`。
-严格完整加载 BF16 来源值至 FP32，再安装 fresh router/声学模块；新 Adam/schedule/RNG/step0。
+默认初始化文件：
+
+```text
+/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm_5slot_fp32_2epochs_gbs128_s1lr_v1/formal_20261223_015051626117189/formal/checkpoints/model--step-214.ckpt
+```
+
+先通过原配置构建完整32层/MeSH/声学架构，再严格加载完整FP32模型，包括LM、Projector、六routers、声学Q/K/V/O及gamma、Whisper/SEP/tied embedding等全部参数和buffer，逐tensor核值；保留共享Parameter与冻结策略。
+`source_contract_498.json`固定原producer的schema498/step214/完整旧recipe/代码身份/发布来源SHA，拒绝496、错正文末策略、缺key/错shape-dtype/NaN/tied冲突/冻结摘要异常。
+源checkpoint加载前后核bytes/SHA，CPU准入后GPU再次核源身份；源dataset seal必须与当前原S2一致。源码改变后的新code identity不冒充原producer。
+源训练状态不恢复：新建空Adam、schedule从step0重新warmup/cosine、seed1234和新数据游标。新第一轮从原序第一题完整开始，新第二轮再按原策略重排。
+源214步只作为初始化历史，新任务不会从step214计数，也不会只跑剩余步数。N272824时新任务仍完整4264步/545648条曝光，warmup214，最终文件仍按新任务步数命名。
 只训练 Stage2，原 `data/Mizar/s2_samsone_paths_filtered_v2`，两 epoch、seed1234、8GPU×micro4×GA4=GBS128。
 第一轮原序，第二轮逐题排列严格复用 T2/496 的 uniform24（含恒等），gold 按槽逆映射；正确正文和 EOS 监督不变。
 原 manifest、音频及 seal 无需重建或改写；CPU 准入自动建立本版私有两视图索引，音频 staging 库存不翻倍。
@@ -63,7 +72,7 @@ SHA256 `8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8`。
 七个具名 AdamW 组，betas(.9,.999)/eps1e-8/foreach-fusedFalse，5% linear warmup+cosine，统一 globalclip1。
 动态总步数 2ceil(N/128)，历史 N272824 时为4264步、warmup214、每轮尾56。共有组及声学组的逐步 LR 均与496一致。
 冻结 Whisper/pooler eval、SEP、绑定 embedding/head；原 Generation CE、实际 micro/活跃 rank 均值、FP32/dropout0/noAMP-TF32-Scaler/noKV/无激活 checkpoint 均不变。
-初始 O=0 时 Q/K/V/gamma 的任务梯度为零属正常；单个有效声学 bin 的 Q/K/gamma 梯度也可保持为零。
+首次发布初始化O=0时Q/K/V/gamma零任务梯度属于原架构预期；本轮O等参数继承源值。单个有效声学bin的Q/K/gamma梯度仍可保持为零。
 
 ## 提交与恢复
 
@@ -83,7 +92,8 @@ shared-first 后台 raw staging，全部复制完成后在 optimizer 边界全 r
 
 独立 route：`samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm_5slot_fp32_2epochs_gbs128_s1lr_v1`。
 output/log/index_cache/job 与 `/dev/shm/samsone356m_acoustic_bodylast_qnorm_s2_<token>` 全部独立。
-首次不传旧 checkpoint/resume，发布初始化由默认参数指定。断点仅支持本498原outer最新完整未完成快照：
+首次不传 `--resume-checkpoint`，默认step-214模型初始化已指定，自动创建新的 `formal_<timestamp>` 目录，保留原run。不要把源step-214文件作为resume。
+只有这次新训练中断时，才使用其新outer内最新完整未完成快照：
 
 ```bash
 bash code/RSmol/run_samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm_3090.sh \
@@ -92,6 +102,8 @@ bash code/RSmol/run_samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm_3090.sh \
 
 完整保存模型/已学声学gamma及QKVO/routers、七组Adam moments-nextLR、训练游标、各rank RNG和范围/正文末位置/重排/数据/代码/环境身份；恢复不重置O或gamma、不重抽排列。
 **496与498参数形状相同，但语义和身份不同，禁止交叉恢复**；旧index也按正文末位置policy拒绝。
+旧498发布初始化run与本次step214初始化run也因初始化recipe/源码/源文件身份不同而拒绝交叉fullresume。
+本次改动只影响初始化合同及加载路径；训练数学、data/option_spans、前端、optimizer、train/checkpoint/smoke代码不变。CPU会按更新后代码身份自动建新index，不重建原manifest。
 历史N的最终文件为 `formal/checkpoints/model--step-4264.ckpt`，实际以准入geometry为准；完成需2N曝光、冻结保持、最终完整checkpoint重读与training_report PASS/TRAINING_PASS。
 本次交付训练；旧evaluator尚未登记498及该定位策略，评测需后续隔离适配。
 
@@ -103,6 +115,7 @@ python -B tests/check_samsone356m_acoustic_bodylast_qnorm_delivery.py
 ```
 
 检查正文末字符与原BPE独立对齐、重复/标点/Unicode空正文/gold无关、两轮同位置稀疏注入/原X2 router入口/未来因果；继承独立RMSNorm/四头检索/完整MeSH方程及全梯度、native50/masked150/多段隔离、零O对495和496的一致性、七组完整LR、真实双Gloo33行两轮训练及轮内/轮边界model-Adam-RNG恢复。
-使用真实tiny32/tokenizer/WAV/封存数据夹具；raw1500 encoder/features、发布构造与conda/vc为明确夹具。另有真实Whisper Tiny结构+native feature extractor测试，使用随机权重。
+新增step214模型继承检查覆盖完整tensor、非零routers/O及非1gamma、不重置RNG、空Adam及从1e-6重新起步，错误source/数据/shape/alias/frozen/race拒绝；双Gloo从继承模型重新两轮及新run完整恢复。
+使用真实tiny32/tokenizer/WAV/封存数据夹具；step214头部及不同于初值的模型tensor是明确构造夹具，未实际预训练214步，源optimizer/RNG刻意不可用以证明没有恢复。raw1500 encoder/features、构造器与conda/vc为明确夹具。另有真实Whisper Tiny结构+native feature extractor测试，使用随机权重。
 报告：`audit_reports/samsone356m_acoustic_bodylast_qnorm_{validation,delivery}.json`；保护697份旧来源，检查源码身份稳定。
 未读远程生产权重/完整真实音频，未执行CUDA/NCCL或真实vc；显存、吞吐、收敛与准确率待远程实测。

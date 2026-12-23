@@ -56,7 +56,10 @@ if __name__=='__main__':
                     assert p<0 or not actual['response'][p]
                 return actual,features
         captured={};opt=train.build_optimizer;ddp=train.DistributedDataParallel;restore=checkpoint.restore_rng
-        def capture(*a,**kw):result=opt(*a,**kw);captured['optimizer']=result;return result
+        def capture(*a,**kw):
+            result=opt(*a,**kw);assert not result.state
+            assert all(group['lr']==contract.lr_at(0,a[1],group['role']) for group in result.param_groups)
+            captured['optimizer']=result;return result
         def create(instance,*a,**kw):
             if config.get('resume_checkpoint'):
                 value=torch.load(config['resume_checkpoint'],weights_only=True)
@@ -65,5 +68,8 @@ if __name__=='__main__':
         def rng(value,device):restore(value,device);equal(value,checkpoint.rng_state(device))
         with patch.object(train,'AudioDataset',ObservedDataset),patch.object(train,'build_optimizer',side_effect=capture),patch.object(train,'DistributedDataParallel',side_effect=create),patch.object(checkpoint,'restore_rng',side_effect=rng):
             bundle=tests.build_fixture_bundle(config['text_model_dir'],Path(config['test_published_checkpoint']))
+            source=torch.load(config['test_published_checkpoint'],weights_only=True)
+            equal(bundle[0].state_dict(),source['state_dict'])
+            assert bundle[2]['source_step']==214 and not bundle[2]['rng_loaded']
             train.execute(config,torch.device('cpu'),model_bundle=bundle,stop_after=int(sys.argv[2]) if len(sys.argv)>2 else None)
     finally:dist.destroy_process_group()

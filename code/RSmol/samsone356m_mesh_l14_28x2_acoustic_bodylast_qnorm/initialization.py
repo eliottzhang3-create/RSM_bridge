@@ -1,9 +1,69 @@
-"""Complete released Samsone356M offline construction; no base-model weights."""
+"""Complete original498 step214 model-only initialization; fresh training state."""
 import random
 import json
 from pathlib import Path
 from samsone_stage1 import audio, common
-from samsone_stage1.runtime import tensor_fingerprint, tokenizer_contract, load_checkpoint
+from samsone_stage1.runtime import tensor_fingerprint, tokenizer_contract
+
+
+def load_model_checkpoint(model, checkpoint):
+    """Install the full architecture, then inherit every trained FP32 tensor."""
+    import torch
+    from .contract import PACKAGE, digest, geometry, cursor, lrs_at, identity
+    from .model import trainable_name
+    from .recurrent import install
+    source=json.loads((PACKAGE/'source_contract_498.json').read_text(encoding='utf-8'))
+    before=identity(checkpoint)
+    saved=torch.load(checkpoint,map_location='cpu',weights_only=True)
+    if identity(checkpoint)!=before:raise ValueError('initialization checkpoint changed while loading')
+    if not isinstance(saved,dict):raise ValueError('expected original498 training checkpoint')
+    binding=saved.get('contract',{})
+    if (any(saved.get(k)!=source[k] for k in ('schema_version','route','stage','total_step'))
+            or not isinstance(binding,dict) or binding.get('recipe')!=source['recipe']
+            or binding.get('code')!=source['code'] or saved.get('contract_sha256')!=digest(binding)
+            or binding.get('initialization',{}).get('sha256')!=source['published_sha256']):
+        raise ValueError('expected original498 step214 producer/recipe/published ancestry')
+    g=binding.get('geometry',{});step=source['total_step']
+    if (not isinstance(g,dict) or g!=geometry(g.get('rows',0)) or not 1<=step<g['total_steps']
+            or saved.get('cursor')!=list(cursor(step,g)) or saved.get('epochs')!=2
+            or saved.get('precision')!='float32' or saved.get('autocast') is not False
+            or saved.get('grad_scaler','missing') is not None
+            or saved.get('scheduler')!={'completed_updates':step,'next_lrs':lrs_at(step,g)}
+            or binding.get('context_limit')!=8192):
+        raise ValueError('source step214 geometry/cursor/FP32/schedule metadata differs')
+    core=install(model.text_model.model)
+    expected={'audio_lm.'+n:v for n,v in model.state_dict().items()}
+    state=saved.get('state_dict',{})
+    if not isinstance(state,dict) or set(state)!=set(expected):raise ValueError('initialization model state inventory differs')
+    for name,value in state.items():
+        original=expected[name]
+        if (not torch.is_tensor(value) or value.shape!=original.shape or value.dtype!=original.dtype
+                or not bool(torch.isfinite(value).all())):
+            raise ValueError('invalid initialization tensor/shape/FP32: '+name)
+    aliases=['audio_lm.text_model.'+n for n in
+        ('model.model.embed_tokens.weight','model.lm_head.weight','embedding_layer.weight')]
+    if not all(torch.equal(state[aliases[0]],state[n]) for n in aliases):raise ValueError('source tied embedding aliases disagree')
+    frozen=digest({n:tensor_fingerprint(v) for n,v in state.items() if not trainable_name(n)})
+    if frozen!=saved.get('frozen_sha256'):raise ValueError('source frozen tensor fingerprint differs')
+    model.load_state_dict({n.removeprefix('audio_lm.'):v for n,v in state.items()},strict=True)
+    for name,value in model.state_dict().items():
+        if not torch.equal(value,state['audio_lm.'+name]):raise ValueError('loaded initialization differs: '+name)
+    if model.text_model.embedding_layer.weight is not model.text_model.model.lm_head.weight:
+        raise ValueError('embedding/output tie lost during initialization')
+    if identity(checkpoint)!=before:raise ValueError('initialization checkpoint changed during strict transfer')
+    # The source optimizer, scheduler, cursor and RNG are metadata only. No
+    # load_state_dict/restore operation is performed on any training state.
+    audit=dict(initialization_identity=before,checkpoint_sha256=before['sha256'],
+        source_schema=source['schema_version'],source_step=step,source_contract_sha256=saved['contract_sha256'],
+        source_code=source['code'],source_dataset_seal=binding.get('dataset_seal'),
+        source_dtypes=sorted({str(v.dtype) for v in state.values()}),
+        mesh_added_parameters=sum(p.numel() for p in core.routers.parameters()),
+        acoustic_added_parameters=sum(p.numel() for p in core.acoustic.parameters()),
+        strict_load=True,loaded_values_exact=True,all_model_tensors_inherited=True,
+        fresh_original_routers_initialized=False,learned_routers_inherited=True,
+        learned_acoustic_inherited=True,output_projection_rezeroed=False,query_norm_reset=False,
+        optimizer_created=False,optimizer_loaded=False,scheduler_loaded=False,rng_loaded=False,data_cursor_loaded=False)
+    return audit
 
 
 def validate_assets(args):
@@ -94,7 +154,9 @@ def construct(args, device='cpu', dtype='float32'):
         WhisperAudioEncoder(args.whisper_dir, load_pretrained_weights=False),
         HuggingFaceAudioEmbeddingsPooler('openai/whisper-tiny'))
     model = AudioLM(audio_encoder, NonLinearProjector(384, 960, dropout_p=0.5), text_model)
-    source_dtypes = load_checkpoint(model, args.checkpoint)
+    if dtype!='float32':raise ValueError('step214 initialization requires FP32')
+    source_audit=load_model_checkpoint(model,args.checkpoint)
+    source_dtypes=source_audit['source_dtypes']
     # Use original public methods without its online/cache asset constructor.
     instance = Samsone356M.__new__(Samsone356M)
     instance.device = torch.device(device)
@@ -129,5 +191,6 @@ def construct(args, device='cpu', dtype='float32'):
                  audio_backend=dict(audio.BACKEND),
                  model_import=str(Path(__import__('samsone').__file__).resolve()),
                  optimizer_created=False, tf32=False)
+    audit.update(source_audit)
     return instance, audit
 

@@ -37,14 +37,19 @@ def main():
         for block in re.findall(r'```bash\n(.*?)```',(PACKAGE/'README.md').read_text(encoding='utf-8'),re.S):subprocess.run([bash,'-n'],input=block,text=True,check=True)
     protected=json.loads((DELIVERY/'parent_sources.json').read_text(encoding='utf-8'))['files']
     changed=[n for n,h in protected.items() if hashlib.sha256((ROOT/n).read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=h]
+    prior=json.loads((ROOT/'audit_reports/samsone356m_acoustic_bodylast_reinit214_before.json').read_text(encoding='utf-8'))
+    allowed={f'code/RSmol/{PACKAGE.name}/{n}' for n in ('contract.py','initialization.py','model.py','preflight.py','README.md')}
+    allowed.add(WRAPPER.relative_to(ROOT).as_posix())
+    unexpected=[n for n,h in prior['files'].items() if n not in allowed and hashlib.sha256((ROOT/n).read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=h]
     stable=before==hashes() and identity==tests.contract.code_identity()
-    ok=result.wasSuccessful() and not result.skipped and stable and not changed
+    ok=result.wasSuccessful() and not result.skipped and stable and not changed and not unexpected
     report=dict(status=('PASS_LOCAL_SELECTED' if args.test else 'PASS_LOCAL_CPU') if ok else 'FAILED',tests=result.testsRun,skipped=len(result.skipped),selected_tests=args.test,
         seconds=round(time.monotonic()-started,3),source_stable_during_tests=stable,source_raw_sha256=hashes(),code_identity=tests.contract.code_identity(),
         schema=tests.contract.SCHEMA,stage=tests.contract.STAGE,recipe=tests.contract.RECIPE,protected_files=len(protected),protected_changed=changed,
+        unexpected_reinit_changes=unexpected,
         failures=[dict(test=str(t),traceback=error) for t,error in result.failures+result.errors],python310_ast='PASS',bash_syntax='PASS',
         versions=dict(python=sys.version,torch=str(torch.__version__),transformers=transformers.__version__,soundfile=soundfile.__version__),
-        scope='Real tiny32 MeSH47, native tokenizer/real WAV/sealed S2; explicit raw1500 encoder/features and released constructor fixtures; independent BODY-last character/BPE endpoints, punctuation/duplicates/empty normalized body/no gold dependence, sparse same-position injection in both epochs; independent RMSNorm/attention/full MeSH equations and gradients; zero-O logits/common-gradient parity with both495 and496, one encoder/native50/masked150/multi-audio; seven Adam/LR groups, cross-schema and same-shape old-recipe resume rejection, real two-process Gloo33-row two-epoch trainer with empty-rank tail and exact full-state restore before mid-epoch/boundary continuation. Selected runs cover only named tests.',
+        scope='Real tiny32 MeSH47/native tokenizer/real WAV/sealed S2. Model-only step214 header and explicit learned-value fixtures (not an actual214-step source run); strict full FP32 tensor inheritance, learned routers/O/gamma not reset, deliberately unusable source optimizer/RNG ignored, new empty Adam and initial LR, source identity/shape/alias/frozen/race and data-seal rejection; real two-process Gloo33-row two-epoch fresh training and mid-epoch/boundary resume. Architecture tests independently retain original zero-O fresh modules for equations/parity, BODY-last endpoints, both-epoch same-position injection, original router queries, one frozen encode/native50/masked150/multi-audio, seven LR groups and causal CE. Constructor/raw1500 features and vc are explicit fixtures; a separate real random WhisperTiny architecture/native feature extractor check exists. Selected runs cover only named tests.',
         production_checkpoint='NOT_READ',production_audio='NOT_READ',cuda_nccl='NOT_RUN',remote_vc='NOT_SUBMITTED')
     path=ROOT/'audit_reports/samsone356m_acoustic_bodylast_qnorm_validation.json'
     history=json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'validation_runs':[]}

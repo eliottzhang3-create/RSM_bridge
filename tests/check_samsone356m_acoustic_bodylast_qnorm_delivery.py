@@ -29,14 +29,22 @@ def main():
     assert c.ACOUSTIC['parameters']==345024 and (c.ACOUSTIC['heads'],c.ACOUSTIC['head_dim'])==(4,32)
     assert c.ACOUSTIC['norm_init']=='ones' and c.ACOUSTIC['output_init']=='zeros' and not c.ACOUSTIC['bias']
     assert c.RECIPE['text_view_policy']==parent.RECIPE['text_view_policy']
-    for key in c.RECIPE.keys()-{'acoustic','experiment_id','route'}:
+    for key in c.RECIPE.keys()-{'acoustic','experiment_id','route','initialization'}:
         assert c.RECIPE[key]==parent.RECIPE[key],key
     for key in c.ACOUSTIC.keys()-{'version','query','injection','empty_body'}:
         assert c.ACOUSTIC[key]==parent.ACOUSTIC[key],key
     assert 'last nonblank BODY token' in c.ACOUSTIC['query']
     assert 'same BODY-last position' in c.ACOUSTIC['injection'] and 'no broadcast' in c.ACOUSTIC['injection']
     assert 'keep row and supervision' in c.ACOUSTIC['empty_body']
-    for name in ('DEFAULT_CHECKPOINT','DEFAULT_DATA','PUBLISHED_SHA256','SEED','ROUTER_INIT_BIAS'):assert getattr(c,name)==getattr(parent,name),name
+    for name in ('DEFAULT_DATA','PUBLISHED_SHA256','SEED','ROUTER_INIT_BIAS'):assert getattr(c,name)==getattr(parent,name),name
+    assert c.DEFAULT_CHECKPOINT.endswith('/formal_20261223_015051626117189/formal/checkpoints/model--step-214.ckpt')
+    prior=json.loads((ROOT/'audit_reports/samsone356m_acoustic_bodylast_reinit214_before.json').read_text(encoding='utf-8'))
+    source=json.loads((PACKAGE/'source_contract_498.json').read_text(encoding='utf-8'))
+    assert source['recipe']==prior['recipe'] and source['code']==prior['code_identity']
+    assert (source['schema_version'],source['total_step'])==(498,214)
+    assert source['published_sha256']==c.PUBLISHED_SHA256
+    for key in c.RECIPE.keys()-{'initialization'}:assert c.RECIPE[key]==source['recipe'][key],key
+    assert 'step214 model only' in c.RECIPE['initialization']
     assert c.DEFAULT_DATA.endswith('s2_samsone_paths_filtered_v2') and c.SEED==1234
     assert len(c.PEAKS)==len(c.DECAYS)==7
     g=c.geometry(272824);assert g==parent.geometry(272824)
@@ -45,8 +53,8 @@ def main():
     assert c.PEAKS['acoustic_decay']==c.PEAKS['acoustic_no_decay']==2e-4
     assert (c.DECAYS['acoustic_decay'],c.DECAYS['acoustic_no_decay'])==(.01,0.)
     checks['unique_contract_l14_28_r2m5_query_norm_and_seven_lr_groups']='PASS'
-    for name in ('acoustic.py','frontend.py','recurrent.py','model.py','optimization.py',
-            'train.py','checkpoint.py','initialization.py','epoch_views.py','native_text.py','native_preprocessing.py','smoke.py'):
+    for name in ('acoustic.py','frontend.py','recurrent.py','optimization.py',
+            'train.py','checkpoint.py','epoch_views.py','native_text.py','native_preprocessing.py','smoke.py'):
         assert (PACKAGE/name).read_bytes()==(PARENT/name).read_bytes(),name
     for path in (PARENT/'assets').rglob('*'):
         if path.is_file():assert path.read_bytes()==(PACKAGE/path.relative_to(PARENT)).read_bytes(),path
@@ -61,6 +69,11 @@ def main():
     assert "body_metadata(row,dataset,result)" in data and "i in x['body_end_positions']" in data
     assert all(name in data for name in ('body_last_audit','query_tokens_by_epoch','empty_bodies_by_epoch','no_query_rows_by_epoch'))
     checks['isolated_sources_parent_training_resume_initialization_and_assets_unchanged']='PASS'
+    allowed={f'code/RSmol/{PACKAGE.name}/{n}' for n in ('contract.py','initialization.py','model.py','preflight.py','README.md')}
+    allowed.add(WRAPPER.relative_to(ROOT).as_posix())
+    for name,value in prior['files'].items():
+        if name not in allowed:assert hashlib.sha256((ROOT/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==value,name
+    checks['only_authorized_initialization_changes_original498_math_data_train_unchanged']='PASS'
     bash='C:/Program Files/Git/bin/bash.exe' if os.name=='nt' else 'bash'
     paths=[*PACKAGE.rglob('*'),*DELIVERY.glob('*'),WRAPPER,*ROOT.glob('tests/*samsone356m_acoustic_bodylast_qnorm*.py')]
     sources={}
@@ -76,7 +89,8 @@ def main():
             for block in re.findall(r'```bash\n(.*?)```',path.read_text(encoding='utf-8'),re.S):subprocess.run([bash,'-n'],input=block,text=True,check=True)
     preview=subprocess.run([bash,str(WRAPPER),'--check-args','--output-dir','/tmp/acoustic qnorm with spaces'],text=True,capture_output=True,check=True).stdout
     for expected in ('experiment=ACOUSTIC_BODYLAST_QNORM schema=498 seed=1234 text_epochs=original,uniform24',
-        'physical32 logical47 slots5 routers6 params373854 acoustic345024 heads4x32 queryRMSNorm BODY_LAST_ONLY same_position_injection outputZero native50 acoustic150',
+        'physical32 logical47 slots5 routers6 params373854 acoustic345024 heads4x32 queryRMSNorm BODY_LAST_ONLY same_position_injection learned_output_inherited native50 acoustic150',
+        'step214_model_only_init inherit_all_routers_acoustic no_rezero new_optimizer_schedule_rng_cursor step0',
         'queue=pdgpu-3090 cpus=64 memory=256G gpus=8 nodes=1','GBS128 micro4 GA4','acoustic2e-4 seven_named_groups',
         'projector3e-5 LM5e-5 routers1e-4','output_root=/tmp/acoustic qnorm with spaces',c.DEFAULT_DATA,c.DEFAULT_CHECKPOINT):
         assert expected in preview,(expected,preview)
@@ -91,6 +105,7 @@ def main():
     report=json.loads((ROOT/'audit_reports/samsone356m_acoustic_bodylast_qnorm_validation.json').read_text(encoding='utf-8'))['latest']
     assert report['status']=='PASS_LOCAL_CPU' and not report['skipped'] and not report['selected_tests']
     assert report['source_stable_during_tests'] and not report['protected_changed']
+    assert not report['unexpected_reinit_changes']
     for name,value in report['source_raw_sha256'].items():assert sha(ROOT/name)==value,('changed after tests',name)
     assert report['code_identity']==c.code_identity()
     checks['complete_cpu_suite_current_source_identity']='PASS'
@@ -104,6 +119,7 @@ def main():
     assert ignored.returncode==1,(ignored.stdout,ignored.stderr)
     checks['sync_inventory_complete_and_not_ignored']='PASS'
     metadata=json.loads((DELIVERY/'rm_before.json').read_text(encoding='utf-8'))
+    if 'reinit214' in metadata:metadata=metadata['reinit214']
     before=metadata['before_prepend'];size=before['bytes'];entry=metadata['entry_bytes'];raw=(ROOT/'RM.md').read_bytes()
     assert hashlib.sha256(raw[-size:]).hexdigest()==before['sha256'],'RM history changed'
     assert hashlib.sha256(raw[-size-entry:-size]).hexdigest()==metadata['entry_sha256'],'RM entry changed'

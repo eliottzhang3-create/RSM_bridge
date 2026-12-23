@@ -95,21 +95,18 @@ class TrainingModel(nn.Module):
 
 def build(args, device):
     from .initialization import construct
-    from .contract import PUBLISHED_SHA256, identity
-    from .recurrent import install
+    from .contract import identity
     before = identity(args.checkpoint)
-    if before["sha256"] != PUBLISHED_SHA256:
-        raise ValueError("expected original published Samsone356M content SHA256")
     instance, audit = construct(args, device="cpu", dtype="float32")
-    if identity(args.checkpoint) != before or audit["checkpoint_sha256"] != PUBLISHED_SHA256:
-        raise ValueError("published initialization changed during strict construction")
-    core = install(instance.model.text_model.model)
+    if identity(args.checkpoint) != before or audit['initialization_identity']!=before:
+        raise ValueError("step214 initialization changed during strict construction")
+    core = instance.model.text_model.model.model
     audit.update(mesh_physical_layers=32, mesh_logical_layers=LOGICAL_LAYERS,
                  mesh_added_parameters=sum(p.numel() for p in core.routers.parameters()),
                  acoustic_added_parameters=sum(p.numel() for p in core.acoustic.parameters()),
                  inherited_parameter_objects_and_values_preserved=True,
-                 initialization_kind="published_model_only_skip_project_stage1",
-                 published_identity=before, fresh_original_routers_initialized=True,
+                 initialization_kind="original498_step214_model_only_new_two_epochs",
+                 initialization_identity=before, fresh_original_routers_initialized=False,
                  stage1_checkpoint_loaded=False, optimizer_created=False,
                  scheduler_loaded=False, rng_loaded=False, data_cursor_loaded=False)
     model = TrainingModel(instance.model).to(device)

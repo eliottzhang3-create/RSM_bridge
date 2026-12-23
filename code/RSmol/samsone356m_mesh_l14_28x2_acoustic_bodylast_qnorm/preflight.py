@@ -43,10 +43,12 @@ def prepare(args):
     budget=index['staging']
     needed=budget['known_audio_bytes']+32*1024**3
     if needed>args.job_memory_gib*1024**3:raise ValueError('known raw audio plus32GiB reserve exceeds requested host memory')
-    print('[MeSH-L14-28-Acoustic-BodyLast-QNorm] strict published initialization; fresh original routers; skip project Stage1; Stage1 learning rates',flush=True)
+    print('[MeSH-L14-28-Acoustic-BodyLast-QNorm] original498 step214 model-only initialization; inherit learned routers/acoustic; new optimizer/schedule/RNG/cursor; two full epochs',flush=True)
     model,instance,audit=build(args,torch.device('cpu'))
     init=identity(args.checkpoint)
-    if init!=audit['published_identity']:raise ValueError('published source changed during initialization')
+    if init!=audit['initialization_identity']:raise ValueError('step214 source changed during initialization')
+    if audit['source_dataset_seal']!=index['binding']['dataset_seal']:
+        raise ValueError('step214 source belongs to a different sealed training dataset')
     if model.context_limit!=index['binding']['context_limit'] or model.context_limit!=8192:
         raise ValueError('native356M/index context mismatch')
     assets={str(p.resolve()):identity(p) for p in [Path(args.text_model_dir)/'config.json',

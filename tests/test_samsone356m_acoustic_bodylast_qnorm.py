@@ -27,6 +27,48 @@ constructor=base.constructor
 build_fixture_bundle=base.build_fixture_bundle
 
 
+def source_fixture(text,path,dataset_dir=None):
+    """Explicit learned-value + step214 metadata fixture, not a 214-step run."""
+    native,_,_=native_bundle(text);recurrent.install(native.text_model.model)
+    wrapped=model.TrainingModel(native)
+    with torch.no_grad():
+        for name,p in wrapped.named_parameters():
+            if p.requires_grad:p.add_(.003)
+    source=json.loads((PACKAGE/'source_contract_498.json').read_text(encoding='utf-8'))
+    g=contract.geometry(272824)
+    dataset_dir=Path(dataset_dir) if dataset_dir else Path(path).parent/'fixture/samsone prepared'
+    seal=data.verify_dataset(dataset_dir)['seal_sha256'] if dataset_dir.exists() else 'fixture-dataset'
+    bind=dict(recipe=source['recipe'],code=source['code'],geometry=g,dataset_seal=seal,
+        context_limit=8192,initialization={'sha256':source['published_sha256'],'bytes':123})
+    opt=optimization.build_optimizer(wrapped,g);optimization.set_lrs(opt,214,g)
+    payload=checkpoint.payload(wrapped,opt,bind,214,[checkpoint.rng_state(torch.device('cpu'))]*8,model.frozen_digest(wrapped))
+    # Deliberately invalid training-state contents prove model-only loading
+    # does not inspect/restore optimizer, RNG or moments from this fixture.
+    payload['optimizer']={'fixture_ignored':True};payload['random_state_by_rank']=['fixture_ignored']
+    torch.save(payload,path)
+    return payload['state_dict']
+
+
+def constructor(args,**kwargs):
+    native,instance,audit=native_bundle(args.text_model_dir)
+    init=importlib.import_module(NAME+'.initialization')
+    audit.update(init.load_model_checkpoint(native,args.checkpoint))
+    return instance,audit
+
+
+def build_fixture_bundle(text,path):
+    from types import SimpleNamespace
+    init=importlib.import_module(NAME+'.initialization')
+    with patch.object(init,'construct',side_effect=constructor):
+        return model.build(SimpleNamespace(checkpoint=path,text_model_dir=str(text)),torch.device('cpu'))
+
+
+published_fixture=source_fixture
+base.published_fixture=source_fixture
+base.constructor=constructor
+base.build_fixture_bundle=build_fixture_bundle
+
+
 class Tests(base.Tests):
     def launch(self,config,stop=None):
         original=base.subprocess.Popen
@@ -42,7 +84,8 @@ class Tests(base.Tests):
         wrapper=self.folder/'entry.sh';wrapper.write_bytes((PACKAGE.parent/('run_'+NAME+'_3090.sh')).read_bytes())
         preview=subprocess.run([bash,str(wrapper),'--check-args'],capture_output=True,text=True)
         self.assertEqual(preview.returncode,0,preview.stderr)
-        for value in ('schema=498','physical32 logical47','queryRMSNorm BODY_LAST_ONLY same_position_injection outputZero',
+        for value in ('schema=498','physical32 logical47','queryRMSNorm BODY_LAST_ONLY same_position_injection learned_output_inherited',
+                'step214_model_only_init inherit_all_routers_acoustic no_rezero','step0',
                 'params373854 acoustic345024 heads4x32','acoustic2e-4 seven_named_groups'):
             self.assertIn(value,preview.stdout)
         conda=self.folder/'conda/etc/profile.d/conda.sh';conda.parent.mkdir(parents=True)
@@ -189,3 +232,73 @@ class Tests(base.Tests):
         olddata=importlib.import_module(PARENT.name+'.data')
         oldindex=olddata.build_index(f.output,self.text,self.folder/'oldcache')
         with self.assertRaises(ValueError):data.verify_index(oldindex)
+
+    # The parent method assumes a published BF16 source and fresh new modules.
+    # The replacement below checks the actual new initialization contract.
+    test_published_strict_complete_transfer_and_seven_group_checkpoint_rejection=None
+
+    def test_step214_strict_all_tensors_inherited_new_optimizer_rng_and_schedule(self):
+        path=self.folder/'step214.ckpt';state=source_fixture(self.text,path)
+        wrapped,instance,audit=build_fixture_bundle(self.text,path)
+        for name,value in state.items():self.assertTrue(torch.equal(value,wrapped.state_dict()[name]),name)
+        core=wrapped.audio_lm.text_model.model.model
+        self.assertTrue(bool(core.acoustic.o.weight.ne(0).all()))
+        self.assertTrue(torch.equal(core.acoustic.query_norm.weight,torch.full((16,),1.003)))
+        self.assertTrue(all(bool(r.weight.ne(0).all()) for r in core.routers.values()))
+        self.assertTrue(audit['all_model_tensors_inherited']);self.assertEqual(audit['source_step'],214)
+        for name in ('optimizer_loaded','scheduler_loaded','rng_loaded','data_cursor_loaded',
+                'output_projection_rezeroed','query_norm_reset','fresh_original_routers_initialized'):
+            self.assertFalse(audit[name],name)
+        self.assertEqual(audit['acoustic_added_parameters'],102416)
+        g=contract.geometry(272824);opt=optimization.build_optimizer(wrapped,g)
+        self.assertFalse(opt.state);self.assertEqual(len(opt.param_groups),7)
+        self.assertTrue(all(group['lr']==1e-6 for group in opt.param_groups))
+        self.assertEqual((g['total_steps'],g['warmup_steps']),(4264,214))
+        # Loading the tensors itself must not restore or consume global RNG.
+        torch.manual_seed(9876);rng=torch.get_rng_state().clone()
+        init=importlib.import_module(NAME+'.initialization')
+        native,_,_=native_bundle(self.text);rng=torch.get_rng_state().clone()
+        init.load_model_checkpoint(native,path);self.assertTrue(torch.equal(rng,torch.get_rng_state()))
+
+    def test_step214_bad_source_recipe_step_state_alias_frozen_and_race_rejected(self):
+        path=self.folder/'step214.ckpt';source_fixture(self.text,path)
+        original=torch.load(path,weights_only=True);init=importlib.import_module(NAME+'.initialization')
+        def bad_recipe(value):
+            value['contract']['recipe']['acoustic']['version']='all-token-wrong'
+            value['contract_sha256']=contract.digest(value['contract'])
+        def bad_alias(value):value['state_dict']['audio_lm.text_model.model.lm_head.weight']=value['state_dict']['audio_lm.text_model.model.lm_head.weight']+1
+        def bad_shape(value):
+            name=next(n for n in value['state_dict'] if n.endswith('acoustic.o.weight'))
+            value['state_dict'][name]=value['state_dict'][name][:1]
+        def bad_dtype(value):
+            name=next(n for n in value['state_dict'] if n.endswith('acoustic.q.weight'))
+            value['state_dict'][name]=value['state_dict'][name].bfloat16()
+        for mutate in (lambda v:v.update(schema_version=496),lambda v:v.update(total_step=213),bad_recipe,bad_alias,bad_shape,bad_dtype,
+                lambda v:v.update(frozen_sha256='bad'),
+                lambda v:v['state_dict'].pop(next(n for n in v['state_dict'] if n.endswith('acoustic.query_norm.weight')))):
+            bad=copy.deepcopy(original);mutate(bad);torch.save(bad,path)
+            native,_,_=native_bundle(self.text)
+            with self.assertRaises(ValueError):init.load_model_checkpoint(native,path)
+        torch.save(original,path);native,_,_=native_bundle(self.text)
+        real=contract.identity(path)
+        with patch.object(contract,'identity',side_effect=[real,dict(real,sha256='changed')]):
+            with self.assertRaisesRegex(ValueError,'changed'):init.load_model_checkpoint(native,path)
+
+    def test_actual_cpu_admission_no_audio_scan_and_hash_rejection(self):
+        from types import SimpleNamespace
+        from samsone_s2_data_prepare.audio import AudioAuditor
+        f=base.fixture(self.folder/'fixture',9);path=self.folder/'step214.ckpt';source_fixture(self.text,path)
+        init=importlib.import_module(NAME+'.initialization')
+        args=SimpleNamespace(data_dir=f.output,checkpoint=path,text_model_dir=str(self.text),whisper_dir=str(base.common.WHISPER_CONFIG_DIR),
+            output_root=self.folder/'out',index_cache_root=self.folder/'cache',config_output=self.folder/'admission.json',resume_checkpoint=None,
+            job_memory_gib=256,stage_workers=2,loader_workers=2)
+        with patch.object(init,'construct',side_effect=constructor),patch.object(AudioAuditor,'stat',side_effect=AssertionError('no audio stat')),patch('samsone_stage1.audio.load_audio',side_effect=AssertionError('no CPU decode')):
+            config=preflight.prepare(args)
+        self.assertEqual(config['resume_step'],0);self.assertIsNone(config['resume_checkpoint'])
+        self.assertEqual(config['contract']['initialization'],contract.identity(path))
+        self.assertEqual(config['model_audit']['source_step'],214)
+        self.assertEqual(config['contract']['recipe']['acoustic']['parameters'],345024)
+        wrong=torch.load(path,weights_only=True);wrong['contract']['dataset_seal']='other-data'
+        wrong['contract_sha256']=contract.digest(wrong['contract']);torch.save(wrong,path)
+        with patch.object(init,'construct',side_effect=constructor):
+            with self.assertRaisesRegex(ValueError,'different sealed'):preflight.prepare(args)

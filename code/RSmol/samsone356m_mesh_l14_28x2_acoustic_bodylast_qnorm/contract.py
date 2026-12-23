@@ -11,7 +11,7 @@ BASE = '/hpc_stor03/sjtu_home/jinwei.zhang'
 ROUTE = 'samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm_5slot_fp32_2epochs_gbs128_s1lr_v1'
 SCHEMA = 498
 STAGE = 'MESH_L14_28_ACOUSTIC_BODYLAST_QNORM_DIRECT_S2'
-DEFAULT_CHECKPOINT = BASE+'/models/Samsone/samsone_356m_model_bf16.ckpt'
+DEFAULT_CHECKPOINT = BASE+'/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_bodylast_qnorm_5slot_fp32_2epochs_gbs128_s1lr_v1/formal_20261223_015051626117189/formal/checkpoints/model--step-214.ckpt'
 DEFAULT_DATA = BASE+'/data/Mizar/s2_samsone_paths_filtered_v2'
 DEFAULT_TEXT = str(PACKAGE/'assets/smollm2-360m')
 PUBLISHED_SHA256 = '8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8'
@@ -46,7 +46,7 @@ RECIPE = dict(acoustic=ACOUSTIC,text_view_policy=POLICY,experiment_id="ACOUSTIC_
     gradient_clipping=1.,use_cache=False,gradient_checkpointing=False,
     hidden_size=960,physical_layers=32,logical_layers=LOGICAL_LAYERS,layer_trace=list(TRACE),
     core_indices=list(range(CORE_START,CORE_STOP)),core_start_layer=14,core_end_layer=28,loops=2,memory_slots=5,router_count=6,added_parameters=373854,
-    initialization='complete published Samsone356M model only; skip project Stage1; fresh original MeSH routers; new S2 optimizer/schedule/RNG',
+    initialization='complete original498 step214 model only, including learned routers and acoustic Q/K/V/O/gamma; new S2 optimizer/schedule/RNG/cursor from step0 for two epochs',
     router_weight_init='zeros',router_bias_init=ROUTER_INIT_BIAS,
     memory='per-forward [B,5,T,960]; slot0 raw multimodal embeddings before Prelude; remaining slots zero',
     write='M_s += softmax(W(query)+bias)_s * value; all five slots writable',
