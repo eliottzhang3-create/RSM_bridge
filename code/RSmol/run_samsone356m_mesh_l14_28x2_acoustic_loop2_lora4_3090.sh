@@ -8,7 +8,7 @@ TEXT_DIR="$SCRIPT_DIR/samsone356m_mesh_l14_28x2_acoustic_loop2_lora4/assets/smol
 WHISPER_DIR="$SCRIPT_DIR/samsone_stage1/assets/whisper-tiny"
 OUTPUT_ROOT=""
 RESUME=""
-CACHE_ROOT="$BASE/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_loop2_lora4_5slot_fp32_4epochs_gbs128_two_phase_v1/index_cache"
+CACHE_ROOT="$BASE/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_e3e4_5slot_fp32_2epochs_gbs128_v2/index_cache"
 STAGE_WORKERS=4
 LOADER_WORKERS=4
 QUEUE=pdgpu-3090
@@ -45,11 +45,11 @@ RUN_TAG=$(date +%Y%m%d_%H%M%S%N)
 if [[ -n "$RESUME" && -z "$OUTPUT_ROOT" ]]; then
   OUTPUT_ROOT=$(dirname "$(dirname "$(dirname "$RESUME")")")
 fi
-OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_loop2_lora4_5slot_fp32_4epochs_gbs128_two_phase_v1/formal_$RUN_TAG}
+OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_e3e4_5slot_fp32_2epochs_gbs128_v2/formal_$RUN_TAG}
 if [[ $CHECK == 1 ]]; then
-  printf 'experiment=ACOUSTIC_LOOP2_LORA4 schema=500 seed=1234 text_epochs=original,legacy_uniform24,unused_gold3,unused_gold4\n'
-  printf 'queue=%s cpus=64 memory=%sG gpus=8 nodes=1\nrecipe=Samsone356M MeSH direct_S2 trained495_step4264_model_only learned_routers L14-28x2 physical32 logical47 slots5 routers6 params2409054 acoustic345024 loop2_only_LoRA2035200 r8 alpha16 seven_projections heads4x32 queryRMSNorm outputZero native50 acoustic150 FP32 dropout0 epochs4 GBS128 micro4 GA4 sealed_S2 updates4*ceil(N/128) warmupceil5pct microbatch_mean_CE context8192 no_truncation clip1\n' "$QUEUE" "$MEMORY_GIB"
-  printf 'data_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nsteps=4*ceil(S2_rows/128); keep_tail; phaseA epochs1-2 acoustic1e-6/2e-4/2e-5 LoRA1e-6/1e-4/1e-5 routers_constant5e-6 base_frozen; phaseB epochs3-4 core1e-6/2e-5/2e-6 other1e-6/1e-5/1e-6 extras5e-6/6e-5/6e-6; ten_named_groups; each_phase_5pct_warmup_cosine retain_extra_moments stage_all_before_training\n' "$DATA_DIR" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
+  printf 'experiment=ACOUSTIC_E3E4_NO_LORA schema=501 seed=1234 text_epochs=3,4 sample_shuffle=seed+2,seed+3\n'
+  printf 'queue=%s cpus=64 memory=%sG gpus=8 nodes=1\nrecipe=Samsone356M MeSH direct_S2 trained495_step4264_model_only learned_routers L14-28x2 physical32 logical47 slots5 routers6 params373854 acoustic345024 LoRA_disabled heads4x32 queryRMSNorm outputZero native50 acoustic150 FP32 dropout0 epochs2 GBS128 micro4 GA4 sealed_S2 updates2*ceil(N/128) warmupceil5pct microbatch_mean_CE context8192 no_truncation clip1\n' "$QUEUE" "$MEMORY_GIB"
+  printf 'data_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nsteps=2*ceil(S2_rows/128); keep_tail; all_trainable_from_step0; core1e-6/2e-5/2e-6 other1e-6/1e-5/1e-6 routers1e-6/4e-5/4e-6 acoustic1e-6/8e-5/8e-6; nine_named_groups; single_5pct_warmup_cosine stage_all_before_training\n' "$DATA_DIR" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
   exit 0
 fi
 CONDA_BASE=${RSMOL_CONDA_BASE:-${MELLOW_CONDA_BASE:-$BASE/env/miniconda3}}
@@ -73,6 +73,6 @@ fi
 printf -v CONFIG_ARG '%q' "$CONFIG"
 LOG="$SCRIPT_DIR/log/samsone356m_mesh_l14_28x2_acoustic_loop2_lora4/$RUN_TAG.JOB.log"
 vc submit -p "$QUEUE" -i docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1 \
-  -c 64 -m "${MEMORY_GIB}G" -g 8 -n 1 -j "s356-aql4-$RUN_TAG" -d "$SCRIPT_DIR" \
+  -c 64 -m "${MEMORY_GIB}G" -g 8 -n 1 -j "s356-ae34-$RUN_TAG" -d "$SCRIPT_DIR" \
   JOB=1:1 "$LOG" --cmd "bash samsone356m_mesh_l14_28x2_acoustic_loop2_lora4/run.sh $CONFIG_ARG"
 printf 'Submitted once.\noutput=%s/formal\nconfig=%s\nlog=%s\n' "$OUTPUT_ROOT" "$CONFIG" "$LOG"

@@ -1,3 +1,19 @@
+# CA分支与MMAU内部分析：两套独立单3090实验
+
+本地核心代码经GitHub同步远程Linux，所有真实checkpoint/音频/数据留远程；用户回传紧凑结果后在SamsoneMESHanalysis离线统计和中文HTML。新增隔离包，不修改旧训练/评测/内部分析实现。
+
+- code/RSmol/samsone356m_ca_branch_analysis：MMAR1000，当前498正文末154945359977161及496全选项011430653749092的最终4264。正确主路50音频token和Core1/M1/X2固定，CA Normal/Off/Donor/Coarse/Uniform/Shared/Label-Off/Body-Off及真实Early。侧路Donor仅换K/V，复用canonical MMAR donor清单；bodylast Label-Off=Normal、Body-Off=Off直接复用，不能当独立实验。write1/read_final以未注入X2作Query。两个模型初始化训练历史不同，不能仅归因注入位置。
+- code/RSmol/samsone356m_mmau_internal_analysis：官方MMAU test-mini1000，499 T1续训170333200377444与495 R2M5重排002652361309614最终4264；正确/静音/匹配Donor整条音频×全部K循环顺序，T1原生出口、MeSH Early/Full。mesh_correct原序另有3强度、7区域移除和OA2/AO2/AA2三种定向敲除，共13机制条件。MMAU重新建立来源/编码重复/donor组件与折，不复用MMAR分母或来源数。T1继承step3000以前的重排历史，跨模型差异不是纯架构因果效应。
+- code/RSmol/samsone356m_internal_common：复用既有严格加载器，最终权重唯一恢复、来源checkpoint只读校验；原生前端CPU、LM单3090，FP32/batch1/noAMP/noTF32/noKV。按题共享状态，身份绑定持久化/恢复，允许不同UUID的3090续跑。smoke与正式输出隔离，正式pack拒绝不完整结果。只记录模型浮点差异，不设任意atol/rtol中止；结构、有限值、来源、层/Router/Coda轨迹及结果数学恒等式仍核验。
+
+CA两条、MMAU六条计算节点任务，均沿用pdgpu-3090 / 1GPU / 8CPU / 32G / mellow_c8204d8，不在登录节点执行GPU推理。入口：run_samsone356m_ca_branch_analysis_3090.sh、run_samsone356m_mmau_internal_analysis_3090.sh；支持all、单模型/单任务、--check-args、--preflight-only、--smoke-rows 3。完整命令和精确干预边界见各包README。
+
+本地9项CPU功能测试使用真实小型32层Llama/生产MeSH类及合成数据，覆盖CA独立原生参考、候选等权共享、Coarse有效帧加权、五槽统计、MMAU出口/敲除/顺序、缓存、换UUID续跑、尾行恢复和合成1000题独立打包。未加载生产checkpoint/数据，不声称远程3090已PASS。证据见共享包LOCAL_VALIDATION.json及本地ca_mmau_*_validation.json。
+
+按四选项估算：CA18000保存决策（其中正文末2000个恒等条件复用），MMAU49000；实际按K及条件清单计算。回传两个独立的*_all_results.tar.gz，含逐题logits/指标、真实执行核验、音频/Query/顺序计划、Router token概率及预定CA热图，不含权重/音频/前端缓存/prefix cache/完整hidden。所有校准、来源/Donor组件bootstrap、图表和结论均在本地回传后完成。
+
+---
+
 ## 2026-12-23：交付schema500已训练495初始化、声学及第二遍Core LoRA、四轮两阶段训练
 
 用户参考run_samsone356m_mesh_l14_28x2_acoustic_qnorm_3090.sh要求复制隔离：从/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_epoch2_permute_5slot_fp32_2epochs_gbs128_s1lr_v1/formal_20261223_002652361309614/formal/checkpoints/model--step-4264.ckpt完整初始化包括routers；第二遍L14–28加r8/alpha16 LoRA；四个新epoch，前两轮数据兼容原序/uniform24，后两轮尽量不同正确位置；前两轮只训声学/LoRA/六router，后两轮开放主体。澄清后用户明确LoRA覆盖q/k/v/o+gate/up/down全7投影；最终把阶段B extras起始LR改5e-6后授权实施。新增samsone356m_mesh_l14_28x2_acoustic_loop2_lora4及run_*_3090.sh，schema500/stage MESH_ACOUSTIC_LOOP2_LORA_FOUR_EPOCHS/experiment ACOUSTIC_LOOP2_LORA4，新route后缀5slot_fp32_4epochs_gbs128_two_phase_v1。695份原495/496/旧训练-评测/共享来源normalized-LF SHA均保持。

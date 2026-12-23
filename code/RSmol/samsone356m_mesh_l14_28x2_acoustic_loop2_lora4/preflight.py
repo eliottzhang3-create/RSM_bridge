@@ -43,7 +43,7 @@ def prepare(args):
     budget=index['staging']
     needed=budget['known_audio_bytes']+32*1024**3
     if needed>args.job_memory_gib*1024**3:raise ValueError('known raw audio plus32GiB reserve exceeds requested host memory')
-    print('[Acoustic-Loop2-LoRA4] trained495 model/routers; new acoustic/second-loop LoRA; four epochs/two phases',flush=True)
+    print('[Acoustic-E3E4] trained495 model/routers; new acoustic; no LoRA; exact old E3/E4; all base trainable from first update',flush=True)
     model,instance,audit=build(args,torch.device('cpu'))
     init=identity(args.checkpoint)
     if init!=audit['source_identity']:raise ValueError('trained495 source changed during initialization')

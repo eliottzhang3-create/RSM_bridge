@@ -1,4 +1,4 @@
-"""Four real Gloo epochs, frozen-to-full DDP switch and strict restore checks."""
+"""Two real Gloo E3/E4 epochs, complete local staging and strict restore checks."""
 import importlib.util
 import json
 import os
@@ -35,7 +35,7 @@ if __name__=='__main__':
             def __getitem__(self,index):
                 assert self.local and (stage/'.owner.json').exists(),'must finish raw staging before audio read'
                 actual,features=super().__getitem__(index);row=rows[index]
-                choices=tests.epoch_views.orders(row,self.records.seal['binding']['dataset_seal'])[self.epoch]
+                choices=tests.epoch_views.orders(row,self.records.seal['binding']['dataset_seal'])[self.epoch+2]
                 gold=choices.index(row['gold_option_index'])
                 derived=dict(row,input=row['question']+' '+' '.join(f'{c}) {row["choices"][i]}' for c,i in zip('abcd',choices)),
                     answer='abcd'[gold]+row['answer'][1:])
@@ -45,13 +45,13 @@ if __name__=='__main__':
         def opt(*a,**kw):
             value=build_opt(*a,**kw);assert not value.state;captured['optimizer']=value;return value
         def make_ddp(instance,*a,**kw):
-            calls.append(instance.training_phase)
+            calls.append('full_training')
             if len(calls)==1 and config.get('resume_checkpoint'):
                 value=torch.load(config['resume_checkpoint'],weights_only=True)
                 tests.equal(value['state_dict'],instance.state_dict());tests.equal(value['optimizer'],captured['optimizer'].state_dict())
-                assert instance.training_phase==value['phase_next_update']
+                assert value['text_epochs']==[3,4] and value['epochs']==2
             for n,p in instance.named_parameters():
-                assert p.requires_grad==(tests.model.trainable_name(n) and (instance.training_phase==2 or tests.model.extra_name(n)))
+                assert p.requires_grad==tests.model.trainable_name(n)
             return ddp(instance,*a,**kw)
         def rng(value,device):restore(value,device);tests.equal(value,cp.rng_state(device))
         with patch.object(tests.staging,'validate_root',lambda p:Path(p)),patch.object(tests.staging.shutil,'disk_usage',return_value=SimpleNamespace(free=2**50)),patch.object(tests.staging,'remaining_memory',return_value=None),patch.object(train,'AudioDataset',ObservedDataset),patch.object(train,'build_optimizer',side_effect=opt),patch.object(train,'DistributedDataParallel',side_effect=make_ddp),patch.object(cp,'restore_rng',side_effect=rng):
@@ -62,6 +62,6 @@ if __name__=='__main__':
                 assert stage.resolve().is_relative_to(Path(config['output_root']).resolve())
                 tests.staging.cleanup(stage,'cpu-owner')
         if stop is None:
-            expected=[2] if config.get('resume_step',0)>=config['contract']['geometry']['phase_steps'] else [1,2]
+            expected=['full_training']
             assert calls==expected,(calls,expected)
     finally:dist.destroy_process_group()

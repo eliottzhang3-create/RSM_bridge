@@ -25,8 +25,7 @@ from .contract import (EPOCHS, RECIPE, WORLD_SIZE, SEED, code_identity, cursor, 
                        identity, load_sealed, lr_at, lrs_at, write_json)
 from .data import AudioDataset, Records, collate, verify_index, verify_dataset
 from .model import build, frozen_digest, gradient_audit, source_probe
-from .model import base_digest
-from .contract import phase_at
+from .contract import text_epoch
 from .preflight import build_optimizer, environment_identity
 from .staging import Stager
 
@@ -60,7 +59,7 @@ from .optimization import optimizer_update, set_lrs
 
 
 def epoch_order(rows, epoch):
-    return torch.randperm(rows, generator=torch.Generator().manual_seed(SEED + epoch)).tolist()
+    return torch.randperm(rows, generator=torch.Generator().manual_seed(SEED + text_epoch(epoch) - 1)).tolist()
 
 
 def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=None, stop_after=None):
@@ -142,7 +141,6 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
             step, resumed_rng = collective("full-state restore", restore)
             if step != config["resume_step"]:
                 raise ValueError("admission/resume cursor mismatch")
-        model.set_phase(phase_at(step,g))
         start_step = step
         collective("create run", lambda: run.mkdir(parents=True, exist_ok=True) if rank == 0 else None)
         collective("journal recovery", lambda: checkpoint.recover_metrics(run / "metrics.jsonl", step) if rank == 0 else None)
@@ -156,8 +154,8 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
             if rank == 0:
                 model.eval()
                 try:
-                    for source, index in [(f"epoch{e+1}:"+s,i) for e in range(4) for s,i in records.seal["probe_rows"].items()]:
-                        dataset.set_epoch(int(source[5])-1)
+                    for e, source, index in [(e,f"textE{text_epoch(e)}:"+s,i) for e in range(EPOCHS) for s,i in records.seal["probe_rows"].items()]:
+                        dataset.set_epoch(e)
                         batch = move(collate([dataset[index]], tokenizer), device)
                         result[source] = source_probe(model, batch)
                         print(json.dumps({"event": "SOURCE_PROBE_PASS", "source": source, **result[source]}), flush=True)
@@ -183,48 +181,24 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
         if device.type == "cuda":
             if not config.get("resume_checkpoint"):
                 from .smoke import node_smoke
-                smoke_result = node_smoke(ddp,dataset,tokenizer,g,device,collective,optimizer,step)
+                smoke_result = node_smoke(ddp,dataset,tokenizer,g,device,collective,optimizer,step,
+                                          contract=contract,checkpoint_root=run)
                 collective("publish GPU smoke", lambda: write_json(run/"node_smoke.json",
                     {"status": "PASS", "contract_sha256": digest(contract), **smoke_result}) if rank == 0 else None)
             else:
                 def verify_smoke():
                     if rank == 0:
                         saved_smoke = json.loads((run/"node_smoke.json").read_text())
-                        if saved_smoke["status"] != "PASS" or saved_smoke["contract_sha256"] != digest(contract):
+                        if (saved_smoke["status"] != "PASS" or saved_smoke["contract_sha256"] != digest(contract)
+                                or saved_smoke.get('checkpoint_publish_reload')!='PASS'):
                             raise ValueError("resume requires matching prior GPU two-update smoke")
                 collective("prior GPU smoke", verify_smoke)
-                if model.training_phase==2:
-                    if step==g['phase_steps']:
-                        from .smoke import node_smoke
-                        phase_probe=node_smoke(ddp,dataset,tokenizer,g,device,collective,optimizer,step)
-                        collective('boundary-resume phaseB smoke',lambda:write_json(run/'phaseB_node_smoke.json',
-                            dict(status='PASS',contract_sha256=digest(contract),**phase_probe)) if rank==0 else None)
-                    else:
-                        def verify_phaseB():
-                            if rank==0:
-                                probe=json.loads((run/'phaseB_node_smoke.json').read_text())
-                                if probe['status']!='PASS' or probe['contract_sha256']!=digest(contract):raise ValueError('phaseB smoke identity differs')
-                        collective('prior phaseB smoke',verify_phaseB)
         epoch, offset = cursor(step, g)
         consumed = 0
         for current_epoch in range(epoch, EPOCHS):
-            next_phase=phase_at(current_epoch*g['steps_per_epoch'],g)
-            if next_phase!=model.training_phase:
-                dist.barrier()
-                if base_digest(model)!=model.phaseA_base_sha256:raise ValueError('base parameters changed in phaseA')
-                del ddp;gc.collect();model.set_phase(next_phase)
-                ddp=DistributedDataParallel(model,device_ids=[device.index] if device.type=='cuda' else None,
-                    broadcast_buffers=False,find_unused_parameters=False)
-                if rank==0:print(json.dumps(dict(event='PHASE_TRANSITION',completed_step=step,new_phase=next_phase,
-                    extra_Adam_moments_retained=True,base_Adam_steps=0,lrs=lrs_at(step,g))),flush=True)
-                if device.type=='cuda':
-                    from .smoke import node_smoke
-                    phase_probe=node_smoke(ddp,dataset,tokenizer,g,device,collective,optimizer,step)
-                    collective('publish phaseB GPU smoke',lambda:write_json(run/'phaseB_node_smoke.json',
-                        dict(status='PASS',contract_sha256=digest(contract),**phase_probe)) if rank==0 else None)
             dataset.set_epoch(current_epoch)
             if rank==0:print(json.dumps({"event":"TEXT_EPOCH_VIEW","epoch":current_epoch+1,
-                "policy":RECIPE["text_view_policy"],"index_seal":records.seal["seal_sha256"]}),flush=True)
+                "text_epoch":text_epoch(current_epoch),"policy":RECIPE["text_view_policy"],"index_seal":records.seal["seal_sha256"]}),flush=True)
             order = epoch_order(g["rows"], current_epoch)
             seen = []
             start_update = offset if current_epoch == epoch else 0
@@ -246,13 +220,11 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                     write_json(run / f"first_gradient_rank{rank}.json", gradients)
                 step += 1
                 set_lrs(optimizer, step, g)
-                if model.training_phase==1 and step in g['checkpoint_steps'] and base_digest(model)!=model.phaseA_base_sha256:raise ValueError('phaseA base changed')
                 actual = [i for ids in indices for i in ids]
                 seen.extend(actual)
                 consumed += len(actual)
                 record = {"step": step, "epoch": current_epoch + 1, "epoch_update": update + 1,
-                          "total_steps": g["total_steps"], "loss": loss,"text_epoch":current_epoch+1, "lr_used": used_lr,
-                          "training_phase":model.training_phase,
+                          "total_steps": g["total_steps"], "loss": loss,"text_epoch":text_epoch(current_epoch), "lr_used": used_lr,
                           "lr_next": lrs_at(step, g), "gradient_l2": gradients["l2"],
                           "gradient_after_clip_l2": gradients["after_clip_l2"], "routing": routing,
                           "effective_global_batch": min(g["global_batch_size"], g["rows"]-update*g["global_batch_size"]),
@@ -289,7 +261,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
             write_json(run / f"epoch{current_epoch+1}_rank{rank}_from{start_update}.json",
                        {"status": "PASS", "rows": len(seen), "unique_rows": len(set(seen)), "coverage_sha256": digest(seen)})
         if step != g["total_steps"]:
-            raise ValueError("wrong four-epoch horizon")
+            raise ValueError("wrong two-epoch E3/E4 horizon")
         def wait_copy():
             if rank == 0 and stager is not None:
                 stager.thread.join()
@@ -310,7 +282,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                         raise ValueError(f"final saved value differs: {name}")
                 write_json(run / "training_report.json", {"status": "PASS", "route": RECIPE["route"],
                     "geometry": g, "optimizer_steps": step, "checkpoint": str(path), "checkpoint_reload": "PASS",
-                    "epochs": EPOCHS, "complete_all_epochs_coverage": True, "dataset_rows": g["rows"],
+                    "epochs": EPOCHS, "text_epochs":list(RECIPE['text_epochs']), "complete_all_epochs_coverage": True, "dataset_rows": g["rows"],
                     "total_training_rows": EPOCHS*g["rows"], "frozen_sha256": initial_frozen,
                     "precision": "float32", "contract_sha256": digest(contract),
                     "text_view_policy":RECIPE["text_view_policy"],"permutation_audit":records.seal["permutation_audit"]})

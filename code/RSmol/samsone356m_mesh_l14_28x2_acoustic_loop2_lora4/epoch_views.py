@@ -7,12 +7,14 @@ from mizar_s3_data_prepare.io_utils import canonical,digest
 from samsone_s2_data_prepare.schema import validate_s2
 
 LEGACY_VERSION='s2_epoch2_uniform24_v1'
-POLICY=dict(version='four_epochs_legacy2_unused_gold_v1',seed=1234,epoch1='original',epoch2=LEGACY_VERSION,
+LEGACY_FOUR_POLICY=dict(version='four_epochs_legacy2_unused_gold_v1',seed=1234,epoch1='original',epoch2=LEGACY_VERSION,
     epoch3='choose uniform permutation with gold position unused in epochs1-2',
     epoch4='choose uniform permutation with gold position unused in epochs1-3',
     key='original dataset seal/sample_key/epoch/seed; independent of rank/worker/global RNG',
     gold='inverse original slot identity; preserve full original answer body',
     maximum_distinct='4 if first two gold positions differ, otherwise3')
+POLICY=dict(version='two_epochs_exact_legacy_views3_4_v1',text_epochs=[3,4],legacy=LEGACY_FOUR_POLICY,
+    sample_order='old E3/E4 randperm(seed+2),randperm(seed+3)',historical_views='derive only; not trained')
 PERMUTATIONS=tuple(permutations(range(4)))
 
 def pick(key,count):
@@ -31,7 +33,7 @@ def orders(row,seal):
     for epoch in (3,4):
         used={order.index(gold) for order in result}
         candidates=[p for p in PERMUTATIONS if p.index(gold) not in used]
-        key=canonical(dict(domain=POLICY['version'],seed=1234,dataset_seal=seal,sample_key=row['sample_key'],epoch=epoch)).encode('utf-8')
+        key=canonical(dict(domain=LEGACY_FOUR_POLICY['version'],seed=1234,dataset_seal=seal,sample_key=row['sample_key'],epoch=epoch)).encode('utf-8')
         result.append(candidates[pick(key,len(candidates))])
     return result
 
@@ -54,5 +56,5 @@ def permute_record(row,dataset_seal):return derive(row,permutation(row['sample_k
 def all_views(row,seal):return [derive(row,order) for order in orders(row,seal)]
 
 def select_view(item,epoch):
-    if type(epoch) is not int or epoch not in range(4):raise ValueError('epoch must be0..3')
-    return item if epoch==0 else {**item,**item['epoch_views'][epoch-1]}
+    if type(epoch) is not int or epoch not in range(2):raise ValueError('epoch must be0..1')
+    return item if epoch==0 else {**item,**item['epoch_views'][0]}

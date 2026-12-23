@@ -1,0 +1,26 @@
+{
+  "status": "PASS_LOCAL_FUNCTIONAL_ONLY",
+  "cpu_functional": {
+    "status": "PASS",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "torch": "2.15.0+cpu",
+    "transformers": "4.54.1",
+    "device": "cpu",
+    "production_checkpoint_or_dataset_loaded": false,
+    "production_gpu_pass_claimed": false
+  },
+  "workflow": {
+    "status": "PASS",
+    "tests": 3,
+    "errors": 0,
+    "failures": 0,
+    "fixture_only": true,
+    "production_checkpoint_or_dataset_loaded": false
+  },
+  "production_checkpoints_or_data_loaded": false,
+  "production_3090_validated": false,
+  "audio_test_scope": "synthetic encoder/cache; real WAV headers via stdlib; remote preflight separately exercises SoundFile",
+  "static_validation": "validated before installation; local ca_mmau_static_validation.json"
+}

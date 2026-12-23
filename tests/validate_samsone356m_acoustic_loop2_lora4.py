@@ -1,4 +1,4 @@
-"""Offline CPU/Gloo checks for source495 plus four epochs and second-loop LoRA."""
+"""Offline checks for source495 plus exact legacy E3/E4, without LoRA."""
 import argparse
 import ast
 import hashlib
@@ -20,7 +20,7 @@ def main():
     args=parser.parse_args();bootstrap(args.dependency_dir)
     import test_samsone356m_acoustic_loop2_lora4 as tests
     paths=[*PACKAGE.rglob('*.py'),*PACKAGE.rglob('*.json'),PACKAGE/'run.sh',WRAPPER,
-        *(ROOT/'tests'/n for n in ('build_samsone356m_acoustic_loop2_lora4.py','test_samsone356m_acoustic_loop2_lora4.py','samsone356m_acoustic_loop2_lora4_cpu_worker.py','validate_samsone356m_acoustic_loop2_lora4.py','test_samsone356m_acoustic_qnorm.py'))]
+        *(ROOT/'tests'/n for n in ('build_samsone356m_acoustic_loop2_lora4.py','revise_samsone356m_acoustic_loop2_lora4.py','test_samsone356m_acoustic_loop2_lora4.py','samsone356m_acoustic_loop2_lora4_cpu_worker.py','validate_samsone356m_acoustic_loop2_lora4.py','check_samsone356m_acoustic_loop2_lora4_delivery.py','test_samsone356m_acoustic_qnorm.py'))]
     def hashes():return {p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
     before=hashes();code=tests.contract.code_identity();start=time.monotonic()
     suite=unittest.TestSuite(tests.Tests(n) for n in args.test) if args.test else unittest.defaultTestLoader.loadTestsFromTestCase(tests.Tests)
@@ -39,8 +39,8 @@ def main():
         seconds=round(time.monotonic()-start,3),source_stable_during_tests=stable,code_identity=tests.contract.code_identity(),source_raw_sha256=hashes(),
         protected_files=len(protected),protected_changed=changed,recipe=tests.contract.RECIPE,
         failures=[dict(test=str(t),traceback=e) for t,e in result.failures+result.errors],python310_ast='PASS',bash_syntax='PASS',
-        scope='Tiny32 native Transformer, real tokenizer/WAV/sealed S2; explicit learned495 complete-state header fixtures and raw1500 encoder/features, not production weights. Second-loop-only105 projection LoRA equations/scope/first-pass invariance, source logits zero-exit parity, four views with legacy first2 exact and maximum gold-position coverage, phaseA base frozen and phaseB unfreeze/retained extra Adam, all8528 LR positions; real two-process Gloo four-epoch training and phaseA/boundary/phaseB full-state resume. Selected runs cover only named tests.',
-        production_checkpoint='NOT_READ',production_audio='NOT_READ',cuda_nccl='NOT_RUN',remote_vc='NOT_SUBMITTED')
+        scope='Tiny32 native Transformer, real tokenizer/WAV/sealed S2; explicit learned495 complete-state header fixtures and raw1500 encoder/features, not production weights. No LoRA; exact old E3/E4 permutations/tokens/labels/sample shuffle; all base roles trainable from first update; all4264 LR positions; independent complete MeSH/acoustic output and gradient equations; owning CPU snapshot validation/save/reload and real probe publication/restoration; real two-process Gloo two-epoch local-staging training with three full-state resume points. Selected runs cover only named tests.',
+        local_cuda_available=tests.torch.cuda.is_available(),production_checkpoint='NOT_READ',production_audio='NOT_READ',cuda_nccl='NOT_RUN',remote_vc='NOT_SUBMITTED')
     out=ROOT/'audit_reports/samsone356m_acoustic_loop2_lora4_validation.json';history=json.loads(out.read_text(encoding='utf-8')) if out.exists() else {'validation_runs':[]}
     history['validation_runs'].append(report);history['latest']=report;out.write_text(json.dumps(history,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps({n:report[n] for n in ('status','tests','skipped','seconds','protected_changed','source_stable_during_tests')}),flush=True)

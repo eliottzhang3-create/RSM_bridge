@@ -6,11 +6,10 @@ from samsone_stage1 import audio, common
 from samsone_stage1.runtime import tensor_fingerprint, tokenizer_contract
 
 def load_checkpoint(model,path):
-    """Inherit complete trained495 model; add zero-output acoustic and LoRA."""
+    """Inherit complete trained495 model; add zero-output acoustic only."""
     import torch
     from .contract import PACKAGE,digest,identity
     from .recurrent import install
-    from .lora import install as install_lora
     from samsone356m_mesh_l14_28x2_epoch2_permute.contract import geometry,cursor,lrs_at
     spec=json.loads((PACKAGE/'source_contract_495.json').read_text(encoding='utf-8'))
     before=identity(path);saved=torch.load(path,map_location='cpu',weights_only=True)
@@ -47,11 +46,10 @@ def load_checkpoint(model,path):
     model.load_state_dict(target,strict=True)
     for n,v in model.state_dict().items():
         if 'audio_lm.'+n in state and not torch.equal(v,state['audio_lm.'+n]):raise ValueError('source tensor transfer changed')
-    install_lora(core)
     if identity(path)!=before:raise ValueError('source changed during initialization')
     return dict(source_identity=before,source_step=step,source_schema=spec['schema'],source_dataset_seal=bind.get('dataset_seal'),
         source_dtypes=sorted({str(v.dtype) for v in state.values()}),inherited_routers=True,
-        acoustic_initialized=True,lora_initialized=True,optimizer_loaded=False,scheduler_loaded=False,rng_loaded=False,cursor_loaded=False)
+        acoustic_initialized=True,lora_initialized=False,optimizer_loaded=False,scheduler_loaded=False,rng_loaded=False,cursor_loaded=False)
 
 
 def validate_assets(args):

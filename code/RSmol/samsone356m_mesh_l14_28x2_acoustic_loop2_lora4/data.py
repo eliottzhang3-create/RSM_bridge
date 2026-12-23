@@ -120,14 +120,14 @@ def build_index(data_dir, text_dir, cache_root):
         text = text_dataset(tokenizer)
         count, maximum, sources, probes = 0, 0, {}, {}
         longest_row=0; longest_epoch=0
-        view_max=[0]*4; view_longest=[0]*4
+        view_max=[0]*2; view_longest=[0]*2
         distinct_counts={};gold_counts=[[0]*4 for _ in range(4)]
         permutation_counts={}; original_gold=[0]*4; new_gold=[0]*4; changed=0
         with (stage / "records.jsonl").open("wb") as records, (stage / "offsets.u64").open("wb") as offsets, (stage / "permutation_plan.jsonl").open("wb") as plans:
             for row in iter_rows(data_dir / "train.json"):
-                item = encode_record(row, text)
                 views=all_views(row,data['seal_sha256'])
-                item['epoch_views']=[encode_record(derived,text) for derived,plan in views[1:]]
+                item=encode_record(views[2][0],text)
+                item['epoch_views']=[encode_record(views[3][0],text)]
                 plan=views[1][1]
                 plan["row_index"]=count
                 plans.write((canonical(dict(row_index=count,sample_key=row['sample_key'],epochs=[p for _,p in views]))+'\n').encode('utf-8'))
@@ -163,8 +163,9 @@ def build_index(data_dir, text_dir, cache_root):
             raise ValueError("tokenizer assets changed while indexing")
         seal_json(stage / "index.json", {"status": "PASS", "binding": binding, "rows": count,
             "max_sequence_tokens": maximum, "longest_row":longest_row, "longest_epoch":longest_epoch,
-            "text_view_policy":POLICY,"epoch_max_sequence_tokens":view_max,"epoch_longest_rows":view_longest,
-            "four_view_audit":dict(distinct_gold_position_counts=distinct_counts,gold_counts_by_epoch=gold_counts),
+            "text_view_policy":POLICY,"executed_text_epochs":[3,4],"epoch_max_sequence_tokens":view_max,"epoch_longest_rows":view_longest,
+            "historical_four_view_audit":dict(distinct_gold_position_counts=distinct_counts,gold_counts_by_epoch=gold_counts),
+            "executed_view_audit":dict(text_epochs=[3,4],gold_counts_by_epoch=gold_counts[2:]),
             "permutation_audit":dict(changed_rows=changed,identity_rows=count-changed,permutation_counts=permutation_counts,
                 original_gold_counts=original_gold,epoch2_gold_counts=new_gold), "source_counts": sources, "probe_rows": probes,
             "staging":{"unique_audio_files":len(stamps),"known_audio_bytes":sum(s['bytes'] for s in stamps.values()),
@@ -207,7 +208,7 @@ class AudioDataset:
         self.epoch=0
 
     def set_epoch(self, epoch):
-        if type(epoch) is not int or epoch not in range(4):raise ValueError("invalid training epoch")
+        if type(epoch) is not int or epoch not in range(2):raise ValueError("invalid training epoch")
         self.epoch=epoch
 
     def __getitem__(self, index):

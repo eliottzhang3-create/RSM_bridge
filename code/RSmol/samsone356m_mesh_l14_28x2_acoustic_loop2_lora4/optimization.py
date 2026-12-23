@@ -11,7 +11,7 @@ def build_optimizer(model,g):
         if trainable_name(name):
             if id(p) in seen:raise ValueError('duplicate optimizer Parameter')
             seen.add(id(p));grouped[parameter_role(name,p)].append(p)
-    if not all(grouped.values()):raise ValueError('all ten named groups must be nonempty')
+    if not all(grouped.values()):raise ValueError('all nine named groups must be nonempty')
     return torch.optim.AdamW([dict(params=ps,role=role,lr=lr_at(0,g,role),weight_decay=DECAYS[role])
         for role,ps in grouped.items()],betas=(.9,.999),eps=1e-8,foreach=False,fused=False)
 

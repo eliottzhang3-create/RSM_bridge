@@ -8,14 +8,15 @@ from samsone_s2_data_prepare.schema import FORMAT
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = Path(__file__).resolve().parent
 BASE = '/hpc_stor03/sjtu_home/jinwei.zhang'
-ROUTE = 'samsone356m_mesh_l14_28x2_acoustic_loop2_lora4_5slot_fp32_4epochs_gbs128_two_phase_v1'
-SCHEMA = 500
-STAGE = 'MESH_ACOUSTIC_LOOP2_LORA_FOUR_EPOCHS'
+ROUTE = 'samsone356m_mesh_l14_28x2_acoustic_e3e4_5slot_fp32_2epochs_gbs128_v2'
+SCHEMA = 501
+STAGE = 'MESH_ACOUSTIC_E3E4_DIRECT_S2'
 DEFAULT_CHECKPOINT = '/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_epoch2_permute_5slot_fp32_2epochs_gbs128_s1lr_v1/formal_20261223_002652361309614/formal/checkpoints/model--step-4264.ckpt'
 DEFAULT_DATA = BASE+'/data/Mizar/s2_samsone_paths_filtered_v2'
 DEFAULT_TEXT = str(PACKAGE/'assets/smollm2-360m')
 PUBLISHED_SHA256 = '8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8'
-WORLD_SIZE, MICRO_BATCH, ACCUMULATION, EPOCHS, SEED = 8, 4, 4, 4, 1234
+WORLD_SIZE, MICRO_BATCH, ACCUMULATION, EPOCHS, SEED = 8, 4, 4, 2, 1234
+TEXT_EPOCHS = (3, 4)
 CORE_START, CORE_STOP = 13, 28  # zero-based half-open physical layer range
 LOGICAL_LAYERS = 47
 TRACE = tuple(range(CORE_START))+tuple(range(CORE_START,CORE_STOP))*2+tuple(range(CORE_STOP,32))
@@ -25,17 +26,10 @@ ROUTER_INIT_BIAS = {
     'write_1': [0.,0.,0.,5.,0.], 'read_final': [-.5,-.5,4.,1.5,-.5],
 }
 BASE_ROLES=('projector_decay','projector_no_decay','core_decay','core_no_decay','other_lm_decay','other_lm_no_decay')
-EXTRA_ROLES=('router','acoustic_decay','acoustic_no_decay','lora')
+EXTRA_ROLES=('router','acoustic_decay','acoustic_no_decay')
 PEAKS={**{role:2e-5 if role.startswith('core') else 1e-5 for role in BASE_ROLES},
-    'router':6e-5,'acoustic_decay':6e-5,'acoustic_no_decay':6e-5,'lora':6e-5}
+    'router':4e-5,'acoustic_decay':8e-5,'acoustic_no_decay':8e-5}
 DECAYS={role:0. if role.endswith('_no_decay') or role=='router' else .01 for role in PEAKS}
-LORA=dict(rank=8,alpha=16,scaling=2.,dropout=0.,enabled_loop=1,
-    targets=['self_attn.q_proj','self_attn.k_proj','self_attn.v_proj','self_attn.o_proj',
-        'mlp.gate_proj','mlp.up_proj','mlp.down_proj'],layers=list(range(13,28)),
-    A_init='kaiming_uniform',B_init='zeros',parameters=2035200)
-PHASES=dict(boundary_epoch=2,warmup_ratio=.05,optimizer='retain extra moments; base lazy Adam starts at phaseB',
-    A=dict(acoustic=[1e-6,2e-4,2e-5],lora=[1e-6,1e-4,1e-5],router=[5e-6,5e-6,5e-6],base='frozen'),
-    B=dict(core=[1e-6,2e-5,2e-6],other=[1e-6,1e-5,1e-6],extras=[5e-6,6e-5,6e-6]))
 from .epoch_views import POLICY
 
 ACOUSTIC = dict(version='option_token_acoustic_qnorm_v1',heads=4,head_dim=32,audio_width=384,
@@ -48,28 +42,28 @@ ACOUSTIC = dict(version='option_token_acoustic_qnorm_v1',heads=4,head_dim=32,aud
     norm_init='ones',qkv_init='xavier_uniform',output_init='zeros',bias=False,
     parameters=345024,extra_position_encoding=False,gate=False,dropout=0.)
 
-RECIPE = dict(acoustic=ACOUSTIC,lora=LORA,phases=PHASES,text_view_policy=POLICY,experiment_id="ACOUSTIC_LOOP2_LORA4",route=ROUTE, training_data_format=FORMAT, epochs=EPOCHS, seed=SEED,
+RECIPE = dict(acoustic=ACOUSTIC,lora=False,text_epochs=list(TEXT_EPOCHS),text_view_policy=POLICY,experiment_id="ACOUSTIC_E3E4_NO_LORA",route=ROUTE, training_data_format=FORMAT, epochs=EPOCHS, seed=SEED,
     world_size=WORLD_SIZE,microbatch=MICRO_BATCH,accumulation=ACCUMULATION,
     dtype='float32',autocast=False,tf32=False,grad_scaler=False,dropout=0.,
     gradient_clipping=1.,use_cache=False,gradient_checkpointing=False,
     hidden_size=960,physical_layers=32,logical_layers=LOGICAL_LAYERS,layer_trace=list(TRACE),
-    core_indices=list(range(CORE_START,CORE_STOP)),core_start_layer=14,core_end_layer=28,loops=2,memory_slots=5,router_count=6,added_parameters=2409054,
-    initialization='complete trained495 step4264 model and routers; new acoustic/second-loop LoRA; fresh optimizer/schedule/RNG/cursor; four additional epochs',
+    core_indices=list(range(CORE_START,CORE_STOP)),core_start_layer=14,core_end_layer=28,loops=2,memory_slots=5,router_count=6,added_parameters=373854,
+    initialization='complete trained495 step4264 model and routers; new acoustic only; fresh optimizer/schedule/RNG/cursor; two additional epochs using exact old views3,4',
     router_weight_init='inherit complete trained495 values',router_bias_init='inherit complete trained495 values',
     memory='per-forward [B,5,T,960]; slot0 raw multimodal embeddings before Prelude; remaining slots zero',
     write='M_s += softmax(W(query)+bias)_s * value; all five slots writable',
     read='sum_s softmax(R(query)+bias)_s * M_s',
     query='Prelude output for pre pair; corresponding core INPUT for loop write/read pairs',
-    trainable=['phaseA: acoustic/LoRA/all six routers only','phaseB: add projector/all32 decoder layers/final norm'],
+    trainable=['from first update: projector/all32 decoder layers/final norm/all six routers/acoustic'],
     frozen=['Whisper/pooler eval','SEP','tied embedding/head'],
     adamw=dict(betas=[.9,.999],eps=1e-8,weight_decay_by_role=DECAYS,foreach=False,fused=False),
     peak_lr_by_role=PEAKS,initial_lr=1e-6,final_lr_fraction=.1,warmup_ratio=.05,
-    schedule='independent 5% warmup+cosine per two-epoch phase; phaseA router constant; phaseB extras start5e-6',
+    schedule='one two-epoch 5% warmup+cosine; all roles start1e-6 and end0.1peak',
     loss='native HF shifted answer+EOS token mean per microbatch; actual microbatch mean and active-rank mean; one final exit; CE only',
     sequence='SEP/audio50/SEP/native lowercase S2 prompt + exact answer cue/full original direct answer/EOS0',
-    max_sequence_tokens=8192,truncation='forbidden',sampling='randperm(seed+epoch); no replacement/padding/dropped tail',
+    max_sequence_tokens=8192,truncation='forbidden',sampling='exact old E3/E4 randperm(seed+2),randperm(seed+3); no replacement/padding/dropped tail',
     audio='native SoundFile FP32/per-channel16k/mono/first30/right-pad480000/Whisper; encode and project once',
-    staging='complete raw-byte staging on node before any model/gradient; one private tmpfs for four epochs')
+    staging='complete raw-byte staging on node before any model/gradient; one private tmpfs for both E3/E4 epochs')
 
 def identity(path):
     path=Path(path)
@@ -85,27 +79,24 @@ def geometry(rows,world=WORLD_SIZE,micro=MICRO_BATCH,accumulation=ACCUMULATION):
         raise ValueError('positive integer geometry required')
     batch=world*micro*accumulation
     steps=math.ceil(rows/batch);total=EPOCHS*steps
-    phase_steps=2*steps;warm=min(math.ceil(phase_steps*.05),phase_steps-1)
+    warm=min(math.ceil(total*.05),total-1)
     return dict(rows=rows,world_size=world,microbatch=micro,accumulation=accumulation,
-        global_batch_size=batch,epochs=EPOCHS,steps_per_epoch=steps,total_steps=total,
-        phase_steps=phase_steps,warmup_steps=warm,last_update_rows=rows%batch or batch,
-        checkpoint_steps=sorted({*range(1000,total,1000),warm,steps,phase_steps,phase_steps+warm,3*steps,total}-{0}))
+        global_batch_size=batch,epochs=EPOCHS,text_epochs=list(TEXT_EPOCHS),steps_per_epoch=steps,total_steps=total,
+        warmup_steps=warm,last_update_rows=rows%batch or batch,
+        checkpoint_steps=sorted({*range(1000,total,1000),warm,steps,total}-{0}))
 
-def phase_at(completed,g):return 1 if completed<g['phase_steps'] else 2
+def text_epoch(epoch):
+    if type(epoch) is not int or not 0<=epoch<EPOCHS:raise ValueError('training epoch must be0..1')
+    return TEXT_EPOCHS[epoch]
 
 def moment_steps(completed,g,role):
-    return max(0,completed-g['phase_steps']) if role in BASE_ROLES else completed
+    return completed
 
 def lr_at(completed,g,role='core_decay'):
-    index=min(completed,g['total_steps']-1);phase=phase_at(index,g)
-    if phase==1:
-        if role in BASE_ROLES:return 0.
-        if role=='router':return 5e-6
-        start=1e-6;peak=1e-4 if role=='lora' else 2e-4;end=peak*.1
-    else:
-        index-=g['phase_steps'];start=5e-6 if role in EXTRA_ROLES else 1e-6
-        peak=PEAKS[role];end=peak*.1
-    warm=g['warmup_steps'];length=g['phase_steps']
+    if type(completed) is not int or not 0<=completed<=g['total_steps']:raise ValueError('invalid LR cursor')
+    index=min(completed,g['total_steps']-1)
+    start=1e-6;peak=PEAKS[role];end=peak*.1
+    warm=g['warmup_steps'];length=g['total_steps']
     if index<warm:return start+(peak-start)*(index/(warm-1) if warm>1 else 0.)
     progress=(index-warm+1)/(length-warm)
     return end+(peak-end)*.5*(1+math.cos(math.pi*progress))

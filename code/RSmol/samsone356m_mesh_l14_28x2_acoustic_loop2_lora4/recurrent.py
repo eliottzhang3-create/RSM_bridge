@@ -96,8 +96,7 @@ class MeshDecoder(LlamaModel):
                     h=entry+delta
                     capture('core1_injected_input',h)
                 for i in range(CORE_START,CORE_STOP):
-                    from .lora import call
-                    h=call(self.layers[i],loop,lambda i=i,h=h:block(h,i))
+                    h=block(h,i)
                 capture(f'core{loop}_output',h)
                 if loop==0:
                     delta=self.acoustic(h,acoustic_features,acoustic_mask,option_mask)

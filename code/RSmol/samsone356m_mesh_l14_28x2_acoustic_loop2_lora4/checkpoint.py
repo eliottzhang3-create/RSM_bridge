@@ -9,7 +9,7 @@ import random
 import numpy as np
 import torch
 
-from .contract import ROUTE, SCHEMA, STAGE, cursor, digest, lr_at, lrs_at,phase_at,moment_steps
+from .contract import ROUTE, SCHEMA, STAGE, cursor, digest, lr_at, lrs_at,moment_steps,TEXT_EPOCHS
 from .model import frozen_digest, trainable_name, parameter_role
 
 
@@ -37,16 +37,24 @@ def inventory(model, optimizer):
             for group in optimizer.param_groups]
 
 
+def cpu_snapshot(value):
+    """Detached owning snapshot: validation/save never mix live CUDA and CPU."""
+    if torch.is_tensor(value):return value.detach().cpu().clone()
+    if isinstance(value,dict):return {k:cpu_snapshot(v) for k,v in value.items()}
+    if isinstance(value,list):return [cpu_snapshot(v) for v in value]
+    if isinstance(value,tuple):return tuple(cpu_snapshot(v) for v in value)
+    return value
+
+
 def payload(model, optimizer, contract, step, states, frozen):
     g = contract["geometry"]
-    return {"schema_version": SCHEMA, "route": ROUTE, "contract": contract, "contract_sha256": digest(contract),
+    return cpu_snapshot({"schema_version": SCHEMA, "route": ROUTE, "contract": contract, "contract_sha256": digest(contract),
             "state_dict": model.state_dict(), "optimizer": optimizer.state_dict(),
             "optimizer_inventory": inventory(model, optimizer), "total_step": step,
             "cursor": list(cursor(step, g)), "scheduler": {"completed_updates": step, "next_lrs": lrs_at(step, g)},
-            "random_state_by_rank": states, "frozen_sha256": frozen, "epochs": 4,
-            "phase_next_update":phase_at(step,g),"phaseA_base_sha256":model.phaseA_base_sha256,
+            "random_state_by_rank": states, "frozen_sha256": frozen, "epochs": 2, "text_epochs":list(TEXT_EPOCHS),
             "precision": "float32", "autocast": False, "grad_scaler": None,
-            "stage": STAGE}
+            "stage": STAGE})
 
 
 def validate(saved, model, optimizer, contract, *, allow_complete=False):
@@ -56,20 +64,14 @@ def validate(saved, model, optimizer, contract, *, allow_complete=False):
             or saved.get("contract_sha256") != digest(contract)
             or type(step) is not int or not 1 <= step <= g["total_steps"]
             or (step == g["total_steps"] and not allow_complete)
-            or saved.get("cursor") != list(cursor(step, g)) or saved.get("epochs") != 4
-            or saved.get('phase_next_update')!=phase_at(step,g)
-            or saved.get('phaseA_base_sha256')!=model.phaseA_base_sha256
+            or saved.get("cursor") != list(cursor(step, g)) or saved.get("epochs") != 2
+            or saved.get("text_epochs")!=list(TEXT_EPOCHS)
             or saved.get("precision") != "float32" or saved.get("autocast") is not False
             or saved.get("grad_scaler", "missing") is not None
             or saved.get("scheduler") != {"completed_updates": step, "next_lrs": lrs_at(step, g)}):
         raise ValueError("checkpoint recipe/data/code/environment/cursor/FP32 identity mismatch")
     if saved.get("stage") != STAGE:
         raise ValueError("checkpoint direct-S2 stage differs")
-    if step<=g['phase_steps']:
-        from .model import extra_name
-        for n,v in model.state_dict().items():
-            if trainable_name(n) and not extra_name(n):
-                if n not in saved['state_dict'] or not torch.equal(v.detach().cpu(),saved['state_dict'][n]):raise ValueError('phaseA base altered: '+n)
     if saved.get("optimizer_inventory") != inventory(model, optimizer):
         raise ValueError("optimizer named inventory changed")
     current, state = model.state_dict(), saved.get("state_dict", {})
@@ -85,7 +87,7 @@ def validate(saved, model, optimizer, contract, *, allow_complete=False):
                 raise ValueError(f"frozen initialization changed: {name}")
     aliases = ["audio_lm.text_model." + name for name in
                ("model.model.embed_tokens.weight", "model.lm_head.weight", "embedding_layer.weight")]
-    if not all(torch.equal(state[aliases[0]], state[key]) for key in aliases):
+    if not all(torch.equal(state[aliases[0]].cpu(), state[key].cpu()) for key in aliases):
         raise ValueError("checkpoint tied embedding aliases disagree")
     if frozen_digest(model) != saved.get("frozen_sha256"):
         raise ValueError("frozen checkpoint identity differs")
@@ -109,7 +111,7 @@ def validate(saved, model, optimizer, contract, *, allow_complete=False):
             expected_steps = moment_steps(step,g,group['role'])
             if not expected_steps:
                 if moments or key in opt.get("state", {}):
-                    raise ValueError("Gate/Up acquired Adam state before unfreeze")
+                    raise ValueError("unexpected Adam state for inactive parameter")
                 continue
             if set(moments) != {"step", "exp_avg", "exp_avg_sq"} or float(moments["step"]) != expected_steps:
                 raise ValueError("optimizer moments/group step incomplete")
@@ -151,7 +153,7 @@ def save(path, value):
     os.replace(temporary, path)
     complete = sorted(path.parent.glob("model--step-*.ckpt"), key=lambda p: int(p.stem.rsplit("-", 1)[1]))
     g = value["contract"]["geometry"]
-    protected = {g["warmup_steps"],g['phase_steps'],g['phase_steps']+g['warmup_steps'],g["steps_per_epoch"],g["total_steps"]}
+    protected = {g["warmup_steps"],g["steps_per_epoch"],g["total_steps"]}
     ordinary = [p for p in complete if int(p.stem.rsplit("-", 1)[1]) not in protected]
     for old in ordinary[:-2]:
         old.unlink()

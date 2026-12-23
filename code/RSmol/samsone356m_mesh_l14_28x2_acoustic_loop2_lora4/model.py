@@ -14,7 +14,7 @@ EMBEDDING_ALIASES = {"audio_lm.text_model." + name for name in
 def trainable_name(name):
     return name.startswith(("audio_lm.projector.", "audio_lm.text_model.")) and name not in EMBEDDING_ALIASES
 
-def extra_name(name):return '.routers.' in name or '.acoustic.' in name or '.lora_' in name
+def extra_name(name):return '.routers.' in name or '.acoustic.' in name
 
 
 class TrainingModel(nn.Module):
@@ -23,8 +23,7 @@ class TrainingModel(nn.Module):
         self.audio_lm = audio_lm.float()
         self.context_limit = audio_lm.text_model.model.config.max_position_embeddings
         audio_lm.requires_grad_(False)
-        for name,p in self.named_parameters():p.requires_grad_(trainable_name(name) and extra_name(name))
-        self.training_phase=1
+        for name,p in self.named_parameters():p.requires_grad_(trainable_name(name))
         # Native embedding and output head share this parameter; retain the
         # original tie and freeze both uses, as in the upstream freeze config.
         audio_lm.text_model.embedding_layer.weight.requires_grad_(False)
@@ -43,13 +42,6 @@ class TrainingModel(nn.Module):
         self.audio_lm.audio_encoder.eval()
         return self
 
-    def set_phase(self,phase):
-        if phase not in (1,2):raise ValueError('phase must be1 or2')
-        for name,p in self.named_parameters():
-            p.grad=None;p.requires_grad_(trainable_name(name) and (phase==2 or extra_name(name)))
-        self.training_phase=phase
-        self.audit()
-
     def audit(self):
         native = self.audio_lm
         if len(native.text_model.model.model.layers) != 32:
@@ -63,7 +55,7 @@ class TrainingModel(nn.Module):
         if core.config.hidden_size==960 and sum(p.numel() for p in core.acoustic.parameters())!=345024:
             raise ValueError('production acoustic parameter count differs')
         for name, param in self.named_parameters():
-            expected = trainable_name(name) and (self.training_phase==2 or extra_name(name))
+            expected = trainable_name(name)
             if param.requires_grad != expected or param.dtype != torch.float32:
                 raise ValueError(f"trainability/FP32 mismatch: {name}")
             role = "projector" if name.startswith("audio_lm.projector.") else "lm" if expected else "frozen"
@@ -76,8 +68,7 @@ class TrainingModel(nn.Module):
             raise ValueError("native embedding/head tie lost")
         if native.text_model.embedding_layer.weight.requires_grad:
             raise ValueError("native shared embedding/output head must stay frozen")
-        from .lora import validate
-        validate(core)
+        if any('lora_' in n for n in self.state_dict()):raise ValueError('LoRA is forbidden in E3/E4 revision')
         return counts
 
     def forward(self, batch, is_real=True):
@@ -117,12 +108,11 @@ def build(args, device):
                  mesh_added_parameters=sum(p.numel() for p in core.routers.parameters()),
                  acoustic_added_parameters=sum(p.numel() for p in core.acoustic.parameters()),
                  inherited_parameter_objects_and_values_preserved=True,
-                 initialization_kind="trained495_model_only_new_four_epochs",
+                 initialization_kind="trained495_model_only_new_two_epochs_views3_4",
                  source_identity=before, fresh_original_routers_initialized=False,
                  stage1_checkpoint_loaded=False, optimizer_created=False,
                  scheduler_loaded=False, rng_loaded=False, data_cursor_loaded=False)
     model = TrainingModel(instance.model).to(device)
-    model.phaseA_base_sha256=base_digest(model)
     return model, instance, audit
 
 
@@ -150,7 +140,7 @@ def gradient_audit(model,detailed=False):
             role=parameter_role(name,p);roles[role]=roles.get(role,0.)+float(p.grad.norm())
     norm=torch.linalg.vector_norm(torch.stack(torch._foreach_norm(gradients)))
     if not bool(torch.isfinite(norm)):raise ValueError('nonfinite gradient norm')
-    return dict(l2=float(norm),dtype='float32',phase=model.training_phase,roles=roles if detailed else None)
+    return dict(l2=float(norm),dtype='float32',roles=roles if detailed else None)
 
 
 def source_probe(model, batch):
@@ -199,7 +189,6 @@ def source_probe(model, batch):
 
 
 def parameter_role(name, param):
-    if '.lora_' in name:return 'lora'
     if '.acoustic.' in name:
         return 'acoustic_no_decay' if '.query_norm.' in name else 'acoustic_decay'
     if ".routers." in name:

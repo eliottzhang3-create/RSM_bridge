@@ -16,26 +16,24 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 
 def main():
     c=importlib.import_module(NAME+'.contract');parent=importlib.import_module(PARENT+'.contract');old=importlib.import_module(SOURCE+'.contract');checks={}
-    occupied=[p.parent.name for p in PACKAGE.parent.glob('*/contract.py') if re.search(r'^SCHEMA\s*=\s*500\b',p.read_text(encoding='utf-8'),re.M)]
+    occupied=[p.parent.name for p in PACKAGE.parent.glob('*/contract.py') if re.search(r'^SCHEMA\s*=\s*501\b',p.read_text(encoding='utf-8'),re.M)]
     assert occupied==[NAME],occupied
     assert c.TRACE==parent.TRACE==old.TRACE and (c.CORE_START,c.CORE_STOP,c.LOGICAL_LAYERS)==(13,28,47)
-    assert (c.RECIPE['epochs'],c.RECIPE['memory_slots'],c.RECIPE['router_count'],c.RECIPE['added_parameters'])==(4,5,6,2409054)
-    assert c.ACOUSTIC==parent.ACOUSTIC and c.LORA['parameters']==2035200
-    assert c.LORA['rank']==8 and c.LORA['alpha']==16 and c.LORA['enabled_loop']==1 and len(c.LORA['targets'])==7
+    assert (c.RECIPE['epochs'],c.RECIPE['memory_slots'],c.RECIPE['router_count'],c.RECIPE['added_parameters'])==(2,5,6,373854)
+    assert c.ACOUSTIC==parent.ACOUSTIC and c.RECIPE['lora'] is False and not (PACKAGE/'lora.py').exists()
+    assert c.RECIPE['text_epochs']==[3,4] and c.TEXT_EPOCHS==(3,4)
     assert c.DEFAULT_CHECKPOINT.endswith('/formal_20261223_002652361309614/formal/checkpoints/model--step-4264.ckpt')
     spec=json.loads((PACKAGE/'source_contract_495.json').read_text(encoding='utf-8'))
     assert (spec['schema'],spec['route'],spec['stage'],spec['recipe'],spec['code'])==(old.SCHEMA,old.ROUTE,old.STAGE,old.RECIPE,old.code_identity())
-    g=c.geometry(272824);assert (g['steps_per_epoch'],g['phase_steps'],g['total_steps'],g['warmup_steps'])==(2132,4264,8528,214)
+    g=c.geometry(272824);assert (g['steps_per_epoch'],g['total_steps'],g['warmup_steps'])==(2132,4264,214)
     for role in c.PEAKS:
         for i in range(g['total_steps']):
             value=c.lr_at(i,g,role);assert value>=0
-            if role in c.BASE_ROLES and i<4264:assert value==0
-            if role=='router' and i<4264:assert value==5e-6
-    for role in c.EXTRA_ROLES:
-        assert c.lr_at(4264,g,role)==5e-6 and c.lr_at(4477,g,role)==6e-5
-        assert abs(c.lr_at(8527,g,role)-6e-6)<1e-16
-    assert c.PHASES['B']['extras']==[5e-6,6e-5,6e-6] and len(c.PEAKS)==10
-    checks['unique500_source495_model_only_core_loop2_lora_and_exact_phase_lrs']='PASS'
+        peak=4e-5 if role=='router' else 8e-5 if role.startswith('acoustic') else 2e-5 if role.startswith('core') else 1e-5
+        assert c.lr_at(0,g,role)==1e-6 and abs(c.lr_at(213,g,role)-peak)<1e-16
+        assert abs(c.lr_at(4263,g,role)-peak*.1)<1e-16
+    assert len(c.PEAKS)==9 and 'lora' not in c.PEAKS
+    checks['unique501_source495_exact_e3e4_no_lora_and_four_lr_curves']='PASS'
     for n in ('acoustic.py','frontend.py','option_spans.py','native_text.py','native_preprocessing.py'):
         assert (PACKAGE/n).read_bytes()==(parent.PACKAGE/n).read_bytes(),n
     for p in (parent.PACKAGE/'assets').rglob('*'):
@@ -44,11 +42,22 @@ def main():
     assert (PACKAGE/'staging.py').read_text(encoding='utf-8')==expected
     train=(PACKAGE/'train.py').read_text(encoding='utf-8')
     assert train.index('stager.thread.join()')<train.index('model, instance, model_audit = collective')
-    assert 'del ddp;gc.collect();model.set_phase(next_phase)' in train
-    assert 'phaseB_node_smoke.json' in train and 'dataset.local=stage_root is not None' in train
+    assert 'phaseB_node_smoke.json' not in train and 'dataset.local=stage_root is not None' in train
+    assert 'set_phase' not in train and 'text_epoch(current_epoch)' in train
     loader=(PACKAGE/'initialization.py').read_text(encoding='utf-8')
-    assert loader.index('model.float()')<loader.index("native={'audio_lm.'")<loader.index('core=install(')<loader.index('install_lora(core)')
+    assert loader.index('model.float()')<loader.index("native={'audio_lm.'")<loader.index('core=install(')
+    assert 'install_lora' not in loader
+    cp=(PACKAGE/'checkpoint.py').read_text(encoding='utf-8');smoke=(PACKAGE/'smoke.py').read_text(encoding='utf-8')
+    assert 'return cpu_snapshot({' in cp and 'phaseA' not in cp
+    for text in ('checkpoint.payload(', 'checkpoint.validate(', 'checkpoint.save(', 'torch.load('):assert text in smoke
     checks['original_acoustic_audio_query_paths_assets_copy_and_safe_initialization']='PASS'
+    revision=json.loads((DELIVERY/'revision_e3e4_before.json').read_text(encoding='utf-8'))
+    preserved=['acoustic.py','frontend.py','option_spans.py','native_text.py','native_preprocessing.py','staging.py','source_contract_495.json']
+    preserved += [p.relative_to(PACKAGE).as_posix() for p in (PACKAGE/'assets').rglob('*') if p.is_file()]
+    for name in preserved:
+        path=PACKAGE/name;key=path.relative_to(ROOT).as_posix()
+        assert hashlib.sha256(path.read_bytes().replace(b'\r\n',b'\n')).hexdigest()==revision['files'][key],name
+    checks['in_place_revision_preserves_original_acoustic_staging_assets_and_source_contract']='PASS'
     bash='C:/Program Files/Git/bin/bash.exe' if os.name=='nt' else 'bash';sources={}
     paths=[*PACKAGE.rglob('*'),*DELIVERY.glob('*'),WRAPPER,*ROOT.glob('tests/*samsone356m_acoustic_loop2_lora4*.py')]
     for p in paths:
@@ -61,8 +70,8 @@ def main():
         if p.suffix=='.md':
             for block in re.findall(r'```bash\n(.*?)```',p.read_text(encoding='utf-8'),re.S):subprocess.run([bash,'-n'],input=block,text=True,check=True)
     preview=subprocess.run([bash,str(WRAPPER),'--check-args','--output-dir','/tmp/LoRA four epochs with spaces'],capture_output=True,text=True,check=True).stdout
-    for value in ('schema=500','epochs4','loop2_only_LoRA2035200 r8 alpha16 seven_projections','extras5e-6/6e-5/6e-6',
-            'ten_named_groups','stage_all_before_training','cpus=64 memory=256G gpus=8 nodes=1',c.DEFAULT_CHECKPOINT,'output_root=/tmp/LoRA four epochs with spaces'):
+    for value in ('schema=501','epochs2','LoRA_disabled','text_epochs=3,4','acoustic1e-6/8e-5/8e-6','routers1e-6/4e-5/4e-6',
+            'nine_named_groups','stage_all_before_training','cpus=64 memory=256G gpus=8 nodes=1',c.DEFAULT_CHECKPOINT,'output_root=/tmp/LoRA four epochs with spaces'):
         assert value in preview,(value,preview)
     checks['python310_ast_readme_bash_actual_spaced_preview_resources']='PASS'
     protected=json.loads((DELIVERY/'parent_sources.json').read_text(encoding='utf-8'))['files']
@@ -76,7 +85,9 @@ def main():
     checks['full_cpu_gloo_suite_matches_current_source']='PASS'
     entries=(DELIVERY/'sync_files.txt').read_text(encoding='utf-8').splitlines();assert len(entries)==len(set(entries))
     assert set(sources).issubset(entries) and set(protected).issubset(entries)
-    missing=[n for n in entries if not (ROOT/n).is_file() and n!='audit_reports/samsone356m_acoustic_loop2_lora4_delivery.json'];assert not missing,missing
+    deleted='code/RSmol/'+NAME+'/lora.py'
+    assert deleted in entries and not (ROOT/deleted).exists()
+    missing=[n for n in entries if not (ROOT/n).is_file() and n not in (deleted,'audit_reports/samsone356m_acoustic_loop2_lora4_delivery.json')];assert not missing,missing
     ignored=subprocess.run(['git','check-ignore','--stdin'],input='\n'.join(entries)+'\n',capture_output=True,text=True,cwd=ROOT)
     assert ignored.returncode==1,(ignored.stdout,ignored.stderr)
     checks['sync_inventory_complete_not_ignored']='PASS'
