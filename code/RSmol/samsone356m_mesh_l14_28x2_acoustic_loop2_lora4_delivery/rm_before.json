@@ -1,4 +1,10 @@
 {
   "bytes": 1848150,
-  "sha256": "c408f5e3e1b5ea7f9c311228737fba9e5fef8319e42c157bcae00610f7e8ee0a"
+  "sha256": "c408f5e3e1b5ea7f9c311228737fba9e5fef8319e42c157bcae00610f7e8ee0a",
+  "before_prepend": {
+    "bytes": 1858031,
+    "sha256": "02b53e2ec4eccb88778dce360cf61764f5bb34113477191c1587e0a116536216"
+  },
+  "entry_bytes": 8686,
+  "entry_sha256": "501b6462e8ad8812c1f8ae0a10e3730b425b2584778f6a75ad9383febb14bec2"
 }

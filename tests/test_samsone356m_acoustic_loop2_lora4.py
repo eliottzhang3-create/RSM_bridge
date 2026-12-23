@@ -28,8 +28,9 @@ def tiny_bundle(text):
     wrapped=model.TrainingModel(native);wrapped.phaseA_base_sha256=model.base_digest(wrapped)
     return wrapped,instance,audit
 
-def source_fixture(text,path,dataset_dir):
-    native,_,_=base.native_bundle(text);source_r.install(native.text_model.model)
+def source_fixture(text,path,dataset_dir,native_model=None):
+    native=native_model if native_model is not None else base.native_bundle(text)[0]
+    source_r.install(native.text_model.model)
     wrapped=source_m.TrainingModel(native)
     with torch.no_grad():
         for n,p in wrapped.named_parameters():
@@ -81,6 +82,9 @@ class Tests(unittest.TestCase):
     def make_data(self,rows=9):
         f,index,records,path,source,w,dataset=self.fixture(rows)
         return f,index,records,w,dataset
+    def batch(self):
+        f,index,records,path,source,w,dataset=self.fixture()
+        return w,data.collate([dataset[0],dataset[1]],self.tokenizer)
     def test_exact_phase_schedules_all8528_updates_and_inventory(self):
         g=contract.geometry(272824);self.assertEqual((g['total_steps'],g['phase_steps'],g['warmup_steps']),(8528,4264,214))
         for role in contract.BASE_ROLES:
@@ -308,6 +312,36 @@ class Tests(unittest.TestCase):
         for n,v in source['state_dict'].items():self.assertTrue(torch.equal(v,native.state_dict()[n.removeprefix('audio_lm.')]),n)
         self.assertTrue(all(p.dtype==torch.float32 and bool(torch.isfinite(p).all()) for p in native.parameters()))
         self.assertTrue(audit['inherited_routers']);self.assertEqual(lora.validate(native.text_model.model.model)['projections'],105)
+    def test_real_full_construct_preflight_bf16_config_whisper_source_and_forward(self):
+        import shutil
+        from transformers import WhisperConfig,WhisperModel
+        from samsone.models.text import lm as native_lm
+        from samsone.models import projectors
+        from samsone.models.audio.encoders import WhisperAudioEncoder,AudioEncoderWithPooling
+        from samsone.models.audio.poolers import FixedLengthAudioEmbeddingsPooler
+        f=base.fixture(self.folder/'fixture',9);native,_,_=base.native_bundle(self.text)
+        encoder=WhisperAudioEncoder.__new__(WhisperAudioEncoder);torch.nn.Module.__init__(encoder)
+        encoder.encoder=WhisperModel(WhisperConfig.from_pretrained(base.common.WHISPER_CONFIG_DIR,local_files_only=True)).encoder
+        native.audio_encoder=AudioEncoderWithPooling(encoder,FixedLengthAudioEmbeddingsPooler())
+        config=copy.deepcopy(native.text_model.model.config);config.vocab_size=49152;config.torch_dtype=torch.bfloat16
+        text=self.folder/'bf16-real';shutil.copytree(self.text,text);config.save_pretrained(text)
+        path=self.folder/'source.ckpt';source=source_fixture(self.text,path,f.output,native_model=native)
+        real_lm=native_lm.HuggingFaceLM;real_projector=projectors.NonLinearProjector;real_build=model.build;built=[]
+        def make_lm(_path,*a,**kw):
+            value=real_lm(str(text),*a,**kw);self.assertEqual(value.model.model.embed_tokens.weight.dtype,torch.bfloat16);return value
+        def build(*a,**kw):
+            result=real_build(*a,**kw);built.append(result);return result
+        args=SimpleNamespace(data_dir=f.output,checkpoint=path,text_model_dir=str(self.text),whisper_dir=str(base.common.WHISPER_CONFIG_DIR),
+            output_root=self.folder/'real-admit',index_cache_root=self.folder/'cache',config_output=self.folder/'real-admission.json',resume_checkpoint=None,
+            stage_workers=2,loader_workers=2,job_memory_gib=256)
+        with patch.object(native_lm,'HuggingFaceLM',side_effect=make_lm),patch.object(projectors,'NonLinearProjector',side_effect=lambda inp,out,**kw:real_projector(inp,16,**kw)),patch.object(model,'build',side_effect=build):
+            admission=preflight.prepare(args)
+        w,instance,audit=built[0]
+        for n,v in source['state_dict'].items():self.assertTrue(torch.equal(v,w.state_dict()[n]),n)
+        self.assertEqual(admission['resume_step'],0);self.assertTrue(audit['inherited_routers'])
+        records=data.Records(admission['index_dir']);self.addCleanup(records.close);dataset=data.AudioDataset(records,instance)
+        with torch.no_grad():loss=w(data.collate([dataset[0]],self.tokenizer))
+        self.assertTrue(bool(torch.isfinite(loss)));self.assertEqual(w.audio_lm.text_model.model.model.last_layer_trace,contract.TRACE)
     def test_independent_full_mesh_lora_equations_all_gradients_eager_sdpa(self):
         from transformers.models.llama.modeling_llama import create_causal_mask
         for implementation in ('eager','sdpa'):
