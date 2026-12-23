@@ -1,3 +1,25 @@
+## 2026-12-23：原声学loop2_lora4入口原地修订为精确E3/E4两轮、无LoRA，并修复checkpoint发布设备错误
+
+用户回到run_samsone356m_mesh_l14_28x2_acoustic_loop2_lora4_3090.sh，回传训练step200日志后checkpoint publish失败；要求先只读计划，再确认直接修改已有版本：只训练原四轮实现的第三、第四视图，不重复来源已训两轮的排列；彻底去掉LoRA；首步整体训练。声学峰值最初写8e-4，用户最终明确更正为1e-6→8e-5→8e-6后授权实施。注意本次不是此前讨论的Attention分布引导架构，仍是原496全选项QNorm/QKVO声学残差检索。
+
+根因在旧checkpoint.validate phaseA分支：torch.equal(v.detach().cpu(),saved['state_dict'][n])，payload的model.state_dict仍是cuda:0，CPU/CUDA混用；collective将rank0异常传播，NCCL Destroy是退出清理。默认warmup首次保存214，日志每25步打印，故最后可见200与214失败吻合；该次失败发生在save前，无该次完整checkpoint。不是日志所示loss/梯度或NCCL先失败。此为上一版实现遗漏，旧CPU测试未覆盖实际CUDA保存。
+
+按要求原地修改同包和wrapper，历史文件名保留loop2_lora4，内部改唯一schema501/stage MESH_ACOUSTIC_E3E4_DIRECT_S2/experiment ACOUSTIC_E3E4_NO_LORA，新route samsone356m_mesh_l14_28x2_acoustic_e3e4_5slot_fp32_2epochs_gbs128_v2。原失败500四轮任务输出不改，完整resume拒500/旧四轮-LoRA库存，首次直接新run。新缓存同route、日志原包目录但时间戳隔离，原staging私有prefix保留、owner-token每job唯一。695原495/496/共享训练评测来源均保持。
+
+默认初始化仍为/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_epoch2_permute_5slot_fp32_2epochs_gbs128_s1lr_v1/formal_20261223_002652361309614/formal/checkpoints/model--step-4264.ckpt，source_contract_495.json原字节保持，完整继承已学LM32/Projector/FinalNorm/六router及冻结参数。新声学345024、QKV Xavier/gamma1/O0，新Adam/seed1234/step0，不恢复来源optimizer/schedule/RNG/cursor。继续先FP32载原生再安装MeSH、继承router，原BF16 config/no_init NaN修复保持。删除lora.py及安装/投影调用/A-B参数/optimizer组/phase metadata，非只置LR0；相对发布新增373854=router28830+声学345024，相对source新增345024。32物理47逻辑、L14–28两遍共享/R2M5/六router、原50+masked150/一次Whisper、全选项标签及正文RMSNorm Query、选项delta注入原X2、write1/read_final原X2 query全部保持。acoustic/frontend/option_spans/native_text/native_preprocessing/staging/assets/source合同逐字节不改。
+
+两轮分别执行旧E3/E4；保留原four_epochs_legacy2_unused_gold_v1 domain/seed1234/dataset seal/sample_key/hash和derive算法，先推导历史E1/E2及E3/E4，只编码训练后两视图。E3正确位置避开历史前两轮、E4避开前三轮；原gold逆映射/答案标签正文EOS/重复正文槽身份保持。历史前两轮gold相同仍总覆盖3，否则4。样本shuffle明确旧randperm(seed+2)、randperm(seed+3)，日志epoch1/2对应text_epoch3/4；索引longest/probes仅两实际视图，保存四历史排列和两执行视图审计。原S2 manifest/seal/音频不重建，代码身份使新隔离index自动建立，不消费global/rank RNG、不补齐丢尾或跨轮拼尾。
+
+取消阶段A及阶段切换/延迟Adam，从第一步开放原参考全部可训练主体：Core L14–28 base含Norm 1e-6→2e-5→2e-6；Projector/其他LM/FinalNorm 1e-6→1e-5→1e-6；六router 1e-6→4e-5→4e-6；声学QKVO及gamma最终用户1e-6→8e-5→8e-6。单两轮5%linearwarmup+cosine、九固定具名组，矩阵WD.01/Norm-bias-router0，AdamW(.9,.999)/eps1e-8/foreach-fusedFalse；所有可训练参数Adamstep一起累计。Whisper/pooler eval、SEP/tied embedding-head永久冻结，共享Core基础更新影响两遍。N272824/GBS128=8GPU×micro4×GA4：2132每轮、新4264总步、warmup214、545648新增样本曝光、尾56，保存214/1000/2000/2132/3000/4000/4264；step4264是本次编号，非来源optimizer续训。
+
+payload现递归detach/CPU/clone为独立model-optimizer-RNG快照，校验/atomic-save/fsync/reload统一设备，tied别名比较也归CPU；取消无效phaseA冻结校验但永久冻结检查保留。新node_smoke最长两视图actualmicro4GA4两临时更新分配全部Adam，并真实执行CPU snapshot→完整validate→独立临时目录save→torch.loadCPU→validate及逐tensor比较；finally完整还原model/optimizer/RNG/epoch并回收临时目录，不触碰正式ckpt或消耗正式步。fresh生产在staging全部复制校验完成并全rank同步后才模型/探针/训练，resume核先前checkpoint_publish_reload PASS探针身份，失败不回退共享音频。CPU准入后默认一次vc，pdgpu3090/8GPU64CPU256G、原镜像/环境/TF4.54.1；本次没有真实远程访问或提交。
+
+完整本地离线CPU/Gloo23/23、0skip通过，入口209.368秒，源码测试期间稳定、695保护来源未变。含原snapshot独立执行排列函数逐题对比E3/E4全部token/标签/计划/shuffle、4264全部LR、首步base/router/acoustic训练及各组Adamstep1、完全无LoRA/373854库存、源逐tensor与O0初始loss一致、BF16 vendor/no_init及真实WhisperTiny完整preflight-build-construct-forward、独立完整MeSH列表槽+四头声学eager/SDPA全梯度、raw部分bin/多段/一次Whisper原50和masked150、独立CPU快照不随live参数变化/保存重载/错500-LoRA-view-moment-LR拒绝、探针实际publish及全状态还原。双Gloo33条两轮4更新，实际raw全部staging且每次read断言local、空rank尾；step1轮内/step2轮边界/step3第二轮内三个恢复点，model/九组Adam/RNG恢复前逐值核、继续结果与连续训练对比；Bash CPU失败零submit、一次8GPU mock提交及异常cleanup均通过。
+
+首轮四项定向只有plan的历史E2额外row_index审计字段比较失败，明确排除该索引字段后数学/token比较通过；后四项定向和最终全套均过，历史报告保留。本机CUDA不可用，设备快照测试CPU分支通过，未声称实际本地CUDA验证；正式GPU探针新增真实CUDA模型保存路径验证。来源495完成4264头部/学得不同初值tensor、微型raw1500 encoder和mock vc为明确夹具；真实WhisperTiny结构仍随机权重。未读生产checkpoint/全库真实音频，未测生产CUDA/NCCL/3090显存吞吐或收敛准确率。本轮沙箱拒读既有TorchAudio后按批准仅沙箱外本地离线验收，无安装联网、子agent、自动Git暂存commitpush或真实vc。
+
+更新训练README与delivery README、修订前revision_e3e4_before.json（原生产/test hashes、原epoch_views函数与contract文本）、tests/revise/test/worker/validate/check、validation与delivery报告；sync_files739路径含旧lora.py删除。用户审阅后按清单git add/commit/push，经GitHub到远程RSLAM根git pull --ff-only，同原wrapper --check-args再无参数正式提交一次；首次不传resume，默认来源495已设，原manifest不重建。写本条前重读最新RM，仅前插并保留全部旧历史原字节；旧schema500交付事实留作历史。
+
 # CA分支与MMAU内部分析：两套独立单3090实验
 
 本地核心代码经GitHub同步远程Linux，所有真实checkpoint/音频/数据留远程；用户回传紧凑结果后在SamsoneMESHanalysis离线统计和中文HTML。新增隔离包，不修改旧训练/评测/内部分析实现。

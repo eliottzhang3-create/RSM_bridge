@@ -81,3 +81,5 @@ python -B tests/check_samsone356m_acoustic_loop2_lora4_delivery.py
 
 验证精确旧E3/E4计划/token/标签/shuffle、4264步LR、首步全部训练、源逐tensor/零出口一致、BF16/no_init真实构造链、完整独立MeSH/声学方程与全梯度、CPU独立快照保存重载/探针全状态还原、双Gloo两轮及三个恢复点、真实WAV/随机WhisperTiny结构/native50-masked150、Bash零/一次mock提交及cleanup。
 明确微型夹具和合成来源495完成头部不代表生产训练。未读真实远程checkpoint/全库音频，未执行生产CUDA/NCCL/3090显存吞吐或收敛验证；本机CUDA可用性另记，正式节点探针验证实际GPU保存链。本轮未自动Git提交push或远程vc提交。
+
+当前完整本地CPU/Gloo验收：23/23、零跳过，209.368秒；695旧来源保持。本机CUDA不可用，生产GPU仍待节点探针验证。

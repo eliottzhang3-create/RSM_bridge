@@ -24,3 +24,5 @@ bash code/RSmol/run_samsone356m_mesh_l14_28x2_acoustic_loop2_lora4_3090.sh
 首次不传resume，不续旧四轮失败任务。新输出route为`samsone356m_mesh_l14_28x2_acoustic_e3e4_5slot_fp32_2epochs_gbs128_v2`。默认8GPU64CPU256G/pdgpu3090；原manifest不重建，新两视图CPU索引自动建立；先完整staging，再GPU训练和保存探针。
 保存修复采用独立CPU快照，开训探针实际写盘重载并还原全状态。`revision_e3e4_before.json`保留修订前hash与原排列函数，验证旧E3/E4精确一致。
 本地CPU/Gloo为明确微型夹具，生产checkpoint和GPU训练仍待服务器验证。本轮未自动暂存commitpush或远程提交。
+
+当前完整本地CPU/Gloo验收：23/23、零跳过，209.368秒；695旧来源保持。本机CUDA不可用，生产GPU仍待节点探针验证。
