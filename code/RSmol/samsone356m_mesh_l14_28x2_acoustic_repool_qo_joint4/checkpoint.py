@@ -9,7 +9,7 @@ import random
 import numpy as np
 import torch
 
-from .contract import ROUTE, SCHEMA, STAGE, cursor, digest, lr_at, lrs_at,moment_steps,TEXT_EPOCHS
+from .contract import ROUTE, SCHEMA, STAGE, cursor, digest, lr_at, lrs_at,moment_steps,TEXT_EPOCHS,EPOCHS,phase_state
 from .model import frozen_digest, trainable_name, parameter_role
 
 
@@ -51,8 +51,9 @@ def payload(model, optimizer, contract, step, states, frozen):
     return cpu_snapshot({"schema_version": SCHEMA, "route": ROUTE, "contract": contract, "contract_sha256": digest(contract),
             "state_dict": model.state_dict(), "optimizer": optimizer.state_dict(),
             "optimizer_inventory": inventory(model, optimizer), "total_step": step,
-            "cursor": list(cursor(step, g)), "scheduler": {"completed_updates": step, "next_lrs": lrs_at(step, g)},
-            "random_state_by_rank": states, "frozen_sha256": frozen, "epochs": 2, "text_epochs":list(TEXT_EPOCHS),
+            "cursor": list(cursor(step, g)), "training_phase":phase_state(step,g),
+            "scheduler": {**phase_state(step,g), "next_lrs": lrs_at(step, g)},
+            "random_state_by_rank": states, "frozen_sha256": frozen, "epochs": EPOCHS, "text_epochs":list(TEXT_EPOCHS),
             "precision": "float32", "autocast": False, "grad_scaler": None,
             "stage": STAGE})
 
@@ -64,11 +65,12 @@ def validate(saved, model, optimizer, contract, *, allow_complete=False):
             or saved.get("contract_sha256") != digest(contract)
             or type(step) is not int or not 1 <= step <= g["total_steps"]
             or (step == g["total_steps"] and not allow_complete)
-            or saved.get("cursor") != list(cursor(step, g)) or saved.get("epochs") != 2
+            or saved.get("cursor") != list(cursor(step, g)) or saved.get("epochs") != EPOCHS
             or saved.get("text_epochs")!=list(TEXT_EPOCHS)
             or saved.get("precision") != "float32" or saved.get("autocast") is not False
             or saved.get("grad_scaler", "missing") is not None
-            or saved.get("scheduler") != {"completed_updates": step, "next_lrs": lrs_at(step, g)}):
+            or saved.get("training_phase") != phase_state(step,g)
+            or saved.get("scheduler") != {**phase_state(step,g), "next_lrs": lrs_at(step, g)}):
         raise ValueError("checkpoint recipe/data/code/environment/cursor/FP32 identity mismatch")
     if saved.get("stage") != STAGE:
         raise ValueError("checkpoint direct-S2 stage differs")
@@ -153,7 +155,7 @@ def save(path, value):
     os.replace(temporary, path)
     complete = sorted(path.parent.glob("model--step-*.ckpt"), key=lambda p: int(p.stem.rsplit("-", 1)[1]))
     g = value["contract"]["geometry"]
-    protected = {g["warmup_steps"],g["steps_per_epoch"],g["total_steps"]}
+    protected = set(g["protected_checkpoint_steps"])
     ordinary = [p for p in complete if int(p.stem.rsplit("-", 1)[1]) not in protected]
     for old in ordinary[:-2]:
         old.unlink()

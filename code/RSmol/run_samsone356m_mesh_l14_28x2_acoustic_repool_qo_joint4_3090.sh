@@ -8,7 +8,7 @@ TEXT_DIR="$SCRIPT_DIR/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4/assets
 WHISPER_DIR="$SCRIPT_DIR/samsone_stage1/assets/whisper-tiny"
 OUTPUT_ROOT=""
 RESUME=""
-CACHE_ROOT="$BASE/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_joint4_5slot_fp32_4epochs_gbs128_two_cycles_v1/index_cache"
+CACHE_ROOT="$BASE/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_5slot_fp32_4epochs_gbs128_two_cycles_v1/index_cache"
 STAGE_WORKERS=4
 LOADER_WORKERS=4
 QUEUE=pdgpu-3090
@@ -45,7 +45,7 @@ RUN_TAG=$(date +%Y%m%d_%H%M%S%N)
 if [[ -n "$RESUME" && -z "$OUTPUT_ROOT" ]]; then
   OUTPUT_ROOT=$(dirname "$(dirname "$(dirname "$RESUME")")")
 fi
-OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_joint4_5slot_fp32_4epochs_gbs128_two_cycles_v1/formal_$RUN_TAG}
+OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_5slot_fp32_4epochs_gbs128_two_cycles_v1/formal_$RUN_TAG}
 if [[ $CHECK == 1 ]]; then
   printf 'experiment=REPOOL_QO_JOINT4 schema=504 seed=1234 text_epochs=1,2,3,4 sample_shuffle=seed+0,1,2,3\n'
   printf 'queue=%s cpus=64 memory=%sG gpus=8 nodes=1\nrecipe=publishedSamsone356M MeSH+RePool from_first_update L14-28x2 physical32 logical47 slots5 routers6 params1493983 repool1465153 initialP2copiedFromLoadedP1 gateLogitMinus2 local30 raw1500 native50 FP32 epochs4 GBS128 micro4 GA4\n' "$QUEUE" "$MEMORY_GIB"

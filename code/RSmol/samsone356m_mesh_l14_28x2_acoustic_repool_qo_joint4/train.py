@@ -1,4 +1,4 @@
-"""Exact two-epoch FP32 Samsone356M MeSH direct S2 DDP trainer and full-state resume."""
+"""Joint four-epoch FP32 MeSH/RePool trainer; two independent optimizer/LR cycles."""
 from __future__ import annotations
 
 import argparse
@@ -22,7 +22,7 @@ from torch.nn.parallel import DistributedDataParallel
 
 from . import checkpoint
 from .contract import (EPOCHS, RECIPE, WORLD_SIZE, SEED, code_identity, cursor, digest, geometry,
-                       identity, load_sealed, lr_at, lrs_at, write_json)
+                       identity, load_sealed, lr_at, lrs_at, write_json,phase_state)
 from .data import AudioDataset, Records, collate, verify_index, verify_dataset
 from .model import build, frozen_digest, gradient_audit, source_probe
 from .contract import text_epoch
@@ -55,7 +55,7 @@ def move(batch, device):
             else value.to(device) for key, value in batch.items()}
 
 
-from .optimization import optimizer_update, set_lrs
+from .optimization import optimizer_update, set_lrs, start_phase2
 
 
 def epoch_order(rows, epoch):
@@ -122,7 +122,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
         if device.type == "cuda":
             torch.cuda.manual_seed(SEED + rank)
         initial_frozen = frozen_digest(model)
-        optimizer = build_optimizer(model, g)
+        optimizer = build_optimizer(model, g, config.get("resume_step",0))
         step, resumed_rng = 0, None
         if config.get("resume_checkpoint"):
             def restore():
@@ -178,21 +178,25 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                 "dtype": "float32", "autocast": False, "tf32": False, "grad_scaler": False})
             (run / "trainable_params.txt").write_text("\n".join(f"{n}\t{p.numel()}\t{list(p.shape)}"
                 for n, p in model.named_parameters() if p.requires_grad) + "\n", encoding="utf-8")
-        if device.type == "cuda":
-            if not config.get("resume_checkpoint"):
+        def phase_smoke():
+            if device.type!='cuda':return
+            phase=phase_state(step,g)
+            path=run/f"node_smoke_phase{phase['phase_id']}.json"
+            if phase['phase_step']==0:
                 from .smoke import node_smoke
-                smoke_result = node_smoke(ddp,dataset,tokenizer,g,device,collective,optimizer,step,
-                                          contract=contract,checkpoint_root=run)
-                collective("publish GPU smoke", lambda: write_json(run/"node_smoke.json",
-                    {"status": "PASS", "contract_sha256": digest(contract), **smoke_result}) if rank == 0 else None)
+                result=node_smoke(ddp,dataset,tokenizer,g,device,collective,optimizer,step,
+                    contract=contract,checkpoint_root=run)
+                collective('publish phase GPU smoke',lambda:write_json(path,
+                    {'status':'PASS','contract_sha256':digest(contract),**result}) if rank==0 else None)
             else:
                 def verify_smoke():
-                    if rank == 0:
-                        saved_smoke = json.loads((run/"node_smoke.json").read_text())
-                        if (saved_smoke["status"] != "PASS" or saved_smoke["contract_sha256"] != digest(contract)
-                                or saved_smoke.get('checkpoint_publish_reload')!='PASS'):
-                            raise ValueError("resume requires matching prior GPU two-update smoke")
-                collective("prior GPU smoke", verify_smoke)
+                    if rank==0:
+                        saved=json.loads(path.read_text())
+                        if (saved.get('status')!='PASS' or saved.get('contract_sha256')!=digest(contract)
+                                or saved.get('phase_id')!=phase['phase_id'] or saved.get('checkpoint_publish_reload')!='PASS'):
+                            raise ValueError('resume requires this phase matching prior GPU update/save/reload probe')
+                collective('prior phase GPU smoke',verify_smoke)
+        phase_smoke()
         epoch, offset = cursor(step, g)
         consumed = 0
         for current_epoch in range(epoch, EPOCHS):
@@ -219,12 +223,21 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                 if step == start_step:
                     write_json(run / f"first_gradient_rank{rank}.json", gradients)
                 step += 1
-                set_lrs(optimizer, step, g)
+                if step==g['phase_steps']:
+                    dist.barrier()
+                    optimizer=collective('E2-E3 fresh optimizer without model reset',
+                        lambda:start_phase2(model,optimizer,g,step))
+                    gc.collect()
+                    if device.type=='cuda':torch.cuda.empty_cache()
+                    if rank==0:print(json.dumps(dict(event='PHASE_TRANSITION',step=step,
+                        **phase_state(step,g),model_reset=False,rng_reset=False,optimizer_state_entries=len(optimizer.state))),flush=True)
+                else:set_lrs(optimizer, step, g)
                 actual = [i for ids in indices for i in ids]
                 seen.extend(actual)
                 consumed += len(actual)
                 record = {"step": step, "epoch": current_epoch + 1, "epoch_update": update + 1,
-                          "total_steps": g["total_steps"], "loss": loss,"text_epoch":text_epoch(current_epoch), "lr_used": used_lr,
+                          "total_steps": g["total_steps"], "loss": loss,"text_epoch":text_epoch(current_epoch),
+                          "update_phase":phase_state(step-1,g),"next_phase":phase_state(step,g),"lr_used": used_lr,
                           "lr_next": lrs_at(step, g), "gradient_l2": gradients["l2"],
                           "gradient_after_clip_l2": gradients["after_clip_l2"], "routing": routing,
                           "repool":gradients['repool'],"repool_gradient_l2":gradients['repool_gradient_l2'],
@@ -254,6 +267,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                             checkpoint.validate(value, model, optimizer, contract, allow_complete=True)
                             checkpoint.save(run / "checkpoints" / f"model--step-{step}.ckpt", value)
                     collective("checkpoint publish", publish_checkpoint)
+                if step==g['phase_steps']:phase_smoke()
                 if stop_after is not None and step >= stop_after:
                     return {"status": "INTERRUPTED_TEST", "step": step}
             expected = [i for u in range(start_update, g["steps_per_epoch"])
@@ -263,7 +277,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
             write_json(run / f"epoch{current_epoch+1}_rank{rank}_from{start_update}.json",
                        {"status": "PASS", "rows": len(seen), "unique_rows": len(set(seen)), "coverage_sha256": digest(seen)})
         if step != g["total_steps"]:
-            raise ValueError("wrong two-epoch E3/E4 horizon")
+            raise ValueError("wrong four-epoch joint horizon")
         def wait_copy():
             if rank == 0 and stager is not None:
                 stager.thread.join()
@@ -284,7 +298,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                         raise ValueError(f"final saved value differs: {name}")
                 write_json(run / "training_report.json", {"status": "PASS", "route": RECIPE["route"],
                     "geometry": g, "optimizer_steps": step, "checkpoint": str(path), "checkpoint_reload": "PASS",
-                    "epochs": EPOCHS, "text_epochs":list(RECIPE['text_epochs']), "complete_all_epochs_coverage": True, "dataset_rows": g["rows"],
+                    "epochs": EPOCHS, "training_phase":phase_state(step,g),"optimizer_cycles":2, "text_epochs":list(RECIPE['text_epochs']), "complete_all_epochs_coverage": True, "dataset_rows": g["rows"],
                     "total_training_rows": EPOCHS*g["rows"], "frozen_sha256": initial_frozen,
                     "precision": "float32", "contract_sha256": digest(contract),
                     "text_view_policy":RECIPE["text_view_policy"],"permutation_audit":records.seal["permutation_audit"]})

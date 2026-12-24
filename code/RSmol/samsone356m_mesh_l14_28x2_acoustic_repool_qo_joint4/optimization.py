@@ -1,22 +1,32 @@
-"""Native microbatch-mean CE and five named groups / three independent LR curves."""
+"""Native microbatch-mean CE and eleven named groups / two independent two-epoch LR cycles."""
 from contextlib import nullcontext
 import torch
 import torch.distributed as dist
-from .contract import PEAKS,DECAYS,lr_at,ROUTER_INIT_BIAS
+from .contract import PEAKS,DECAYS,lr_at,ROUTER_INIT_BIAS,phase_state
 from .model import parameter_role,gradient_audit,trainable_name
 
-def build_optimizer(model,g):
+def build_optimizer(model,g,completed=0):
     grouped={role:[] for role in PEAKS};seen=set()
     for name,p in model.named_parameters():
         if trainable_name(name):
             if id(p) in seen:raise ValueError('duplicate optimizer Parameter')
             seen.add(id(p));grouped[parameter_role(name,p)].append(p)
     if not all(grouped.values()):raise ValueError('all eleven named groups must be nonempty')
-    return torch.optim.AdamW([dict(params=ps,role=role,lr=lr_at(0,g,role),weight_decay=DECAYS[role])
+    return torch.optim.AdamW([dict(params=ps,role=role,lr=lr_at(completed,g,role),phase_id=phase_state(completed,g)['phase_id'],weight_decay=DECAYS[role])
         for role,ps in grouped.items()],betas=(.9,.999),eps=1e-8,foreach=False,fused=False)
 
 def set_lrs(optimizer,completed,g):
-    for group in optimizer.param_groups:group['lr']=lr_at(completed,g,group['role'])
+    for group in optimizer.param_groups:
+        if group['phase_id']!=phase_state(completed,g)['phase_id']:raise ValueError('phase boundary requires a fresh optimizer')
+        group['lr']=lr_at(completed,g,group['role'])
+
+def start_phase2(model,optimizer,g,completed):
+    """Change only the optimizer; never reinstall/copy/reseed model modules."""
+    if completed!=g['phase_steps'] or any(group['phase_id']!=1 for group in optimizer.param_groups):
+        raise ValueError('phase2 reset must happen exactly once at E2-E3')
+    optimizer.zero_grad(set_to_none=True)
+    return build_optimizer(model,g,completed)
+
 
 def move(batch,device):
     return {k:{n:t.to(device) for n,t in v.items()} if isinstance(v,dict) else v.to(device) for k,v in batch.items()}

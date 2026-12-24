@@ -7,7 +7,13 @@ from mizar_s3_data_prepare.io_utils import canonical,digest
 from samsone_s2_data_prepare.schema import validate_s2
 
 LEGACY_VERSION='s2_epoch2_uniform24_v1'
-LEGACY_FOUR_POLICY=dict(version='joint_four_epochs_exact_495_502_views_v1',text_epochs=[1,2,3,4],legacy=LEGACY_FOUR_POLICY,
+LEGACY_FOUR_POLICY=dict(version='four_epochs_legacy2_unused_gold_v1',seed=1234,epoch1='original',epoch2=LEGACY_VERSION,
+    epoch3='choose uniform permutation with gold position unused in epochs1-2',
+    epoch4='choose uniform permutation with gold position unused in epochs1-3',
+    key='original dataset seal/sample_key/epoch/seed; independent of rank/worker/global RNG',
+    gold='inverse original slot identity; preserve full original answer body',
+    maximum_distinct='4 if first two gold positions differ, otherwise3')
+POLICY=dict(version='joint_four_epochs_exact_495_502_views_v1',text_epochs=[1,2,3,4],legacy=LEGACY_FOUR_POLICY,
     sample_order='randperm(seed+0),randperm(seed+1),randperm(seed+2),randperm(seed+3)',historical_views='all four trained once')
 PERMUTATIONS=tuple(permutations(range(4)))
 

@@ -65,7 +65,7 @@ RECIPE = dict(repool=REPOOL,lora=False,text_epochs=list(TEXT_EPOCHS),text_view_p
     trainable=['from first update: projector/all32 decoder layers/final norm/all six routers/repool/copied P2'],
     frozen=['Whisper/pooler eval','SEP','tied embedding/head'],
     adamw=dict(betas=[.9,.999],eps=1e-8,weight_decay_by_role=DECAYS,foreach=False,fused=False),
-    peak_lr_by_phase=PHASE_PEAKS,initial_lr=1e-6,final_lr_fraction=.1,warmup_ratio=.05,
+    peak_lr_by_phase={str(phase):peaks for phase,peaks in PHASE_PEAKS.items()},initial_lr=1e-6,final_lr_fraction=.1,warmup_ratio=.05,
     schedule='two separate two-epoch 5% warmup+cosine cycles; all roles start1e-6 and end0.1peak; clear every Adam moment at E2-E3 without model/RNG reset',
     loss='native HF shifted answer+EOS token mean per microbatch; actual microbatch mean and active-rank mean; one final exit; CE only',
     sequence='SEP/audio50/SEP/native lowercase S2 prompt + exact answer cue/full original direct answer/EOS0',

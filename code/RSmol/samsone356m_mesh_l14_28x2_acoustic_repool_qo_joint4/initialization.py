@@ -6,53 +6,25 @@ from samsone_stage1 import audio, common
 from samsone_stage1.runtime import tensor_fingerprint, tokenizer_contract
 
 def load_checkpoint(model,path):
-    """Inherit complete trained495, then copy learned P1 into independent P2."""
+    """Strict published-model load, then one fresh MeSH/RePool installation."""
     import torch
-    from .contract import PACKAGE,digest,identity
+    from .contract import PUBLISHED_SHA256,identity
     from .recurrent import install
-    from samsone356m_mesh_l14_28x2_epoch2_permute.contract import geometry,cursor,lrs_at
-    spec=json.loads((PACKAGE/'source_contract_495.json').read_text(encoding='utf-8'))
-    before=identity(path);saved=torch.load(path,map_location='cpu',weights_only=True)
-    if identity(path)!=before:raise ValueError('source changed while reading')
-    bind=saved.get('contract',{});g=bind.get('geometry',{});step=spec['step']
-    if (saved.get('schema_version')!=spec['schema'] or saved.get('route')!=spec['route'] or saved.get('stage')!=spec['stage']
-            or saved.get('total_step')!=step or bind.get('recipe')!=spec['recipe'] or bind.get('code')!=spec['code']
-            or saved.get('contract_sha256')!=digest(bind) or bind.get('initialization',{}).get('sha256')!=spec['published_sha256']):
-        raise ValueError('requires complete trained495 step4264 source')
-    if (g!=geometry(g.get('rows',0)) or step!=g['total_steps'] or saved.get('cursor')!=list(cursor(step,g))
-            or saved.get('scheduler')!={'completed_updates':step,'next_lrs':lrs_at(step,g)} or saved.get('epochs')!=2
-            or saved.get('precision')!='float32' or saved.get('autocast') is not False or saved.get('grad_scaler','missing') is not None):
-        raise ValueError('source completion/FP32/schedule invalid')
-    state=saved.get('state_dict',{});model.float()
-    native={'audio_lm.'+n:v for n,v in model.state_dict().items()}
-    if not set(native).issubset(state):raise ValueError('missing source native tensors')
-    def check(expected):
-        for n,v in expected.items():
-            actual=state[n]
-            if not torch.is_tensor(actual) or actual.shape!=v.shape or actual.dtype!=v.dtype or not bool(torch.isfinite(actual).all()):
-                raise ValueError(f'invalid FP32 source tensor: {n}; expected={tuple(v.shape)}/{v.dtype}')
-    check(native)
-    aliases=['audio_lm.text_model.'+n for n in ('model.model.embed_tokens.weight','model.lm_head.weight','embedding_layer.weight')]
-    if not all(torch.equal(state[aliases[0]],state[n]) for n in aliases):raise ValueError('tied source aliases differ')
-    model.load_state_dict({n.removeprefix('audio_lm.'):state[n] for n in native},strict=True)
+    from samsone_stage1.runtime import load_checkpoint as load_native
+    before=identity(path)
+    if before['sha256']!=PUBLISHED_SHA256:raise ValueError('requires original published Samsone356M checkpoint SHA256')
+    source_dtypes=load_native(model,path)  # model.float() before strict copy; preserves BF16 values exactly
     core=install(model.text_model.model,model.projector)
-    expected={'audio_lm.'+n:v for n,v in model.state_dict().items() if '.repool.' not in n}
-    if set(expected)!=set(state):raise ValueError('source full mesh/router inventory differs')
-    check(expected)
-    from .model import trainable_name
-    frozen=digest({n:tensor_fingerprint(v) for n,v in state.items() if not trainable_name(n)})
-    if frozen!=saved.get('frozen_sha256'):raise ValueError('source frozen digest differs')
-    target=model.state_dict();target.update({n.removeprefix('audio_lm.'):v for n,v in state.items()})
-    model.load_state_dict(target,strict=True)
-    for n,v in model.state_dict().items():
-        if 'audio_lm.'+n in state and not torch.equal(v,state['audio_lm.'+n]):raise ValueError('source tensor transfer changed')
     for n,v in model.projector.state_dict().items():
-        if not torch.equal(v,core.repool.projector2.state_dict()[n]):raise ValueError('P2 copy differs: '+n)
-    if {id(p) for p in model.projector.parameters()} & {id(p) for p in core.repool.projector2.parameters()}:raise ValueError('P2 shares source Parameters')
-    if identity(path)!=before:raise ValueError('source changed during initialization')
-    return dict(source_identity=before,source_step=step,source_schema=spec['schema'],source_dataset_seal=bind.get('dataset_seal'),
-        source_dtypes=sorted({str(v.dtype) for v in state.values()}),inherited_routers=True,
-        repool_initialized=True,independent_projector_copied=True,lora_initialized=False,optimizer_loaded=False,scheduler_loaded=False,rng_loaded=False,cursor_loaded=False)
+        if not torch.equal(v,core.repool.projector2.state_dict()[n]):raise ValueError('initial P2 copy differs: '+n)
+    first=list(model.projector.parameters());second=list(core.repool.projector2.parameters())
+    if {id(p) for p in first}&{id(p) for p in second}:raise ValueError('P2 shares P1 Parameter objects')
+    if {p.data_ptr() for p in first}&{p.data_ptr() for p in second}:raise ValueError('P2 shares P1 storage')
+    if identity(path)!=before:raise ValueError('published checkpoint changed during initialization')
+    return dict(source_identity=before,source_step=0,source_schema=None,source_dtypes=source_dtypes,
+        inherited_routers=False,fresh_original_routers_initialized=True,repool_initialized=True,
+        independent_projector_copied=True,lora_initialized=False,optimizer_loaded=False,
+        scheduler_loaded=False,rng_loaded=False,cursor_loaded=False)
 
 
 def validate_assets(args):

@@ -8,6 +8,7 @@ from . import checkpoint
 from .checkpoint import rng_state,restore_rng
 from .model import frozen_digest
 from .data import collate
+from .contract import phase_state
 from .optimization import set_lrs,optimizer_update
 
 def cpu_copy(v):
@@ -21,8 +22,12 @@ def node_smoke(ddp,dataset,tokenizer,g,device,collective,optimizer,step,*,contra
     model=ddp.module;initial=cpu_copy(model.state_dict());opt=cpu_copy(optimizer.state_dict())
     rng=rng_state(device);epoch=dataset.epoch;results={}
     try:
-        dataset.set_epoch(dataset.records.seal['longest_epoch'])
-        batch=collective('E3/E4 longest input',lambda:collate([dataset[dataset.records.seal['longest_row']]]*g['microbatch'],tokenizer))
+        phase=phase_state(step,g)['phase_id']
+        epochs=range((phase-1)*2,phase*2)
+        chosen=max(epochs,key=lambda e:dataset.records.seal['epoch_max_sequence_tokens'][e])
+        dataset.set_epoch(chosen)
+        row=dataset.records.seal['epoch_longest_rows'][chosen]
+        batch=collective('phase longest input',lambda:collate([dataset[row]]*g['microbatch'],tokenizer))
         for p in model.parameters():
             if p.grad is not None:p.grad=None
         for i in range(2):
@@ -51,4 +56,4 @@ def node_smoke(ddp,dataset,tokenizer,g,device,collective,optimizer,step,*,contra
         model.load_state_dict(initial,strict=True);optimizer.load_state_dict(opt);optimizer.zero_grad(set_to_none=True)
         dataset.set_epoch(epoch);restore_rng(rng,device);gc.collect()
         if device.type=='cuda':torch.cuda.empty_cache()
-    return dict(updates=results,checkpoint_publish_reload='PASS',formal_updates_consumed=0,model_optimizer_rng_restored=True)
+    return dict(phase_id=phase,updates=results,checkpoint_publish_reload='PASS',formal_updates_consumed=0,model_optimizer_rng_restored=True)

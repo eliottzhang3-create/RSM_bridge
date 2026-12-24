@@ -38,10 +38,10 @@ def main():
         out=PACKAGE/p.relative_to(original);out.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,out)
     for n in ('run.sh','staging.py'):
         p=PACKAGE/n;write(p,p.read_text(encoding='utf-8').replace(PARENT,NAME).replace('samsone356m_acoustic_repool_qo_',PREFIX))
-    p=PACKAGE/'run.sh';s=p.read_text(encoding='utf-8').replace('r["epochs"]==2','r["epochs"]==4')
+    p=PACKAGE/'run.sh';s=p.read_text(encoding='utf-8').replace('r["epochs"]==2','r["epochs"]==4 and r["optimizer_cycles"]==2').replace('r["total_training_rows"]==2*r["dataset_rows"]','r["total_training_rows"]==4*r["dataset_rows"]')
     write(p,s)
     s=(CODE/('run_'+PARENT+'_3090.sh')).read_text(encoding='utf-8')
-    s=s.replace(PARENT+'_5slot_fp32_e3e4_2epochs_gbs128_v1',ROUTE).replace(PARENT,NAME)
+    s=s.replace(PARENT,NAME).replace(NAME+'_5slot_fp32_e3e4_2epochs_gbs128_v1',ROUTE)
     s=re.sub(r'^CHECKPOINT=.*$', 'CHECKPOINT="$BASE/models/Samsone/samsone_356m_model_bf16.ckpt"',s,flags=re.M)
     s=s.replace('TRAINED_495_STEP4264','PUBLISHED_SAMSONE_356M')
     start=s.index('  printf \'experiment=');end=s.index('  exit 0',start)

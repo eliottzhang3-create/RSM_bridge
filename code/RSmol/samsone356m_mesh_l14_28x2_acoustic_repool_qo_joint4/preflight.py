@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import traceback
 from .contract import (DEFAULT_CHECKPOINT,DEFAULT_DATA,DEFAULT_TEXT,RECIPE,
-    code_identity,digest,geometry,identity,seal_json,write_json)
+    code_identity,digest,geometry,identity,seal_json,write_json,phase_state)
 from .optimization import build_optimizer
 
 def options():
@@ -37,17 +37,16 @@ def prepare(args):
     offline()
     if min(args.stage_workers,args.loader_workers,args.job_memory_gib)<=0:raise ValueError('positive workers/memory required')
     validate_assets(args)
-    print('[MeSH-L14-28-Acoustic-QNorm] sealed S2 metadata/text admission; no audio stat or decode',flush=True)
+    print('[RePool-Joint4] sealed S2 metadata/text admission; no audio stat or decode',flush=True)
     index_dir=build_index(args.data_dir,args.text_model_dir,args.index_cache_root)
     index=verify_index(index_dir)
     budget=index['staging']
     needed=budget['known_audio_bytes']+32*1024**3
     if needed>args.job_memory_gib*1024**3:raise ValueError('known raw audio plus32GiB reserve exceeds requested host memory')
-    print('[Acoustic-Repool-QO] trained495 model/routers; copied independent P2; sigmoid gamma(-2); local30 raw1500; exact E3/E4; full training',flush=True)
+    print('[RePool-Joint4] published model; fresh MeSH/QK/gate; initial copied P2; E1-E4; two independent two-epoch cycles; P2 phase1 peak6e-5',flush=True)
     model,instance,audit=build(args,torch.device('cpu'))
     init=identity(args.checkpoint)
-    if init!=audit['source_identity']:raise ValueError('trained495 source changed during initialization')
-    if audit['source_dataset_seal']!=index['binding']['dataset_seal']:raise ValueError('source dataset differs')
+    if init!=audit['source_identity']:raise ValueError('published source changed during initialization')
     if model.context_limit!=index['binding']['context_limit'] or model.context_limit!=8192:
         raise ValueError('native356M/index context mismatch')
     assets={str(p.resolve()):identity(p) for p in [Path(args.text_model_dir)/'config.json',
@@ -63,7 +62,7 @@ def prepare(args):
         resume_identity=identity(resume)
         saved=torch.load(resume,map_location='cpu',weights_only=True)
         if identity(resume)!=resume_identity:raise ValueError('resume changed while loading')
-        step=validate(saved,model,build_optimizer(model,contract['geometry']),contract)
+        step=validate(saved,model,build_optimizer(model,contract['geometry'],saved.get('total_step')),contract)
         if any(int(p.stem.rsplit('-',1)[1])>step for p in resume.parent.glob('model--step-*.ckpt')):
             raise ValueError('resume must select newest complete checkpoint')
     elif output.exists() and any(output.iterdir()):raise ValueError('fresh training requires new empty outer root')
@@ -71,7 +70,7 @@ def prepare(args):
         data_dir=str(args.data_dir.resolve()),output_root=str(output),checkpoint=str(args.checkpoint.resolve()),
         text_model_dir=str(Path(args.text_model_dir).resolve()),whisper_dir=str(Path(args.whisper_dir).resolve()),
         resume_checkpoint=str(args.resume_checkpoint.resolve()) if args.resume_checkpoint else None,
-        resume_step=step,resume_identity=resume_identity,stage_workers=args.stage_workers,
+        resume_step=step,resume_identity=resume_identity,training_phase=phase_state(step,contract["geometry"]),stage_workers=args.stage_workers,
         loader_workers=args.loader_workers,job_memory_gib=args.job_memory_gib,
         staging_audio_bytes=budget['total_audio_bytes'],staging_unknown_size_files=budget['unknown_size_files'],
         model_audit=audit,trainability=model.audit())
