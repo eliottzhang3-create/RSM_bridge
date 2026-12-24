@@ -32,7 +32,7 @@ def main():
     for p in (PACKAGE/'run.sh',WRAPPER):subprocess.run([bash,'-n',str(p)],check=True)
     if (PACKAGE/'README.md').exists():
         for block in re.findall(r'```bash\n(.*?)```',(PACKAGE/'README.md').read_text(encoding='utf-8'),re.S):subprocess.run([bash,'-n'],input=block,text=True,check=True)
-    protected=json.loads((DELIVERY/'parent_sources.json').read_text(encoding='utf-8'))['files']
+    protected=json.loads((DELIVERY/'init214_parent_sources.json').read_text(encoding='utf-8'))['files']
     changed=[n for n,h in protected.items() if hashlib.sha256((ROOT/n).read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=h]
     stable=before==hashes() and code==tests.contract.code_identity()
     ok=result.wasSuccessful() and not result.skipped and not changed and stable
@@ -42,7 +42,7 @@ def main():
         source_raw_sha256=hashes(),code_identity=tests.contract.code_identity(),protected_files=len(protected),protected_changed=changed,
         versions=dict(python=sys.version,torch=str(tests.torch.__version__),transformers=tests.importlib.import_module('transformers').__version__),
         recipe=tests.contract.RECIPE,python310_ast='PASS',bash_syntax='PASS',local_cuda_available=tests.torch.cuda.is_available(),
-        scope='Real tiny32/complete native tokenizer/WAV/sealed S2; explicit published-BF16 state fixture, mock raw1500 features. Independent dense local30 per-region/head QK, dynamic fusion/window gate/P2/padding/delta equations and gradients; initial504 equivalence, learned nonzero controls, candidate permutation equivariance; prompt-only feedback; exact495 E1/E2 and502 E3/E4; both4264 LR cycles, phase1P2 peak6e-5, empty-Adam stage boundary and four-epoch Gloo resume. Actual random WhisperTiny structure where stated. Not production weights/data/GPU.',
+        scope='Real tiny32/complete native tokenizer/WAV/sealed S2; explicit fabricated original505 step214 header and learned full FP32 tensors/moments fixture, mock raw1500 features. Strict full model-only inheritance including unequal P1/P2, learned routers/QK/Norm/gamma/dynamic gates; BF16/no_init skeleton restore; source lineage and invalid inventory rejection; new Adam1/RNG/data E1/cursor0 and8528 steps, source read-only and older-init selection; independent dense retrieval and full MeSH equations/all gradients; exact495 E1/E2 and502 E3/E4, both4264 LR cycles; four-epoch Gloo staging training and phase-boundary resumes. Actual random WhisperTiny structure where stated. Historical published_fixture/build_fixture_bundle are test-only compatibility references for B/C, never production initialization. Not production step214 weights/data/GPU.',
         production_checkpoint='NOT_READ',production_audio='NOT_READ',cuda_nccl='NOT_RUN',remote_vc='NOT_SUBMITTED')
     path=ROOT/'audit_reports/samsone356m_repool_joint4_v2a_validation.json'
     history=json.loads(path.read_text(encoding='utf-8')) if path.exists() else dict(validation_runs=[])

@@ -1,24 +1,26 @@
-# Joint MeSH＋RePool V2-A四轮交付
+# V2-A原地修订交付：step214模型初始化，完整四轮重新训练
 
-[完整训练设计、两阶段LR、初始化与恢复说明](../samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a/README.md)。
-schema505，从发布Samsone356M开始安装完整MeSH/RePool；E1–E2的P2含LayerNorm峰值6e-5，E3–E4严格沿用502。
-同一任务训练四轮，两个独立两轮warmup/cosine周期；新增零初始化12参数动态区域融合/窗口Gate，原P2/MeSH/正文定位/音频路径保持；阶段边界只重建Adam/调度器，不重置模型、P2、Gate、Router或RNG。
-原502、504和503 baseline不修改，新route/output/log/index/tmpfs/job隔离。原S2 manifest不重建，不使用ADQA增强版。
+[完整设计、两阶段LR、初始化与恢复](../samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a/README.md)。
+同一脚本与包，schema505架构保持，route/recipe更新为init214_restart_v2。
+完整继承来源214的全部模型，包括不同于P1的已学P2、Router、QK、Norm、gamma和动态向量；新Adam/调度/RNG/数据位置，从0训练完整8528步。
+原S2、音频完整staging及两阶段探针保持；原来源运行目录只读，输出和索引使用新合同目录。B/C训练实现保持现状。
 
-本地在仓库根目录审阅清单后同步GitHub：
+本地审阅同步清单后提交GitHub：
 
 ```powershell
 cd C:\Xlance\GZ_bridge\Recursive_SALM\RSM_bridge
 git --literal-pathspecs add --pathspec-from-file=code/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a_delivery/sync_files.txt
 git diff --cached --stat
-git commit -m "Add isolated RePool V2A dynamic query fusion and window gate"
+git commit -m "Restart V2A from full step214 model with fresh four-epoch training"
 git push
 ```
 
-同步清单包含本次实现、测试、文档和现有运行依赖，适用于只有核心代码的本地仓库；不含权重、音频或训练产物。
-没有自动执行Git暂存/commit/push或远程提交。`parent_sources.json`记录既有来源身份，`rm_before.json`记录原RM历史；builder是一次性隔离复制起点，交付应同步当前完整包，无需在服务器运行builder。
+清单含当前实现、源码依赖、来源合同、测试和文档，不含权重、数据集和训练产物；没有自动Git写入、远程访问或任务提交。
+原builder是历史一次性复制起点，不在服务器运行；同步当前完整包。
+`source_contract_505_step214.json`保留旧来源合同；`init214_before.json`保留修改前身份/RM摘要；`init214_parent_sources.json`保护本次未修改来源，包括B/C。
+旧parent_sources/rm_before及旧验证运行保留历史身份，不冒充本次全新源码验收。
 
-远程RSLAM仓库根执行：
+远程提交：
 
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
@@ -27,17 +29,17 @@ bash code/RSmol/run_samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a_3090
 bash code/RSmol/run_samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a_3090.sh
 ```
 
-默认pdgpu-3090/8GPU64CPU256G/原镜像及mellow_c8204d8；首次不传resume，默认发布checkpoint已设，不依赖已训练495。
-CPU准入后只提交一个包含全部四轮的任务。节点完整staging后才模型/探针/训练。
-断点恢复、CPU-only准入等命令见训练README。
+默认指定step214、原S2、pdgpu-3090/8GPU64CPU256G，首次不传resume。
+旧来源214不是本次resume；新任务中断后只恢复新版自身最新完整断点。
 
-本地离线验收使用项目已有CPU环境：
+本地已有环境离线复验：
 
 ```powershell
 python -B tests/validate_samsone356m_repool_joint4_v2a.py --dependency-dir .hrm_test_runtime/Lib/site-packages --dependency-dir .hrm_test_runtime/audio_packages
 python -B tests/check_samsone356m_repool_joint4_v2a_delivery.py
 ```
 
-本地测试使用明确微型模型/合成发布权重/特征夹具与真实tokenizer、WAV及封存S2，不替代生产CUDA/NCCL/3090资源和收敛验证。正式每阶段节点探针实际检查CUDA更新及checkpoint发布重载。
+本地结果以validation.json的latest及delivery报告为准，历史运行全部保留。真实来源与GPU链路仍需远程准入/探针。
 
-最终完整本地验收：27/27 CPU/Gloo、零跳过，592.096秒；文件测试期间稳定，828份保护对象未变。初始化504对照、非零V2-A独立方程和全梯度、四轮完整恢复与阶段切换均通过。生产CUDA/NCCL和真实权重/音频待远程节点验证。
+新版最终完整本地验收30/30 CPU/Gloo、零跳过，447.586秒；源码测试期间稳定，922份本次保护来源未变。
+旧27项报告是发布起点V2-A的历史记录，当前latest为上述step214初始化后从0训练的新版验收。

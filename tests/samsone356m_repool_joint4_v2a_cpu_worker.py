@@ -50,6 +50,11 @@ if __name__=='__main__':
                 value=torch.load(config['resume_checkpoint'],weights_only=True)
                 tests.equal(value['state_dict'],instance.state_dict());tests.equal(value['optimizer'],captured['optimizer'].state_dict())
                 assert value['text_epochs']==[1,2,3,4] and value['epochs']==4
+            elif len(calls)==1:
+                source=torch.load(config['test_source'],weights_only=True)
+                tests.equal(source['state_dict'],instance.state_dict())
+                assert source['total_step']==214 and not captured['optimizer'].state
+                assert all(group['lr']==1e-6 and group['phase_id']==1 for group in captured['optimizer'].param_groups)
             for n,p in instance.named_parameters():
                 assert p.requires_grad==tests.model.trainable_name(n)
             return ddp(instance,*a,**kw)
@@ -64,7 +69,7 @@ if __name__=='__main__':
             return new
         def rng(value,device):restore(value,device);tests.equal(value,cp.rng_state(device))
         with patch.object(tests.staging,'validate_root',lambda p:Path(p)),patch.object(tests.staging.shutil,'disk_usage',return_value=SimpleNamespace(free=2**50)),patch.object(tests.staging,'remaining_memory',return_value=None),patch.object(train,'AudioDataset',ObservedDataset),patch.object(train,'build_optimizer',side_effect=opt),patch.object(train,'DistributedDataParallel',side_effect=make_ddp),patch.object(cp,'restore_rng',side_effect=rng),patch.object(train,'start_phase2',side_effect=observed_reset):
-            bundle=tests.build_fixture_bundle(config['text_model_dir'],Path(config['test_source']))
+            bundle=tests.build_restart_fixture_bundle(config['text_model_dir'],Path(config['test_source']))
             train.execute(config,torch.device('cpu'),stage_root=stage,stage_token='cpu-owner',model_bundle=bundle,stop_after=stop)
             dist.barrier()
             if dist.get_rank()==0:

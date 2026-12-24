@@ -1,0 +1,21 @@
+{
+  "rm": {
+    "bytes": 1941682,
+    "sha256": "105920168755c8dcc66b6756d2b5a183f05d80a93bdf830e2230ab51d840dc52"
+  },
+  "files": {
+    "code/RSmol/run_samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a_3090.sh": "23d21c6806d72d82a6bebd06e8af5cb45d3ec1b344aa5dc3a5591e05ed5be4e7",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a/contract.py": "911ca1028976b69ac3a4423e19ac4da6b66533e9f8f6a21b9b3dc9883914bc2e",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a/initialization.py": "9341371d8869f275143abfcaf87892a09d034dc9107608366055a5280e9b5163",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a/model.py": "69604aba0b1c6364c44c288f45d1f3ba359de587c8ec6ef9c7d48d58e453bfa4",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a/preflight.py": "a9eaf08cc231b28b3920434248c4def62014cec5012deb220a227a51153f359c",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a/README.md": "f8bdaef61c4f05118b331a20e449b945ec97bce1489cc4a8610b509402691bb6",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a_delivery/README.md": "c73732bbd333bf9475292f9f9d477e551d6dda06b796c029d02942a5c96a63e3",
+    "code/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a_delivery/sync_files.txt": "a1e3d72d7d183c94f23e4efc1306fa2f3ce38680b4a9b82615564ae7e9a5c031",
+    "tests/check_samsone356m_repool_joint4_v2a_delivery.py": "a2fd7d868a4819a47a9340790663c8be2dfded91d7dc9a67a7eb50dbeea3a032",
+    "tests/samsone356m_repool_joint4_v2a_cpu_worker.py": "6b382d88f34de1bee4b496ea3fc24daedcc32b1a375667f10db9391744ae248e",
+    "tests/test_samsone356m_repool_joint4_v2a.py": "6e62c9594627c4bb49a25c0ece22ff25252d15280ec99a7bca3033f74800d95b",
+    "tests/validate_samsone356m_repool_joint4_v2a.py": "797844868fd1282d8355bc952b2df2eddee9eb6af430f3fe6dae29e9e00a8be1"
+  },
+  "old_source_code": "fc9375848382f0f0877f4478fb032565222c4ac0d66cd387bbbda537b2298e70"
+}

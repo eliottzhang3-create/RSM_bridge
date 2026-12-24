@@ -43,10 +43,10 @@ def prepare(args):
     budget=index['staging']
     needed=budget['known_audio_bytes']+32*1024**3
     if needed>args.job_memory_gib*1024**3:raise ValueError('known raw audio plus32GiB reserve exceeds requested host memory')
-    print('[RePool-Joint4-V2A] published model; fresh MeSH/QK/gate; initial copied P2; E1-E4; two independent two-epoch cycles; P2 phase1 peak6e-5; zero-init dynamic region fusion and unit window gate',flush=True)
+    print('[RePool-Joint4-V2A] inherit full step214 model including P2/routers/QK/gamma/dynamic gates; new Adam/RNG/cursor; restart full E1-E4; two two-epoch cycles; P2 phase1 peak6e-5',flush=True)
     model,instance,audit=build(args,torch.device('cpu'))
     init=identity(args.checkpoint)
-    if init!=audit['source_identity']:raise ValueError('published source changed during initialization')
+    if init!=audit['source_identity']:raise ValueError('step214 source changed during initialization')
     if model.context_limit!=index['binding']['context_limit'] or model.context_limit!=8192:
         raise ValueError('native356M/index context mismatch')
     assets={str(p.resolve()):identity(p) for p in [Path(args.text_model_dir)/'config.json',
@@ -56,6 +56,11 @@ def prepare(args):
         initialization=init,assets=assets,
         context_limit=model.context_limit,environment=environment_identity())
     output=args.output_root.resolve();step=0;resume_identity=None
+    source_parent=Path(args.checkpoint).resolve().parent
+    if source_parent.name=='checkpoints' and source_parent.parent.name=='formal':
+        source_outer=source_parent.parent.parent
+        if output==source_outer or output.is_relative_to(source_outer):
+            raise ValueError('step214 source run must remain read-only; choose a new output root outside it')
     if args.resume_checkpoint:
         resume=args.resume_checkpoint.resolve()
         if resume.parent.parent.parent!=output:raise ValueError('resume requires original outer output root')

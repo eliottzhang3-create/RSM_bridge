@@ -1,6 +1,7 @@
 """Isolated native356M / five-slot MeSH training contract (stdlib only)."""
 from __future__ import annotations
 import math
+import json
 from pathlib import Path
 from samsone_spri_stage1_data_prepare.io_utils import digest, sha256_file, write_json
 from samsone_s2_data_prepare.schema import FORMAT
@@ -8,13 +9,14 @@ from samsone_s2_data_prepare.schema import FORMAT
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = Path(__file__).resolve().parent
 BASE = '/hpc_stor03/sjtu_home/jinwei.zhang'
-ROUTE = 'samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a_5slot_fp32_4epochs_gbs128_two_cycles_v1'
+ROUTE = 'samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a_5slot_fp32_4epochs_gbs128_two_cycles_init214_restart_v2'
 SCHEMA = 505
 STAGE = 'MESH_REPOOL_QO_JOINT4_V2A'
-DEFAULT_CHECKPOINT = BASE+'/models/Samsone/samsone_356m_model_bf16.ckpt'
+DEFAULT_CHECKPOINT = BASE+'/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a_5slot_fp32_4epochs_gbs128_two_cycles_v1/formal_20261224_142747646616607/formal/checkpoints/model--step-214.ckpt'
 DEFAULT_DATA = BASE+'/data/Mizar/s2_samsone_paths_filtered_v2'
 DEFAULT_TEXT = str(PACKAGE/'assets/smollm2-360m')
 PUBLISHED_SHA256 = '8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8'
+SOURCE_CONTRACT = json.loads((PACKAGE/'source_contract_505_step214.json').read_text(encoding='utf-8'))
 WORLD_SIZE, MICRO_BATCH, ACCUMULATION, EPOCHS, SEED = 8, 4, 4, 4, 1234
 TEXT_EPOCHS = (1, 2, 3, 4)
 CORE_START, CORE_STOP = 13, 28  # zero-based half-open physical layer range
@@ -43,12 +45,13 @@ REPOOL = dict(version='question_options_local30_dynamic_fusion_window_gate_v2a',
     query='first Core direct output; token probability mean per region/head; dynamic region fusion with original prior; final head mean; exact BPE provenance',
     keys_values='one frozen Whisper final raw1500; no new V/O; independent local30 softmax per segment/window',
     padding='Cnew=Cnative+n_valid/30*(attention_valid-mean_valid); empty windows unchanged; never compact frames',
-    projector='independent P2 deep copy of initially loaded published P1; P2(Cnew)-P2(Cnative); both branches differentiable',
+    projector='independent learned P2 inherited from source step214 including LayerNorm; no post-load copy from P1; P2(Cnew)-P2(Cnative), both branches differentiable',
     injection='original X2 Audio only plus sigmoid(gamma_logit)*window_gate*projector_difference; original X2 second-router query',
     dynamic_fusion='s=mean_projected_region_query dot mean_valid_projected_window_key /sqrt32; beta=softmax_region(log_prior+fusion_scale[head]*s)',
     window_gate='mean_head sum_region beta*2sigmoid(window_gate_scale[head]*s+window_gate_bias[head]); after P2 difference',
-    v2a_parameters=12,v2a_init='three four-head vectors all zero; prior fusion and unit gate',
-    gamma_logit_init=-2.,norm_eps=1e-5,qk_init='xavier_uniform',norm_init='ones',bias=False,dropout=0.,
+    v2a_parameters=12,v2a_init='inherit all three learned four-head vectors from source214; constructor zeros are overwritten by strict full load',
+    gamma_logit_init=-2.,norm_eps=1e-5,qk_init='allocation xavier_uniform then inherit source214',norm_init='allocation ones then inherit source214',bias=False,dropout=0.,
+    gamma_initialization='inherit learned source214 logit; -2 is allocation only',
     retrieval_parameters=173005,projector_parameters=1292160,parameters=1465165,
     original_audio='native pool30 ->50 all-valid mask unchanged',extra_position_encoding=False,
     feedback='full prompt two-pass conditioning; query never includes answer cue, target or generation; no claim of prompt-internal single-pass prefix causality')
@@ -59,8 +62,9 @@ RECIPE = dict(repool=REPOOL,lora=False,text_epochs=list(TEXT_EPOCHS),text_view_p
     gradient_clipping=1.,use_cache=False,gradient_checkpointing=False,
     hidden_size=960,physical_layers=32,logical_layers=LOGICAL_LAYERS,layer_trace=list(TRACE),
     core_indices=list(range(CORE_START,CORE_STOP)),core_start_layer=14,core_end_layer=28,loops=2,memory_slots=5,router_count=6,added_parameters=1493995,
-    initialization='complete published Samsone356M model; fresh MeSH routers and Q/K/gamma; P2 copied once from loaded initial P1; all modules trained E1-E4; two fresh two-epoch optimizers/schedules',
-    router_weight_init='zeros',router_bias_init=ROUTER_INIT_BIAS,
+    initialization='complete original V2-A schema505 step214 MODEL ONLY; inherit LM/P1/P2/routers/QK/Norm/gamma/fusion/window gates; new Adam/schedules/seed/cursor; train full E1-E4',
+    revision='init214_model_only_restart_v2',source_model_contract_sha256=digest(SOURCE_CONTRACT),source_model_step=214,
+    router_weight_init='inherited source214',router_bias_init='inherited source214',
     memory='per-forward [B,5,T,960]; slot0 raw multimodal embeddings before Prelude; remaining slots zero',
     write='M_s += softmax(W(query)+bias)_s * value; all five slots writable',
     read='sum_s softmax(R(query)+bias)_s * M_s',

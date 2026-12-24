@@ -104,15 +104,15 @@ def build(args, device):
     before = identity(args.checkpoint)
     instance, audit = construct(args, device="cpu", dtype="float32")
     if identity(args.checkpoint) != before or audit['source_identity']!=before:
-        raise ValueError("published source changed during construction")
+        raise ValueError("step214 source changed during construction")
     core = instance.model.text_model.model.model
     audit.update(mesh_physical_layers=32, mesh_logical_layers=LOGICAL_LAYERS,
                  mesh_added_parameters=sum(p.numel() for p in core.routers.parameters()),
                  repool_added_parameters=sum(p.numel() for p in core.repool.parameters()),
                  projector2_parameters=sum(p.numel() for p in core.repool.projector2.parameters()),
                  inherited_parameter_objects_and_values_preserved=True,
-                 initialization_kind="published_model_fresh_mesh_repool_P2_copied_once_joint_E1_E4",
-                 source_identity=before, fresh_original_routers_initialized=True,
+                 initialization_kind="trained_V2A_step214_model_only_restart_E1_E4_two_cycles_v2",
+                 source_identity=before, fresh_original_routers_initialized=False,
                  stage1_checkpoint_loaded=False, optimizer_created=False,
                  scheduler_loaded=False, rng_loaded=False, data_cursor_loaded=False)
     model = TrainingModel(instance.model).to(device)

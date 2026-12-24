@@ -1,4 +1,4 @@
-"""V2-A region fusion/window gate, initial504 parity and two-cycle four-view resume."""
+"""V2-A step214 model-only restart, inherited modules and two-cycle full resume."""
 import copy
 import importlib
 import json
@@ -44,8 +44,49 @@ def constructor(args,**kwargs):
 
 
 def build_fixture_bundle(text,path):
-    with patch.object(initialization,'construct',side_effect=constructor),patch.object(contract,'PUBLISHED_SHA256',contract.identity(path)['sha256']):
+    """Historical fresh-V2A test reference used by isolated V2B/C tests only.
+
+    Production never accepts this native-only fixture. Keep this test API so
+    changing V2A initialization does not change the other versions' baselines.
+    """
+    from samsone_stage1.runtime import load_checkpoint
+    native,instance,audit=base.native_bundle(text)
+    load_checkpoint(native,path);recurrent.install(native.text_model.model,native.projector)
+    return model.TrainingModel(native),instance,audit
+
+
+def build_restart_fixture_bundle(text,path):
+    with patch.object(initialization,'construct',side_effect=constructor):
         return model.build(SimpleNamespace(text_model_dir=str(text),checkpoint=path),torch.device('cpu'))
+
+
+def trained_fixture(text,path,native_model=None):
+    """Explicit tiny learned tensors and original214 metadata/moments fixture.
+
+    The source is fabricated, not a claim that214 production updates ran here.
+    Its full original geometry is retained to exercise strict header checks.
+    """
+    native=native_model if native_model is not None else base.native_bundle(text)[0]
+    native.float();recurrent.install(native.text_model.model,native.projector)
+    w=model.TrainingModel(native);core=native.text_model.model.model
+    with torch.no_grad():
+        for n,p in w.named_parameters():
+            if p.requires_grad:p.add_(.006 if '.repool.projector2.' in n else .002)
+        for router in core.routers.values():router.weight.normal_(0,.005)
+        core.repool.gamma_logit.fill_(-1.37)
+        core.repool.fusion_scale.copy_(torch.tensor([.3,-.2,.1,.2]))
+        core.repool.window_gate_scale.copy_(torch.tensor([.4,.2,-.3,.5]))
+        core.repool.window_gate_bias.copy_(torch.tensor([.2,-.1,.3,-.2]))
+    spec=contract.SOURCE_CONTRACT;g=spec['geometry'];step=spec['step']
+    binding=dict(recipe=spec['recipe'],code=spec['code'],geometry=g,
+        initialization=dict(sha256=spec['published_sha256']),dataset_seal='explicit_source214_fixture')
+    opt=optimization.build_optimizer(w,g,step)
+    for group in opt.param_groups:
+        for p in group['params']:
+            opt.state[p]=dict(step=torch.tensor(float(step)),exp_avg=torch.full_like(p,.03),exp_avg_sq=torch.full_like(p,.02))
+    saved=checkpoint.payload(w,opt,binding,step,[checkpoint.rng_state(torch.device('cpu')) for _ in range(g['world_size'])],model.frozen_digest(w))
+    saved.update(schema_version=spec['schema'],route=spec['route'],stage=spec['stage'])
+    torch.save(saved,path);return saved
 
 
 def tiny_bundle(text):
@@ -129,9 +170,8 @@ class Tests(unittest.TestCase):
     def fixture(self,rows=9):
         f=base.fixture(self.folder/'fixture',rows);index=data.build_index(f.output,self.text,self.folder/'cache')
         records=data.Records(index);self.addCleanup(records.close)
-        path=self.folder/'source.ckpt';source=published_fixture(self.text,path)
-        self.enterContext(patch.object(contract,'PUBLISHED_SHA256',contract.identity(path)['sha256']))
-        w,instance,audit=build_fixture_bundle(self.text,path);dataset=data.AudioDataset(records,instance)
+        path=self.folder/'source.ckpt';source=trained_fixture(self.text,path)
+        w,instance,audit=build_restart_fixture_bundle(self.text,path);dataset=data.AudioDataset(records,instance)
         return f,index,records,path,source,w,dataset
     def math_context(self):
         from samsone.models.projectors import NonLinearProjector
@@ -145,25 +185,21 @@ class Tests(unittest.TestCase):
         regions[0,102:]=torch.tensor([-1,0,0,1,2,3]);regions[1,102:]=torch.tensor([-1,-1,0,1,1,3])
         return m,h,entry,raw,valid,average,assignment,positions,regions
 
-    def test_initial504_common_tensors_retrieval_logits_loss_and_shared_preclip_gradients(self):
-        import test_samsone356m_repool_joint4 as old
+    def test_source214_complete_values_logits_and_gradients_inherited_without_reset(self):
         f,index,records,path,source,w,dataset=self.fixture()
-        ref,_,_=old.build_fixture_bundle(self.text,path)
-        added={n for n in w.state_dict() if n not in ref.state_dict()}
-        self.assertEqual({n.rsplit('.',1)[1] for n in added},{'fusion_scale','window_gate_scale','window_gate_bias'})
+        ref,_,_=tiny_bundle(self.text);ref.load_state_dict(source['state_dict'],strict=True)
+        self.assertEqual(set(w.state_dict()),set(source['state_dict']))
         for n,v in ref.state_dict().items():self.assertTrue(torch.equal(v,w.state_dict()[n]),n)
         core=w.audio_lm.text_model.model.model;other=ref.audio_lm.text_model.model.model
         core.audit_mode=other.audit_mode=True
         b=data.collate([dataset[0],dataset[1]],self.tokenizer)
-        inputs=frontend.prepare_inputs(w.audio_lm,b);reference=old.frontend.prepare_inputs(ref.audio_lm,b)
+        inputs=frontend.prepare_inputs(w.audio_lm,b);reference=frontend.prepare_inputs(ref.audio_lm,b)
         equal(inputs,reference)
         a=w.audio_lm.text_model.model(**inputs);z=ref.audio_lm.text_model.model(**reference)
         for name in ('weights','conditioned','difference','injected'):
-            # Regional/head summation was reordered; P2 subtracts nearly equal
-            # LayerNorm outputs. Allow eight FP32 eps absolute around unit scale.
-            torch.testing.assert_close(core.repool.last_audit[name],other.repool.last_audit[name],rtol=2e-5,atol=8*torch.finfo(torch.float32).eps,msg=name)
-        gates=core.repool.last_audit['window_gate'];present=core.repool.last_audit['counts']>0
-        torch.testing.assert_close(gates[present],torch.ones_like(gates[present]),rtol=1e-7,atol=1e-7)
+            torch.testing.assert_close(core.repool.last_audit[name],other.repool.last_audit[name],rtol=0,atol=0,msg=name)
+        self.assertEqual(float(core.repool.gamma_logit.detach()),float(source['state_dict']['audio_lm.text_model.model.model.repool.gamma_logit']))
+        self.assertFalse(torch.equal(w.audio_lm.projector.linear1.weight,core.repool.projector2.linear1.weight))
         torch.testing.assert_close(a.logits,z.logits,rtol=2e-5,atol=2e-6)
         torch.testing.assert_close(a.loss,z.loss,rtol=2e-6,atol=2e-6)
         left=dict(w.named_parameters());right=dict(ref.named_parameters());names=[n for n,p in right.items() if p.requires_grad]
@@ -217,12 +253,12 @@ class Tests(unittest.TestCase):
                     torch.testing.assert_close(info['prior'].sum(),torch.tensor(1.))
                     if kind=='question':self.assertEqual(info['prior'].tolist(),[1.])
 
-    def test_v2a_twelve_parameters_zero_init_same_groups_no_decay_and_nonzero_learning(self):
+    def test_v2a_twelve_parameters_inherited_same_groups_no_decay_and_nonzero_learning(self):
         f,index,records,path,source,w,dataset=self.fixture();g=contract.geometry(272824)
         core=w.audio_lm.text_model.model.model;m=core.repool
         params=[m.fusion_scale,m.window_gate_scale,m.window_gate_bias]
         self.assertEqual(sum(p.numel() for p in params),12)
-        self.assertTrue(all(int(p.count_nonzero())==0 for p in params))
+        self.assertTrue(all(int(p.count_nonzero())>0 for p in params))
         self.assertEqual(contract.RECIPE['added_parameters'],1493995)
         self.assertEqual(contract.REPOOL['parameters'],1465165)
         opt=optimization.build_optimizer(w,g)
@@ -237,7 +273,7 @@ class Tests(unittest.TestCase):
             self.assertIn(name,audit['repool_gradient_l2'])
         info=audit['repool']['v2a'];n=audit['repool']['valid_audio_tokens']
         self.assertEqual(sum(info['window_gate_histogram'].values()),n)
-        self.assertAlmostEqual(info['mean_window_gate'],1.,places=6)
+        self.assertTrue(0<info['mean_window_gate']<2)
         self.assertAlmostEqual(info['mean_question_beta']+info['mean_options_beta'],1.,places=6)
         self.assertGreater(info['score_cells'],0)
 
@@ -342,7 +378,7 @@ class Tests(unittest.TestCase):
         update(w,b,opt);optimization.set_lrs(opt,step+1,g)
         self.assertTrue(all(float(v['step'])==1 for v in opt.state.values()))
         self.assertEqual(contract.moment_steps(step+1,g,'router'),1)
-        restored,_,_=build_fixture_bundle(self.text,path);restored.load_state_dict(loaded['state_dict'],strict=True)
+        restored,_,_=build_restart_fixture_bundle(self.text,path);restored.load_state_dict(loaded['state_dict'],strict=True)
         equal(before,restored.state_dict())
 
     def test_both_phase_probes_publish_reload_and_restore_empty_or_active_optimizer(self):
@@ -359,16 +395,18 @@ class Tests(unittest.TestCase):
             self.assertEqual(result['checkpoint_publish_reload'],'PASS');self.assertEqual(dataset.epoch,1)
             equal(before,dict(model=w.state_dict(),optimizer=opt.state_dict(),rng=checkpoint.rng_state(torch.device('cpu'))))
 
-    def test_published_identity_full_keys_aliases_and_BF16_noinit_restore(self):
+    def test_source214_full_keys_aliases_and_BF16_noinit_restore(self):
         f,index,records,path,saved,w,dataset=self.fixture()
         for mutate in (lambda v:v['state_dict'].pop(next(iter(v['state_dict']))),
                 lambda v:v['state_dict'].update({'audio_lm.fake':torch.zeros(1)}),
                 lambda v:v['state_dict'].update({'audio_lm.text_model.model.lm_head.weight':torch.zeros_like(v['state_dict']['audio_lm.text_model.model.lm_head.weight'])})):
             bad=copy.deepcopy(saved);mutate(bad);broken=self.folder/'bad.ckpt';torch.save(bad,broken)
             native,_,_=base.native_bundle(self.text)
-            with patch.object(contract,'PUBLISHED_SHA256',contract.identity(broken)['sha256']),self.assertRaises(ValueError):initialization.load_checkpoint(native,broken)
+            with self.assertRaises(ValueError):initialization.load_checkpoint(native,broken)
         native,_,_=base.native_bundle(self.text)
-        with patch.object(contract,'PUBLISHED_SHA256','bad'),self.assertRaises(ValueError):initialization.load_checkpoint(native,path)
+        bad=copy.deepcopy(saved);bad['contract']['initialization']['sha256']='bad'
+        bad['contract_sha256']=contract.digest(bad['contract']);broken=self.folder/'bad-ancestor.ckpt';torch.save(bad,broken)
+        with self.assertRaises(ValueError):initialization.load_checkpoint(native,broken)
         import shutil
         from samsone.models.text.lm import HuggingFaceLM
         config=copy.deepcopy(native.text_model.model.config);config.vocab_size=49152;config.torch_dtype=torch.bfloat16
@@ -379,7 +417,7 @@ class Tests(unittest.TestCase):
             for p in native.parameters():p.fill_(float('nan'))
         audit=initialization.load_checkpoint(native,path)
         for n,value in saved['state_dict'].items():self.assertTrue(torch.equal(value.float(),native.state_dict()[n.removeprefix('audio_lm.')]),n)
-        self.assertTrue(audit['fresh_original_routers_initialized'])
+        self.assertFalse(audit['fresh_original_routers_initialized']);self.assertTrue(audit['independent_projector_inherited'])
         self.assertTrue(all(p.dtype==torch.float32 and bool(torch.isfinite(p).all()) for p in native.parameters()))
 
     def test_actual_two_gloo_four_epochs_staging_resume_before_at_after_phase_boundary(self):
@@ -422,14 +460,15 @@ class Tests(unittest.TestCase):
         self.assertAlmostEqual(float(m.gamma_logit.detach().sigmoid()),.119202922,places=7)
         f,index,records,path,source,w,dataset=self.fixture();core=w.audio_lm.text_model.model.model
         for n,v in source['state_dict'].items():self.assertTrue(torch.equal(v.float(),w.state_dict()[n]),n)
-        for n,v in w.audio_lm.projector.state_dict().items():self.assertTrue(torch.equal(v,core.repool.projector2.state_dict()[n]),n)
+        for n,v in core.repool.projector2.state_dict().items():self.assertTrue(torch.equal(v,source['state_dict']['audio_lm.text_model.model.model.repool.projector2.'+n]),n)
+        self.assertFalse(torch.equal(w.audio_lm.projector.linear1.weight,core.repool.projector2.linear1.weight))
         self.assertFalse({id(p) for p in w.audio_lm.projector.parameters()} & {id(p) for p in core.repool.projector2.parameters()})
         self.assertTrue(all('.repool.' in n or '.routers.' in n for n in set(w.state_dict())-set(source['state_dict'])))
         self.assertFalse(any('.acoustic.' in n or 'lora_' in n for n in w.state_dict()))
         for name,router in core.routers.items():
-            self.assertEqual(int(router.weight.count_nonzero()),0)
-            self.assertTrue(torch.equal(router.bias.detach(),torch.tensor(contract.ROUTER_INIT_BIAS[name])))
-        self.assertTrue(torch.equal(core.repool.query_norm.weight.detach(),torch.ones_like(core.repool.query_norm.weight)))
+            self.assertGreater(int(router.weight.count_nonzero()),0)
+            self.assertTrue(torch.equal(router.bias.detach(),source['state_dict']['audio_lm.text_model.model.model.routers.'+name+'.bias']))
+        self.assertFalse(torch.equal(core.repool.query_norm.weight.detach(),torch.ones_like(core.repool.query_norm.weight)))
         before=w.audio_lm.projector.linear1.weight.detach().clone()
         with torch.no_grad():core.repool.projector2.linear1.weight.add_(.1)
         self.assertTrue(torch.equal(before,w.audio_lm.projector.linear1.weight))
@@ -528,8 +567,10 @@ class Tests(unittest.TestCase):
         self.assertTrue(torch.equal(audit['read_final_query'],audit['core1_input']))
         self.assertEqual(core.last_layer_trace,contract.TRACE);self.assertEqual(core.last_final_norm_calls,1)
         native,_,_=base.native_bundle(self.text)
-        from samsone_stage1.runtime import load_checkpoint as load_native
-        load_native(native,path);source_r.install(native.text_model.model);ref=source_m.TrainingModel(native)
+        native.float();native.load_state_dict({n:saved['state_dict']['audio_lm.'+n] for n in native.state_dict()},strict=True)
+        source_r.install(native.text_model.model)
+        native.load_state_dict({n.removeprefix('audio_lm.'):v for n,v in saved['state_dict'].items() if '.repool.' not in n},strict=True)
+        ref=source_m.TrainingModel(native)
         original={k:v for k,v in b.items() if k not in ('audio_valid_samples','post_query_regions_batch')}
         with torch.no_grad():
             core.repool.gamma_logit.fill_(-1000)
@@ -588,7 +629,8 @@ class Tests(unittest.TestCase):
             output_root=self.folder/'admit',index_cache_root=self.folder/'cache',config_output=self.folder/'admission.json',resume_checkpoint=None,
             job_memory_gib=256,stage_workers=2,loader_workers=2)
         with patch.object(initialization,'construct',side_effect=constructor):cfg=preflight.prepare(args)
-        self.assertEqual(cfg['resume_step'],0);self.assertTrue(cfg['model_audit']['independent_projector_copied'])
+        self.assertEqual(cfg['resume_step'],0);self.assertTrue(cfg['model_audit']['independent_projector_inherited'])
+        self.assertFalse(cfg['model_audit']['independent_projector_copied'])
         g=contract.geometry(9,1,2,2);opt=optimization.build_optimizer(w,g);b=data.collate([dataset[0]],self.tokenizer)
         update(w,b,opt);optimization.set_lrs(opt,1,g);binding=dict(recipe=contract.RECIPE,geometry=g)
         payload=checkpoint.payload(w,opt,binding,1,[checkpoint.rng_state(torch.device('cpu'))],model.frozen_digest(w))
@@ -637,7 +679,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertIn(contract.ROUTE,WRAPPER.read_text(encoding='utf-8'))
         self.assertNotIn('joint4_joint4',WRAPPER.read_text(encoding='utf-8'))
-        for s in ('schema=505','gateLogitMinus2','P2_including_LayerNorm6e-5','epochs4','raw1500','eleven_named_groups','text_epochs=1,2,3,4','stage_all_before_training',contract.DEFAULT_CHECKPOINT,'output_root=/tmp/repool with spaces'):self.assertIn(s,result.stdout)
+        for s in ('schema=505','trainedV2A_step214_MODEL_ONLY','newAdamRNGCursor_step0','P2_including_LayerNorm6e-5','epochs4','raw1500','eleven_named_groups','text_epochs=1,2,3,4','stage_all_before_training',contract.DEFAULT_CHECKPOINT,'output_root=/tmp/repool with spaces'):self.assertIn(s,result.stdout)
         conda=self.folder/'conda/etc/profile.d/conda.sh';conda.parent.mkdir(parents=True);conda.write_text('conda() { return 0; }\n',newline='\n')
         binaries=self.folder/'bin';binaries.mkdir()
         (binaries/'python').write_text('#!/usr/bin/env bash\nexit "${FAIL_CPU:-0}"\n',newline='\n')
@@ -693,8 +735,7 @@ class Tests(unittest.TestCase):
         native.audio_encoder=AudioEncoderWithPooling(encoder,FixedLengthAudioEmbeddingsPooler())
         config=copy.deepcopy(native.text_model.model.config);config.vocab_size=49152;config.torch_dtype=torch.bfloat16
         text=self.folder/'bf16-real';shutil.copytree(self.text,text);config.save_pretrained(text)
-        path=self.folder/'source.ckpt';source=published_fixture(self.text,path,native_model=native)
-        self.enterContext(patch.object(contract,'PUBLISHED_SHA256',contract.identity(path)['sha256']))
+        path=self.folder/'source.ckpt';source=trained_fixture(self.text,path,native_model=native)
         real_lm=native_lm.HuggingFaceLM;real_projector=projectors.NonLinearProjector;real_build=model.build;built=[]
         def make_lm(_path,*a,**kw):
             value=real_lm(str(text),*a,**kw);self.assertEqual(value.model.model.embed_tokens.weight.dtype,torch.bfloat16);return value
@@ -707,7 +748,78 @@ class Tests(unittest.TestCase):
             admission=preflight.prepare(args)
         w,instance,audit=built[0]
         for n,v in source['state_dict'].items():self.assertTrue(torch.equal(v.float(),w.state_dict()[n]),n)
-        self.assertEqual(admission['resume_step'],0);self.assertTrue(audit['fresh_original_routers_initialized'])
+        self.assertEqual(admission['resume_step'],0);self.assertTrue(audit['all_model_values_inherited'])
         records=data.Records(admission['index_dir']);self.addCleanup(records.close);dataset=data.AudioDataset(records,instance)
         with torch.no_grad():loss=w(data.collate([dataset[0]],self.tokenizer))
         self.assertTrue(bool(torch.isfinite(loss)));self.assertEqual(w.audio_lm.text_model.model.model.last_layer_trace,contract.TRACE)
+
+    def test_model_only_restart_new_adam_rng_schedule_and_source_read_only(self):
+        f,index,records,path,saved,w,dataset=self.fixture()
+        before=contract.identity(path);native,_,_=base.native_bundle(self.text)
+        rng=checkpoint.rng_state(torch.device('cpu'))
+        with patch.object(torch,'load',wraps=torch.load) as loader:
+            audit=initialization.load_checkpoint(native,path)
+        self.assertTrue(loader.call_args.kwargs['mmap'])
+        self.assertTrue(loader.call_args.kwargs['weights_only'])
+        equal(rng,checkpoint.rng_state(torch.device('cpu')))
+        self.assertEqual(audit['source_step'],214)
+        for name in ('optimizer_loaded','scheduler_loaded','rng_loaded','cursor_loaded','fresh_original_routers_initialized','independent_projector_copied'):
+            self.assertIs(audit[name],False,name)
+        self.assertTrue(audit['all_model_values_inherited'])
+        g=contract.geometry(272824);opt=optimization.build_optimizer(w,g)
+        self.assertFalse(opt.state)
+        self.assertTrue(all(gr['lr']==1e-6 and gr['phase_id']==1 for gr in opt.param_groups))
+        self.assertEqual(contract.cursor(0,g),(0,0))
+        self.assertEqual(contract.phase_state(0,g),dict(phase_id=1,phase_step=0))
+        self.assertEqual(train.epoch_order(33,0),torch.randperm(33,generator=torch.Generator().manual_seed(1234)).tolist())
+        self.assertEqual((g['total_steps'],g['phase_steps']),(8528,4264))
+        # Source moments are214/.03/.02; the first new update starts at Adam1.
+        update(w,data.collate([dataset[0]],self.tokenizer),opt)
+        self.assertTrue(all(float(s['step'])==1 for s in opt.state.values()))
+        self.assertTrue(all(not torch.equal(s['exp_avg'],torch.full_like(s['exp_avg'],.03)) for s in opt.state.values()))
+        self.assertEqual(before,contract.identity(path))
+        newer=path.with_name('model--step-1000.ckpt');torch.save({'irrelevant_later_checkpoint':True},newer)
+        native,_,_=base.native_bundle(self.text);initialization.load_checkpoint(native,path)
+        self.assertEqual(before,contract.identity(path))
+        with self.assertRaises(ValueError):checkpoint.validate(saved,w,opt,dict(recipe=contract.RECIPE,geometry=g))
+
+    def test_source214_lineage_phase_dtype_and_inventory_rejections(self):
+        f,index,records,path,saved,w,dataset=self.fixture()
+        prefix='audio_lm.text_model.model.model.repool.'
+        mutations=[lambda x:x.update(schema_version=506),lambda x:x.update(total_step=213),
+            lambda x:x.update(route=contract.ROUTE),lambda x:x.update(precision='bfloat16'),
+            lambda x:x.update(training_phase=dict(phase_id=2,phase_step=0)),
+            lambda x:x['scheduler']['next_lrs'].update(router=1e-6),
+            lambda x:x['contract'].update(code='different source code'),
+            lambda x:x['contract']['geometry'].update(rows=1),
+            lambda x:x['contract']['recipe'].update(lora=True),
+            lambda x:x['state_dict'].pop(prefix+'projector2.linear1.weight'),
+            lambda x:x['state_dict'].update({prefix+'gamma_logit':torch.tensor(float('nan'))}),
+            lambda x:x['state_dict'].update({prefix+'q.weight':x['state_dict'][prefix+'q.weight'].bfloat16()}),
+            lambda x:x['state_dict'].update({prefix+'value.weight':torch.ones(384,384)}),
+            lambda x:x.update(frozen_sha256='bad')]
+        for mutate in mutations:
+            bad=copy.deepcopy(saved);mutate(bad);bad['contract_sha256']=contract.digest(bad['contract'])
+            target=self.folder/'invalid.ckpt';torch.save(bad,target);native,_,_=base.native_bundle(self.text)
+            with self.assertRaises(ValueError):initialization.load_checkpoint(native,target)
+        published=self.folder/'published.ckpt';published_fixture(self.text,published)
+        native,_,_=base.native_bundle(self.text)
+        with self.assertRaises(ValueError):initialization.load_checkpoint(native,published)
+
+    def test_cpu_restart_rejects_writes_inside_source_run_and_seals_source_sha(self):
+        f,index,records,path,saved,w,dataset=self.fixture()
+        source=self.folder/'original_run/formal/checkpoints/model--step-214.ckpt';source.parent.mkdir(parents=True)
+        import shutil
+        shutil.copyfile(path,source)
+        args=SimpleNamespace(data_dir=f.output,checkpoint=source,text_model_dir=str(self.text),whisper_dir=str(base.common.WHISPER_CONFIG_DIR),
+            output_root=self.folder/'new_restart',index_cache_root=self.folder/'cache',config_output=self.folder/'restart-admission.json',resume_checkpoint=None,
+            job_memory_gib=256,stage_workers=2,loader_workers=2)
+        before=contract.identity(source)
+        with patch.object(initialization,'construct',side_effect=constructor):cfg=preflight.prepare(args)
+        self.assertEqual(cfg['contract']['initialization'],before)
+        self.assertEqual(cfg['resume_step'],0)
+        self.assertEqual(cfg['training_phase'],dict(phase_id=1,phase_step=0))
+        for output in (source.parent.parent.parent,source.parent.parent.parent/'nested_restart'):
+            args.output_root=output
+            with patch.object(initialization,'construct',side_effect=constructor),self.assertRaises(ValueError):preflight.prepare(args)
+        self.assertEqual(before,contract.identity(source))
