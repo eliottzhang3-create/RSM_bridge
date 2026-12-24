@@ -39,3 +39,5 @@ python -B tests/check_samsone356m_repool_joint4_delivery.py
 ```
 
 本地测试使用明确微型模型/合成发布权重/特征夹具与真实tokenizer、WAV及封存S2，不替代生产CUDA/NCCL/3090资源和收敛验证。正式每阶段节点探针实际检查CUDA更新及checkpoint发布重载。
+
+最终完整本地离线验收：21/21、零跳过，412.128秒；794受保护原文件不变，源码测试期间稳定。证据见audit_reports/samsone356m_repool_joint4_validation.json。生产CUDA/NCCL/真实权重和音频仍待远程节点验证。

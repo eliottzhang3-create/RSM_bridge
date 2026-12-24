@@ -1,0 +1,29 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "schema": 504,
+  "route": "samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_5slot_fp32_4epochs_gbs128_two_cycles_v1",
+  "tests": 21,
+  "skipped": 0,
+  "seconds": 412.128,
+  "code_identity": "cd37293379487d1ba313903c0a2557bfc5a101533d20ad373e187db40c09aa43",
+  "protected_files": 794,
+  "protected_changed": [],
+  "unchanged502_math_files": [
+    "repool.py",
+    "recurrent.py",
+    "frontend.py",
+    "query_spans.py",
+    "option_spans.py",
+    "native_text.py",
+    "native_preprocessing.py",
+    "native_template.json",
+    "upstream_assets.json"
+  ],
+  "sync_paths": 834,
+  "validation_sha256": "db1b2ea7dbd66359ff090f0c3e8d88efe971e5c4600af93ac3f2f2a8c5aaa45d",
+  "rm_history_preserved": true,
+  "production_checkpoint": "NOT_READ",
+  "production_audio": "NOT_READ",
+  "cuda_nccl": "NOT_RUN",
+  "remote_vc": "NOT_SUBMITTED"
+}
