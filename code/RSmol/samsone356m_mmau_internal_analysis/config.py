@@ -23,6 +23,7 @@ def protocol():
         dtype='float32', batch_size=1, seed=1234, amp=False, tf32=False, use_cache=False,
         views='all K cyclic orders, candidate-content aligned; not all factorial permutations',
         audio='whole native audio input: correct / zero processed waveform with same valid mask / source-duration matched same-task donor',
+        encoded_input='unchanged official reader file preference and embedded fallback; original encoded bytes staged verbatim under output/_input_audio; no transcode',
         exits='T1 native32 only; MeSH Early=Read(M1,Rf(X2)), Full=Read(M2,Rf(X2)); actual Coda29..32 and one FinalNorm',
         mechanism_scope='mesh_correct original order only; three strength points, seven disjoint regional drops, three Core2 attention knockouts',
         strength=[0, .25, .5, .75, 1], drop=list(DROP), edges=EDGES,

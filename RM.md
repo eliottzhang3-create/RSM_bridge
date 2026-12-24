@@ -1,3 +1,15 @@
+## MMAU内部分析修复：兼容parquet原始编码音频，不影响CA任务
+
+用户回报run_samsone356m_mmau_internal_analysis_3090.sh在CPU准入两模型均报MMAU needs the already prepared official audio files; no embedded-audio substitution，actual_submissions=0。根因是新共享data错误加了file-only限制；原官方reader本来优先<id>.wav，缺失时合法使用parquet context.audio原始编码bytes/路径，并不需要另行准备WAV。不是checkpoint/CUDA或模型推理失败，此次无生产推理结果可丢失。
+
+仅修改samsone356m_mmau_internal_analysis：新增私有data.py，复制隔离preflight.py/worker.py使用本包适配器，更新config协议、README和sync/fix_sync_files。源文件可在audio_root/dataset_dir或原reader解析的绝对路径；embedded bytes按原字节SHA与大小原样写output_root/_input_audio/encoded/<sha>/audio.bin，锁/原子写/复用/校验，不转码、不修改官方数据目录、不生成ID命名WAV改变后续reader优先级。新CPU准入/worker均使用同一实际来源，catalog记录source kind/scope/payload来源，正确/静音/donor路径统一解析；缓存不打进回传包。共享samsone356m_internal_common及整个CA包原字节与CA source_identity保持，已运行CA任务不因本修订失去源码身份。
+
+新增tests/test_samsone356m_mmau_embedded_audio.py，9项本地CPU回归通过：真实PyArrow1000物理行与原reader join/来源优先级，998内嵌+官方WAV+数据集相对路径、原编码字节保持/重复缓存/数据目录只读、损坏/越界拒绝、source/donor/fold、私有CPU准入封存4000视图、三音频小型真实32层Llama worker烟测/续跑、六GPU任务预览及model-free pack导入。官方发布摘要/环境/model构造在对应单测是明确合成接口；本地无SoundFile，头部用stdlib WAV，生产仍原SoundFile。未读生产checkpoint/真实全库数据、未提交vc或声称GPU PASS。修复证据在本地mmau_embedded_fix_validation/manifest/result.json。
+
+用户本地同步fix_sync_files.txt后远程git pull --ff-only，直接重跑bash code/RSmol/run_samsone356m_mmau_internal_analysis_3090.sh all，可先加--preflight-only。这次CPU失败未写正式题结果，不需删目录/重建数据/重跑CA；新MMAU源码身份照常重新准入。若另有旧MMAU成功结果，须新output-root避免混合。不执行Git暂存commitpush或远程任务。
+
+---
+
 ## 2026-12-24：交付502 Question/Options局部重池化、独立复制P2、sigmoid门控与E3/E4两轮训练
 
 用户要求以当前run_samsone356m_mesh_l14_28x2_acoustic_loop2_lora4_3090.sh（已修订501/无LoRA/E3E4）复制隔离。先完整阅读用户粘贴设计，讨论Question+Options条件化raw1500的局部30帧重池化、共享Projector后用户改独立P2从已学P1复制、差值两项均使用P2以保持均匀对照。最终用户明确sigmoid(gamma)，logit从-2初始化；P2独立LR1e-6→4e-5→4e-6后授权实现，其余沿计划。本版不是此前Attention矩阵重加权方案，也不叠加旧Options-QKVO声学残差。

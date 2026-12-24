@@ -2,6 +2,16 @@
 
 本包只做 MMAU test-mini 官方1000题的字母决策内部分析，与另一套 MMAR CA 侧路实验独立。这里的静音与 Donor 替换整条原生音频输入，不是替换 CA K/V。
 
+## 内嵌音频兼容修复
+
+旧版CPU准入误将MMAU限制为独立文件，报 `MMAU needs the already prepared official audio files; no embedded-audio substitution`。原reader本来就支持缺少`<id>.wav`时使用parquet内原始编码音频，这不是替换其他音频。修订版保留reader原有优先级：已有官方WAV仍读取它，否则原样使用reader选出的parquet编码bytes或原路径。
+
+内嵌bytes只按原字节复制到本次输出根`_input_audio/encoded/<sha256>/audio.bin`，不解码、不转码、不重采样、不在官方数据目录生成ID命名WAV。SoundFile后续根据文件内容解码，扩展名不改变音频。每次核对原payload与缓存的SHA256/大小，重复题和两个模型复用同一内容缓存；损坏缓存拒绝使用。文件来源可位于audio-root、dataset-dir或reader原本解析的绝对路径，均保留并记录来源scope。catalog保存`audio_source_kind/audio_path_scope/audio_payload_source`，实际worker记录所用来源，校准和donor使用同一原音频内容身份。
+
+修复只新增MMAU私有data适配器、复制隔离本包preflight/worker进行接线；共享模块、CA包和CA源码身份不变。CPU准入失败`actual_submissions=0`的这次运行没有生产推理结果，更新同步后可直接重跑原`all`提交命令，无需重新准备数据、下载或清理旧结果。若另有成功的旧MMAU输出，仍遵循源码身份改变后使用新output-root的规则。
+
+新增回归`tests/test_samsone356m_mmau_embedded_audio.py`：真实PyArrow1000行/原reader/metadata join/来源优先级、998条内嵌+独立WAV+数据集相对路径、原字节与缓存复用、损坏与越界拒绝、donor/fold、CPU准入绑定、三个音频条件小模型worker及续跑、六任务预览和model-free pack导入。均为合成数据；官方发布摘要准入及生产checkpoint/GPU未在本地实测，音频头测试以stdlib WAV代替本地缺少的SoundFile，生产仍使用原SoundFile准入与前端。
+
 ## 模型与训练身份
 
 | target前缀 | schema / final run | 结构 |
