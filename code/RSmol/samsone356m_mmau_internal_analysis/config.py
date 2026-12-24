@@ -10,6 +10,7 @@ BENCHMARK = 'mmau'
 MODELS = {
     't1': shared.registration('samsone356m_resume_bodylast_eval', 't1_resume3000_original'),
     'mesh': shared.registration('samsone356m_mesh_permute_acoustic_eval', 'mesh_l2_permute')}
+MODELS['t1']['runtime'] = 'samsone356m_mmau_internal_analysis.runtime_t1'
 AUDIOS = ('correct', 'silence', 'donor')
 TASKS = {m+'_'+audio: (m, audio) for m in MODELS for audio in AUDIOS}
 STRENGTH = ((.25, 'lambda_025'), (.5, 'lambda_050'), (.75, 'lambda_075'))
@@ -24,6 +25,7 @@ def protocol():
         views='all K cyclic orders, candidate-content aligned; not all factorial permutations',
         audio='whole native audio input: correct / zero processed waveform with same valid mask / source-duration matched same-task donor',
         encoded_input='unchanged official reader file preference and embedded fallback; original encoded bytes staged verbatim under output/_input_audio; no transcode',
+        t1_provenance='strict final4264 and recorded491-step3000 lineage required; external source file additionally verified if present; absence explicitly recorded, no source state restored',
         exits='T1 native32 only; MeSH Early=Read(M1,Rf(X2)), Full=Read(M2,Rf(X2)); actual Coda29..32 and one FinalNorm',
         mechanism_scope='mesh_correct original order only; three strength points, seven disjoint regional drops, three Core2 attention knockouts',
         strength=[0, .25, .5, .75, 1], drop=list(DROP), edges=EDGES,

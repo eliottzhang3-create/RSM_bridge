@@ -1,0 +1,316 @@
+{
+  "status": "IMPLEMENTATION_READY",
+  "validation_status": "PASS_LOCAL_CPU",
+  "tests": 33,
+  "skipped": 0,
+  "validation_seconds": 850.624,
+  "validation_report_sha256": "3dee0bf362d9cf62033d448c342c964a83f5f776bec02a9b03c04799e379f9df",
+  "source_identity": "57791a3ce7a6a396ae0ad3f5c0c5eb0285ac9a7dcb808a1372b843b1f6c48dc4",
+  "protected_sources": {
+    "status": "PASS",
+    "files": 1053
+  },
+  "sync_paths": 1088,
+  "python310_ast": "PASS",
+  "bash_syntax": "PASS",
+  "readme_bash_blocks": 5,
+  "exact_protocol_checks": {
+    "mmau": true,
+    "mmar": true,
+    "adqa": true,
+    "mmau_pro_mcq": true
+  },
+  "models": {
+    "baseline_e3e4": {
+      "schema": 503,
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_e3e4_baseline_5slot_fp32_2epochs_gbs128_v1/formal_20261224_005544997685575/formal/checkpoints/model--step-4264.ckpt",
+      "logical_layers": 47,
+      "memory_slots": 5,
+      "router_count": 6,
+      "added_parameters": 28830,
+      "training_named_groups": 7,
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/baseline_e3e4/formal_20261224_005544997685575/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/baseline_e3e4/formal_20261224_005544997685575/step-4264/mmar",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/baseline_e3e4/formal_20261224_005544997685575/step-4264/adqa",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/baseline_e3e4/formal_20261224_005544997685575/step-4264/mmau_pro_mcq"
+      },
+      "experiment_id": "MESH_E3E4_BASELINE",
+      "training_seed": 1234,
+      "training_text_epochs": [
+        3,
+        4
+      ],
+      "training_text_view_policy": {
+        "version": "two_epochs_exact_legacy_views3_4_v1",
+        "text_epochs": [
+          3,
+          4
+        ],
+        "legacy": {
+          "version": "four_epochs_legacy2_unused_gold_v1",
+          "seed": 1234,
+          "epoch1": "original",
+          "epoch2": "s2_epoch2_uniform24_v1",
+          "epoch3": "choose uniform permutation with gold position unused in epochs1-2",
+          "epoch4": "choose uniform permutation with gold position unused in epochs1-3",
+          "key": "original dataset seal/sample_key/epoch/seed; independent of rank/worker/global RNG",
+          "gold": "inverse original slot identity; preserve full original answer body",
+          "maximum_distinct": "4 if first two gold positions differ, otherwise3"
+        },
+        "sample_order": "old E3/E4 randperm(seed+2),randperm(seed+3)",
+        "historical_views": "derive only; not trained"
+      },
+      "evaluation_seed": 1234,
+      "evaluation_option_order": "original_benchmark_order",
+      "acoustic_policy": null,
+      "repool_policy": null,
+      "evaluation_query_policy": null
+    },
+    "acoustic_e3e4": {
+      "schema": 501,
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_e3e4_5slot_fp32_2epochs_gbs128_v2/formal_20261223_234153122706875/formal/checkpoints/model--step-4264.ckpt",
+      "logical_layers": 47,
+      "memory_slots": 5,
+      "router_count": 6,
+      "added_parameters": 373854,
+      "training_named_groups": 9,
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/acoustic_e3e4/formal_20261223_234153122706875/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/acoustic_e3e4/formal_20261223_234153122706875/step-4264/mmar",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/acoustic_e3e4/formal_20261223_234153122706875/step-4264/adqa",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/acoustic_e3e4/formal_20261223_234153122706875/step-4264/mmau_pro_mcq"
+      },
+      "experiment_id": "ACOUSTIC_E3E4_NO_LORA",
+      "training_seed": 1234,
+      "training_text_epochs": [
+        3,
+        4
+      ],
+      "training_text_view_policy": {
+        "version": "two_epochs_exact_legacy_views3_4_v1",
+        "text_epochs": [
+          3,
+          4
+        ],
+        "legacy": {
+          "version": "four_epochs_legacy2_unused_gold_v1",
+          "seed": 1234,
+          "epoch1": "original",
+          "epoch2": "s2_epoch2_uniform24_v1",
+          "epoch3": "choose uniform permutation with gold position unused in epochs1-2",
+          "epoch4": "choose uniform permutation with gold position unused in epochs1-3",
+          "key": "original dataset seal/sample_key/epoch/seed; independent of rank/worker/global RNG",
+          "gold": "inverse original slot identity; preserve full original answer body",
+          "maximum_distinct": "4 if first two gold positions differ, otherwise3"
+        },
+        "sample_order": "old E3/E4 randperm(seed+2),randperm(seed+3)",
+        "historical_views": "derive only; not trained"
+      },
+      "evaluation_seed": 1234,
+      "evaluation_option_order": "original_benchmark_order",
+      "acoustic_policy": {
+        "version": "option_token_acoustic_qnorm_v1",
+        "heads": 4,
+        "head_dim": 32,
+        "audio_width": 384,
+        "query": "first Core direct output at every option-label/body token; learned RMSNorm hidden-axis eps1e-5",
+        "kv": "one frozen Whisper final1500; masked mean pool10 ->150 per segment; ordered segments",
+        "injection": "post-read0 original X2 plus delta at option positions -> Core2",
+        "second_router_query": "unmodified original X2 for write1/read_final; no detach",
+        "mask": "ceil(valid_samples/320) encoder frames; masked partial-bin mean; exclude empty bins",
+        "original_audio": "native pool30 ->50; original all-valid native mask unchanged",
+        "norm_init": "ones",
+        "qkv_init": "xavier_uniform",
+        "output_init": "zeros",
+        "bias": false,
+        "parameters": 345024,
+        "extra_position_encoding": false,
+        "gate": false,
+        "dropout": 0.0
+      },
+      "repool_policy": null,
+      "evaluation_query_policy": "original_prompt_all_option_label_body_native_bpe_v1"
+    },
+    "repool_qo_e3e4": {
+      "schema": 502,
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_5slot_fp32_e3e4_2epochs_gbs128_v1/formal_20261224_005556463771862/formal/checkpoints/model--step-4264.ckpt",
+      "logical_layers": 47,
+      "memory_slots": 5,
+      "router_count": 6,
+      "added_parameters": 1493983,
+      "training_named_groups": 11,
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/repool_qo_e3e4/formal_20261224_005556463771862/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/repool_qo_e3e4/formal_20261224_005556463771862/step-4264/mmar",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/repool_qo_e3e4/formal_20261224_005556463771862/step-4264/adqa",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/repool_qo_e3e4/formal_20261224_005556463771862/step-4264/mmau_pro_mcq"
+      },
+      "experiment_id": "ACOUSTIC_REPOOL_QO",
+      "training_seed": 1234,
+      "training_text_epochs": [
+        3,
+        4
+      ],
+      "training_text_view_policy": {
+        "version": "two_epochs_exact_legacy_views3_4_v1",
+        "text_epochs": [
+          3,
+          4
+        ],
+        "legacy": {
+          "version": "four_epochs_legacy2_unused_gold_v1",
+          "seed": 1234,
+          "epoch1": "original",
+          "epoch2": "s2_epoch2_uniform24_v1",
+          "epoch3": "choose uniform permutation with gold position unused in epochs1-2",
+          "epoch4": "choose uniform permutation with gold position unused in epochs1-3",
+          "key": "original dataset seal/sample_key/epoch/seed; independent of rank/worker/global RNG",
+          "gold": "inverse original slot identity; preserve full original answer body",
+          "maximum_distinct": "4 if first two gold positions differ, otherwise3"
+        },
+        "sample_order": "old E3/E4 randperm(seed+2),randperm(seed+3)",
+        "historical_views": "derive only; not trained"
+      },
+      "evaluation_seed": 1234,
+      "evaluation_option_order": "original_benchmark_order",
+      "acoustic_policy": null,
+      "repool_policy": {
+        "version": "question_options_local30_independent_projector_sigmoid_v1",
+        "heads": 4,
+        "head_dim": 32,
+        "audio_width": 384,
+        "query_chunk": 32,
+        "temperature": 1.0,
+        "question_weight": 0.5,
+        "query": "first Core direct output; question/body token mean; equal nonempty choices; probability/head mean; exact BPE provenance",
+        "keys_values": "one frozen Whisper final raw1500; no new V/O; independent local30 softmax per segment/window",
+        "padding": "Cnew=Cnative+n_valid/30*(attention_valid-mean_valid); empty windows unchanged; never compact frames",
+        "projector": "independent P2 deep copy of loaded learned P1; P2(Cnew)-P2(Cnative); both branches differentiable",
+        "injection": "original X2 Audio only plus sigmoid(gamma_logit)*projector_difference; original X2 second-router query",
+        "gamma_logit_init": -2.0,
+        "norm_eps": 1e-05,
+        "qk_init": "xavier_uniform",
+        "norm_init": "ones",
+        "bias": false,
+        "dropout": 0.0,
+        "retrieval_parameters": 172993,
+        "projector_parameters": 1292160,
+        "parameters": 1465153,
+        "original_audio": "native pool30 ->50 all-valid mask unchanged",
+        "extra_position_encoding": false,
+        "feedback": "full prompt two-pass conditioning; query never includes answer cue, target or generation; no claim of prompt-internal single-pass prefix causality"
+      },
+      "evaluation_query_policy": "original_prompt_question_option_bodies_native_bpe_v1"
+    }
+  },
+  "sequential_adaptation": [
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "selected_tests": [
+        "test_samsone356m_e3e4_eval.BaselineRestore"
+      ],
+      "source_identity": "113b731bf9cd2e20c5f65079262bc78f2352d8bd6b43b828ed954f008ab3b68e"
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "selected_tests": [
+        "test_samsone356m_e3e4_eval.AcousticRestore"
+      ],
+      "source_identity": "113b731bf9cd2e20c5f65079262bc78f2352d8bd6b43b828ed954f008ab3b68e"
+    },
+    {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 3,
+      "selected_tests": [
+        "test_samsone356m_e3e4_eval.RepoolRestore"
+      ],
+      "source_identity": "113b731bf9cd2e20c5f65079262bc78f2352d8bd6b43b828ed954f008ab3b68e"
+    }
+  ],
+  "manifest_seal_sha256": "ac9712a064124e050dd13218c53bb86ce92e10b87fe196dde09a0ec021b0ea42",
+  "tasks": 12,
+  "formal_result_total": 28776,
+  "outputs": {
+    "baseline_e3e4-mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/baseline_e3e4/formal_20261224_005544997685575/step-4264/mmau",
+    "baseline_e3e4-mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/baseline_e3e4/formal_20261224_005544997685575/step-4264/mmar",
+    "baseline_e3e4-adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/baseline_e3e4/formal_20261224_005544997685575/step-4264/adqa",
+    "baseline_e3e4-mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/baseline_e3e4/formal_20261224_005544997685575/step-4264/mmau_pro_mcq",
+    "acoustic_e3e4-mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/acoustic_e3e4/formal_20261223_234153122706875/step-4264/mmau",
+    "acoustic_e3e4-mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/acoustic_e3e4/formal_20261223_234153122706875/step-4264/mmar",
+    "acoustic_e3e4-adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/acoustic_e3e4/formal_20261223_234153122706875/step-4264/adqa",
+    "acoustic_e3e4-mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/acoustic_e3e4/formal_20261223_234153122706875/step-4264/mmau_pro_mcq",
+    "repool_qo_e3e4-mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/repool_qo_e3e4/formal_20261224_005556463771862/step-4264/mmau",
+    "repool_qo_e3e4-mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/repool_qo_e3e4/formal_20261224_005556463771862/step-4264/mmar",
+    "repool_qo_e3e4-adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/repool_qo_e3e4/formal_20261224_005556463771862/step-4264/adqa",
+    "repool_qo_e3e4-mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/repool_qo_e3e4/formal_20261224_005556463771862/step-4264/mmau_pro_mcq"
+  },
+  "submission_commands": {
+    "baseline_e3e4-mmau": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh baseline_e3e4-mmau",
+    "baseline_e3e4-mmar": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh baseline_e3e4-mmar",
+    "baseline_e3e4-adqa": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh baseline_e3e4-adqa",
+    "baseline_e3e4-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh baseline_e3e4-mmau_pro_mcq",
+    "acoustic_e3e4-mmau": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh acoustic_e3e4-mmau",
+    "acoustic_e3e4-mmar": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh acoustic_e3e4-mmar",
+    "acoustic_e3e4-adqa": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh acoustic_e3e4-adqa",
+    "acoustic_e3e4-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh acoustic_e3e4-mmau_pro_mcq",
+    "repool_qo_e3e4-mmau": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh repool_qo_e3e4-mmau",
+    "repool_qo_e3e4-mmar": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh repool_qo_e3e4-mmar",
+    "repool_qo_e3e4-adqa": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh repool_qo_e3e4-adqa",
+    "repool_qo_e3e4-mmau_pro_mcq": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh repool_qo_e3e4-mmau_pro_mcq"
+  },
+  "model_group_commands": {
+    "baseline_e3e4": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh baseline_e3e4",
+    "acoustic_e3e4": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh acoustic_e3e4",
+    "repool_qo_e3e4": "bash code/RSmol/run_samsone356m_e3e4_eval_3090.sh repool_qo_e3e4"
+  },
+  "provenance": "all trained495 final4264 model-only initialization; new exact old E3/E4 views; original source five-group geometry/LRs admitted read-only; only target4264 restored",
+  "rm_update": {
+    "original_bytes": 1894255,
+    "original_sha256": "fc21332da350d711325e24cb369e2d68a23101e3788fdb7a24376b78d8e65f07",
+    "current_bytes": 1904700,
+    "original_suffix_preserved": true
+  },
+  "production_executed": false,
+  "gpu_executed": false,
+  "remote_submitted": false,
+  "git_stage_commit_push_executed": false,
+  "local_limitations": "Schema503/501/502 real tiny32-layer producer updates with explicit synthetic final4264 headers; strict target model-only restoration and read-only495 ancestry; independent47-layer/acoustic/local30-P2 references; native audio and full28776 twelve-task reader/scorer/journal fixtures. Production weights/full audio/CUDA/accuracy/vc NOT_RUN.",
+  "new_artifact_sha256": {
+    "audit_reports/samsone356m_e3e4_eval_validation.json": "3dee0bf362d9cf62033d448c342c964a83f5f776bec02a9b03c04799e379f9df",
+    "code/RSmol/run_samsone356m_e3e4_eval_3090.sh": "48d233c2273c44a454e1f8165e290a3ce1b36efe359f867255bf00137a82930f",
+    "code/RSmol/samsone356m_e3e4_eval/__init__.py": "cd7434fed333b34d0fb88ade86aeff4415f4921f19474182e006827ccd94f782",
+    "code/RSmol/samsone356m_e3e4_eval/acoustic.py": "cb805b611b5dd58473d6e1581f74c2530abd6fe9a896133ff8c065c087867707",
+    "code/RSmol/samsone356m_e3e4_eval/arguments.py": "f4c150bd63239f1aedcacb07eadb610df1f1ed9bd50ac3ddaac55f9704baabf9",
+    "code/RSmol/samsone356m_e3e4_eval/benchmark.py": "aa7c88ac3be60a5c8d1de159c75fdcf395c4ee75725c195e8aa1e3a963e73433",
+    "code/RSmol/samsone356m_e3e4_eval/contracts.json": "36eff887c3741f98ffb5d836fdee44ff506bf5bb9b32454d2a46480334379194",
+    "code/RSmol/samsone356m_e3e4_eval/data.py": "710c37fa80a0a846b37e9fa7581b9608cfb22cdb84443e085979a94932354b73",
+    "code/RSmol/samsone356m_e3e4_eval/legacy_data.py": "bf485988b1d62b940dca6d9de0d32d1ade7236c277980447b84743cccf69c28c",
+    "code/RSmol/samsone356m_e3e4_eval/parent_sources.json": "6cfa25ad3a06663ac0ff46f6025c9fd78f1890931b16db98296b24613e4ffdc6",
+    "code/RSmol/samsone356m_e3e4_eval/preflight.py": "4ccf4791a439d81eae87b6794e9f52d4769d5498cd0a8ec27b53c70bc02135a4",
+    "code/RSmol/samsone356m_e3e4_eval/pro_data.py": "8af32d129dec56d2f6fe77f92a68fb7a0e2ca446b4e7d4c58e9128668f51eccc",
+    "code/RSmol/samsone356m_e3e4_eval/pro_scoring.py": "5c1589957548b6ec13325d1fe1d59a335670f2e1c2c99b30a70a5e6b4a81b5e6",
+    "code/RSmol/samsone356m_e3e4_eval/provenance.py": "54408b50522da80476c48b03d4cec2c902b1637b9489a44fe56015e13c870259",
+    "code/RSmol/samsone356m_e3e4_eval/query.py": "b23bc5d5dac968f985da0d0374a69d6f366efbe6483ca74a778327f8d4dd2eda",
+    "code/RSmol/samsone356m_e3e4_eval/README.md": "e7c57c721f530bbb137fbde550f9e96224a03d8c96a47c03798dda178d07bd02",
+    "code/RSmol/samsone356m_e3e4_eval/registry.py": "4946effb9ba133d9fdd7fa398d191d5841697c610ea28cf174b72d9eeeca8a00",
+    "code/RSmol/samsone356m_e3e4_eval/repool.py": "0ee62116091aeb851101899500ad305ee6d14f275883efd3163a27fdb722508c",
+    "code/RSmol/samsone356m_e3e4_eval/repool_query.py": "c285341693f824e3c29aeca03a14bbdb15b7b83d9cb61cfdc07cc5f004fea49e",
+    "code/RSmol/samsone356m_e3e4_eval/rm_before.json": "c138c141ceffd87d13febc712480b68f6c605c956e2ce3f4895f53b0b1d4740e",
+    "code/RSmol/samsone356m_e3e4_eval/run.sh": "75f307601b2ce80f2020927386f48b6444324c1bf808b30e45f2cf004f31c81a",
+    "code/RSmol/samsone356m_e3e4_eval/runtime.py": "89828a1994a2ef8a598b3b3264ec1b9a9f714a4ed72dd8b6978320acdd01834a",
+    "code/RSmol/samsone356m_e3e4_eval/score.py": "1cc247fa1278efa5234973ecc5f3cbc7626d34f6bbfb684ece5feaac65a39691",
+    "code/RSmol/samsone356m_e3e4_eval/scoring.py": "562f2515c806dee1bec0eeb4b8ef04362e68c83df0e0567fa81a7badd4273c63",
+    "code/RSmol/samsone356m_e3e4_eval/source_contract_495.json": "bdf84bd29265021e2c80c861a16949657979ca1cd814f00949dc2a7f350ce217",
+    "code/RSmol/samsone356m_e3e4_eval/storage.py": "38054ecbc5bc482394f2da0fd5741de69b8ea4bda81bc751bbc3e9a2e81ffbe8",
+    "code/RSmol/samsone356m_e3e4_eval/submit.py": "90c56dd14038fab3cf2233f7605299bf86e1c8edd10c6889c12c79cf0878dec7",
+    "code/RSmol/samsone356m_e3e4_eval/summarize.py": "81dd521a897cc1ac8ab0d4a6f97c94210977f36efd7daa2761aced64daf73e0f",
+    "code/RSmol/samsone356m_e3e4_eval/sync_files.txt": "d477fb1458fdf09f7363413eab0546f4cb7118550490083668d1315d266c5a33",
+    "tests/build_samsone356m_e3e4_eval.py": "82664351a51d1314e08aec59b5b6188b66d31cb1e973252f2b2bc9497deaf96e",
+    "tests/check_samsone356m_e3e4_eval_delivery.py": "841c22200e45cd98b66b1167b7f94f6458116c8468d6bfc19f0d2764d694ccb2",
+    "tests/test_samsone356m_e3e4_eval.py": "657f847af79e11b0f08f70a363473f155db12d18af618967c6b7fbd1982f8dbe",
+    "tests/validate_samsone356m_e3e4_eval.py": "137bd88c6ed777005a50e41dd6af9051a3451a789b8be19a5264f63550547c80"
+  }
+}

@@ -1,3 +1,43 @@
+## 2026-12-24：交付501/502/503 E3/E4三个最终4264的十二项独立评测
+
+用户指定acoustic_e3e4、acoustic_repool_qo、e3e4_baseline三份最终checkpoint，先只读计划后授权逐一实现。新增隔离code/RSmol/samsone356m_e3e4_eval及run_samsone356m_e3e4_eval_3090.sh；没有修改既有训练、评测、vendor或数据工具。Windows本地核心代码经用户GitHub同步远程Linux；权重、数据和生产执行仅远程。未使用子agent、联网安装、自动Git暂存/commit/push、远程访问或真实vc提交。
+
+绑定三份各自step4264：baseline_e3e4/schema503→samsone356m_mesh_l14_28x2_e3e4_baseline_5slot_fp32_2epochs_gbs128_v1/formal_20261224_005544997685575；acoustic_e3e4/schema501→samsone356m_mesh_l14_28x2_acoustic_e3e4_5slot_fp32_2epochs_gbs128_v2/formal_20261223_234153122706875；repool_qo_e3e4/schema502→samsone356m_mesh_l14_28x2_acoustic_repool_qo_5slot_fp32_e3e4_2epochs_gbs128_v1/formal_20261224_005556463771862。均在/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/<route>/<formal>/formal/checkpoints/model--step-4264.ckpt。历史501包名acoustic_loop2_lora4不代表当前有LoRA；三个当前recipe均loraFalse。
+
+三个均为495完整模型及已学六router初始化后新optimizer/schedule/RNG/cursor，从头训练额外精确旧E3/E4两视图；来源495本身两轮，目标的4264是额外两轮而非同一游标续训。共同只读来源/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_epoch2_permute_5slot_fp32_2epochs_gbs128_s1lr_v1/formal_20261223_002652361309614/formal/checkpoints/model--step-4264.ckpt。source_contract_495原字节SHA bdf84bd29265021e2c80c861a16949657979ca1cd814f00949dc2a7f350ce217保持。来源bytes/SHA/header/原code-recipe/数据seal/发布祖先/冻结/完整state-shape-finite/原五组inventory及原geometry-LRs核验；来源无text_epochs且LR/组不同，不能与目标7/9/11组强行相等。仅严格恢复目标最终模型，不加载来源模型或任何optimizer/scheduler/RNG/训练cursor；CPU score-summary只读已记录准入证明，无需源checkpoint。
+
+各自精确训练MeshDecoder类、32物理47逻辑、L1–13→共享L14–28两遍→L29–32→一次FinalNorm/head、5槽6router、原X2供write1/read_final。503只原native音频50/P1、无新分支；501全选项标签及正文Query经已学RMSNorm/Q960→128，masked150/段K-V384→128、4×32/O128→960，只同选项位置注入；不混入498正文末单token策略。502使用Question与选项正文的实际推理normalization/完整BPE归属，Question=-1、原候选槽ID、纯标签/格式/cue/Audio/SEP/生成后缀=-2，不读GT或转录。一次raw1500及原native50，按原位置local50×30有效帧窗口，region内token/head概率均值、非空候选等权、Question/Options各.5，缺一用另一、全空delta0；保留padding贡献的Cnew=Cnative+nvalid/30*(attended-validmean)，sigmoid(learned gamma_logit)*(P2(Cnew)-P2(Cnative))仅注入第二遍Audio。原P1每题一次、P2每完整forward两次，P1/P2独立Parameter/storage；严格载入最终已学P2/gamma，不从P1重新复制、不重置门控，无新V/O、无旧声学分支。完整Prompt跨轮反馈，不声称Prompt内严格单遍前缀因果。
+
+每模型MMAU test-mini1000、MMAR1000、ADQA完整3000、Pro MCQ4592共9592，三模型28776/十二项。原MMAU reader保留文件优先及parquet原编码音频回退，MMAR原metadata序；原成功native FP32参考metadata/prompt/GT/encoded音频核验并记录HFcached与当前fullprefix差异。ADQA v3不切2000/1000；Pro沿已封存5305源/713排除/5039音频及seal ac9712a064124e050dd13218c53bb86ce92e10b87fe196dde09a0ec021b0ea42，原MMAR string_match SHA/AST、原生成GT全部choices原样输入，不预抽字母，这是迁移MCQ而非官方完整Pro，不需NV-Embed/Qwen/NLTK。
+
+沿原FP32/batch1/seed1234/eval-inference_mode/noAMP-TF32/greedy1beam/max100/EOS0/noKV、逐token完整prefix重算，原benchmark选项序，不调用E3/E4训练排列。prefix+100≤8192/no500截断；原SoundFile/逐声道16k sinc→mono→每段前30秒/右补480000/Whisper50，多段原序一次batched编码。真实mono/crop有效长度ceil(samples/320)，不数非零振幅。首题/首双/首三三步独立MeSH/声学或repool方程logits-argmax参考及观察开关完整生成parity；hook/generate成功失败均还原。空非法计错，音频执行错误停止续跑，不跳题缩分母。
+
+独立outputs/RSmol/samsone356m_e3e4_eval_fp32_step4264_v1/<key>/<精确formal>/step-4264/<task>及各自job/log，锁、逐行fsync/checksum、断尾先备份、坏完整行/混身份拒绝、同身份只补连续后缀、完成重提不生成。all共享四dataset的CPU准入（Pro编码SHA约49GB一次），CPU一次仅一个模型且全释放后才12vc；模型失败仅其4项，数据失败对应task，vc失败继续其他总体非零。pdgpu-3090/1GPU8CPU32G/单节点/原镜像/mellow_c8204d8/TF4.54.1，保留容器CUDA隔离，仅一可见卡用cuda0。summary核原始输入/提示/音频处理一致后给501−503、502−503百分点，明确新增参数和计算量不同。
+
+本地最终完整离线CPU33/33、0skip，入口850.624秒，源码测试期间稳定，身份57791a3ce7a6a396ae0ad3f5c0c5eb0285ac9a7dcb808a1372b843b1f6c48dc4，1053既有来源保持。按503→501→502各三项恢复先定向通过，再专项22项通过，最终全部通过。真实tiny32训练producer实际更新、原495 producer独立五组库存、明确合成final4264头部；strict恢复/跨schema-route-recipe-state拒绝、源495原geometry/LRs/冻结/bytes竞态拒绝；生产960 meta新增28830/373854/1493983，47层eager-SDPA与独立分支数学。502真实查询BPE/空Unicode/重复2–11候选/无label或gold回退、三段partial/空窗/均匀对照、Audio-only delta及原X2、已学P2和gamma恢复/别名拒绝、完整Prompt无答案与teacher-forced首预测及后缀独立、单raw/native50/P1一次P2每forward两次、真实WAV resample/mono/crop/原序/异常清理通过。完整5305源5039微型WAV、28776十二任务生成夹具经真实reader/原scorer/ADQA v3/Pro matcher/Journal/完成复用/断尾续跑/身份拒绝/model-free score-summary、三CPU模型释放先于12mockvc/失败隔离/真实Bash链通过。
+
+两次完整尝试在长workflow前主动中断：首次更正继承旧包docstring并加强495来源为原producer独立库存；第二次只读审查发现原Pro scorer无模型参数调用通用记录校验，补齐502 receipt分发及真实生成回归。中断记录保留，最终当前完整全套通过。已有依赖，无安装联网；沙箱拒读SoundFile和GitBash信号管道后仅在沙箱外本地离线验收；TorchAudio可选ABI适配仅测试启动器。未读生产权重/完整真实音频，未测CUDA/显存吞吐/实际准确率或真实vc，不将夹具分数当生产结果。
+
+交付README、contracts/source_contract_495/parent_sources/rm_before/sync_files1088路径，tests/build_test_validate_check_samsone356m_e3e4_eval及audit_reports同名validation/delivery。用户本地审阅git --literal-pathspecs add --pathspec-from-file=code/RSmol/samsone356m_e3e4_eval/sync_files.txt并commit/push，远程RSLAM根git pull --ff-only后wrapper all --check-args、all --preflight-only，再all一次十二项；也可三个模型组各四项或README十二条单项入口，勿重复提交。新源495及发布权重默认已绑定需保留；首次不传训练resume。写入本条前重读最新RM，仅前插并完整保留同期更新及所有既有历史原字节。
+
+---
+
+## MMAU T1准入修复：最终4264自包含加载，旧491-step3000仅额外来源审计
+
+用户回报FileNotFoundError，取得完整traceback后确认MMAU原生音频来源修复已生效，最终T1-step4264已读入，失败位于resume_bodylast_eval.provenance.verify→training.identity→path.stat，缺原491 formal_20261222_145903033622755/model--step-3000.ckpt。该文件仅用于额外溯源复核，不参与本次推理。
+
+本次仅改MMAU包：新增runtime_t1.py/lineage.py，config将t1 runtime指向私有加载器，mesh495路径保持。继续原checkpoint_contract/restore_state/audit_architecture完整严格校验：精确schema499/route/stage/recipe/geometry/final4264/cursor[2,0]/scheduler、最终合同与记录续训来源、全部FP32 keys/shape/finite、冻结发布值/具名参数库存/tied alias及加载逐值一致；发布初始化文件仍必需，唯一分析权重仍为最终4264，不加载旧模型/优化器/RNG。
+
+先按原recorded校验最终内的source path/schema491/step3000/cursor/code/identity/历史曝光/contract摘要。旧来源文件存在则继续原外部bytes/SHA/contract/geometry/frozen/inventory复核，错误/无权限/目录/损坏均报错；只有确实FileNotFound时明确记录RECORDED_LINEAGE_VERIFIED_SOURCE_FILE_UNAVAILABLE、recorded_metadata_verified=true、source_file_verified=false、source_contract_verified=false，从不伪称外部来源已复核。CA及shared源码/摘要原值保持。
+
+另复制隔离MMAU submit：子进程失败时也读取完整.cpu.json，保留traceback/missing_path/admission_stage；private preflight标记source/environment/catalog/audio_plan/model_construct等阶段并将缺失路径和完整traceback透传到stdout与汇总，避免只看到FileNotFoundError(2)。
+
+新增8项CPU回归：真实小型32层Llama+原合同及状态validator+实际合成source/final文件，有无step3000时最终参数/logits逐值完全相同；错final/续训记录/dtype/frozen/inventory拒绝、现存错误source不降级、权限/目录仍失败、source3000不可替代final4264；错误透传与准确runtime注册均通过。已有9项真实PyArrow1000/native reader/三音频worker/续跑回归再次通过，共17项。发布模型工厂与固定发布身份为明确夹具，未读真实生产权重/全库音频或声称3090PASS。证据本地mmau_t1_lineage_validation、mmau_t1_embedded_regression、mmau_t1_lineage_fix_manifest/result。
+
+用户本地按MMAU fix_sync_files.txt同步GitHub，远程git pull --ff-only后直接原all提交入口；此次准入失败没有题结果，不需要清理音频缓存/输出或补回旧3000，也不必重跑CA。现存但搬迁的同内容来源可继续用--provenance-checkpoint做额外核验。未执行自动Git暂存commitpush或远程vc。
+
+---
+
 ## MMAU内部分析修复：兼容parquet原始编码音频，不影响CA任务
 
 用户回报run_samsone356m_mmau_internal_analysis_3090.sh在CPU准入两模型均报MMAU needs the already prepared official audio files; no embedded-audio substitution，actual_submissions=0。根因是新共享data错误加了file-only限制；原官方reader本来优先<id>.wav，缺失时合法使用parquet context.audio原始编码bytes/路径，并不需要另行准备WAV。不是checkpoint/CUDA或模型推理失败，此次无生产推理结果可丢失。

@@ -187,7 +187,7 @@ class EmbeddedAudio(unittest.TestCase):
 
     def test_preflight_seals_fixed_catalog_and_correct_views(self):
         from samsone_stage1 import environment
-        from samsone356m_resume_bodylast_eval import runtime
+        from samsone356m_mmau_internal_analysis import runtime_t1 as runtime
         from samsone356m_mesh_second_loop import frontend as original
         a = config.resolve(config.parser().parse_args(['--task', 't1_correct', '--dataset-dir', str(self.args.dataset_dir),
             '--output-root', str(self.args.output_root)]))

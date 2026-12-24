@@ -19,7 +19,19 @@
 | t1 | 499 / formal_20261223_170333200377444 | 原生32层，无slot/router |
 | mesh | 495 / formal_20261223_002652361309614 | L1–13→共享L14–28两遍→L29–32，47次执行，5槽6Router |
 
-T1 从原491 step3000 完整续训，继承第一 epoch 原序和第二 epoch 前868更新的重排历史，此后1264更新改回原序；不能称为整个训练都没有重排。MeSH 第二 epoch 全程使用既定重排视图。跨模型差异包含架构和训练历史，不作严格单因素架构归因。所有分析只加载各自最终4264，T1源3000只读核验、不作为分析权重。
+T1 从原491 step3000 完整续训，继承第一 epoch 原序和第二 epoch 前868更新的重排历史，此后1264更新改回原序；不能称为整个训练都没有重排。MeSH 第二 epoch 全程使用既定重排视图。跨模型差异包含架构和训练历史，不作严格单因素架构归因。所有分析只加载各自最终4264；T1最终权重内记录的源3000元数据严格核验，旧源文件存在时额外只读复核，从不作为分析权重。
+
+## T1旧step3000文件缺失兼容
+
+若报错位于`provenance.verify -> training.identity(args.provenance_checkpoint) -> path.stat()`，且缺的是原491的`model--step-3000.ckpt`，表示最终4264已读入，阻塞来自额外的旧来源文件复核。旧3000不参与本次推理，不应为了这项额外审计强制恢复已清理的中间checkpoint。
+
+MMAU现使用私有`runtime_t1.py/lineage.py`，仅调整这项外部来源文件依赖。最终4264的schema499、route/stage、完整recipe/geometry、完成游标/step/scheduler、续训来源记录、完整FP32参数键/shape/有限值、冻结参数与tied权重、具名库存、加载后逐值一致等均沿用原验证函数。发布初始化checkpoint仍是构造及冻结参照的必需输入，最终4264仍是唯一实际分析权重。
+
+- 旧3000文件存在：继续原有bytes/SHA、合同、geometry、来源code、frozen和具名库存的外部复核，记录`source_file_verified=true`。
+- 仅该文件不存在：严格核对最终权重内的来源路径/schema491/step3000/cursor/历史曝光/source identity/code/contract摘要，明确记录`RECORDED_LINEAGE_VERIFIED_SOURCE_FILE_UNAVAILABLE`、`source_file_verified=false`、`source_contract_verified=false`，继续加载最终参数。
+- 文件存在但损坏/内容不匹配、无权限、路径是目录、最终权重或记录来源有误：仍失败，不降级成来源已验证。
+
+不会声称缺失的外部文件已经核验，不恢复旧模型或optimizer。CA包、共享模块和另一模型495加载器保持不变。CPU准入失败现由MMAU私有submit保留完整报告，汇总直接包含`admission_stage/missing_path/traceback`。
 
 ## 核心矩阵
 
@@ -76,7 +88,7 @@ bash code/RSmol/run_samsone356m_mmau_internal_analysis_3090.sh all
 
 分组入口 t1 / mesh 各提交3条；单项 t1_correct、t1_silence、t1_donor、mesh_correct、mesh_silence、mesh_donor 各提交1条。与 all 二选一，避免并发重复同一输出。默认每条 pdgpu-3090、1 GPU、8 CPU、32G，环境 mellow_c8204d8；CPU 准入子进程退出后才 vc 提交，不安装任何依赖，不在登录节点跑 GPU。
 
-T1 严格来源核验默认保留491 step3000 checkpoint；如只更换挂载，单模型入口可传 --provenance-checkpoint /内容相同的源3000文件。精确默认来源已登记，不需要重新给路径。
+T1默认使用登记的491 step3000路径作额外来源复核；旧文件清理后可直接继续最终4264分析，并如实记录缺失。若文件搬到其他挂载且需要额外复核，单模型入口可传 --provenance-checkpoint /内容相同的源3000文件。无需为此次分析重新生成旧checkpoint。
 
 ## 打包与后续分析
 

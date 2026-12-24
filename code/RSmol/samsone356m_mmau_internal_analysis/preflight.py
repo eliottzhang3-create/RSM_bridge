@@ -8,17 +8,25 @@ from samsone356m_internal_common import configuration
 from . import config, data
 
 
+def stage(name, operation, *args, **kwargs):
+    try:
+        return operation(*args, **kwargs)
+    except Exception as exc:
+        exc.mmau_admission_stage = name
+        raise
+
+
 def admission(config, a, device='cpu'):
     from samsone_stage1 import environment
-    source = config.source_identity()
-    env = environment.check()
+    source = stage('source_identity', config.source_identity)
+    env = stage('environment', environment.check)
     if env['status'] != 'ENVIRONMENT_READY':
         raise RuntimeError('existing offline environment failed: '+repr(env))
-    rows, dataset_audit = data.catalog(a)
-    plan = data.prepare_plan(a, rows)
+    rows, dataset_audit = stage('dataset_catalog', data.catalog, a)
+    plan = stage('audio_plan', data.prepare_plan, a, rows)
     runtime = importlib.import_module(config.MODELS[a.variant]['runtime'])
-    instance, model_audit = runtime.construct(a, device=device, dtype='float32')
-    descriptions = [data.describe(instance, row) for row in rows]
+    instance, model_audit = stage('model_construct', runtime.construct, a, device=device, dtype='float32')
+    descriptions = stage('native_prompts', lambda: [data.describe(instance, row) for row in rows])
     queries, views = [], []
     for row, d in zip(rows, descriptions):
         if config.BENCHMARK == 'mmar':
@@ -59,10 +67,16 @@ def _main(config, argv=None):
         report['prepared_audio_plan'] = plan
         del instance
     except Exception as exc:
-        report = dict(status='FAILED', error=repr(exc), traceback=traceback.format_exc())
+        report = dict(status='FAILED', error=repr(exc), traceback=traceback.format_exc(),
+            admission_stage=getattr(exc, 'mmau_admission_stage', 'preflight'),
+            exception_type=type(exc).__name__, missing_path=str(exc.filename) if getattr(exc, 'filename', None) else None,
+            paths={key: str(getattr(a, key)) for key in ('checkpoint', 'initial_checkpoint', 'provenance_checkpoint',
+                   'metadata_json', 'parquet', 'audio_root', 'audio_plan_json') if getattr(a, key, None) is not None})
     if a.report:
         common.write_json(a.report, report)
-    print(json.dumps(dict(status=report['status'], task=a.task, report=str(a.report), error=report.get('error'))), flush=True)
+    print(json.dumps(dict(status=report['status'], task=a.task, report=str(a.report), error=report.get('error'),
+        admission_stage=report.get('admission_stage'), missing_path=report.get('missing_path'),
+        traceback=report.get('traceback'))), flush=True)
     return int(report['status'] != 'READY_FOR_GPU')
 
 
