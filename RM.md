@@ -1,3 +1,27 @@
+## 2026-12-24：交付505隔离Joint4 V2-A，动态Query融合与窗口Gate
+
+用户上传另一agent的RePool V2分析计划，要求以run_samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_3090.sh（504）复制隔离，先计划再授权实现V2-A。附件只确定“动态Query融合＋窗口Gate”；本轮计划明确共享窗口匹配分数、按区域/head保留概率到融合、12个零初始化标量和Gate在P2差分后，用户确认后实施。新增samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a及同名run_*_3090.sh，唯一schema505/stage MESH_REPOOL_QO_JOINT4_V2A/experiment REPOOL_QO_JOINT4_V2A，route samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a_5slot_fp32_4epochs_gbs128_two_cycles_v1。独立output/log/index/job/tmpfs；原502/504/503及既有共享来源保持。本地核心代码经GitHub到远程Linux；无子agent、安装联网、自动Git暂存/commit/push、远程访问或真实vc提交。
+
+每token仍原QueryRMSNorm/Q和局部30帧有效位置Softmax，区域内平均概率并保留4个head得到A[r,h,j,t]，不先平均Query再做局部Softmax。窗口有效帧平均现有投影K与区域平均现有投影Q计算s[r,h,j]=qmean·kmean/sqrt32；beta=softmax_region(logprior+fusion_scale[h]*s)。Question/Options都有时prior分别0.5和0.5/m；缺一则剩余归一化，仅非空正文，不读gold/答案概率、不用候选索引bias。局部最终概率mean_head(sum_region beta*A)。窗口Gate g[j]=mean_head(sum_region beta*2sigmoid(window_gate_scale[h]*s+window_gate_bias[h]))；不跨窗口softmax，正常有限值范围0到2，多个窗口可同时增强/抑制，空窗为0。三向量各4维、全零初始化，不耗RNG，共12参数；初始beta回prior、有效窗口g=1，整体gamma仍sigmoid(-2)约0.1192029，不再减半初始注入。
+
+原padding补偿Cnew=Cnative+n_valid/30*(attention_valid-mean_valid)、独立P2(Cnew)-P2(Cnative)两项可导、总体gamma和Audio-only scatter保持；新增g严格在P2差分之后，deltaX=sigmoid(gamma_logit)*g*差分，不乘原X2、不放入P2内。原write1/read_final仍未注入X2 Query，32物理47逻辑/共享L14–28两遍/R2M5/六router/一次FinalNorm保持。无新增V/O、相关性反馈向量、QK-Norm/Cosine/温度/重叠窗口/slot/LoRA/loss。仍原始Whisper384维Value，head最后平均；V2-A不声称保留显式候选身份或解决窗口内部近似恒定时差分小的问题。
+
+初始化/数据/epoch_views/train/checkpoint/smoke/recurrent/frontend/query_spans/option_spans/native_text/native_preprocessing/native_template/upstream_assets十四文件与504原字节一致；staging仅换私有/dev/shm/samsone356m_repool_qo_joint4_v2a_<token>前缀。发布/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt及原SHA锁/先FP32严格载原生、freshMeSH零routerweight原bias/QK Xavier/Norm1/gamma-2、P1加载后一次独立复制P2全部保持。新增RePool1465165=原1465153+12，相对发布累计1493995=router28830+RePool；原P2 1292160保持。三个向量归原repool_no_decay、WD0，仍11具名组。
+
+两独立两epoch周期及全部LR逐点保持504：E1/E2 LM5e-5/P13e-5/router1e-4/QK-QueryNorm-gamma及新增三向量2e-4/P2含LayerNorm6e-5；E3/E4 Core2e-5/其他LM-FinalNorm-P11e-5/router-P2各4e-5/QK-QueryNorm-gamma及新增三向量8e-5。均起1e-6、独立5%linearwarmup+cosine到峰10%。E2→E3只新Adam/调度，不重置模型含三个向量/P2/Gate/Router或RNG。FP32/永久冻结/原CE/clip1/无AMP-TF32-Scaler-KV-activationcheckpoint/dropout0保持。新增参数参与clip后不要求训练轨迹相同。
+
+只读原data/Mizar/s2_samsone_paths_filtered_v2（StrongAC＋AVQA），不使用ADQA升级版。E1/E2精确495、E3/E4精确502，原seed1234/dataset seal/sample_key/hash/domain/gold逆映射/完整答案EOS/shuffle seed+0/1/2/3不变，CPU新route自动独立四视图index，manifest不重建不改。8GPU×micro4×GA4=GBS128/64CPU256G/pdgpu3090，N272824每轮2132、每阶段4264/各warmup214、总8528/曝光1091296/尾56。完整raw staging验证和全rank同步在模型/探针/训练前；原32GiB余量/tmpfs-cgroup/owner-token/回收cleanup保持。两阶段最长视图actualmicro4GA4两临时更新和CPU快照/真实atomic-save/fsync/reload探针、全状态还原、完整phase-aware恢复与保存保留规则保持504；505拒504或缺新向量库存。阶段边界4264仍完整E2模型/phase2局部0/空Adam，六保护点+最新2普通断点策略不改。
+
+新增每步汇总：窗口Gate均值/标准差/四档直方图，融合熵/KL到prior、Question/Options beta、最大区域beta，窗口匹配分数均值/标准差、三向量更新后值及梯度范数；原gamma/RMS/各新分支梯度继续保存。全rank用sum/count聚合，空rank不重复；正常训练无完整token×frame落盘，显式audit只增加每段region×head×window的score/beta/prior和Gate。force_prior/force_unit_window_gate/force_uniform为测试诊断开关，默认关、非训练CLI，不改变模型checkpoint库存。
+
+最终完整本地离线CPU/Gloo27/27、0skip、592.096秒，source_stable_during_testsTrue，828份保护对象未变（包括827份既有来源及本轮builder初始身份）。真实tiny32/完整tokenizer/WAV/封存S2与明确发布BF16/raw1500夹具；初始504全部共有tensor逐值相同，检索/差分/注入/logits-loss/共有裁剪前梯度在预定FP32误差内一致，有效窗口g=1、三向量0且首步均有非零梯度/Adamstep1及正确no_decay。非零融合/Gate下独立密集perhead/perregion/局部帧/QK/概率/均值/P2差分/完整MeSH列表槽eager-SDPA全梯度，候选区域重命名等变、Question-only/Options-only/全空、空窗/单有效帧/partialpadding/均匀/分块/有效K隔离、窗口平移不改局部概率但可改Gate、独立禁用控制通过。数据四视图/监督/query归属/shuffle/manifest、两周期8528 LR、完整BF16 vendor/no_init NaN及随机真实WhisperTiny构造链、原Audio-only/原X2 Query/gate-off路径和无答案/后缀反馈通过。
+
+双Gloo33题四轮8更新、空rank尾、真实全部raw staging且每次read断言local；step1/3/4/5四中断点覆盖阶段内/边界前/边界/边界后，恢复前逐值核完整模型含三向量/11组Adam/RNG，续训结果与连续训练对照、phase2空Adam与最终局部角色step、动态统计直方图总数及beta之和通过。两阶段真实probe写盘重载并还原全model/optimizer/RNG/epoch，错schema/phase/LR/moments/缺动态库存拒绝，Bash CPU失败零submit/preflight-only零submit/默认一次8GPU mock vc/异常cleanup/带空格预览及README语法通过。生产CUDA/NCCL/3090显存吞吐/收敛和真实远程权重/全库音频未运行；本机CUDA不可用，现有evaluator尚需后续显式注册505。
+
+初6项定向5过，初始化P2差分仅3.576e-7求和重排偏差超过最初2e-7测试阈值；按已计划非bitwise对齐原则，用单位尺度8个FP32 epsilon绝对容差核，并保持独立方程及共有梯度检查，后续对照通过。5项定向和首轮27项功能均全通过，但文档/注释收尾导致source稳定性门槛拒PASS；修正README私有路径后固定文件，最终上述完整27项及稳定性均PASS。所有历史报告保留，没有修改生产数学掩盖错误。使用已有PyTorch2.15 CPU/Transformers4.54.1/音频依赖，因沙箱拒依赖/GitBash按批准仅沙箱外本地离线验收。
+
+交付训练及delivery README、parent_sources/rm_before/sync_files、tests/build/test/worker/validate/check_samsone356m_repool_joint4_v2a及audit_reports/samsone356m_repool_joint4_v2a_{validation,delivery}.json。用户审阅清单本地git add/commit/push经GitHub到远程/hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM根git pull --ff-only，bash code/RSmol/run_samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_v2a_3090.sh --check-args再同入口无参数正式一次；默认源发布checkpoint和原S2已设，首次不传resume，无需已训练495/504权重。写入前重读最新RM，仅前插并保留全部旧历史原字节。
+
 ## MMAU六任务中断修复：真实有效mask长度、只读复用旧题与明确打包诊断
 
 用户先报pack all incomplete/changed output binding；读取其run_config确认f16b0f86推理版本正确，再取得analysis_report确认t1_correct FAILED/rows_completed107/expected_decisions3974，worker frontend报native effective audio length differs from header audit；用户确认另五任务同类中断。不是打包器应放宽校验，也不是全部实验已完成。
