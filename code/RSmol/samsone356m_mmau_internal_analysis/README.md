@@ -2,6 +2,34 @@
 
 本包只做 MMAU test-mini 官方1000题的字母决策内部分析，与另一套 MMAR CA 侧路实验独立。这里的静音与 Donor 替换整条原生音频输入，不是替换 CA K/V。
 
+## 音频长度修复v2与旧结果复用
+
+用户的t1_correct在107题后因`native effective audio length differs from header audit`失败，另五任务同类失败。因此`pack all`拒绝FAILED/不完整结果是正确行为，不能直接改PASS或降低打包门槛。
+
+旧实现将`sf.info.frames`按采样率换算后的向上取整值视为严格有效长度，部分编码的实际解码/重采样结果与该估计不同。v2保持原SoundFile+torchaudio解码重采样、原ToMono/CropOrPad处理，改以真实处理后连续二值mask的有效样本数为准。正确音频、静音与donor统一走此实际长度审计；静音是同一真实mask下的零波形，不按非零振幅计长。实际长度与header估计分别记录，差值只作审计；原编码SHA/文件不变、mask合法性、有限值检查均保留。
+
+v2默认输出根是`outputs/RSmol/samsone356m_mmau_internal_analysis_step4264_fp32_audio_length_v2`，原结果目录不修改。已存在的donor配对/来源组件/fold及header估计清单原样保留，不重新配对；`duration_relative_error`仍指原header估计的配对误差，实际长度见`input_provenance.audio_length`。
+
+```bash
+cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
+git pull --ff-only
+RSMOL_MMAU_OLD=/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mmau_internal_analysis_step4264_fp32_v1
+bash code/RSmol/run_samsone356m_mmau_internal_analysis_3090.sh all --reuse-results-root "$RSMOL_MMAU_OLD"
+```
+
+该入口仍是六条单3090计算节点任务。CPU准入从旧任务的封存audio_plan.json读取同一配对。worker只读已知推理版本`f16b0f86...`的完整题记录，验证原run_config摘要、协议/模型、六项输入绑定、运行环境、逐题/数组checksum。每题重新核对实际波形/mask/features、encoder/Projector/audio50摘要及所有循环顺序的prefix摘要；全部一致才复用原决策及Router统计，日志显示`REUSED_VERIFIED`且不执行Transformer Block。任何长度/mask/输入变化的题重新计算；记录保留原推理source/config/record及decision/view摘要，报告统计复用数量。未知旧版本拒绝复用，不用new identity冒充旧推理。原目录不写入、不删除，不截断旧partial尾行。
+
+不带`--reuse-results-root`仍可从头运行v2，但已有结果应使用上述入口。v2后续中断用同一命令续跑；不要把v2的`--output-root`设成旧目录。音频前端可能重做CPU编码以核对输入，已验证复用的题不重做GPU Transformer推理。
+
+全部1000题与所有条件完成并PASS后，原pack命令会打包v2默认目录：
+
+```bash
+bash code/RSmol/samsone356m_mmau_internal_analysis/run.sh pack all --verify-only
+bash code/RSmol/samsone356m_mmau_internal_analysis/run.sh pack all
+```
+
+只读诊断旧失败目录可用`pack all --diagnose --output-root "$RSMOL_MMAU_OLD"`；它列出真实FAILED、完成数及原worker traceback，不会强行打包。CA/shared代码不改，本修复只影响MMAU包。
+
 ## 内嵌音频兼容修复
 
 旧版CPU准入误将MMAU限制为独立文件，报 `MMAU needs the already prepared official audio files; no embedded-audio substitution`。原reader本来就支持缺少`<id>.wav`时使用parquet内原始编码音频，这不是替换其他音频。修订版保留reader原有优先级：已有官方WAV仍读取它，否则原样使用reader选出的parquet编码bytes或原路径。
@@ -91,6 +119,16 @@ bash code/RSmol/run_samsone356m_mmau_internal_analysis_3090.sh all
 T1默认使用登记的491 step3000路径作额外来源复核；旧文件清理后可直接继续最终4264分析，并如实记录缺失。若文件搬到其他挂载且需要额外复核，单模型入口可传 --provenance-checkpoint /内容相同的源3000文件。无需为此次分析重新生成旧checkpoint。
 
 ## 打包与后续分析
+
+若打包提示`incomplete/changed output binding`，先只读诊断，避免重新推理或改写完成状态：
+
+```bash
+bash code/RSmol/samsone356m_mmau_internal_analysis/run.sh pack all --diagnose
+```
+
+诊断会一次列出六任务的`status/rows_completed/decisions_completed`、实际runtime、记录的worker error/traceback，以及具体不匹配字段（如`analysis_report.status`、`bindings.prompts`或`run_config.protocol.*`）。只读JSON/结果摘要，不修改现有结果、不生成archive、不调用模型或vc。`HEADERS_PASS`仅表示头部和报告计数通过，正式pack仍逐题核验所有决策、来源、视图、数组与校验值。
+
+诊断版pack/storage私有复制于MMAU包，仅将原聚合报错拆解为明细，原所有身份和完整性门槛保留。不以删除协议校验、改写PASS或忽略结果摘要的方式强制打包。CA/shared和GPU worker源码均不改；既有成功推理无需为诊断更新而重跑，原`bindings.source`仍保留为实际推理版本，不与事后打包器版本混同。若诊断显示FAILED/RUNNING，需先看原worker错误或进度；若显示协议差异，核对具体字段后决定兼容，不能预先假定只是描述字段。
 
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM

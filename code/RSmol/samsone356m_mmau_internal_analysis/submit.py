@@ -8,8 +8,11 @@ import subprocess
 import sys
 import traceback
 from samsone_stage1 import common
-from samsone356m_internal_common.configuration import forwarded
 from . import config
+
+
+def forwarded(a):
+    return config.forwarded(a)
 
 
 def jobs(config, a):

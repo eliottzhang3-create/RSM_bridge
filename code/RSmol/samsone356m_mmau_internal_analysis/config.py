@@ -5,7 +5,7 @@ from samsone356m_internal_common import configuration as shared
 
 PACKAGE = Path(__file__).resolve().parent
 NAME = PACKAGE.name
-NAMESPACE = NAME+'_step4264_fp32_v1'
+NAMESPACE = NAME+'_step4264_fp32_audio_length_v2'
 BENCHMARK = 'mmau'
 MODELS = {
     't1': shared.registration('samsone356m_resume_bodylast_eval', 't1_resume3000_original'),
@@ -26,6 +26,7 @@ def protocol():
         audio='whole native audio input: correct / zero processed waveform with same valid mask / source-duration matched same-task donor',
         encoded_input='unchanged official reader file preference and embedded fallback; original encoded bytes staged verbatim under output/_input_audio; no transcode',
         t1_provenance='strict final4264 and recorded491-step3000 lineage required; external source file additionally verified if present; absence explicitly recorded, no source state restored',
+        audio_length='v2: native decoded/resampled/mono/crop valid mask determines correct, silence and donor lengths; original header-based donor pairing retained and audited separately',
         exits='T1 native32 only; MeSH Early=Read(M1,Rf(X2)), Full=Read(M2,Rf(X2)); actual Coda29..32 and one FinalNorm',
         mechanism_scope='mesh_correct original order only; three strength points, seven disjoint regional drops, three Core2 attention knockouts',
         strength=[0, .25, .5, .75, 1], drop=list(DROP), edges=EDGES,
@@ -53,7 +54,27 @@ def inventory(task, row):
             for shift in range(n) for name, meta in names(variant, audio, shift).items()}
 
 
-def parser(submission=False): return shared.parser(__import__(__name__, fromlist=['']), submission)
-def resolve(a): return shared.resolve(__import__(__name__, fromlist=['']), a)
-def forwarded(a): return shared.forwarded(a)
+def parser(submission=False):
+    p = shared.parser(__import__(__name__, fromlist=['']), submission)
+    p.add_argument('--reuse-results-root', type=Path,
+                   help='Read-only legacy f16b0f86 results; reuse only input-identical durable questions, write new v2 outputs.')
+    return p
+def resolve(a):
+    a = shared.resolve(__import__(__name__, fromlist=['']), a)
+    if a.reuse_results_root:
+        a.reuse_results_root = a.reuse_results_root.expanduser().absolute()
+        if a.reuse_results_root.resolve() == a.output_root.resolve():
+            raise ValueError('v2 output and read-only legacy reuse root must differ')
+        if a.audio_plan_json is None:
+            candidates = [a.reuse_results_root/task/MODELS[m]['run']/'step-4264/audio_plan.json'
+                          for task, (m, _) in TASKS.items()]
+            a.audio_plan_json = next((p for p in candidates if p.is_file()), None)
+            if a.audio_plan_json is None:
+                raise FileNotFoundError('no sealed audio_plan.json under reuse root; do not silently re-pair donors')
+    return a
+def forwarded(a):
+    values = shared.forwarded(a)
+    if a.reuse_results_root:
+        values += ['--reuse-results-root', str(a.reuse_results_root)]
+    return values
 def source_identity(): return shared.source_identity(__import__(__name__, fromlist=['']))

@@ -217,7 +217,7 @@ class EmbeddedAudio(unittest.TestCase):
         import torch
         from torch import nn
         from transformers import LlamaConfig, LlamaForCausalLM
-        from samsone356m_internal_common import frontend as shared_frontend, storage
+        from samsone356m_mmau_internal_analysis import frontend as shared_frontend, storage
         from samsone356m_mesh_second_loop import frontend as original
         torch.set_num_threads(1)
         torch.manual_seed(1234)
@@ -256,7 +256,9 @@ class EmbeddedAudio(unittest.TestCase):
                 if header['valid_samples'] != meta['valid_samples']:
                     raise ValueError('wrong effective input length')
                 return torch.zeros(1, 50, 32), None, dict(silence=silence, valid_samples=meta['valid_samples'],
-                    processed_waveform='synthetic', processed_mask='synthetic', features={}, encoder_sha256='synthetic')
+                    processed_waveform='synthetic', processed_mask='synthetic', features={}, encoder_sha256='synthetic',
+                    planned_valid_samples=meta['valid_samples'], audio_length=dict(policy='native_decoded_resampled_mono_crop_mask_v2',
+                    header_estimated_valid_samples=meta['valid_samples'], actual_valid_samples=meta['valid_samples'], difference_samples=0))
 
             def prefix(self, projected, description):
                 return prefix, mask

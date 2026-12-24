@@ -1,3 +1,19 @@
+## MMAU六任务中断修复：真实有效mask长度、只读复用旧题与明确打包诊断
+
+用户先报pack all incomplete/changed output binding；读取其run_config确认f16b0f86推理版本正确，再取得analysis_report确认t1_correct FAILED/rows_completed107/expected_decisions3974，worker frontend报native effective audio length differs from header audit；用户确认另五任务同类中断。不是打包器应放宽校验，也不是全部实验已完成。
+
+仅MMAU新增private frontend.py，原SoundFile/torchaudio→ToMono→CropOrPad路径不变，用真实处理后二值连续mask有效样本数，不再把sf.info.frames换算的header估计当精确值。correct/silence/donor统一实际长度；静音零波形保持同一真实mask，不按振幅计长。保留header估计与实际长度/resampled样本数/差值审计，编码SHA、mask合法性/finite继续严格。原配对/fold清单保持，duration_relative_error标明旧header估计口径，不重新配donor。
+
+默认新输出根samsone356m_mmau_internal_analysis_step4264_fp32_audio_length_v2。新增--reuse-results-root只读旧fp32_v1：复制隔离submit正确转发；读取同一旧audio_plan；reuse.py只承认已知f16b0f86精确旧protocol/model/identity、六输入绑定、计算环境及每题/数组checksum。逐题核对当前波形/mask/features/encoder/projector/audio50及所有循环prefix，完全相同才导入旧decisions/views和router数组，不执行Transformer；输入或实际mask不同则重算。新记录含原推理source/config/record及决策/视图摘要，旧目录从不改写。v2自身可断点续跑，已完成的107题等在核对通过后保留。
+
+MMAU私有storage/pack/binding_diagnostics保留原全部完整性门槛并显示具体字段；pack all --diagnose只读列六任务状态/题数/原worker traceback，不改PASS、不生成archive、不加载模型。pack正式仍核全1000题/条件/归一化/来源/视图/数组；v2长度审计单独校验实际与计划字段。CA包及internal_common文件和CA source_identity全部不变，加载器权重合同不变。
+
+本地32项通过：9项实际native ToMono/CropOrPad+合成解码波形的长度/静音/裁剪/内容拒绝与原记录复用/输入变化拒绝/旧来源环境拒绝/真实小32层worker row0零Transformer复用、row1继续和再次续跑；6项打包逐原谓词拒绝/六任务诊断只读/合成1000全题打包与损坏拒绝/model-free导入；旧9项真实PyArrow1000/native reader/准入/三音频worker与8项T1来源回归保持。仅合成输入/小模型，真实失败音频未回传，本地缺SoundFile/torchaudio，实际decoder输出为明确夹具；未声称已GPU实测具体差值/3090完成。证据本地mmau_audio_length/pack_diagnostics/length_embedded/length_lineage_validation或regression及fix_manifest/result。
+
+用户同步MMAU fix_sync_files后远程git pull，再all --reuse-results-root /.../samsone356m_mmau_internal_analysis_step4264_fp32_v1；仍六条计算节点单3090。日志REUSED_VERIFIED说明该题复用，不要删除旧目录。全部v2 PASS后原pack all默认打包v2。旧失败目录只能诊断，不可直接打包为完整实验。未执行Git暂存commitpush或远程任务。
+
+---
+
 ## 2026-12-24：交付504发布权重起点的Joint MeSH＋RePool，四轮训练分两个两轮周期
 
 用户关注run_samsone356m_mesh_l14_28x2_acoustic_repool_qo_3090.sh（502：已训练495最终4264初始化再训E3/E4），要求复制隔离，从发布Samsone356M开始即加入完整MeSH/RePool，E1/E2与E3/E4在同一训练任务但两个独立两epoch周期，阶段边界仅重建optimizer/scheduler、不重置任何模型参数。先只读调研和计划后，用户最终明确E1/E2独立P2（含LayerNorm）峰值改6e-5，再授权实施。新增samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4包及run_*_3090.sh，唯一schema504/stage MESH_REPOOL_QO_JOINT_FOUR_EPOCHS/experiment REPOOL_QO_JOINT4，route samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_5slot_fp32_4epochs_gbs128_two_cycles_v1。独立output/log/index/job/tmpfs，原502、503baseline及794份受保护既有来源均保持。本地核心代码经GitHub到远程Linux，生产权重/音频/GPU仅远程；无子agent、依赖安装、联网、自动Git暂存/commit/push、远程访问或真实vc提交。

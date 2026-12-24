@@ -8,13 +8,13 @@ import traceback
 from pathlib import Path
 from samsone_stage1 import common
 from samsone356m_mesh_mmar_analysis.frontend import bind_gpu_environment, gpu, model_digest, tensor_sha
-from samsone356m_internal_common import storage
+from . import storage, reuse
 from . import config, data, preflight
 
 
 def run(config, a, gpu_audit, device='cuda:0'):
     import torch
-    from samsone356m_internal_common.frontend import Frontend
+    from .frontend import Frontend
     instance, rows, descriptions, queries, view_plan, plan, admitted = preflight.admission(config, a, device)
     ca = config.BENCHMARK == 'mmar'
     frontend = Frontend(instance, a.output_root, admitted['bindings']['source'], ca=ca)
@@ -26,6 +26,7 @@ def run(config, a, gpu_audit, device='cuda:0'):
             torch_cuda=torch.version.cuda, smoke_rows=a.smoke_rows))))
     directory = a.output_dir
     started = time.monotonic()
+    importer = reuse.Importer(config, a, rows, admitted, identity['execution'])
     with storage.output_lock(directory):
         storage.claim_output(directory, identity)
         for name, value in [('input_catalog.json', rows), ('prompts.json', descriptions), ('query_plan.json', queries),
@@ -44,6 +45,11 @@ def run(config, a, gpu_audit, device='cuda:0'):
                       expected_decisions=sum(len(config.inventory(a.task, r)) for r in rows[:limit]), gpu=gpu_audit,
                       requested_rows=limit, smoke_only=bool(a.smoke_rows),
                       full_hidden_states_returned=False, prefix_cache_returned=False)
+        report.update(reuse_source_status=importer.reason, legacy_rows_available=len(importer.items),
+                      reused_rows=sum('reuse_provenance' in q for q in journal.rows),
+                      audio_length_mismatches=[dict(row_index=q['row_index'], input_row=q['input_provenance']['input_row'],
+                          **q['input_provenance']['audio_length']) for q in journal.rows
+                          if q['input_provenance'].get('audio_length', {}).get('difference_samples', 0) != 0])
         common.write_json(path, report)
         before = model_digest(instance.model)
         verified = {}
@@ -78,7 +84,26 @@ def run(config, a, gpu_audit, device='cuda:0'):
                 provenance.update(target_row=i, donor_row=index if a.audio == 'donor' else None,
                     donor_id=rows[index]['id'] if a.audio == 'donor' else None,
                     target_source_fold=plan[i]['source_fold'], duration_relative_error=plan[i]['duration_relative_error'] if a.audio == 'donor' else 0)
+                provenance['duration_matching_policy'] = 'original_header_estimate_pairing_retained_no_repairing'
                 decisions, views, artifacts = {}, {}, []
+                if provenance['audio_length']['difference_samples'] != 0:
+                    report['audio_length_mismatches'].append(dict(row_index=i, input_row=index, **provenance['audio_length']))
+                if i < len(importer.items):
+                    prefix_hashes = {}
+                    for shift, order, view in data.rotations(row):
+                        d = descriptions[i] if shift == 0 else data.describe(instance, view)
+                        prefix, mask = frontend.prefix(projected, d)
+                        prefix_hashes[f'r{shift:02d}'] = tensor_sha(prefix)
+                    okay, reuse_reason = importer.eligible(i, provenance, prefix_hashes)
+                    if okay:
+                        journal.append(importer.copy(i, provenance, directory))
+                        report.update(rows_completed=i+1, reused_rows=report['reused_rows']+1,
+                                      seconds=time.monotonic()-started)
+                        common.write_json(path, report)
+                        print(json.dumps(dict(task=a.task, rows=i+1, total=limit, action='REUSED_VERIFIED',
+                                              no_transformer_blocks_executed=True)), flush=True)
+                        continue
+                    print(json.dumps(dict(task=a.task, row=i, action='RECOMPUTE_INPUT_CHANGED', reason=reuse_reason)), flush=True)
                 verify = i in (0, 1, 2, len(rows)-1, first)
                 if ca:
                     donor_index = plan[i]['donor_row']
@@ -125,6 +150,7 @@ def run(config, a, gpu_audit, device='cuda:0'):
             report.update(status='SMOKE_PASS' if a.smoke_rows else 'PASS', rows_completed=len(journal.rows), model_state_unchanged=True,
                 questions_sha256=common.file_sha(journal.path), decisions_completed=sum(len(q['decisions']) for q in journal.rows),
                 decisions_alias_reused=sum('alias_of' in d for q in journal.rows for d in q['decisions'].values()),
+                decisions_reused=sum(len(q['decisions']) for q in journal.rows if 'reuse_provenance' in q),
                 native_checks=len(checks), native_argmax_mismatches=sum(not c['argmax_equal'] for c in checks),
                 native_candidate_argmax_mismatches=sum(not c['candidate_argmax_equal'] for c in checks),
                 native_max_abs=max((c['max_abs'] for c in checks), default=None),
