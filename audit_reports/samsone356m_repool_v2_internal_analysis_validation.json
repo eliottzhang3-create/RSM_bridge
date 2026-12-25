@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "tests": 21,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 85.41788270000688,
+  "source_identity": "bdd8583f32a35ccbf354fb223d21043578855a80584dea88e67f858eeca7703c",
+  "source_stable_during_tests": true,
+  "protected_files": 1340,
+  "changed_protected": [],
+  "production_checkpoint_loaded": false,
+  "production_gpu_executed": false,
+  "real_vc_submitted": false,
+  "native_text_test": "actual tokenizer and unchanged native method AST, avoiding unrelated unavailable local TorchAudio import",
+  "audio_test": "actual native ToMono/CropOrPad; decoded waveform and encoder/features are explicit fixtures",
+  "scientific_scores_from_fixtures": false
+}

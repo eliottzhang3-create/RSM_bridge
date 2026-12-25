@@ -1,0 +1,130 @@
+{
+  "status": "PASS",
+  "experiment": "samsone356m_repool_v2_internal_analysis",
+  "source_identity": "bdd8583f32a35ccbf354fb223d21043578855a80584dea88e67f858eeca7703c",
+  "validation": {
+    "status": "PASS",
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 85.41788270000688,
+    "source_identity": "bdd8583f32a35ccbf354fb223d21043578855a80584dea88e67f858eeca7703c",
+    "source_stable_during_tests": true,
+    "protected_files": 1340,
+    "changed_protected": [],
+    "production_checkpoint_loaded": false,
+    "production_gpu_executed": false,
+    "real_vc_submitted": false,
+    "native_text_test": "actual tokenizer and unchanged native method AST, avoiding unrelated unavailable local TorchAudio import",
+    "audio_test": "actual native ToMono/CropOrPad; decoded waveform and encoder/features are explicit fixtures",
+    "scientific_scores_from_fixtures": false
+  },
+  "files": {
+    "code/RSmol/run_samsone356m_repool_v2_internal_analysis_3090.sh": {
+      "sha256": "9356d2d8bb9371189ab905b5da89111a677a0a20b78cbf5609dc82144cab4403",
+      "bytes": 180
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/branch.py": {
+      "sha256": "635b6bd249f2222cb3aa2d85877bdc7622e86028558c0d50c4fa3ced66506dc8",
+      "bytes": 8569
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/config.py": {
+      "sha256": "e8999818b98ba1a0c028eae530cc80068ae9d016ee13c49b058268f560b2dd0d",
+      "bytes": 8197
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/data.py": {
+      "sha256": "037f0407178d37cb7d8e474444a4225919e5bb2137eb15e4c97f30cfe6c228f6",
+      "bytes": 6163
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/engine.py": {
+      "sha256": "b43f14c445e2f07c89b07eafd76394f1abd1080f9c1aad214192a4be73b2e5cb",
+      "bytes": 9770
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/frontend.py": {
+      "sha256": "531f3d2de19e5a465a1038c47b12cb77442e6d712b339102f373ae724ce9df0f",
+      "bytes": 4214
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/geometry.py": {
+      "sha256": "1cc709d0d8b8e52d05e03fcb640691659c7c179b6818ee04b1ae5fe2732c91b1",
+      "bytes": 3600
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/pack.py": {
+      "sha256": "f30e9708a37ed1a1f6b4ba46b221414c97bd49edc95d6ee937540c23f6431b68",
+      "bytes": 3762
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/parent_sources.json": {
+      "sha256": "8a9839c3b351ce7c735cfe585c9dfb66a6ddee26b11da61e5bd7e08cb9adf922",
+      "bytes": 190100
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/preflight.py": {
+      "sha256": "a5b71419ebaa2f37bb8a74d39e2f35d8be78c29a95c6d4c286d330f78c9bece5",
+      "bytes": 2769
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/README.md": {
+      "sha256": "e002ba290306534e287fef603a4a3e3776a292b24096c56b38d51aff7ca0e7e5",
+      "bytes": 13827
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/run.sh": {
+      "sha256": "c6aff2564d32caf3699120f1d2eeb325101797ee3a13f799d65ccaeabffc1ff3",
+      "bytes": 758
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/statistics.py": {
+      "sha256": "c40bacc8c539e4601056832372f9eb74faede80d333bb30e8913c26744ed5e5c",
+      "bytes": 5895
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/storage.py": {
+      "sha256": "6a8217a7e84581661ba160381404ea36ad6783fc1fcb94530f6855d2931439d1",
+      "bytes": 7334
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/submit.py": {
+      "sha256": "2e14df60483fafc0c8102850e69e4a4504cfe7e96bbd6dc056d93267d201dcc3",
+      "bytes": 5276
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/summarize.py": {
+      "sha256": "c0fa1732f15b4417cfab7d9c34188a81406bee9b28ef0aead3f9e02ce357c01a",
+      "bytes": 7264
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/sync_files.txt": {
+      "sha256": "248f00369d159a415334a52ebe0bd04cc139721ae1f0520a342f43820bdd5cb5",
+      "bytes": 89737
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/util.py": {
+      "sha256": "7eef1ecdad2c45ae41dc822e93e4541c89826e158725a4524cb393bc78b3e604",
+      "bytes": 2312
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/worker.py": {
+      "sha256": "bc3e290652ee358de686ca4a7564a8c0ca434a44cdb0c4d49b36684a622c0d6c",
+      "bytes": 9271
+    },
+    "code/RSmol/samsone356m_repool_v2_internal_analysis/__init__.py": {
+      "sha256": "39b1985f5585844a9f0ee9d1e5ae3382f3b2c85928c412407b763e6148b4ad1e",
+      "bytes": 72
+    },
+    "tests/test_samsone356m_repool_v2_internal_analysis.py": {
+      "sha256": "70c45152f0c567a84f18782b2935be9bc10b2fa69306cd418a58816a28f16108",
+      "bytes": 31776
+    },
+    "tests/validate_samsone356m_repool_v2_internal_analysis.py": {
+      "sha256": "067a6a2d01446e64c27e5c56b82af0164266f4902a38c45a8286c3765a50b4dd",
+      "bytes": 2211
+    }
+  },
+  "sync_entries": 1365,
+  "protected_sources": 1340,
+  "old_sources_unchanged": true,
+  "RM_old_bytes_preserved": true,
+  "submission_order": [
+    "main --check-args",
+    "main --preflight-only",
+    "main",
+    "pack main --diagnose",
+    "restore --preflight-only",
+    "restore",
+    "summarize all",
+    "pack all --diagnose",
+    "pack all"
+  ],
+  "remote_execution_performed": false,
+  "git_stage_commit_push_performed": false
+}

@@ -1,0 +1,40 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "experiments": {
+    "1": {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 14,
+      "seconds": 260.555,
+      "schema": 509,
+      "route": "samsone356m_mesh_l14_28x2_t1_whisper_last1_5slot_fp32_2epochs_gbs128_v1",
+      "code_identity": "d28cb244afcaffae39616e1d0caf3b7f98981169714962fc85c020a674d4f720",
+      "validation_sha256": "fb199405eb9fe011af8e95e7f66bcf0de4ffebd61fcdc8fda3042a644ac377b2"
+    },
+    "2": {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 14,
+      "seconds": 258.415,
+      "schema": 510,
+      "route": "samsone356m_mesh_l14_28x2_t2_loop2_lora_r8_5slot_fp32_2epochs_gbs128_v1",
+      "code_identity": "52b8ac0588d72e41667d20fb6433306c86dfc187a260cedb82c524a12446d378",
+      "validation_sha256": "d91f568f190e8e8866a481ab2104c7b2459103a100cd9a146a91fbe522b97c5e"
+    },
+    "3": {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 14,
+      "seconds": 305.073,
+      "schema": 511,
+      "route": "samsone356m_mesh_l14_28x2_t3_repool_v2b_loop2_lora_r8_5slot_fp32_2epochs_gbs128_v1",
+      "code_identity": "7d7d1a56da17e9d450ede6231a2c8a4b8cb5b3d1eb3055f695744e9656735707",
+      "validation_sha256": "b1642f32237577173d017300a60bef5128bc2298b11e4791ff9329d4f2cc5a4c"
+    }
+  },
+  "protected_files": 1665,
+  "protected_changed": [],
+  "sync_paths": 1761,
+  "rm_history_preserved": true,
+  "production_checkpoint": "NOT_READ",
+  "production_audio": "NOT_READ",
+  "cuda_nccl": "NOT_RUN",
+  "remote_vc": "NOT_SUBMITTED"
+}
