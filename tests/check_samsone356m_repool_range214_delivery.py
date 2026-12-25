@@ -78,7 +78,11 @@ def main():
     assert not changed,changed
     checks['reference_sources_preserved_with_explicit_external_update_receipts']='PASS'
     entries=(DELIVERY/'sync_files.txt').read_text(encoding='utf-8').splitlines()
-    assert len(entries)==len(set(entries)) and set(sources).issubset(entries) and set(protected).issubset(entries)
+    assert len(entries)==len(set(entries)) and set(sources).issubset(entries)
+    # Source protection inventory is read-only evidence. Do not stage unrelated
+    # concurrent T1/T2/T3/T4 edits merely because they were observed in the guard.
+    assert not any('samsone356m_mesh_l14_28x2_t3_repool_v2b_loop2_lora_r8/' in n for n in entries)
+    assert not any(n in entries for n in updates)
     assert all((ROOT/n).is_file() for n in entries if n!='audit_reports/samsone356m_repool_range214_delivery.json')
     ignored=subprocess.run(['git','check-ignore','--stdin'],input='\n'.join(entries)+'\n',capture_output=True,text=True,cwd=ROOT)
     assert ignored.returncode==1,(ignored.stdout,ignored.stderr)

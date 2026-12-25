@@ -10,3 +10,7 @@
 
 新公共交付目录samsone356m_mesh_t34_v2a_init214_delivery保存旧T3身份快照、1720份保护来源摘要、共同来源合同、README与sync清单。旧T123 checker检测当前T3修订后转调新交付checker，旧T1/T2报告和旧T3历史证据保持，旧README前插迁移提示。两项同504 step214起点可相互比较；旧T1/T2从发布开始、旧V2-A重启从505 step214开始，不能声称严格同初始化单因素对照。若量化净增益还需同504 step214/同两epoch普通V2-A参照，本次不另增任务；现有旧evaluator需另行显式适配。
 
+最终逐一完整离线CPU/Gloo验收T3 19/19、0skip、283.361秒，T4 19/19、0skip、252.833秒，合计38项，源码测试期间稳定、1720受保护来源未变。覆盖明确tiny已学504全模型/214头部夹具、精确缺12白名单/严格source504及源冻结口径/拒错505、共有模型权重和初始504前向、独立47层MeSH＋有效W+2BA/V2-A方程与全部梯度、真实随机WhisperTiny及BF16/no_init构造反向、T4 P1与RePool双路径梯度各自非零且可加、冻结模式/13组Adam与全部4264 LR、两视图/答案EOS/无gold或生成后缀反馈。双rank Gloo33题两轮4次更新、实际raw staging且每次read local、step1/2/3三个完整恢复点，最终Adamstep4/cursor[2,0]，完整模型/Adam/RNG续训对照通过；两真实临时更新save/reload探针还原、Bash零误提交/清理、CPU准入与来源输出/index/config及CLI失败诊断前置保护通过。源214头部/已学tensor/moments是明确夹具，不冒充读取生产权重或真实214次更新；未运行远程真实checkpoint/完整音频、CUDA/NCCL、3090显存吞吐或收敛验证。历史定向及完整运行保留，latest对应最终源码。
+
+用户本地按本交付sync_files.txt审阅后Git add/commit/push，经GitHub到远程RSLAM根git pull --ff-only；两个入口分别先--check-args再无参数各提交一个8卡两epoch任务，默认来源已设、首次不传resume。--preflight-only只CPU，--resume-checkpoint只用于各自新版latest完整断点，不能互用或传源214。LR/来源/资源/staging/七断点/同步与提交恢复命令详见本交付README。写本条前重读最新RM，仅前插并保留同期分析记录和全部原历史字节。
+

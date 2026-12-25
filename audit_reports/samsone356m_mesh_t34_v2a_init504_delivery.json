@@ -1,0 +1,39 @@
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "experiments": {
+    "3": {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 19,
+      "seconds": 283.361,
+      "schema": 511,
+      "route": "samsone356m_mesh_l14_28x2_t3_repool_v2a_loop2_lora_r8_5slot_fp32_2epochs_gbs128_init504_step214_v2",
+      "code_identity": "16f79b8b37b8a07ceee3211d313845c8981f686b38b32c3b44a440b2726b1e67",
+      "validation_sha256": "3e959028cb6b25d911edffae1901c0b9484a1ddf53e1a94c809afaef45eb3903"
+    },
+    "4": {
+      "status": "PASS_LOCAL_CPU",
+      "tests": 19,
+      "seconds": 252.833,
+      "schema": 512,
+      "route": "samsone356m_mesh_l14_28x2_t4_repool_v2a_whisper_last1_5slot_fp32_2epochs_gbs128_init504_step214_v1",
+      "code_identity": "bc92ffebf641ff81fc94ac6392b2af0ba2e0e291b79f88678b1cd788c2ce26a4",
+      "validation_sha256": "0002bde37a08286d209c979c4f4de84fd8ab49a48dfaf6225cc26d91b3e72845"
+    }
+  },
+  "unchanged_T1_T2": {
+    "1": "36f046e2554a58920f95053c3dda83a5bc432ab8a3a2a227d4f74658ada3d2a5",
+    "2": "52b8ac0588d72e41667d20fb6433306c86dfc187a260cedb82c524a12446d378"
+  },
+  "old_T3_preserved_in_snapshot": true,
+  "protected_files": 1720,
+  "protected_changed": [],
+  "sync_paths": 1797,
+  "rm_history_preserved": true,
+  "source_model_schema": 504,
+  "source_model_step": 214,
+  "source_code": "cd37293379487d1ba313903c0a2557bfc5a101533d20ad373e187db40c09aa43",
+  "production_checkpoint": "NOT_READ",
+  "production_audio": "NOT_READ",
+  "cuda_nccl": "NOT_RUN",
+  "remote_vc": "NOT_SUBMITTED"
+}

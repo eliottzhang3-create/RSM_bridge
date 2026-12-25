@@ -81,3 +81,5 @@ bash code/RSmol/run_samsone356m_mesh_l10_28x2_acoustic_repool_qo_v2a_init214_309
 
 使用真实微型native32 Transformer、完整原tokenizer、真实WAV与封存S2，BF16发布fixture与mock raw1500用于常规验证；独立真实随机WhisperTiny/vendor/no_init构造及backward另测。独立51层列表槽+V2-A密集公式和全梯度、所有4264 LR与准备214前缀、两视图/样本顺序、首步全训练/冻结、CPU保存重载/边界回执及拒绝错误恢复、双Gloo实际准备2更新＋正式两轮4更新及六恢复点（明确缩小准备长度的夹具）、真实staging每次read断言local、两阶段探针全状态恢复、真实Bash零/一次mock提交及cleanup。
 准备长度生产固定214，未声称在本地跑过真实生产214/4264步。未读真实生产权重/全库音频，未运行CUDA/NCCL或测3090吞吐显存/收敛准确率；正式节点探针核GPU。同期外部文件更新单列concurrent_updates.json，本任务不覆盖它们。不自动Git暂存/commit/push或远程vc提交。
+
+当前完整验收12/12 CPU/Gloo、零跳过，309.134秒；六恢复点及两个阶段探针通过，本机CUDA不可用。 L10原完整测试源码稳定，guard的同期外部文件更新已单独复核，原记录保留。
