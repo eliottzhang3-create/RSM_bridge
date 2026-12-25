@@ -1,3 +1,7 @@
+## 2026-12-25：T1交付入口预览文字核正，当前源码重新完整验收
+
+最终--check-args复核发现T1旧模板尾部all initial1e-6与已正确打印/实现的Whisper1e-7不一致，只将该文字改为shared_initial1e-6 audio_initial1e-7，真实参数组和训练算法完全未变。为保持当前源码与交付证据身份一致，T1随后重新完整CPU/Gloo14/14、0skip、241.146秒，source_stable_during_tests=True、1665旧来源未变；当前code身份36f046e2554a58920f95053c3dda83a5bc432ab8a3a2a227d4f74658ada3d2a5。T2/T3保持各自完整14/14、258.415/305.073秒报告与源代码，最终三个latest合计42项均PASS_LOCAL_CPU。此前260.555秒的T1完整报告及全部历史运行保留，不冒充最后预览文字版本。交付README和公共delivery/sync清单已刷新。未运行真实权重/全库音频/CUDA/NCCL或远程vc；三个默认发布初始化/原S2/两轮4264步/独立staging与七checkpoint规则保持。写入前重读最新RM，仅前插并保留全部同期内容和历史字节。
+
 ## 2026-12-25：交付发布Samsone356M起点的T1/T2/T3三项隔离两epoch实验
 
 用户要求分别检验上游声学表示瓶颈、循环参数专门化、检索与利用协同，三者均从发布Samsone356M初始化只训练两个epoch。只读调研后计划明确T1只解冻Whisper最后block3、T2/T3 Loop2 LoRA rank8/alpha16七投影且基础LM仍训练、同原S2/E1原序/E2 uniform24含恒等/相同两轮调度；用户确认后按T1→T2→T3逐一复制隔离实现与验收。新增samsone356m_mesh_l14_28x2_t1_whisper_last1、samsone356m_mesh_l14_28x2_t2_loop2_lora_r8、samsone356m_mesh_l14_28x2_t3_repool_v2b_loop2_lora_r8及各自run_*_3090.sh，schema509/510/511，stage MESH_T{1,2,3}_RELEASED_TWO_EPOCHS、experiment MESH_T{1,2,3}，各route为包名+_5slot_fp32_2epochs_gbs128_v1。避免与历史同名T1非循环/T2 L14–24实验混淆。T1/T2采用495 MeSH结构、T3采用506 V2-B结构，统一采用503已修复的单周期两epoch训练/完整staging/独立CPU快照保存与真实重载运维。1665份既有来源normalized-LF SHA保持，包括495/503/V2-A init214/V2-B/V2-C/Speech/既有评测和数据工具；既有A/B/C训练code身份与各自报告一致。未增加子agent、安装联网、Git暂存commitpush、远程访问或真实vc提交。本地仅核心代码，经用户GitHub中转到远程Linux，生产权重/全库数据/GPU留远程。

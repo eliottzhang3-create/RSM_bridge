@@ -4,11 +4,11 @@
     "1": {
       "status": "PASS_LOCAL_CPU",
       "tests": 14,
-      "seconds": 260.555,
+      "seconds": 241.146,
       "schema": 509,
       "route": "samsone356m_mesh_l14_28x2_t1_whisper_last1_5slot_fp32_2epochs_gbs128_v1",
-      "code_identity": "d28cb244afcaffae39616e1d0caf3b7f98981169714962fc85c020a674d4f720",
-      "validation_sha256": "fb199405eb9fe011af8e95e7f66bcf0de4ffebd61fcdc8fda3042a644ac377b2"
+      "code_identity": "36f046e2554a58920f95053c3dda83a5bc432ab8a3a2a227d4f74658ada3d2a5",
+      "validation_sha256": "4cc8b54512285a56197385fe667ebc898bc4964394d891f4288b47f6850a588d"
     },
     "2": {
       "status": "PASS_LOCAL_CPU",
@@ -31,7 +31,7 @@
   },
   "protected_files": 1665,
   "protected_changed": [],
-  "sync_paths": 1761,
+  "sync_paths": 1763,
   "rm_history_preserved": true,
   "production_checkpoint": "NOT_READ",
   "production_audio": "NOT_READ",

@@ -953,6 +953,8 @@ code/RSmol/samsone356m_mesh_t123_delivery/parent_sources.json
 code/RSmol/samsone356m_mesh_t123_delivery/rm_before.json
 code/RSmol/samsone356m_mesh_t123_delivery/rm_entry.md
 code/RSmol/samsone356m_mesh_t123_delivery/rm_prepend_before.json
+code/RSmol/samsone356m_mesh_t123_delivery/rm_preview_before.json
+code/RSmol/samsone356m_mesh_t123_delivery/rm_preview_entry.md
 code/RSmol/samsone356m_mesh_t123_delivery/sync_files.txt
 code/RSmol/samsone356m_nonloop_baseline/__init__.py
 code/RSmol/samsone356m_nonloop_baseline/assets/smollm2-360m/config.json
