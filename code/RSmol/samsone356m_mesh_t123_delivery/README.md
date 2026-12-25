@@ -1,3 +1,5 @@
+> 当前T3已按用户要求原地改为V2-A＋Loop2 LoRA，来源改为原504 step214；其历史脚本名仍含v2b。另有同来源V2-A＋Whisper block3的T4。当前实现、同步和提交请看[新版交付说明](../samsone356m_mesh_t34_v2a_init214_delivery/README.md)。下文旧T3 V2-B配置与42项验收记录保留作历史；T1/T2原实验保持不变。
+
 # MeSH T1/T2/T3两epoch隔离实验交付
 
 三个独立训练包分别复制已有495 MeSH结构/506 V2-B结构；采用503修复后的完整staging和CPU独立快照保存运维流程。

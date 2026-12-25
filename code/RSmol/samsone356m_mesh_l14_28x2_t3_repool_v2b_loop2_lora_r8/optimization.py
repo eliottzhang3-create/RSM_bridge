@@ -26,7 +26,7 @@ def optimizer_update(ddp,batches,active,optimizer,device,*,collective,detailed=F
     optimizer.zero_grad(set_to_none=True)
     total_loss=torch.zeros((),device=device)
     routing=torch.zeros((6,7),device=device,dtype=torch.float64)
-    repooling=torch.zeros(35,device=device,dtype=torch.float64)
+    repooling=torch.zeros(25,device=device,dtype=torch.float64)
     try:
         for micro,(batch,real) in enumerate(zip(batches,active)):
             count=torch.tensor(int(real),device=device)
@@ -69,10 +69,6 @@ def optimizer_update(ddp,batches,active,optimizer,device,*,collective,detailed=F
             fusion_scale_next=module.fusion_scale.detach().cpu().tolist(),
             window_gate_scale_next=module.window_gate_scale.detach().cpu().tolist(),
             window_gate_bias_next=module.window_gate_bias.detach().cpu().tolist())
-        audit['repool']['v2b']=dict(mean_head_difference_rms=[x/n if n else None for x in row[25:29]],
-            mean_head_value_rms=[x/n if n else None for x in row[29:33]],
-            mean_concat_difference_rms=row[33]/n if n else None,
-            mean_output_difference_rms=row[34]/n if n else None)
         summary={}
         for name,row in zip(ROUTER_INIT_BIAS,routing.cpu().tolist()):
             n=row[-1]

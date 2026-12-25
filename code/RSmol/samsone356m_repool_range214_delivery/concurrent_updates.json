@@ -1,0 +1,20 @@
+{
+  "reason": "Concurrent external edits observed during first local test; inspected read-only git diff. T3 source504 model-only initialization update and its admission/checker. No changes by this task; current V2-A parent and new copies are independent.",
+  "files": {
+    "code/RSmol/samsone356m_mesh_l14_28x2_t3_repool_v2b_loop2_lora_r8/initialization.py": {
+      "original_sha256": "97fbe3b2d4b9b4b289eab78ba745f56b8ee3011529ee9cfad14baae829cedee6",
+      "current_sha256": "f322110e31536e6327c2dc71acf98780a64a6d7975b18b28966d3e4d053247f5"
+    },
+    "code/RSmol/samsone356m_mesh_l14_28x2_t3_repool_v2b_loop2_lora_r8/preflight.py": {
+      "original_sha256": "b1dc2528785efc21c98d3a183a8a676930c028aebf48e103cb282c19a8f0de70",
+      "current_sha256": "aca01023de84c2cb7f313832362ff07cf7340a1c2687951b52d589de504dcb60",
+      "observed_versions": [
+        "4d95e54f14913976481a2ba7b9857cafe95a8a8e9e63239008febcd75741350e"
+      ]
+    },
+    "tests/check_samsone356m_mesh_t123_delivery.py": {
+      "original_sha256": "9868166887f6db7eee35fcc27c8206bf4dcb6f1ace517ad62c475d6a05011af4",
+      "current_sha256": "3d914a6cd30bb58282a4bc8e28f4fef650079a594e4197b7fd9aaf7e69332b3d"
+    }
+  }
+}

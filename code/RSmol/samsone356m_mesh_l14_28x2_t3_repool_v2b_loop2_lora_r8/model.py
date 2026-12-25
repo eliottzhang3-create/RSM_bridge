@@ -52,7 +52,7 @@ class TrainingModel(nn.Module):
             raise ValueError("six independent MeSH routers required")
         if core.config.hidden_size == 960 and sum(p.numel() for p in core.routers.parameters()) != 28830:
             raise ValueError("production router parameter count differs")
-        if core.config.hidden_size==960 and sum(p.numel() for p in core.repool.parameters())!=1760077:
+        if core.config.hidden_size==960 and sum(p.numel() for p in core.repool.parameters())!=1465165:
             raise ValueError('production re-pooling/P2 parameter count differs')
         if {id(p) for p in native.projector.parameters()} & {id(p) for p in core.repool.projector2.parameters()}:
             raise ValueError('P1/P2 must have independent Parameters')
@@ -106,8 +106,8 @@ def build(args,device):
     instance,audit=construct(args,device='cpu',dtype='float32')
     if identity(args.checkpoint)!=before or audit['source_identity']!=before:raise ValueError('published source changed')
     core=instance.model.text_model.model.model
-    audit.update(initialization_kind='published_model_only_fresh_modules_E1_E2',source_identity=before,
-        fresh_original_routers_initialized=True,source_step=0,optimizer_created=False,scheduler_loaded=False,rng_loaded=False,data_cursor_loaded=False)
+    audit.update(initialization_kind='trained504_step214_model_only_newV2A12_LoRA_fullE1_E2',source_identity=before,
+        fresh_original_routers_initialized=False,source_step=214,optimizer_created=False,scheduler_loaded=False,rng_loaded=False,data_cursor_loaded=False)
     model=TrainingModel(instance.model).to(device)
     return model,instance,audit
 
@@ -137,13 +137,12 @@ def gradient_audit(model,detailed=False):
     norm=torch.linalg.vector_norm(torch.stack(torch._foreach_norm(gradients)))
     if not bool(torch.isfinite(norm)):raise ValueError('nonfinite gradient norm')
     repool={}
-    for role in ('repool_q','repool_k','repool_norm','repool_P2','gamma_logit','fusion_scale','window_gate_scale','window_gate_bias','repool_v','repool_o'):
+    for role in ('repool_q','repool_k','repool_norm','repool_P2','gamma_logit','fusion_scale','window_gate_scale','window_gate_bias'):
         selected=[p.grad for n,p in model.named_parameters() if p.requires_grad and (
             (role=='repool_q' and '.repool.q.' in n) or (role=='repool_k' and '.repool.k.' in n) or
             (role=='repool_norm' and '.repool.query_norm.' in n) or
             (role=='repool_P2' and '.repool.projector2.' in n) or (role=='gamma_logit' and n.endswith('.repool.gamma_logit')) or
-            (role in ('fusion_scale','window_gate_scale','window_gate_bias') and n.endswith('.repool.'+role)) or
-            (role=='repool_v' and '.repool.v.' in n) or (role=='repool_o' and '.repool.o.' in n))]
+            (role in ('fusion_scale','window_gate_scale','window_gate_bias') and n.endswith('.repool.'+role)))]
         repool[role]=float(torch.linalg.vector_norm(torch.stack(torch._foreach_norm(selected))))
     intervention={}
     for label,ending in (('lora_A','.lora_A'),('lora_B','.lora_B')):

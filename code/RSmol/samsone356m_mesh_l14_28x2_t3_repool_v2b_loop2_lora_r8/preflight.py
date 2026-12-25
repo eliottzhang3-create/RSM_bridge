@@ -27,7 +27,18 @@ def environment_identity():
     import numpy,torch,torchaudio,transformers,soundfile
     return {'python':sys.version,**{m.__name__:str(m.__version__) for m in (numpy,torch,torchaudio,transformers,soundfile)}}
 
+def protect_source_run(args):
+    """Reject source-run destinations before even failure diagnostics can write."""
+    parent=Path(args.checkpoint).resolve().parent
+    if parent.name=='checkpoints' and parent.parent.name=='formal':
+        source_outer=parent.parent.parent
+        for field in ('output_root','index_cache_root','config_output'):
+            destination=Path(getattr(args,field)).resolve()
+            if destination==source_outer or destination.is_relative_to(source_outer):
+                raise ValueError('source run must remain read-only: '+field)
+
 def prepare(args):
+    protect_source_run(args)
     import torch
     from samsone_stage1.common import offline
     from .initialization import validate_assets
@@ -43,10 +54,11 @@ def prepare(args):
     budget=index['staging']
     needed=budget['known_audio_bytes']+32*1024**3
     if needed>args.job_memory_gib*1024**3:raise ValueError('known raw audio plus32GiB reserve exceeds requested host memory')
-    print('[MeSH-T3] published initialization; T3; original E1/E2; all declared parameters train from first update',flush=True)
+    print('[MeSH-T3] original504 step214 model-only initialization; V2A+Loop2 LoRA T3; original E1/E2; all declared parameters train from first update',flush=True)
     model,instance,audit=build(args,torch.device('cpu'))
     init=identity(args.checkpoint)
     if init!=audit['source_identity']:raise ValueError('published source changed during initialization')
+    if audit['source_dataset_seal']!=index['binding']['dataset_seal']:raise ValueError('source504 dataset differs from current S2')
     if model.context_limit!=index['binding']['context_limit'] or model.context_limit!=8192:
         raise ValueError('native356M/index context mismatch')
     assets={str(p.resolve()):identity(p) for p in [Path(args.text_model_dir)/'config.json',
@@ -81,6 +93,7 @@ def prepare(args):
 
 def main():
     args=options().parse_args()
+    protect_source_run(args)
     try:prepare(args)
     except Exception:
         write_json(args.config_output.with_suffix('.failed.json'),{'status':'FAILED','traceback':traceback.format_exc()})

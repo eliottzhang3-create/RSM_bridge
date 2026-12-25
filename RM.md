@@ -1,3 +1,19 @@
+## RePool V2 2E内部分析扩展与V2-A归因/训练纵向研究
+
+用户批准将A/B/C主对象改为原指定505 init214_restart_v2/506/507 runs的step4264，保留原RQ1–RQ4；新增隔离samsone356m_repool_v2_2e_analysis和单3090入口，旧8528分析包/训练/评测/vendor保持。MMAR1000主＋MMAU test-mini1000复现，6main＋6restore＋A8528两项longitudinal，495参考两项先CPU精确导入，缺失视图才GPU补跑。A仍需旧214，B/C/495需发布权重；A额外214历史不作为同初始化单因素对照。4264严格沿加载器原phase2-local0与cursor[2,0]，不恢复训练状态。
+
+A新增Options融合β与区域检索A的全部有效K−1循环错配，Question/正常Gate固定；Joint同步置换每题真实续算、其余映射分支恒等。P2之后分别打乱ungated detail与整个g*d，和旧Shuffle Gate共享三个有效帧数分层seed，保Padding、存原始及范数匹配/实际移动比例/入口RMSNorm诊断。全部K正常视图保存β内容/显示位置与Query长度；同输入P2/P1投影偏移，浮点几何差异仅记录。
+
+CPU compare实现五出口统一候选字母口径、逐题总体涨分三项分解、四格预测变化及新增正确案例反事实、A2Early margin共同组/各自Early辅助/两者Early均错、固定Early或Off最强错误候选的Full-Off/Donor-Off/Full-Donor（4E仍锚定2E候选）、2E→4E Off保留能力与分支边际变化精确分解。主干与初始化/训练路径差异不强行拆因果，案例筛选描述不代替全题配对统计；来源/Donor组件五折与5000配对cluster区间，主干预用Full共享T、纵向固定2E FullT，独立校准辅。原RQ3几何与300题恢复/OA2四格保持。
+
+495旧MMAR和MMAU各1000已在本地核验报告/配置/模型声明/journal与recordSHA/候选口径（未加载生产权重或核对当前prefix）；远程CPUimport进一步核目标权重SHA/真实波形maskfeatures/P1encoder/prefixBPE，仅完全一致复用，否则NEEDS_GPU并保已完成题。同身份GPU只补不兼容视图。旧A8528 main可--legacy-4e-root严格导入4出口与几何，投影诊断轻量补采；原始源损坏拒绝。跨step不复用P1/prefix/隐藏状态，encoder只在完整指纹一致复用。
+
+本地离线完整34/34、0skip、源码稳定、1357受保护旧来源保持，真实tiny32与原producer/独立方程、全部条件与恢复、1000题校准归因/完整性/真实tar/续跑及真实Bash零误提交；音频和生产权重为明确夹具或未提供，不声称真实CUDA/3090显存吞吐/准确率。最终安装验收另见audit_reports/samsone356m_repool_v2_2e_analysis_validation.json。没有依赖安装联网、子agent、自动Git或远程vc。
+
+新输出根outputs/RSmol/samsone356m_repool_v2_2e_analysis_step4264_fp32_v2。main先check-args/preflight-only再提交；完成后restore；reference两个CPU导入按需补GPU，longitudinal两项；summarize all、compare all、pack all diagnose/pack。只回传compact与绑定汇总，排除音频权重raw/frontend/prefix/fullhidden/_state_cache，restore前保留300题缓存。运行与同步命令见新README。本地工作区保留ZIP/验证及旧结果；写本条前重读最新RM，仅前插完整保留历史字节。
+
+---
+
 ## 2026-12-25：T1交付入口预览文字核正，当前源码重新完整验收
 
 最终--check-args复核发现T1旧模板尾部all initial1e-6与已正确打印/实现的Whisper1e-7不一致，只将该文字改为shared_initial1e-6 audio_initial1e-7，真实参数组和训练算法完全未变。为保持当前源码与交付证据身份一致，T1随后重新完整CPU/Gloo14/14、0skip、241.146秒，source_stable_during_tests=True、1665旧来源未变；当前code身份36f046e2554a58920f95053c3dda83a5bc432ab8a3a2a227d4f74658ada3d2a5。T2/T3保持各自完整14/14、258.415/305.073秒报告与源代码，最终三个latest合计42项均PASS_LOCAL_CPU。此前260.555秒的T1完整报告及全部历史运行保留，不冒充最后预览文字版本。交付README和公共delivery/sync清单已刷新。未运行真实权重/全库音频/CUDA/NCCL或远程vc；三个默认发布初始化/原S2/两轮4264步/独立staging与七checkpoint规则保持。写入前重读最新RM，仅前插并保留全部同期内容和历史字节。

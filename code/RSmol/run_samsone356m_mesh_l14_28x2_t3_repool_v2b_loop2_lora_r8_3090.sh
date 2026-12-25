@@ -3,19 +3,19 @@ set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 BASE=/hpc_stor03/sjtu_home/jinwei.zhang
 DATA_DIR="$BASE/data/Mizar/s2_samsone_paths_filtered_v2"
-CHECKPOINT="$BASE/models/Samsone/samsone_356m_model_bf16.ckpt"
+CHECKPOINT="/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_5slot_fp32_4epochs_gbs128_two_cycles_v1/formal_20261224_114039111643400/formal/checkpoints/model--step-214.ckpt"
 TEXT_DIR="$SCRIPT_DIR/samsone356m_mesh_l14_28x2_t3_repool_v2b_loop2_lora_r8/assets/smollm2-360m"
 WHISPER_DIR="$SCRIPT_DIR/samsone_stage1/assets/whisper-tiny"
 OUTPUT_ROOT=""
 RESUME=""
-CACHE_ROOT="$BASE/outputs/RSmol/samsone356m_mesh_l14_28x2_t3_repool_v2b_loop2_lora_r8_5slot_fp32_2epochs_gbs128_v1/index_cache"
+CACHE_ROOT="$BASE/outputs/RSmol/samsone356m_mesh_l14_28x2_t3_repool_v2a_loop2_lora_r8_5slot_fp32_2epochs_gbs128_init504_step214_v2/index_cache"
 STAGE_WORKERS=4
 LOADER_WORKERS=4
 QUEUE=pdgpu-3090
 MEMORY_GIB=256
 CHECK=0
 PREFLIGHT=0
-usage() { echo "usage: $0 [--data-dir DIR] [--checkpoint RELEASED_356M] [--text-model-dir DIR] [--whisper-dir DIR] [--output-dir OUTER_ROOT] [--resume-checkpoint FILE] [--index-cache-root DIR] [--stage-workers N] [--loader-workers N] [--queue pdgpu-3090|pdgpu-5090] [--memory-gib N] [--check-args] [--preflight-only]" >&2; exit 2; }
+usage() { echo "usage: $0 [--data-dir DIR] [--checkpoint ORIGINAL_504_STEP214_MODEL_INIT] [--text-model-dir DIR] [--whisper-dir DIR] [--output-dir OUTER_ROOT] [--resume-checkpoint FILE] [--index-cache-root DIR] [--stage-workers N] [--loader-workers N] [--queue pdgpu-3090|pdgpu-5090] [--memory-gib N] [--check-args] [--preflight-only]" >&2; exit 2; }
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --check-args) CHECK=1; shift; continue ;;
@@ -45,11 +45,11 @@ RUN_TAG=$(date +%Y%m%d_%H%M%S%N)
 if [[ -n "$RESUME" && -z "$OUTPUT_ROOT" ]]; then
   OUTPUT_ROOT=$(dirname "$(dirname "$(dirname "$RESUME")")")
 fi
-OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone356m_mesh_l14_28x2_t3_repool_v2b_loop2_lora_r8_5slot_fp32_2epochs_gbs128_v1/formal_$RUN_TAG}
+OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone356m_mesh_l14_28x2_t3_repool_v2a_loop2_lora_r8_5slot_fp32_2epochs_gbs128_init504_step214_v2/formal_$RUN_TAG}
 if [[ $CHECK == 1 ]]; then
-  printf 'experiment=MESH_T3 schema=511 seed=1234 text_epochs=original,uniform24\n'
-  printf 'queue=%s cpus=64 memory=%sG gpus=8 nodes=1\nrecipe=Samsone356M MeSH direct_S2 released_init fresh_original_routers skip_project_stage1 L14-28x2 physical32 logical47 slots5 routers6 T3_intervention declared_added_params3824107 FP32 dropout0 epochs2 GBS128 micro4 GA4 sealed_S2 updates2*ceil(N/128) warmupceil5pct microbatch_mean_CE context8192 no_truncation clip1\n' "$QUEUE" "$MEMORY_GIB"
-  printf 'data_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nsteps=2*ceil(S2_rows/128); keep_tail; LR peaks projector3e-5 LM5e-5 routers1e-4; Loop2_LoRA_r8_alpha16_LR1e-6_1e-4_1e-5 frozen_Whisper_V2B_RePool2e-4_P26e-5; stage_all_before_training; all initial1e-6 final0.1peak\n' "$DATA_DIR" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
+  printf 'experiment=MESH_T3_V2A_INIT504_STEP214 schema=511 seed=1234 text_epochs=original,uniform24\n'
+  printf 'queue=%s cpus=64 memory=%sG gpus=8 nodes=1\nrecipe=Samsone356M MeSH direct_S2 original504_step214_modelOnly learned_routers fresh_V2A12_zero fresh_LoRA_B0 skip_project_stage1 L14-28x2 physical32 logical47 slots5 routers6 T3_intervention declared_added_params3529195 FP32 dropout0 epochs2 GBS128 micro4 GA4 sealed_S2 updates2*ceil(N/128) warmupceil5pct microbatch_mean_CE context8192 no_truncation clip1\n' "$QUEUE" "$MEMORY_GIB"
+  printf 'data_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nsteps=2*ceil(S2_rows/128); keep_tail; LR peaks projector3e-5 LM5e-5 routers1e-4; Loop2_LoRA_r8_alpha16_LR1e-6_1e-4_1e-5 frozen_Whisper_V2A_RePool2e-4_P26e-5; stage_all_before_training; all initial1e-6 final0.1peak\n' "$DATA_DIR" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
   exit 0
 fi
 CONDA_BASE=${RSMOL_CONDA_BASE:-${MELLOW_CONDA_BASE:-$BASE/env/miniconda3}}
@@ -73,6 +73,6 @@ fi
 printf -v CONFIG_ARG '%q' "$CONFIG"
 LOG="$SCRIPT_DIR/log/samsone356m_mesh_l14_28x2_t3_repool_v2b_loop2_lora_r8/$RUN_TAG.JOB.log"
 vc submit -p "$QUEUE" -i docker.v2.aispeech.com/sjtu/sjtu_wumengyue-mhl:0.0.1 \
-  -c 64 -m "${MEMORY_GIB}G" -g 8 -n 1 -j "s356-mesh-t3-$RUN_TAG" -d "$SCRIPT_DIR" \
+  -c 64 -m "${MEMORY_GIB}G" -g 8 -n 1 -j "s356-mesh-t3a-i214-$RUN_TAG" -d "$SCRIPT_DIR" \
   JOB=1:1 "$LOG" --cmd "bash samsone356m_mesh_l14_28x2_t3_repool_v2b_loop2_lora_r8/run.sh $CONFIG_ARG"
 printf 'Submitted once.\noutput=%s/formal\nconfig=%s\nlog=%s\n' "$OUTPUT_ROOT" "$CONFIG" "$LOG"

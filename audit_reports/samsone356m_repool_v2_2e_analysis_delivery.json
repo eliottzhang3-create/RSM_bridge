@@ -1,0 +1,174 @@
+{
+  "status": "PASS",
+  "experiment": "samsone356m_repool_v2_2e_analysis",
+  "source_identity": "b75ac6777bf9551429157b6195956b9a4dcd1e634e8edceac8fb8537f5f76173",
+  "validation": {
+    "status": "PASS",
+    "tests": 34,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 166.75465600000462,
+    "source_identity": "b75ac6777bf9551429157b6195956b9a4dcd1e634e8edceac8fb8537f5f76173",
+    "source_stable_during_tests": true,
+    "protected_files": 1357,
+    "changed_protected": [],
+    "production_checkpoint_loaded": false,
+    "production_gpu_executed": false,
+    "real_vc_submitted": false
+  },
+  "protected_sources": 1357,
+  "old_sources_unchanged": true,
+  "RM_old_bytes_preserved": true,
+  "files": {
+    "code/RSmol/run_samsone356m_repool_v2_2e_analysis_3090.sh": {
+      "sha256": "05e5c93dc9817152ecdf0fd54169a4f2d47c2a92fb73e4889d046472ff5c948d",
+      "bytes": 174
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/additions.py": {
+      "sha256": "10f84c0ec0278b243b36b921380c4332ad5c30c582c105a76ce337a16bb6516b",
+      "bytes": 4404
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/branch.py": {
+      "sha256": "635b6bd249f2222cb3aa2d85877bdc7622e86028558c0d50c4fa3ced66506dc8",
+      "bytes": 8569
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/config.py": {
+      "sha256": "ee0a7476e71a3ec97233b66161b5b337000a447433df5c102576a949a0ae4234",
+      "bytes": 10476
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/cross_analysis.py": {
+      "sha256": "a8cef78a8b91626a6cf019f3c0b4b2d52e0b4f5143d56a9e9ab40e20020715b2",
+      "bytes": 13676
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/data.py": {
+      "sha256": "037f0407178d37cb7d8e474444a4225919e5bb2137eb15e4c97f30cfe6c228f6",
+      "bytes": 6163
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/engine.py": {
+      "sha256": "231aa5ab752c61acd580ea2d6db511da787a890e89f0fc2b0e43632682fc327b",
+      "bytes": 11020
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/frontend.py": {
+      "sha256": "d9724f015d74087ab87c168db656d59f512820c7983313f5ae9918c45b466bdc",
+      "bytes": 4261
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/geometry.py": {
+      "sha256": "1cc709d0d8b8e52d05e03fcb640691659c7c179b6818ee04b1ae5fe2732c91b1",
+      "bytes": 3600
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/pack.py": {
+      "sha256": "6698a0730c3ba1a408dda86ca9caf8b9f499a0a34b8a6bd5d4a8459b7f72fc97",
+      "bytes": 4463
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/parent_sources.json": {
+      "sha256": "e6c4357ea458db5ce01bae49895e9bdc3cf1e4cb8df73d74758d22233c004151",
+      "bytes": 192447
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/preflight.py": {
+      "sha256": "97cdce9f25e8d408dc27819aebebd642fba659ba0a76f67b437f763021bb81f2",
+      "bytes": 2757
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/README.md": {
+      "sha256": "89d0d813145db70da2f1ed1d08dfc1dffbfd19497a0b0981fd912ec0062e9681",
+      "bytes": 12866
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/reference.py": {
+      "sha256": "862e24157ff35d7de33b136f6fd7cf1992fef3dbde41b2b6b1900d29f05a6125",
+      "bytes": 11307
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/reuse4e.py": {
+      "sha256": "d0fb443c212471cb888658ba35a651505f9ed2a868d267f2c6e63ab17368f84b",
+      "bytes": 3051
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/run.sh": {
+      "sha256": "c6e71f62ad5c4cacd1a66b309cd79b807402ac75962659673d3deca083eb4408",
+      "bytes": 851
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/statistics.py": {
+      "sha256": "c40bacc8c539e4601056832372f9eb74faede80d333bb30e8913c26744ed5e5c",
+      "bytes": 5895
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/storage.py": {
+      "sha256": "599f48a80d1bbbbeda331727edfca072a21a89779a297090ec464e5ec052fe89",
+      "bytes": 7401
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/submit.py": {
+      "sha256": "b76b8fa9b2856f88bd2c50a9cc90504686a574dc4bcdc8bfbf8963aea2c93bd0",
+      "bytes": 5428
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/summarize.py": {
+      "sha256": "f78cad036379b8d5e195c6de0813fc509dde01de10bcd465e1739f33d9a9b079",
+      "bytes": 8188
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/sync_files.txt": {
+      "sha256": "b86993110b272c95504fc7028f767e7d305ad6ff0a2932b57f0ace2f71005961",
+      "bytes": 90932
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/util.py": {
+      "sha256": "7eef1ecdad2c45ae41dc822e93e4541c89826e158725a4524cb393bc78b3e604",
+      "bytes": 2312
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/worker.py": {
+      "sha256": "297b2200b72cff6121bc5ff596581b8e83abe6ff4c5cdf3b98966548bf48281d",
+      "bytes": 9800
+    },
+    "code/RSmol/samsone356m_repool_v2_2e_analysis/__init__.py": {
+      "sha256": "39b1985f5585844a9f0ee9d1e5ae3382f3b2c85928c412407b763e6148b4ad1e",
+      "bytes": 72
+    },
+    "tests/test_samsone356m_repool_v2_2e_additions.py": {
+      "sha256": "b22e0eaeb7dc4e5a426d9bf5b1ae7d753f446fb6fc90aa171eb30547f1434dc2",
+      "bytes": 16969
+    },
+    "tests/test_samsone356m_repool_v2_2e_analysis.py": {
+      "sha256": "95c241f22fe98b3764a9ae18fc155c5fcc4b7b7671bd3ca9886b74e2c5a6d0d8",
+      "bytes": 31770
+    },
+    "tests/validate_samsone356m_repool_v2_2e_analysis.py": {
+      "sha256": "ac7377cd473ef7cdc5c6ced995be9deb080ec3bf31413badefe9291b44032e3c",
+      "bytes": 1933
+    }
+  },
+  "sync_entries": 1387,
+  "legacy_payload_validation": [
+    {
+      "benchmark": "mmar",
+      "status": "PASS_LEGACY_PAYLOAD",
+      "rows": 1000,
+      "receipt": {
+        "directory": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\loop_depth_returned\\r2_permute_correct\\formal_20261223_002652361309614\\step-4264",
+        "config_sha256": "951ad6e0014ac3855251b7c6b8eb11eb6f5ea8fa06289574fcad4e4f6aba8572",
+        "questions_sha256": "10920ca26ed2a1bd4d017ec03d3aba4fda0d225441bae478078ec37e86f1902e",
+        "checkpoint_sha256": "79f61206cdc9af81b8f86eb1d18844a3262e06038d2c689dbb559adf6f75a2e5",
+        "record_count": 1000
+      },
+      "current_checkpoint_or_prefix_verified": false
+    },
+    {
+      "benchmark": "mmau",
+      "status": "PASS_LEGACY_PAYLOAD",
+      "rows": 1000,
+      "receipt": {
+        "directory": "C:\\Xlance\\assets\\InnerAnalysis\\SamsoneMESHanalysis\\mmau_returned\\mesh_correct\\formal_20261223_002652361309614\\step-4264",
+        "config_sha256": "333ea03dce234ca8e3161a859d1ce42f4e49419384bb60bfc27fe07d7750307d",
+        "questions_sha256": "eb1f71946a026f05e23ff293bb9d881ec6e490bd019f173f968e1c01d6c1f921",
+        "checkpoint_sha256": "79f61206cdc9af81b8f86eb1d18844a3262e06038d2c689dbb559adf6f75a2e5",
+        "record_count": 1000
+      },
+      "current_checkpoint_or_prefix_verified": false
+    }
+  ],
+  "production_checkpoint_loaded": false,
+  "production_gpu_executed": false,
+  "real_vc_submitted": false,
+  "git_stage_commit_push_performed": false,
+  "tasks": {
+    "main_2e": 6,
+    "restore_2e": 6,
+    "longitudinal_A4e": 2,
+    "reference_CPU_import": 2,
+    "reference_optional_GPU": 2
+  },
+  "validation_boundaries": "real tiny32/original learned RePool and native tokenizer; explicit audio/1000-question fixtures; no production weight/CUDA/3090 memory/throughput validation"
+}

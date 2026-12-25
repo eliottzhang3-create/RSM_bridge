@@ -12,6 +12,14 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
 def main():
+    # T1/T2 remain the released-init experiments. T3 was intentionally revised
+    # in place; validate its CURRENT evidence withT4 instead of claiming the
+    # old V2B receipt matches the new architecture/source.
+    sys.path.insert(0,str(CODE))
+    current=importlib.import_module(NAMES[3]+'.contract')
+    if current.RECIPE.get('revision')=='v2a_init504_step214_two_epochs_v2':
+        from check_samsone356m_v2a_504_training_delivery import main as current_audit
+        return current_audit()
     sys.path.insert(0,str(CODE));reports={};modules={}
     protected=json.loads((DELIVERY/'parent_sources.json').read_text(encoding='utf-8'))['files']
     changed=[n for n,h in protected.items() if hashlib.sha256((ROOT/n).read_bytes().replace(b'\r\n',b'\n')).hexdigest()!=h]

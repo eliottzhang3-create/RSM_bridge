@@ -1,4 +1,4 @@
-"""Dynamic local30 retrieval with four independent Value heads and learned V/O."""
+"""Local30 retrieval, dynamic region fusion and unit-initialized window gate."""
 from copy import deepcopy
 import torch
 from torch import nn
@@ -31,12 +31,6 @@ class AcousticRepool(nn.Module):
         self.projector2=deepcopy(projector).float()
         for m in self.projector2.modules():
             if isinstance(m,nn.Dropout):m.p=0.
-        # Preserve all common initial tensors/RNG. Identity is trainable and
-        # preserves coordinates, but distinct head reads change the function.
-        with torch.random.fork_rng(devices=[]):
-            self.v=nn.Linear(384,384,bias=False,device='cpu',dtype=torch.float32)
-            self.o=nn.Linear(384,384,bias=False,device='cpu',dtype=torch.float32)
-            nn.init.eye_(self.v.weight);nn.init.eye_(self.o.weight)
         self.force_uniform=False  # explicit diagnostic control, never a training option
         self.force_prior=False
         self.force_unit_window_gate=False
@@ -46,7 +40,7 @@ class AcousticRepool(nn.Module):
         """Keep region/head probabilities until window-conditioned region fusion."""
         counts=valid.sum(-1);present=counts>0
         ids=sorted(set(regions[regions>=-1].tolist()))
-        if not ids:return keys.new_zeros(4,50,30),keys.new_zeros(50),False,None
+        if not ids:return keys.new_zeros(50,30),keys.new_zeros(50),False,None
         distributions=[];scores_by_region=[]
         window_key=(keys*valid[None,:,:,None]).sum(2)/counts.clamp_min(1)[None,:,None]
         for region in ids:
@@ -71,26 +65,13 @@ class AcousticRepool(nn.Module):
         logits=prior.log()[:,None,None]+self.fusion_scale[None,:,None]*score
         beta=torch.softmax(logits,dim=0)
         if self.force_prior:beta=prior[:,None,None].expand_as(score)
-        result=(beta[:,:,:,None]*torch.stack(distributions)).sum(0)
+        result=(beta[:,:,:,None]*torch.stack(distributions)).sum(0).mean(0)
         region_gate=2*torch.sigmoid(self.window_gate_scale[None,:,None]*score+self.window_gate_bias[None,:,None])
         window_gate=(beta*region_gate).sum(0).mean(0)*present
         if self.force_unit_window_gate:window_gate=present.to(keys.dtype)
-        if self.force_uniform:result=(valid.to(keys.dtype)/counts.clamp_min(1)[:,None])[None].expand(4,-1,-1)
+        if self.force_uniform:result=valid.to(keys.dtype)/counts.clamp_min(1)[:,None]
         details=dict(scores=score,beta=beta,prior=prior,regions=torch.tensor(ids,device=keys.device))
         return result,window_gate,True,details
-
-    def content_delta(self,raw,valid,head_weights,active):
-        """Read96 channels/head; only centered valid-frame weights pass V/O."""
-        n=raw.shape[0];counts=valid.sum(-1)
-        if head_weights.shape!=(n,4,50,30) or valid.shape!=(n,50,30) or active.shape!=(n,):
-            raise ValueError('aligned per-head local probabilities/masks required')
-        values=self.v(raw).reshape(n,50,30,4,96).permute(0,3,1,2,4)
-        uniform=valid.to(raw.dtype)/counts.clamp_min(1)[:,:,None]
-        centered=(head_weights-uniform[:,None])*valid[:,None]*active[:,None,None,None].to(raw.dtype)
-        heads=(values*centered[:,:,:,:,None]).sum(3)  # [segment,head,window,96]
-        joined=heads.permute(0,2,1,3).reshape(n,50,384)
-        projected=self.o(joined)
-        return projected,heads,joined,values
 
     def forward(self,core1,entry,raw,valid_frames,average,assignment,positions,regions,*,audit=False):
         if core1.dtype!=torch.float32 or entry.dtype!=torch.float32 or raw.dtype!=torch.float32 or average.dtype!=torch.float32:
@@ -105,6 +86,7 @@ class AcousticRepool(nn.Module):
         connected=sum(p.reshape(-1)[0]*0 for p in self.parameters())
         delta=torch.zeros_like(core1)+connected
         valid=valid_frames.reshape(n,50,30);counts=valid.sum(-1)
+        grouped=raw.reshape(n,50,30,384)
         keys=self.k(raw).reshape(n,50,30,4,32).permute(0,3,1,2,4)
         probabilities=[];active=[];window_gates=[];fusion=[]
         for s in range(n):
@@ -112,8 +94,10 @@ class AcousticRepool(nn.Module):
             probabilities.append(p);active.append(has_query);window_gates.append(wgate);fusion.append(details)
         weights=torch.stack(probabilities)
         window_gate=torch.stack(window_gates)
-        projected,heads,joined,values=self.content_delta(raw,valid,weights,torch.tensor(active,device=raw.device))
-        conditioned=average+(counts.to(raw.dtype)/30)[:,:,None]*projected
+        valid_mean=(grouped*valid[:,:,:,None]).sum(2)/counts.clamp_min(1)[:,:,None]
+        attention=(grouped*weights[:,:,:,None]).sum(2)
+        enabled=torch.tensor(active,device=raw.device,dtype=raw.dtype)[:,None,None]
+        conditioned=average+enabled*(counts.to(raw.dtype)/30)[:,:,None]*(attention-valid_mean)
         native_mask=torch.ones((n,50),device=raw.device,dtype=torch.long)
         zavg,_=self.projector2(average,native_mask)
         zattn,_=self.projector2(conditioned,native_mask)
@@ -149,15 +133,7 @@ class AcousticRepool(nn.Module):
                 score=info['scores'][:,:,keep].double()
                 dynamic[11]+=score.numel();dynamic[12]+=score.sum();dynamic[13]+=score.square().sum()
             stats=torch.cat([stats,dynamic])
-            head_rms=heads.square().mean(-1).sqrt().permute(0,2,1)
-            value_rms=((values.square()*valid[:,None,:,:,None]).sum((3,4))/
-                (counts.clamp_min(1)*96)[:,None,:]).sqrt().permute(0,2,1)
-            extra=torch.cat([head_rms[real].double().sum(0),value_rms[real].double().sum(0),
-                joined.square().mean(-1).sqrt()[real].double().sum().reshape(1),
-                projected.square().mean(-1).sqrt()[real].double().sum().reshape(1)])
-            stats=torch.cat([stats,extra])
         self.last_audit={k:v.detach().cpu().clone() for k,v in dict(weights=weights,conditioned=conditioned,
-            difference=difference,injected=injected,counts=counts,gate=gate,window_gate=window_gate,
-            head_difference=heads,concat_difference=joined,output_difference=projected).items()} if audit else {}
+            difference=difference,injected=injected,counts=counts,gate=gate,window_gate=window_gate).items()} if audit else {}
         if audit:self.last_audit['fusion']=[{k:v.detach().cpu().clone() for k,v in info.items()} if info is not None else None for info in fusion]
         return delta,stats

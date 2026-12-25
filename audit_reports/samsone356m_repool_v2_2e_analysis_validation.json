@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "tests": 34,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "seconds": 166.75465600000462,
+  "source_identity": "b75ac6777bf9551429157b6195956b9a4dcd1e634e8edceac8fb8537f5f76173",
+  "source_stable_during_tests": true,
+  "protected_files": 1357,
+  "changed_protected": [],
+  "production_checkpoint_loaded": false,
+  "production_gpu_executed": false,
+  "real_vc_submitted": false
+}

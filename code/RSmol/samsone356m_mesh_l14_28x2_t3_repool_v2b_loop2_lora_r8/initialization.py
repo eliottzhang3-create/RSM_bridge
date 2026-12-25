@@ -1,4 +1,4 @@
-"""Complete released Samsone356M offline construction; no base-model weights."""
+"""Strict original504 step214 model-only load, then explicit V2-A upgrade."""
 import random
 import json
 from pathlib import Path
@@ -6,26 +6,80 @@ from samsone_stage1 import audio, common
 from samsone_stage1.runtime import tensor_fingerprint, tokenizer_contract
 
 def load_checkpoint(model,path):
-    """Strict published-model load, then one fresh MeSH/RePool installation."""
+    """Inherit every trained tensor; never restore source Adam/RNG/progress."""
     import torch
-    from .contract import PUBLISHED_SHA256,identity
+    from .contract import SOURCE_CONTRACT,identity,digest
     from .recurrent import install
-    from samsone_stage1.runtime import load_checkpoint as load_native
-    before=identity(path)
-    if before['sha256']!=PUBLISHED_SHA256:raise ValueError('requires original published Samsone356M checkpoint SHA256')
-    source_dtypes=load_native(model,path)  # model.float() before strict copy; preserves BF16 values exactly
+    spec=SOURCE_CONTRACT
+    # Original504 uses torch.save ZIP format. Map storage lazily so the source
+    # Adam tensors never become anonymous resident copies on every GPU rank.
+    before=identity(path);saved=torch.load(path,map_location='cpu',weights_only=True,mmap=True)
+    if identity(path)!=before:raise ValueError('step214 source changed while reading')
+    if not isinstance(saved,dict) or not isinstance(saved.get('contract'),dict):raise ValueError('complete original504 source contract required')
+    bind=saved['contract'];ancestor=bind.get('initialization',{})
+    if (saved.get('schema_version')!=spec['schema'] or saved.get('route')!=spec['route'] or saved.get('stage')!=spec['stage']
+            or type(saved.get('total_step')) is not int or saved.get('total_step')!=spec['step'] or bind.get('recipe')!=spec['recipe'] or bind.get('code')!=spec['code']
+            or saved.get('contract_sha256')!=digest(bind) or not isinstance(ancestor,dict)
+            or ancestor.get('sha256')!=spec['published_sha256']):
+        raise ValueError('requires original Joint4 schema504 step214 source/recipe/code/published ancestor')
+    if (bind.get('geometry')!=spec['geometry'] or saved.get('cursor')!=spec['cursor']
+            or saved.get('training_phase')!=spec['training_phase'] or saved.get('scheduler')!=spec['scheduler']
+            or saved.get('epochs')!=spec['epochs'] or saved.get('text_epochs')!=spec['text_epochs']
+            or saved.get('precision')!='float32' or saved.get('autocast') is not False
+            or saved.get('grad_scaler','missing') is not None):
+        raise ValueError('source step214 FP32/cursor/phase/schedule differs')
+    state=saved.get('state_dict')
+    if not isinstance(state,dict) or not state:raise ValueError('complete source model state required')
+    model.float()  # overwrite no_init/BF16 native skeleton before MeSH install audits
+    native={'audio_lm.'+n:v for n,v in model.state_dict().items()}
+    if not set(native).issubset(state):raise ValueError('missing source native tensors')
+    def check(expected):
+        for n,v in expected.items():
+            actual=state[n]
+            if not torch.is_tensor(actual) or actual.shape!=v.shape or actual.dtype!=v.dtype or not bool(torch.isfinite(actual).all()):
+                raise ValueError('invalid FP32 source tensor: '+n)
+    check(native)
+    aliases=['audio_lm.text_model.'+n for n in ('model.model.embed_tokens.weight','model.lm_head.weight','embedding_layer.weight')]
+    if not all(torch.equal(state[aliases[0]],state[n]) for n in aliases):raise ValueError('tied source aliases differ')
+    model.load_state_dict({n.removeprefix('audio_lm.'):state[n] for n in native},strict=True)
     core=install(model.text_model.model,model.projector)
-    for n,v in model.projector.state_dict().items():
-        if not torch.equal(v,core.repool.projector2.state_dict()[n]):raise ValueError('initial P2 copy differs: '+n)
+    # Installation allocates placeholders, including P2. Complete strict loading
+    # below overwrites ALL placeholders; no initialization/copy occurs afterwards.
+    expected={'audio_lm.'+n:v for n,v in model.state_dict().items()}
+    added={'audio_lm.text_model.model.model.repool.'+n for n in ('fusion_scale','window_gate_scale','window_gate_bias')}
+    if set(expected)-set(state)!=added or not set(state).issubset(expected):
+        raise ValueError('source must miss exactly the three new V2-A vectors; no other missing/extra tensors')
+    check({n:v for n,v in expected.items() if n not in added})
+    # Verify source504 freezing, independently of the destination's block3
+    # trainability. The original source froze ALL Whisper parameters.
+    aliases_set=set(aliases)
+    def source_trainable(n):
+        return n.startswith(('audio_lm.projector.','audio_lm.text_model.')) and n not in aliases_set
+    frozen=digest({n:tensor_fingerprint(v) for n,v in state.items() if not source_trainable(n)})
+    if saved.get('frozen_sha256')!=frozen:raise ValueError('source504 frozen digest differs')
+    merged={n.removeprefix('audio_lm.'):v for n,v in state.items()}
+    for n in added:merged[n.removeprefix('audio_lm.')]=torch.zeros_like(expected[n])
+    # Exact checked union, strict=True, never a broad strict=False fallback.
+    model.load_state_dict(merged,strict=True)
+    for n,v in model.state_dict().items():
+        key='audio_lm.'+n
+        if key in state and not torch.equal(v,state[key]):raise ValueError('source tensor transfer changed: '+n)
+        if key in added and bool(v.count_nonzero()):raise ValueError('new V2-A vectors must be zero')
+    if model.text_model.embedding_layer.weight is not model.text_model.model.lm_head.weight:raise ValueError('embedding/head tie lost')
     first=list(model.projector.parameters());second=list(core.repool.projector2.parameters())
     if {id(p) for p in first}&{id(p) for p in second}:raise ValueError('P2 shares P1 Parameter objects')
     if {p.data_ptr() for p in first}&{p.data_ptr() for p in second}:raise ValueError('P2 shares P1 storage')
-    from .lora import install as install_lora
-    install_lora(core)
-    if identity(path)!=before:raise ValueError('published checkpoint changed during initialization')
-    return dict(source_identity=before,source_step=0,source_schema=None,source_dtypes=source_dtypes,
-        inherited_routers=False,fresh_original_routers_initialized=True,repool_initialized=True,
-        independent_projector_copied=True,lora_initialized=True,optimizer_loaded=False,
+    from .contract import LORA
+    if LORA:
+        from .lora import install as install_lora
+        install_lora(core)
+    if identity(path)!=before:raise ValueError('step214 source changed during initialization')
+    return dict(source_identity=before,source_step=spec['step'],source_schema=spec['schema'],source_route=spec['route'],
+        source_dataset_seal=bind.get('dataset_seal'),source_dtypes=sorted({str(v.dtype) for v in state.values()}),
+        source_load_mode='CPU mmap storage; model tensors copied; source Adam/RNG/progress not restored',
+        inherited_routers=True,fresh_original_routers_initialized=False,repool_initialized=False,repool_inherited=True,
+        independent_projector_copied=False,independent_projector_inherited=True,all_source_model_values_inherited=True,
+        lora_initialized=bool(LORA),new_v2a_parameters=12,new_v2a_vectors_zero=True,source_frozen_rule='original504_allWhisper_frozen',optimizer_loaded=False,
         scheduler_loaded=False,rng_loaded=False,cursor_loaded=False)
 
 
