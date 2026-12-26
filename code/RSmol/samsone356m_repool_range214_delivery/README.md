@@ -1,5 +1,7 @@
 # V2-A循环范围：独立214准备＋两轮正式训练
 
+> 当前L10已原地修订为：准备214步全部参数组恒定LR=1e-6；正式训练重置后warmup214步再余弦衰减。L5仍保持原准备LR前缀。本次仅同步L10请使用[专用修订说明与清单](l10_constprep.md)，旧两版验收记录保留。
+
 两个入口各自从发布Samsone356M出发，fresh MeSH＋完整V2-A，先214步，再仅保留模型参数、重置Adam/LR/RNG/游标/正式step，重新E1/E2两轮。实际4478更新，最终正式checkpoint4264。L10–28先实现验收，再L5–28；原L14–28母本保持。
 
 - [L10–28实现](../samsone356m_mesh_l10_28x2_acoustic_repool_qo_v2a_init214/README.md)：51逻辑层调用。

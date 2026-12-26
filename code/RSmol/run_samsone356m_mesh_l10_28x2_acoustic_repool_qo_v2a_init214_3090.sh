@@ -49,7 +49,7 @@ OUTPUT_ROOT=${OUTPUT_ROOT:-$BASE/outputs/RSmol/samsone356m_mesh_l10_28x2_acousti
 if [[ $CHECK == 1 ]]; then
   printf 'experiment=REPOOL_V2A_L10_28_PREP214 schema=520 seed=1234 text_epochs=1,2\n'
   printf 'queue=%s cpus=64 memory=%sG gpus=8 nodes=1\nrecipe=published356M freshRouters copiedP2 V2A_dynamicFusion_WindowGate L10-28x2 logical51 physical32 slots5 routers6 added1493995 repool1465165 gammaMinus2 FP32 GBS128 micro4 GA4\n' "$QUEUE" "$MEMORY_GIB"
-  printf 'data_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nprepare=214_actual_updates_original_E1_schedule_prefix; preserve_model_reset_ALL_Adam_LR_RNG_cursor_step; formal_epochs2 E1_original_E2_uniform24; final_step4264; physical_updates4478_at_N272824; LM1e-6/5e-5/5e-6 P11e-6/3e-5/3e-6 router1e-6/1e-4/1e-5 QK_Norm_Gate1e-6/2e-4/2e-5 P21e-6/6e-5/6e-6; eleven_named_groups; no_E3_E4; stage_all_before_training\n' "$DATA_DIR" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
+  printf 'data_dir=%s\ncheckpoint=%s\ntext_model_dir=%s\nwhisper_dir=%s\noutput_root=%s\nresume=%s\nprepare=214_actual_updates_original_E1_constant_all_groups_LR1e-6; preserve_model_reset_ALL_Adam_LR_RNG_cursor_step; formal_epochs2 E1_original_E2_uniform24; formal_warmup214_at_N272824_then_cosine; final_step4264; physical_updates4478_at_N272824; LM1e-6/5e-5/5e-6 P11e-6/3e-5/3e-6 router1e-6/1e-4/1e-5 QK_Norm_Gate1e-6/2e-4/2e-5 P21e-6/6e-5/6e-6; eleven_named_groups; no_E3_E4; stage_all_before_training\n' "$DATA_DIR" "$CHECKPOINT" "$TEXT_DIR" "$WHISPER_DIR" "$OUTPUT_ROOT" "$RESUME"
   exit 0
 fi
 CONDA_BASE=${RSMOL_CONDA_BASE:-${MELLOW_CONDA_BASE:-$BASE/env/miniconda3}}

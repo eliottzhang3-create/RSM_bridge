@@ -1,3 +1,15 @@
+## 2026-12-26：L10–28 原地改为214步恒定1e-6准备，正式重置后重新warmup214步
+
+用户明确要求直接修改run_samsone356m_mesh_l10_28x2_acoustic_repool_qo_v2a_init214_3090.sh的既有实现，其他不变。仅本L10–28准备阶段全部11个参数组的214次真实更新固定LR=1e-6，不做warmup或衰减；准备完只保留完整模型参数，沿用原重置逻辑，新建Adam并丢弃全部动量/step/旧LR，重置RNG、数据游标及正式step0。正式两epoch从头warmup214步，然后按原余弦调度衰减。N272824/GBS128仍为2132更新每轮、正式4264步、实际总4478步，最终formal/checkpoints/model--step-4264.ckpt。
+
+新增PREPARE_LR和stage_lr_at/stage_lrs_at，optimizer初建与每步更新、训练lr_used/next、checkpoint scheduler/optimizer校验及两阶段实际保存重载探针均显式使用prepare/formal阶段。原formal lr_at所有4265边界逐值不变：LM32/FinalNorm 1e-6→5e-5→5e-6，P1 1e-6→3e-5→3e-6，六routers 1e-6→1e-4→1e-5，QK/Norm/gamma/动态向量1e-6→2e-4→2e-5，独立P2 1e-6→6e-5→6e-6。发布356M初始化、fresh routers、P2复制、V2-A结构、51逻辑层、冻结范围、E1原序/E2原uniform24、staging和模型连续重置代码保持。L5–28包和入口及旧共享tests/templates未改。
+
+schema520和默认route/output路径保持，recipe revision更新为released_own214_constant1e6_model_only_two_epochs_v2，增加prepare_lr并更新schedule；本次训练合同与旧递增准备LR任务不同，首次新run不传旧resume。新任务自身准备断点恢复继续恒定LR，正式断点恢复继续原正式warmup/cosine，不重复准备或重置。入口仍自动先完整staging，再计算节点执行准备和正式两个阶段，一次提交即可。
+
+独立修订测试最终12/12、0skip，353.71秒，源码测试期间稳定、58份受保护文件未变。覆盖214个准备位置的全部11组恒定LR、全部正式4264次更新及完成边界原曲线、双rank Gloo两阶段实际更新与六个恢复点、每次运行的lr_used/next、准备到正式0参数连续及空Adam、两阶段探针真实保存重载还原、旧prepare scheduler/LR拒绝、真实随机Whisper及BF16/no_init构造反向、两视图答案监督和实际Bash/mock提交。实际循环采用明确微型CPU夹具，不冒充本地真实214次生产训练。生产权重/全库数据/GPU仍在远程Linux，本机未执行CUDA/NCCL、3090显存吞吐或收敛验证。
+
+交付本L10 README与专用l10_constprep.md、修改前快照、97路径sync_l10_constprep.txt、新test/validate/check及validation/delivery报告；同步清单不包含L5或同期其他任务。用户审阅清单后自行Git add/commit/push，经GitHub到远程RSLAM根git pull --ff-only，原入口先--check-args再无参数提交。未自动Git暂存提交推送、远程访问或真实vc提交。写本条前重读最新RM，仅前插并完整保留旧历史字节。
+
 ## 2026-12-26：T2 Loop2 LoRA-r8与T1 Whisper-last1两个最终4264，隔离交付八项评测
 
 用户确认只读计划后授权实现两个checkpoint各MMAU test-mini/MMAR/ADQA/MMAU-Pro MCQ。新增code/RSmol/samsone356m_mesh_t12_eval与run_samsone356m_mesh_t12_eval_3090.sh；先完成T2定向恢复验收，再完成T1，最终固定源码完整验收。T2 key=t2_loop2_lora_r8，schema510/stage MESH_T2_RELEASED_TWO_EPOCHS，来源samsone356m_mesh_l14_28x2_t2_loop2_lora_r8_5slot_fp32_2epochs_gbs128_v1/formal_20261225_170828910856176/formal/checkpoints/model--step-4264.ckpt；T1 key=t1_whisper_last1，schema509/stage MESH_T1_RELEASED_TWO_EPOCHS，来源samsone356m_mesh_l14_28x2_t1_whisper_last1_5slot_fp32_2epochs_gbs128_v1/formal_20261225_170217153899744/formal/checkpoints/model--step-4264.ckpt；完整绝对路径在新registry/contracts/README中封存。未混入后改的T3/T4、Joint4或旧214。

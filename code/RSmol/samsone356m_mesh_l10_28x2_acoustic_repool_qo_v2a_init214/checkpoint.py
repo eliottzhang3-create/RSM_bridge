@@ -9,7 +9,7 @@ import random
 import numpy as np
 import torch
 
-from .contract import ROUTE, SCHEMA, STAGE, cursor, digest, lr_at, lrs_at,moment_steps,TEXT_EPOCHS
+from .contract import ROUTE, SCHEMA, STAGE, cursor, digest, stage_lr_at, stage_lrs_at,moment_steps,TEXT_EPOCHS
 from .model import frozen_digest, trainable_name, parameter_role
 
 
@@ -67,7 +67,7 @@ def payload(model, optimizer, contract, step, states, frozen,*,training_stage='f
             "state_dict": model.state_dict(), "optimizer": optimizer.state_dict(),
             "progress":progress(training_stage,step,g),"preparation_receipt":getattr(model,'preparation_receipt',None),
             "optimizer_inventory": inventory(model, optimizer), "total_step": step,
-            "cursor": [0,step] if training_stage=='prepare' else list(cursor(step, g)), "scheduler": {"completed_updates": step, "next_lrs": lrs_at(step, g)},
+            "cursor": [0,step] if training_stage=='prepare' else list(cursor(step, g)), "scheduler": {"completed_updates": step, "next_lrs": stage_lrs_at(step, g,training_stage)},
             "random_state_by_rank": states, "frozen_sha256": frozen, "epochs": 2, "text_epochs":list(TEXT_EPOCHS),
             "precision": "float32", "autocast": False, "grad_scaler": None,
             "stage": STAGE})
@@ -98,7 +98,7 @@ def validate(saved, model, optimizer, contract, *, allow_complete=False):
             or saved.get("text_epochs")!=list(TEXT_EPOCHS)
             or saved.get("precision") != "float32" or saved.get("autocast") is not False
             or saved.get("grad_scaler", "missing") is not None
-            or saved.get("scheduler") != {"completed_updates": step, "next_lrs": lrs_at(step, g)}):
+            or saved.get("scheduler") != {"completed_updates": step, "next_lrs": stage_lrs_at(step, g,stage)}):
         raise ValueError("checkpoint recipe/data/code/environment/cursor/FP32 identity mismatch")
     if saved.get("stage") != STAGE:
         raise ValueError("checkpoint direct-S2 stage differs")
@@ -133,7 +133,7 @@ def validate(saved, model, optimizer, contract, *, allow_complete=False):
         for key in expected.keys() - {"params", "lr"}:
             if group[key] != expected[key]:
                 raise ValueError(f"optimizer option changed: {key}")
-        if group["lr"] != lr_at(step, g, group["role"]):
+        if group["lr"] != stage_lr_at(step, g, group["role"],stage):
             raise ValueError("optimizer next LR differs from cursor")
         for key, param in zip(group["params"], live["params"]):
             ids.append(key)

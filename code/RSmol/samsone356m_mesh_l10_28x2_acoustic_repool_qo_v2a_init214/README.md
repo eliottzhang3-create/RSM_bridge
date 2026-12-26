@@ -2,6 +2,8 @@
 
 从当前V2-A joint4实现复制隔离；本版schema520，32物理层、51逻辑调用。Prelude L1–9、共享Core L10–28两遍、Coda L29–32、一次FinalNorm。五槽六routers和完整V2-A声学结构保持，参数量与L14–28相同。
 
+本次原地修订：仅L10准备LR改为全组恒定1e-6；正式warmup214步和两轮4264步保持。schema/route/入口名保持，完整recipe和code身份更新，旧递增准备LR任务不能fullresume到本次修订。首次重新运行不传resume；输出仍为同route下新时间戳。L5版本不变。
+
 ## 初始化与阶段边界
 
 默认 `/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt`，严格发布SHA `8ed28e35aff5cb724bc84d1b2ea1559492e88e9c53abd1439f7e0a397214fea8`。先转FP32加载原生全参数，再安装自身范围的MeSH，避免no_init NaN与BF16目标舍入问题。
@@ -9,7 +11,7 @@ Fresh Router weight全0、bias完整同原495；P2从已加载的发布P1完整�
 
 一个任务依次执行：
 
-1. **准备阶段214次真实更新**：原E1、seed1234 shuffle起点，使用原V2-A第一周期两epoch调度的前214步；不是压缩为214步的余弦周期。所有指定主体同时训练，使用本版L10–28范围。
+1. **准备阶段214次真实更新**：原E1、seed1234 shuffle起点，**全部11个参数组固定LR=1e-6，无warmup或衰减**。所有指定主体同时训练，使用本版L10–28范围。
 2. 独立保存完整准备快照；只保留全部模型值和Parameter对象，**重建全部Adam/moments/计数/LR调度，清梯度，Python/NumPy/CPU/CUDA RNG按seed+rank重置，数据epoch/cursor和正式step归0**。
 3. 发布正式 `model--step-0.ckpt`，包含准备来源SHA/模型摘要和重置回执；正式E1从原数据起点重新开始，E2精确原uniform24含恒等。
 4. 正式训练两轮，E1→E2不重置Adam；正式4264结束且所有Adam step4264，不触发旧Joint4 E2→E3清空。**不训练E3/E4**。
@@ -22,7 +24,7 @@ Fresh Router weight全0、bias完整同原495；P2从已加载的发布P1完整�
 原S2 `data/Mizar/s2_samsone_paths_filtered_v2` StrongAC＋AVQA，不用ADQA增强版，原manifest/seal/音频只读不重建。只编码两个视图：正式E1原序/E2精确495 uniform24，shuffle seed+0/+1；准备使用同一E1前214更新，故其样本在正式E1会再次出现。
 原tokenizer/normalization/BPE/答案正文-EOS/无截断/8192、gold槽逆映射与无放回不补齐丢尾保持。Query正文归属不读取答案或gold。
 
-准备前缀和正式训练都用同一原V2-A第一周期曲线，正式在0重新启动两epoch5%linearwarmup+cosine，实际首/峰/尾如下：
+**准备阶段214步所有参数组始终1e-6。** 参数连续、训练状态重置后，正式从1e-6重新warmup214步（N272824/GBS128），第214次正式更新达到各组峰值，然后余弦衰减；正式两epoch曲线完全保持原V2-A第一周期，实际首/峰/尾如下：
 
 | 参数 | 起始 | 峰值 | 最终 |
 | --- | --- | --- | --- |
@@ -46,7 +48,7 @@ Fresh Router weight全0、bias完整同原495；P2从已加载的发布P1完整�
 
 ## 提交与恢复
 
-本地同步见[交付说明](../samsone356m_repool_range214_delivery/README.md)。服务器：
+本次L10专用同步见[恒定准备LR修订交付](../samsone356m_repool_range214_delivery/l10_constprep.md)。服务器：
 
 ```bash
 cd /hpc_stor03/sjtu_home/jinwei.zhang/code/RSLAM
@@ -79,7 +81,7 @@ bash code/RSmol/run_samsone356m_mesh_l10_28x2_acoustic_repool_qo_v2a_init214_309
 
 ## 验证范围
 
-使用真实微型native32 Transformer、完整原tokenizer、真实WAV与封存S2，BF16发布fixture与mock raw1500用于常规验证；独立真实随机WhisperTiny/vendor/no_init构造及backward另测。独立51层列表槽+V2-A密集公式和全梯度、所有4264 LR与准备214前缀、两视图/样本顺序、首步全训练/冻结、CPU保存重载/边界回执及拒绝错误恢复、双Gloo实际准备2更新＋正式两轮4更新及六恢复点（明确缩小准备长度的夹具）、真实staging每次read断言local、两阶段探针全状态恢复、真实Bash零/一次mock提交及cleanup。
+使用真实微型native32 Transformer、完整原tokenizer、真实WAV与封存S2，BF16发布fixture与mock raw1500用于常规验证；独立真实随机WhisperTiny/vendor/no_init构造及backward另测。独立51层列表槽+V2-A密集公式和全梯度、所有4264正式LR与准备214恒定LR、两视图/样本顺序、首步全训练/冻结、CPU保存重载/边界回执及拒绝错误恢复、双Gloo实际准备2更新＋正式两轮4更新及六恢复点（明确缩小准备长度的夹具）、真实staging每次read断言local、两阶段探针全状态恢复、真实Bash零/一次mock提交及cleanup。
 准备长度生产固定214，未声称在本地跑过真实生产214/4264步。未读真实生产权重/全库音频，未运行CUDA/NCCL或测3090吞吐显存/收敛准确率；正式节点探针核GPU。同期外部文件更新单列concurrent_updates.json，本任务不覆盖它们。不自动Git暂存/commit/push或远程vc提交。
 
-当前完整验收12/12 CPU/Gloo、零跳过，309.134秒；六恢复点及两个阶段探针通过，本机CUDA不可用。 L10原完整测试源码稳定，guard的同期外部文件更新已单独复核，原记录保留。
+上一修订的验收记录保留，当前恒定准备LR修订另见audit_reports/samsone356m_l10_constprep_validation.json；正式GPU尚待节点验证。

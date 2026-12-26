@@ -25,7 +25,7 @@ from .contract import (EPOCHS, RECIPE, WORLD_SIZE, SEED, code_identity, cursor, 
                        identity, load_sealed, lr_at, lrs_at, write_json)
 from .data import AudioDataset, Records, collate, verify_index, verify_dataset
 from .model import build, frozen_digest, gradient_audit, source_probe
-from .contract import text_epoch
+from .contract import text_epoch,stage_lrs_at
 from .preflight import build_optimizer, environment_identity
 from .staging import Stager
 
@@ -133,7 +133,7 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
             torch.cuda.manual_seed(SEED + rank)
         initial_frozen = frozen_digest(model)
         training_stage=config.get('resume_stage','prepare')
-        optimizer=build_optimizer(model,g)
+        optimizer=build_optimizer(model,g,training_stage=training_stage)
         step=0;resumed_rng=None
         if config.get('resume_checkpoint'):
             def restore():
@@ -204,13 +204,13 @@ def execute(config, device, *, stage_root=None, stage_token=None, model_bundle=N
                 unique=list(dict.fromkeys(i for ids in indices for i in (ids or [0])))
                 loaded=dict(zip(unique,pool.map(dataset.__getitem__,unique)))
                 return [collate([loaded[i] for i in (ids or [0])],tokenizer) for ids in indices]
-            batches=collective('audio decode window',decode);used=lrs_at(position,g)
+            batches=collective('audio decode window',decode);used=stage_lrs_at(position,g,stage)
             if any(group['lr']!=used[group['role']] for group in optimizer.param_groups):raise ValueError('optimizer LR differs')
             loss,gradients,routing=optimizer_update(ddp,batches,[bool(ids) for ids in indices],optimizer,device,collective=collective,detailed=position==0)
             if position==0:write_json(stage_folder(stage)/f'first_gradient_rank{rank}.json',gradients)
-            position+=1;set_lrs(optimizer,position,g)
+            position+=1;set_lrs(optimizer,position,g,training_stage=stage)
             row=dict(step=position,training_stage=stage,epoch=epoch+1,text_epoch=epoch+1,epoch_update=update+1,total_steps=g['prepare_steps'] if stage=='prepare' else g['total_steps'],
-                physical_updates=position if stage=='prepare' else g['prepare_steps']+position,loss=loss,lr_used=used,lr_next=lrs_at(position,g),gradient_l2=gradients['l2'],
+                physical_updates=position if stage=='prepare' else g['prepare_steps']+position,loss=loss,lr_used=used,lr_next=stage_lrs_at(position,g,stage),gradient_l2=gradients['l2'],
                 gradient_after_clip_l2=gradients['after_clip_l2'],routing=routing,repool=gradients['repool'],repool_gradient_l2=gradients['repool_gradient_l2'],
                 gamma_logit_gradient=gradients['gamma_logit_gradient'],effective_global_batch=min(g['global_batch_size'],g['rows']-update*g['global_batch_size']),audio_read_mode='local' if dataset.local else 'shared')
             def journal():

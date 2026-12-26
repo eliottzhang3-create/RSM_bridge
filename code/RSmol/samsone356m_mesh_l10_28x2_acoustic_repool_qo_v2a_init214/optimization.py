@@ -1,22 +1,22 @@
-"""Native microbatch-mean CE and eleven named groups / two independent two-epoch LR cycles."""
+"""Eleven named groups: constant preparation LR and fresh formal warmup/cosine."""
 from contextlib import nullcontext
 import torch
 import torch.distributed as dist
-from .contract import PEAKS,DECAYS,lr_at,ROUTER_INIT_BIAS
+from .contract import PEAKS,DECAYS,stage_lr_at,ROUTER_INIT_BIAS
 from .model import parameter_role,gradient_audit,trainable_name
 
-def build_optimizer(model,g,completed=0):
+def build_optimizer(model,g,completed=0,*,training_stage='formal'):
     grouped={role:[] for role in PEAKS};seen=set()
     for name,p in model.named_parameters():
         if trainable_name(name):
             if id(p) in seen:raise ValueError('duplicate optimizer Parameter')
             seen.add(id(p));grouped[parameter_role(name,p)].append(p)
     if not all(grouped.values()):raise ValueError('all eleven named groups must be nonempty')
-    return torch.optim.AdamW([dict(params=ps,role=role,lr=lr_at(completed,g,role),weight_decay=DECAYS[role])
+    return torch.optim.AdamW([dict(params=ps,role=role,lr=stage_lr_at(completed,g,role,training_stage),weight_decay=DECAYS[role])
         for role,ps in grouped.items()],betas=(.9,.999),eps=1e-8,foreach=False,fused=False)
 
-def set_lrs(optimizer,completed,g):
-    for group in optimizer.param_groups:group['lr']=lr_at(completed,g,group['role'])
+def set_lrs(optimizer,completed,g,*,training_stage='formal'):
+    for group in optimizer.param_groups:group['lr']=stage_lr_at(completed,g,group['role'],training_stage)
 
 
 def move(batch,device):

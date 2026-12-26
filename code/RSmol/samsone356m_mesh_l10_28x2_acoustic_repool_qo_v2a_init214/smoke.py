@@ -28,13 +28,13 @@ def node_smoke(ddp,dataset,tokenizer,g,device,collective,optimizer,step,*,contra
         for p in model.parameters():
             if p.grad is not None:p.grad=None
         for i in range(2):
-            set_lrs(optimizer,step+i,g)
+            set_lrs(optimizer,step+i,g,training_stage=training_stage)
             if device.type=='cuda':torch.cuda.reset_peak_memory_stats(device)
             loss,audit,_=optimizer_update(ddp,[batch]*g['accumulation'],[True]*g['accumulation'],optimizer,device,collective=collective,detailed=True)
             peak=torch.tensor(torch.cuda.max_memory_allocated(device) if device.type=='cuda' else 0,device=device,dtype=torch.int64)
             dist.all_reduce(peak,op=dist.ReduceOp.MAX)
             results[f'update{i+1}']=dict(loss=loss,gradient_l2=audit['l2'],peak_bytes=int(peak))
-        set_lrs(optimizer,step+2,g)
+        set_lrs(optimizer,step+2,g,training_stage=training_stage)
         states=[None]*dist.get_world_size()
         dist.all_gather_object(states,rng_state(device))
         def publish_probe():
