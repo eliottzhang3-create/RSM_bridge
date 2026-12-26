@@ -1,1 +1,221 @@
-{"status":"PENDING_FINAL_DELIVERY_VALIDATION"}
+{
+  "status": "PASS_LOCAL_DELIVERY",
+  "evaluation_tasks": 8,
+  "generation_rows_per_checkpoint": 9592,
+  "total_generation_rows": 19184,
+  "models": {
+    "l5_28_v2a_prep214": {
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l5_28x2_acoustic_repool_qo_v2a_init214_5slot_fp32_prep214_2epochs_gbs128_v1/formal_20261225_170326608598490/formal/checkpoints/model--step-4264.ckpt",
+      "schema": 521,
+      "core": [
+        4,
+        28
+      ],
+      "logical_layers": 56,
+      "training_code": "2410e2f46c55084911420693319acec7bdcd8f22c5e6922a1eafacbee8927379",
+      "initial_checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/models/Samsone/samsone_356m_model_bf16.ckpt",
+      "named_groups": 11,
+      "added_parameters": 1493995,
+      "experiment_id": "REPOOL_V2A_L5_28_PREP214",
+      "model_variant": "l5_28_v2a_prep214",
+      "training_seed": 1234,
+      "training_text_epochs": [
+        1,
+        2
+      ],
+      "completed_training_text_epochs": [
+        1,
+        2
+      ],
+      "completed_training_epochs": 2,
+      "completed_training_rows": 545648,
+      "inherited_source_step": 214,
+      "inherited_source_rows": 27392,
+      "total_training_rows_with_inherited_source": 573040,
+      "source_history": "own_L5_V2A_preparation",
+      "training_text_view_policy": {
+        "version": "s2_epoch2_uniform24_v1",
+        "permutation_seed": 1234,
+        "epoch1": "original",
+        "epoch2": "uniform_all24_including_identity",
+        "key": "dataset_seal+sample_key+epoch2+permutation_seed",
+        "gold": "inverse original slot index; preserve original answer body",
+        "rng": "SHA256 rejection sampling; no global/rank/worker RNG"
+      },
+      "evaluation_seed": 1234,
+      "evaluation_option_order": "original_benchmark_order",
+      "acoustic_policy": null,
+      "repool_policy": {
+        "version": "question_options_local30_dynamic_fusion_window_gate_v2a",
+        "heads": 4,
+        "head_dim": 32,
+        "audio_width": 384,
+        "query_chunk": 32,
+        "temperature": 1.0,
+        "question_weight": 0.5,
+        "query": "first Core direct output; token probability mean per region/head; dynamic region fusion with original prior; final head mean; exact BPE provenance",
+        "keys_values": "one frozen Whisper final raw1500; no new V/O; independent local30 softmax per segment/window",
+        "padding": "Cnew=Cnative+n_valid/30*(attention_valid-mean_valid); empty windows unchanged; never compact frames",
+        "projector": "independent P2 deep copy of initially loaded published P1; P2(Cnew)-P2(Cnative); both branches differentiable",
+        "injection": "original X2 Audio only plus sigmoid(gamma_logit)*window_gate*projector_difference; original X2 second-router query",
+        "dynamic_fusion": "s=mean_projected_region_query dot mean_valid_projected_window_key /sqrt32; beta=softmax_region(log_prior+fusion_scale[head]*s)",
+        "window_gate": "mean_head sum_region beta*2sigmoid(window_gate_scale[head]*s+window_gate_bias[head]); after P2 difference",
+        "v2a_parameters": 12,
+        "v2a_init": "three four-head vectors all zero; prior fusion and unit gate",
+        "gamma_logit_init": -2.0,
+        "norm_eps": 1e-05,
+        "qk_init": "xavier_uniform",
+        "norm_init": "ones",
+        "bias": false,
+        "dropout": 0.0,
+        "retrieval_parameters": 173005,
+        "projector_parameters": 1292160,
+        "parameters": 1465165,
+        "original_audio": "native pool30 ->50 all-valid mask unchanged",
+        "extra_position_encoding": false,
+        "feedback": "full prompt two-pass conditioning; query never includes answer cue, target or generation; no claim of prompt-internal single-pass prefix causality"
+      },
+      "lora_policy": false,
+      "evaluation_query_policy": "original_prompt_question_option_bodies_native_bpe_v1",
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_v2a_l5_t3_eval_fp32_v1/l5_28_v2a_prep214/formal_20261225_170326608598490/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_v2a_l5_t3_eval_fp32_v1/l5_28_v2a_prep214/formal_20261225_170326608598490/step-4264/mmar",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_v2a_l5_t3_eval_fp32_v1/l5_28_v2a_prep214/formal_20261225_170326608598490/step-4264/adqa",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_v2a_l5_t3_eval_fp32_v1/l5_28_v2a_prep214/formal_20261225_170326608598490/step-4264/mmau_pro_mcq"
+      }
+    },
+    "t3_v2a_loop2_lora_r8": {
+      "checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_t3_repool_v2a_loop2_lora_r8_5slot_fp32_2epochs_gbs128_init504_step214_v2/formal_20261225_170351914170810/formal/checkpoints/model--step-4264.ckpt",
+      "schema": 511,
+      "core": [
+        13,
+        28
+      ],
+      "logical_layers": 47,
+      "training_code": "16f79b8b37b8a07ceee3211d313845c8981f686b38b32c3b44a440b2726b1e67",
+      "initial_checkpoint": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_mesh_l14_28x2_acoustic_repool_qo_joint4_5slot_fp32_4epochs_gbs128_two_cycles_v1/formal_20261224_114039111643400/formal/checkpoints/model--step-214.ckpt",
+      "named_groups": 12,
+      "added_parameters": 3529195,
+      "experiment_id": "MESH_T3_V2A_INIT504_STEP214",
+      "model_variant": "t3_v2a_loop2_lora_r8",
+      "training_seed": 1234,
+      "training_text_epochs": [
+        1,
+        2
+      ],
+      "completed_training_text_epochs": [
+        1,
+        2
+      ],
+      "completed_training_epochs": 2,
+      "completed_training_rows": 545648,
+      "inherited_source_step": 214,
+      "inherited_source_rows": 27392,
+      "total_training_rows_with_inherited_source": 573040,
+      "source_history": "original504_L14_28_preparation",
+      "training_text_view_policy": {
+        "version": "s2_epoch2_uniform24_v1",
+        "permutation_seed": 1234,
+        "epoch1": "original",
+        "epoch2": "uniform_all24_including_identity",
+        "key": "dataset_seal+sample_key+epoch2+permutation_seed",
+        "gold": "inverse original slot index; preserve original answer body",
+        "rng": "SHA256 rejection sampling; no global/rank/worker RNG"
+      },
+      "evaluation_seed": 1234,
+      "evaluation_option_order": "original_benchmark_order",
+      "acoustic_policy": null,
+      "repool_policy": {
+        "version": "question_options_local30_dynamic_fusion_window_gate_v2a",
+        "heads": 4,
+        "head_dim": 32,
+        "audio_width": 384,
+        "query_chunk": 32,
+        "temperature": 1.0,
+        "question_weight": 0.5,
+        "query": "first Core direct output; token probability mean per region/head; dynamic region fusion with original prior; final head mean; exact BPE provenance",
+        "keys_values": "one frozen Whisper final raw1500; no new V/O; independent local30 softmax per segment/window",
+        "padding": "Cnew=Cnative+n_valid/30*(attention_valid-mean_valid); empty windows unchanged; never compact frames",
+        "projector": "inherit learned independent504 P2 including LayerNorm; no post-load P1 copy; both P2 terms differentiable",
+        "injection": "original X2 Audio only plus sigmoid(gamma_logit)*window_gate*projector_difference; original X2 second-router query",
+        "gamma_logit_init": -2.0,
+        "norm_eps": 1e-05,
+        "qk_init": "xavier_uniform",
+        "norm_init": "ones",
+        "bias": false,
+        "dropout": 0.0,
+        "retrieval_parameters": 173005,
+        "projector_parameters": 1292160,
+        "parameters": 1465165,
+        "original_audio": "native pool30 ->50 all-valid mask unchanged",
+        "extra_position_encoding": false,
+        "feedback": "full prompt two-pass conditioning; query never includes answer cue, target or generation; no claim of prompt-internal single-pass prefix causality",
+        "dynamic_fusion": "s=mean_projected_region_query dot mean_valid_projected_window_key /sqrt32; beta=softmax_region(log_prior+fusion_scale[head]*s)",
+        "window_gate": "mean_head sum_region beta*2sigmoid(window_gate_scale[head]*s+window_gate_bias[head]); after P2 difference",
+        "v2a_parameters": 12,
+        "v2a_init": "three new4-dim vectors zero; original504 prior and unit window gate",
+        "common_initialization": "inherit learned504 Q/K/Norm/gamma/P1/P2/routers; constructor Xavier/ones/-2 are overwritten"
+      },
+      "lora_policy": {
+        "rank": 8,
+        "alpha": 16,
+        "scaling": 2.0,
+        "dropout": 0.0,
+        "enabled_loop": 1,
+        "layers": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ],
+        "targets": [
+          "self_attn.q_proj",
+          "self_attn.k_proj",
+          "self_attn.v_proj",
+          "self_attn.o_proj",
+          "mlp.gate_proj",
+          "mlp.up_proj",
+          "mlp.down_proj"
+        ],
+        "A_init": "independent Kaiming in isolated CPU RNG seed1234; same T2/T3",
+        "B_init": "zeros",
+        "parameters": 2035200,
+        "base_trainable": true,
+        "scope": "all sequence positions in second core pass only"
+      },
+      "evaluation_query_policy": "original_prompt_question_option_bodies_native_bpe_v1",
+      "outputs": {
+        "mmau": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_v2a_l5_t3_eval_fp32_v1/t3_v2a_loop2_lora_r8/formal_20261225_170351914170810/step-4264/mmau",
+        "mmar": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_v2a_l5_t3_eval_fp32_v1/t3_v2a_loop2_lora_r8/formal_20261225_170351914170810/step-4264/mmar",
+        "adqa": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_v2a_l5_t3_eval_fp32_v1/t3_v2a_loop2_lora_r8/formal_20261225_170351914170810/step-4264/adqa",
+        "mmau_pro_mcq": "/hpc_stor03/sjtu_home/jinwei.zhang/outputs/RSmol/samsone356m_v2a_l5_t3_eval_fp32_v1/t3_v2a_loop2_lora_r8/formal_20261225_170351914170810/step-4264/mmau_pro_mcq"
+      }
+    }
+  },
+  "local_cpu_tests": 22,
+  "zero_skips": true,
+  "source_identity": "25c97448feaffd55c1b16f8b73340f34bd978554aaef7a24fec51d1a8f5644fc",
+  "protected_sources": {
+    "status": "PASS",
+    "files": 363
+  },
+  "rm_original_bytes_preserved": true,
+  "sync_paths": 426,
+  "production": {
+    "checkpoints": "REMOTE_ONLY_NOT_READ",
+    "full_audio": "REMOTE_ONLY_NOT_READ",
+    "cuda": "NOT_RUN",
+    "vc": "NOT_SUBMITTED"
+  }
+}
